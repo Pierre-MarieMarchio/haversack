@@ -35,8 +35,11 @@ Chaque sprint a sa page. Un ticket livre quelque chose qui se montre, avec ses t
 - **Un numéro ne change pas et ne se réutilise pas**, même si le ticket change de sprint ou disparaît.
 - **L'ordre vient des dépendances.** Deux tickets qui ne dépendent pas l'un de l'autre se font dans l'ordre qu'on veut.
 - **Chaque story et chaque règle du MVP est dans un ticket.** Citer une story emporte les règles de ses scénarios. `BacklogTests` le contrôle, avec les numéros et les dépendances.
-- **Le dépôt dit ce qu'est un ticket, GitHub dira où il en est.** Chaque ticket aura son issue. D'ici là, un ticket fini
-  porte « fait » dans son titre. Si la page et l'issue se contredisent, la page fait foi.
+- **Le dépôt dit ce qu'est un ticket, GitHub dit où il en est.** Chaque ticket a son
+  [issue](https://github.com/Pierre-MarieMarchio/haversack/issues), rangée dans le jalon de son sprint, et son état se lit
+  sur [le tableau](https://github.com/users/Pierre-MarieMarchio/projects/7). T1, fini avant, n'a pas d'issue. Si la page
+  et l'issue se contredisent, la page fait foi.
+- **Un ticket qui change se corrige ici d'abord**, puis son issue est mise à jour. Un ticket nouveau crée son issue.
 
 La forme d'un ticket, et comment passer d'une idée à un ticket prêt, sont dans
 [concevoir une feature](../docs/guides/concevoir-une-feature.md#écrire-un-ticket). Le trajet du code est dans

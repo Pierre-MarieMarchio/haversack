@@ -86,7 +86,7 @@ venir après les textes ; un ticket d'écran, lui, l'attend.
 | Terminé quand | Ce qu'un test ou une commande montre |
 
 Le numéro suit le dernier du [backlog](../../conception/backlog.md#les-tickets), et ne se réutilise pas. Chaque sprint a
-sa page. Un ticket se détaille quand son sprint approche ; avant, il n'a qu'une ligne, avec son résultat, ses stories et
+sa page, et chaque ticket son issue. Un ticket se détaille quand son sprint approche ; avant, il n'a qu'une ligne, avec son résultat, ses stories et
 ses dépendances. Trop gros pour une demande de fusion, il se
 coupe entre le serveur et l'écran.
 
