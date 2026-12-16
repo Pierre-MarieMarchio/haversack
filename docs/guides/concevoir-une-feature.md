@@ -79,13 +79,15 @@ venir après les textes ; un ticket d'écran, lui, l'attend.
 | Ligne | Elle dit |
 |---|---|
 | Résultat | Ce qu'une personne peut faire à la fin, en une phrase |
+| Dépend de | Les tickets à finir avant, ou « rien » |
 | Scénarios | Les stories ou les règles à jouer, et celles qui attendent |
 | Contenu | Les écrans, ports et tables, par des liens |
 | À trancher au début | Les détails encore ouverts, avec une proposition ; absente s'il n'y en a pas |
 | Terminé quand | Ce qu'un test ou une commande montre |
 
-Le numéro suit ceux du sprint, que le responsable choisit à sa préparation. Un ticket se détaille quand son sprint
-commence ; avant, la feature n'a qu'une ligne dans le tableau des sprints. Trop gros pour une demande de fusion, il se
+Le numéro suit le dernier du [backlog](../../conception/backlog.md#les-tickets), et ne se réutilise pas. Chaque sprint a
+sa page. Un ticket se détaille quand son sprint approche ; avant, il n'a qu'une ligne, avec son résultat, ses stories et
+ses dépendances. Trop gros pour une demande de fusion, il se
 coupe entre le serveur et l'écran.
 
 ### Les effets à vérifier

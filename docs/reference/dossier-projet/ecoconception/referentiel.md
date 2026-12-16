@@ -136,7 +136,7 @@ C1, C2 et C3 sont nées du projet. Elles ne font pas partie des six.
 |---|---|---|---|---|
 | 1 | Valider objectifs et pratiques | Porteur | Accord daté dans le [journal](../ecoconception.md#journal-des-échanges) | Avant le code |
 | 2 | P4 : intégrer l'outil | Navigateur automatisé, CI | Relevé produit sans erreur | Fait le 15 décembre 2026 |
-| 3 | Première mesure de UF1, **avant** toute optimisation | Outil de P4 | Relevé daté, avec le commit | Ticket T7 du [backlog](../../../../conception/backlog.md) |
+| 3 | Première mesure de UF1, **avant** toute optimisation | Outil de P4 | Relevé daté, avec le commit | [Ticket T7](../../../../conception/backlog/sprint-1.md#t7--jouer-le-parcours-entier-et-le-mesurer) |
 | 4 | P1, sur l'App et la Landing | Configuration et test | Mesure avant et après | Ticket T8, pas avant la mesure |
 | 5 | P5 sur UF1 | Vieil appareil à trouver | Compte rendu d'essai | Juste après |
 | 6 | P2 et P3 | Bibliothèque | Tests et relevé | Avec les images |

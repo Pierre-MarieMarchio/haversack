@@ -18,7 +18,7 @@ Ce qu'il faut pour coder une fonctionnalité est dans `docs/features/`.
 | `ux/` | [Raisonnement](ux/raisonnement-ux.md), [gabarit de fiche d'écran](ux/gabarit-ecran.md), [maquettes](ux/maquettes/README.md) |
 
 [Les décisions de décembre 2026](decisions-produit.md) disent qui a choisi quoi, et pourquoi.
-[Le backlog](backlog.md) range le travail en sprints, et découpe celui en cours en tickets.
+[Le backlog](backlog.md) range le travail en sprints, et chaque sprint en tickets.
 [Concevoir une feature](../docs/guides/concevoir-une-feature.md) dit comment passer d'une idée à un ticket prêt à coder.
 
 ## Où trouver un identifiant

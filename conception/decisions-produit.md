@@ -120,7 +120,7 @@ L'assistant a proposé ces réponses ; le porteur les a acceptées ce jour-là.
 | `Alt+N` ouvre la création rapide, à tester | RB-07-09 | Une lettre seule gênerait la saisie |
 | L'export d'un espace en ligne est un ZIP, images jointes | R-LOC-14 | Un export sans images est incomplet |
 | L'import garde l'ordre des notes, n'écrase rien, et tient un espace en corbeille pour absent | R-LOC-39 à R-LOC-41 | Ne jamais perdre la dernière bonne copie |
-| Les compteurs d'usage auront leur propre feature | [Backlog](backlog.md#à-savoir-avant-les-sprints-2-et-3) | Ce sujet n'appartient à aucune autre |
+| Les compteurs d'usage auront leur propre feature | [Ticket T17](backlog/sprint-3.md#t17--compter-lusage-de-la-préparation) | Ce sujet n'appartient à aucune autre |
 | L'ouverture se fait d'abord en France ; le juriste est saisi pendant J2 | [Points ouverts](../docs/reference/dossier-projet/points-ouverts.md) | Une langue et un seul cadre à valider |
 | On dit « tag », jamais « étiquette » | [Glossaire](../docs/reference/glossaire.md) | Un mot par chose |
 | Une note créée depuis un scénario va dans le dossier qui a le rôle `NOTES`, comme en session ; sans lui, dans « Non classés » | R-LIB-57 | Une note se range au même endroit, d'où qu'elle vienne |
@@ -143,7 +143,7 @@ L'assistant a proposé ces réponses ; le porteur les a acceptées ce jour-là.
 | En mode local, le message sur le stockage ne se montre que sur l'accueil. Deux bandeaux le rappellent ensuite | [Écrans du mode local](../docs/features/mode-local/ecrans.md) | Le dire avant le choix, sans le répéter à chaque étape |
 | Le témoin de connexion se retire aussi quand le serveur refuse de renouveler la connexion, et après la suppression du compte. Il reste si l'échec vient du réseau | R-LOC-03 | Une panne de réseau ne déconnecte personne |
 | La limite d'espaces, à la migration, ne touche que les espaces actifs. Un espace archivé reste coché et affiche « archivé » | R-LOC-38, RB-02-13 | Un espace archivé ne compte pas dans la limite |
-| Les testeurs du sprint 3 n'ont que des données d'essai. Le porteur crée et supprime leurs comptes, et remet un mot de passe, par l'API | [Backlog](backlog.md#à-savoir-avant-les-sprints-2-et-3) | Aucun e-mail n'est nécessaire |
+| Les testeurs du sprint 3 n'ont que des données d'essai. Le porteur crée et supprime leurs comptes, et remet un mot de passe, par l'API. Les codes et les liens arrivent dans une boîte interne au serveur, que lui seul lit | [Ticket T22](backlog/sprint-3.md#t22--ouvrir-aux-testeurs) | Aucun e-mail ne sort, et aucun écran n'est à écrire |
 | La cohorte de 20 MJ attend l'avis du juriste, les sauvegardes et le chiffrement du disque | [Plan de recrutement](decouverte/plan-de-recrutement.md#la-cohorte-pilote) | Elle joue de vraies parties |
 | Avant J3, H5 ne mesure que le besoin de sauvegarde en ligne ; le reste se mesure après. La cohorte est suivie jusqu'à 90 jours | [H5](vision/vision.md#23-ce-que-le-mvp-doit-démontrer) | Le partage avec un membre n'existe qu'en J3, et H5 se lit à 90 jours |
 | L'activation « préparation » demande trois documents, espace personnel compris | R-LIB-46 | Un dossier vide ne prouve rien |

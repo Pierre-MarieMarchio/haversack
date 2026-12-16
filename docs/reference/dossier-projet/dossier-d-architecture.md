@@ -233,8 +233,9 @@ Quatre précautions valent pour l'étape 1 :
 - **Les données.** Aucune vraie campagne d'une autre personne tant que les sauvegardes et le chiffrement du disque ne
   sont pas en place. La [cohorte pilote](../../../conception/decouverte/plan-de-recrutement.md#la-cohorte-pilote) joue
   de vraies parties : elle attend ces deux protections et l'avis du juriste.
-- **Les comptes.** Le porteur crée et supprime ceux des testeurs, et remet un mot de passe, par l'API. Aucun e-mail
-  n'est nécessaire.
+- **Les comptes.** Le porteur crée et supprime ceux des testeurs, et remet un mot de passe, par l'API. Les codes et les
+  liens arrivent dans une boîte interne au serveur ; aucun e-mail ne sort
+  ([ticket T22](../../../conception/backlog/sprint-3.md#t22--ouvrir-aux-testeurs)).
 - **Les pannes.** Une coupure d'électricité ou d'internet arrête le service. C'est acceptable pour un essai, pas pour
   ouvrir au public.
 
