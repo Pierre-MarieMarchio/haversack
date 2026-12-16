@@ -2,15 +2,15 @@ name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, staging, develop]
   pull_request:
-    branches: [main, develop]
+    branches: [main, staging, develop]
   workflow_dispatch:
 
-# One run per ref: a new push cancels the previous one, except on main and develop.
+# One run per ref: a new push cancels the previous one, except on main, staging and develop.
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/develop' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/staging' && github.ref != 'refs/heads/develop' }}
 
 # Least privilege; a job that needs more opts in locally.
 permissions:

@@ -32,6 +32,25 @@ Each rule has one home, and a test holds it wherever a test can.
 | Why a choice was made | [Decisions](docs/decisions/README.md) |
 | What a deployment still owes | [SECURITY.md](SECURITY.md) |
 
+## Branches
+
+| Branch | What it holds | How it moves |
+|---|---|---|
+| `develop`, the default | the work of the sprint | one pull request per ticket, squashed into one commit |
+| `staging` | the version to try before it is released | a pull request from `develop`, at the end of a sprint, merged with a merge commit |
+| `main` | the released version | a pull request from `staging`, merged with a merge commit, then a `v*.*.*` tag |
+
+- **A ticket** starts from `develop`, on a branch named `<type>/<issue>-<few-words>`, such as `feat/12-sign-in`. The
+  type is the one of [the commit message](#commit-messages). `Closes #<issue>` closes the issue when the pull request
+  reaches `develop`.
+- **Never squash from one of the three branches to another**: the squashed commit would exist on one side only, and the
+  two would drift apart.
+- **An urgent fix** starts from `main` on a `fix/` branch and returns to it by a pull request, with a merge commit.
+  `main` is then merged into `staging`, and `staging` into `develop`, or the next release would lose the fix.
+- **GitHub holds the rest**: none of the three takes a direct push, a rewrite or a deletion, and each asks for green
+  checks. No approval is asked for, since GitHub lets nobody approve their own pull request.
+- **The training copy** of the repository receives `main` only, by hand, and nothing is changed there.
+
 ## Pull requests
 
 - One concern per pull request: a refactor and a behaviour change in one diff cannot be reviewed.

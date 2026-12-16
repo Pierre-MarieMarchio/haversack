@@ -141,14 +141,17 @@ sur un BOM ou un CR, et `format` retire les deux.
 
 ## Workflows
 
+Le rôle de chaque branche, et le trajet d'un changement de l'une à l'autre, sont dans
+[les règles de contribution](../../CONTRIBUTING.md#branches).
+
 | Workflow | Quand | Ce qu'il fait |
 |---|---|---|
-| `.github/workflows/ci.yml` | push et pull request vers `main` ou `develop`, et lancement manuel | restauration, format, build, chaque projet de test de la solution, tests avec la couverture et le plancher, et l'analyse Sonar autour d'eux quand elle est configurée ; la vérification de l'index de la documentation que `verify` lance en premier ; le manifeste Compose ; chaque image que Compose construit, celle de chaque host sans privilèges et n'exposant que 8080, puis la pile, la suite de bout en bout contre elle et le smoke test du navigateur avec une application web |
+| `.github/workflows/ci.yml` | push et pull request vers `main`, `staging` ou `develop`, et lancement manuel | restauration, format, build, chaque projet de test de la solution, tests avec la couverture et le plancher, et l'analyse Sonar autour d'eux quand elle est configurée ; la vérification de l'index de la documentation que `verify` lance en premier ; le manifeste Compose ; chaque image que Compose construit, celle de chaque host sans privilèges et n'exposant que 8080, puis la pile, la suite de bout en bout contre elle et le smoke test du navigateur avec une application web |
 | `.github/workflows/load.yml` | chaque semaine, et lancement manuel | le smoke test de charge contre la pile démarrée depuis `.env.example` |
 | `.github/workflows/release.yml` | un tag git `v*.*.*` | de nouveau la vérification du format, le build et les tests, les bundles de migration, et une image par service que Compose construit, celle de chaque host et de chaque application web, poussée vers GHCR |
-| `.github/workflows/codeql.yml` | push et pull request vers `main` ou `develop`, et chaque semaine | l'analyse de code CodeQL des sources C#, lues sans build, et du TypeScript de `src/Web` ; les alertes arrivent dans l'onglet Security du dépôt |
-| `.github/workflows/web.yml` | push et pull request vers `main` ou `develop`, et lancement manuel | dans `src/Web` : installation figée, lint, test, build, et un échec quand le client de l'API diffère du document de l'API ; une image par application |
-| `.github/workflows/docs-site.yml` | pull request vers `main` ou `develop` qui touche une page, et lancement manuel | construit le site de la documentation et contrôle ses liens ; seul le lancement manuel publie |
+| `.github/workflows/codeql.yml` | push et pull request vers `main`, `staging` ou `develop`, et chaque semaine | l'analyse de code CodeQL des sources C#, lues sans build, et du TypeScript de `src/Web` ; les alertes arrivent dans l'onglet Security du dépôt |
+| `.github/workflows/web.yml` | push et pull request vers `main`, `staging` ou `develop`, et lancement manuel | dans `src/Web` : installation figée, lint, test, build, et un échec quand le client de l'API diffère du document de l'API ; une image par application |
+| `.github/workflows/docs-site.yml` | pull request vers `main`, `staging` ou `develop` qui touche une page, et lancement manuel | construit le site de la documentation et contrôle ses liens ; seul le lancement manuel publie |
 
 
 CodeQL lit le C# sans le construire : il ne répète donc pas le build que lance `ci.yml`, et ne voit pas non plus
@@ -162,8 +165,7 @@ lancer contre votre propre pile.
 
 Chaque action est épinglée à un SHA de commit et chaque image à un digest, `permissions` vaut `contents: read`
 sauf si un job a besoin de plus, et un passage plus récent de `ci.yml` ou de `codeql.yml` sur une branche autre
-que `main` et `develop` annule le plus ancien. Un passage plus récent de `web.yml` annule le plus ancien sur
-toutes les branches sauf `main` et `develop`. `WorkflowPinningTests` lit chaque fichier sous `.github/workflows`
+que `main`, `staging` et `develop` annule le plus ancien ; `web.yml` suit la même règle. `WorkflowPinningTests` lit chaque fichier sous `.github/workflows`
 et échoue sur une action nommée par autre chose que son SHA de commit de 40 caractères, sauf une action locale
 `./`, et sur une image qu'un workflow fait tourner sans son digest, que ce soit un `container:`, un service, une
 étape `docker://` ou le pilote BuildKit.

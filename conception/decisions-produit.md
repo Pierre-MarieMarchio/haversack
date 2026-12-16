@@ -178,6 +178,7 @@ Choisi le 14 décembre, avant de générer le projet. Les valeurs et la version 
 | Les tâches de fond dans l'API, sans programme à part | Seules des purges sont prévues ; une seule instance suffit |
 | Docker Compose, sans Aspire | Une seule façon de lancer le projet ; Aspire peut s'ajouter |
 | GitHub, avec l'analyse Sonar | Le dépôt sera public, et Sonar est gratuit dans ce cas. Une mesure de qualité sert au dossier de formation |
+| Trois branches : `develop` pour le sprint, `staging` pour l'essai, `main` pour la version publiée ([trajet](../CONTRIBUTING.md#branches)) | Essayer une version avant de la publier. Tant qu'aucun serveur ne suit `staging`, l'essai se fait sur la machine du porteur |
 | Code visible, tous droits réservés : la [licence](../LICENSE) laisse lire et essayer le projet, pas le réutiliser | Le projet reste la propriété de son auteur, et l'offre Pro est protégée. Passer plus tard à l'open source reste possible ; l'inverse ne reprend pas ce qui est déjà publié |
 | Deux apps Angular : `App` et `Landing` | [La décision 1007](../docs/decisions/1007-angular-pour-les-deux-apps.md) |
 

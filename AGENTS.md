@@ -114,7 +114,8 @@ dotnet cleanarch remove feature <Features>   # reports; --apply removes it, once
   compiles proves nothing.
 - The docs move with the code: a moved file's citations, a new capability's page, a new setting's
   row, a new choice's ADR.
-- One concern per change, as [pull requests](CONTRIBUTING.md#pull-requests) asks.
+- One concern per change, as [pull requests](CONTRIBUTING.md#pull-requests) asks, on a branch that starts from
+  `develop`, as [branches](CONTRIBUTING.md#branches) says.
 - No `Co-Authored-By` nor "Generated with" in a commit or pull request: an `Assisted-by: <tool>:<model>`
   trailer, and the author answers for every line ([pull requests](CONTRIBUTING.md#pull-requests)).
 
