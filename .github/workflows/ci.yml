@@ -103,6 +103,12 @@ jobs:
       - name: The documentation indexes list their folders' pages
         run: dotnet cleanarch docs-index --check
 
+      # Neither the build nor verify runs them. The scripts of the pm skill read and move the tickets; the tests of check-change run it for real, with the SDK installed above.
+      - name: The scripts that agents run pass their own tests
+        run: |
+          python3 -m unittest discover -s .agents/skills/pm/scripts
+          python3 -m unittest discover -s tests/Tools
+
       # The quality gate is a required check through this job: a red gate, or a SonarCloud that cannot be reached, fails it. The mail templates are excluded from duplication only; the report pattern matches the extension, as dotnet cleanarch coverage does.
       - name: Begin Sonar analysis
         if: env.SONAR_ENABLED == 'true'
