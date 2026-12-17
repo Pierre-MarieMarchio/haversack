@@ -109,7 +109,8 @@ Couvre : UC-10, US-10-02, US-10-03, US-10-04, NFR-ACC-02.
 - Vide : formulaire vierge.
 - Refus : « Adresse ou mot de passe incorrect. », sans désigner un champ, même dans l'annonce vocale. Le
   message rappelle « Mot de passe oublié ? ».
-- Trop d'essais depuis cet appareil : dire de réessayer plus tard.
+- Compte verrouillé après plusieurs essais : le même message de refus, pour ne rien dire du compte (R-ACC-02).
+- Trop de demandes depuis cette adresse, quel que soit le compte : dire de réessayer plus tard. Ce message ne révèle rien.
 - Google refuse ou la personne renonce : retour à l'écran, avec le même message qu'à l'inscription.
 
 **Accessibilité** : le refus est annoncé sans déplacer le focus. Ordre de lecture : Google, formulaire, mot
@@ -153,7 +154,7 @@ US-10-02, US-10-05, NFR-ACC-02.
   (RB-10-10).
 - Reprendre la migration → [confirmation de migration](../mode-local/ecrans.md).
 - Se déconnecter → retour à l'accueil (R-ACC-16). S'il reste une saisie non envoyée, l'écran prévient d'abord :
-  « Rester », ou « Partir et perdre la saisie » (R-ACC-18).
+  « Rester », ou « Partir et perdre la saisie » (R-ACC-18). Les autres onglets se déconnectent aussi (R-ACC-24).
 - Ouvrir la suppression → écran suivant. Rien n'est supprimé ici.
 
 **États**

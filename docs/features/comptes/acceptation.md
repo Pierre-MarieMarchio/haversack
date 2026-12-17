@@ -167,6 +167,32 @@ Fonctionnalité: Se connecter avec une adresse et un mot de passe
     Alors il arrive à l'accueil
     Et revenir à l'un de ses espaces lui demande de se connecter
 
+  @US-10-02 @R-ACC-24
+  Scénario: Se déconnecter avec deux onglets ouverts
+    Étant donné que Thomas est connecté et que l'application est ouverte dans deux onglets
+    Quand il se déconnecte dans le premier
+    Alors le second montre aussi l'accueil
+    Et plus rien de son compte n'y est affiché
+
+  @US-10-02 @R-ACC-23
+  Plan du scénario: La connexion prend fin pendant une saisie
+    Étant donné que Thomas écrit dans un document et que sa connexion a pris fin
+    Et que l'écran lui a demandé de se reconnecter, sans fermer le document
+    Quand <personne> se connecte
+    Alors <résultat>
+
+    Exemples:
+      | personne           | résultat                                            |
+      | Thomas             | sa saisie est là, et elle s'enregistre              |
+      | une autre personne | rien de la saisie de Thomas n'est affiché ni gardé  |
+
+  @US-10-02 @R-ACC-02
+  Scénario: Trop de demandes depuis la même adresse
+    Étant donné que trop de connexions ont été demandées depuis l'adresse de Thomas
+    Quand il essaie de se connecter
+    Alors un message lui dit de réessayer plus tard
+    Et ce message est le même pour une adresse e-mail sans compte
+
   @US-10-02 @R-ACC-18
   Plan du scénario: Se déconnecter avec une saisie non envoyée
     Étant donné que le réseau est coupé et qu'une saisie de Thomas n'est pas envoyée

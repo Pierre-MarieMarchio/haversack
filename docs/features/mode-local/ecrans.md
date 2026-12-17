@@ -14,6 +14,10 @@ MJ. La navigation, le châssis et les termes de région sont dans [interface](..
 Une personne non connectée choisit comment entrer, sans être poussée vers l'inscription. Une personne connectée
 qui ouvre l'accueil arrive sur son tableau de bord.
 
+L'accueil est le premier écran de l'App. Ce n'est pas la page de présentation, `Landing`, qui a sa propre adresse : un
+navigateur ne partage pas les données d'un site avec un autre, donc seule l'App sait qu'un travail existe sur
+l'appareil. La page de présentation ne porte qu'un bouton, « Ouvrir Haversack ».
+
 Maquette : [accueil](../../../conception/ux/maquettes/sv1-transversaux/accueil/accueil.dc.html). Couvre : UC-01,
 UC-10, RB-01-02, RB-01-12, AR-13, AR-15.
 

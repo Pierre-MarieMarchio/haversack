@@ -40,6 +40,7 @@ dans la vue session, où elle est toujours là.
 
 ```mermaid
 flowchart TD
+    Presentation["Page de présentation<br/>site public"]
     Accueil["Accueil"]
     Inscription["Inscription"]
     Code["Code à huit chiffres<br/>reçu par e-mail"]
@@ -85,6 +86,7 @@ flowchart TD
         Erreur["Erreur d'accès"]
     end
 
+    Presentation -->|"Ouvrir Haversack"| Accueil
     Accueil -->|"Commencer sans compte"| Perso
     Accueil -->|"Reprendre mon travail"| Tableau
     Accueil -->|"Déjà connecté"| Tableau
@@ -177,11 +179,13 @@ flowchart TD
     classDef commun fill:#fef9c3,stroke:#eab308,color:#111
     class Tableau,Creation,Perso,Campagne,Dossiers,EditeurDoc,EditeurScenario,Recherche,Parametres,Membres,Corbeille,Config,Live,Closed,Rapide,Archivee mj
     class LienSession,LienEspace,Nom,VueJoueur,RechercheJoueur,Erreur joueur
-    class Accueil,Inscription,Code,ChoixNom,Connexion,LienMdp,NouveauMdp,Gate,Profil,Suppression commun
+    class Presentation,Accueil,Inscription,Code,ChoixNom,Connexion,LienMdp,NouveauMdp,Gate,Profil,Suppression commun
 ```
 
 Bleu : surface du MJ. Vert : surface du joueur. Jaune : écrans communs, hors d'un espace.
 
+- **Page de présentation.** Elle vit sur une autre adresse que l'App, et ne sait rien de la personne. C'est l'accueil,
+  dans l'App, qui reprend un travail ou mène au tableau de bord ([accueil](../features/mode-local/ecrans.md#accueil)).
 - **Invite de compte.** En mode local, une fonction qui demande un compte mène à l'inscription (AR-13). Elle
   peut partir de toute surface du MJ, donc elle n'est pas dessinée.
 - **Suppression de compte.** On y arrive par le profil, jamais directement du tableau de bord.
@@ -399,6 +403,9 @@ Ce qui entoure tous les écrans et n'est décrit qu'ici, sauf renvoi.
 | Accès au compte | Toute surface du MJ | Ouvre le profil. En mode local, propose de créer un compte. Un MJ qui ne passe pas par le tableau de bord le trouve quand même. Un joueur membre le trouve au tableau de bord |
 | Retour | Tout écran de détail | Revient à l'écran qui l'a ouvert, dans l'état où il était. Aucune destination fixe |
 | État de synchronisation | Avec un compte | Signale l'attente et la reprise sans couvrir la vue session ni bloquer la saisie (NFR-OFF-04, NFR-OFF-05) |
+| Serveur injoignable | Avec un compte, à l'ouverture | Le dit et propose « Réessayer ». Ne déconnecte pas |
+| Reconnexion | Avec un compte, quand la connexion prend fin | Une fenêtre au-dessus de l'écran, sans perdre la saisie (R-ACC-23) |
+| Messages | Partout | Sous le champ pour une saisie refusée ; dans la page, avec « Réessayer », pour un chargement en échec ; en notification pour le résultat d'une action. Le texte dit « vous » |
 | Accessibilité | Partout | Focus toujours visible, ordre du clavier qui suit l'écran, changements annoncés sans action (NFR-ACC-01, NFR-ACC-02) |
 | Recherche | Toute surface du MJ dans un espace ouvert, et en tête de la vue joueur (UC-14 A4) | Dans la feature recherche |
 | Bandeaux du mode local | Toute surface du MJ, sans compte | Deux bandeaux séparés, dans la feature mode local |
