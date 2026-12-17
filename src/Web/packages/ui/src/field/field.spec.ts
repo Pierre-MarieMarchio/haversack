@@ -7,6 +7,7 @@ import { Field, FieldControl } from '../index.ts';
   template: `
     <ui-field label="Nom" [hint]="hint()" [error]="error()"><input uiControl /></ui-field>
     <ui-field label="Notes"><textarea uiControl></textarea></ui-field>
+    <ui-field label="Partager" layout="inline"><input uiControl type="checkbox" role="switch" /></ui-field>
   `,
 })
 class Host {
@@ -34,7 +35,15 @@ describe('Field', () => {
   it('names each control by its own label', () => {
     const controls = [...pageOf(fixture).querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[uiControl]')];
 
-    expect(controls.map((control) => control.labels?.[0]?.textContent)).toEqual(['Nom', 'Notes']);
+    expect(controls.map((control) => control.labels?.[0]?.textContent)).toEqual(['Nom', 'Notes', 'Partager']);
+  });
+
+  it('turns a switch on by its label', () => {
+    const control = pageOf(fixture).querySelector<HTMLInputElement>('[role="switch"]');
+
+    control?.labels?.[0]?.click();
+
+    expect(control?.checked).toBe(true);
   });
 
   it('describes nothing and is valid at first', () => {

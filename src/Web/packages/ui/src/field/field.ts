@@ -14,7 +14,7 @@ export class Field {
   readonly hint = input<string>();
   readonly error = input<string>();
 
-  /** "inline" puts the label after the control, as for a checkbox. */
+  /** "inline" puts the label after the control, as for a checkbox or a switch. */
   readonly layout = input<'stacked' | 'inline'>('stacked');
 
   readonly controlId = uniqueId('ui-control');

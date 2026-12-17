@@ -1,0 +1,18 @@
+:host {
+  display: inline-block;
+  padding: 0 var(--space-s);
+  border: var(--size-border) solid currentcolor;
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  font-size: var(--text-size-small);
+  white-space: nowrap;
+}
+
+:host([data-tone='accent']) {
+  color: var(--color-text-accent);
+}
+
+:host([data-tone='danger']) {
+  color: var(--color-text-danger);
+}

@@ -26,6 +26,46 @@
   border-color: var(--color-outline-danger);
 }
 
+/* The state shows by the place of the thumb, not by the colour alone. */
+:host([role='switch']) {
+  appearance: none;
+  box-sizing: border-box;
+  inline-size: calc(2 * var(--size-tick));
+  padding: 0;
+  border: var(--size-border) solid var(--color-outline-control);
+  border-radius: var(--size-tick);
+  background-color: var(--color-surface-raised);
+  cursor: pointer;
+}
+
+:host([role='switch'])::before {
+  content: '';
+  display: block;
+  box-sizing: border-box;
+  block-size: 100%;
+  aspect-ratio: 1;
+  border: var(--size-focus-ring) solid var(--color-surface-raised);
+  border-radius: 50%;
+  background-color: var(--color-outline-control);
+}
+
+:host([role='switch']:checked) {
+  border-color: var(--color-fill-accent);
+  background-color: var(--color-fill-accent);
+}
+
+:host([role='switch']:checked)::before {
+  margin-inline-start: auto;
+  border-color: var(--color-fill-accent);
+  background-color: var(--color-on-accent);
+}
+
+@media (forced-colors: active) {
+  :host([role='switch']) {
+    appearance: auto;
+  }
+}
+
 :host(:focus-visible) {
   outline: var(--size-focus-ring) solid var(--color-outline-focus);
   outline-offset: var(--size-focus-ring);

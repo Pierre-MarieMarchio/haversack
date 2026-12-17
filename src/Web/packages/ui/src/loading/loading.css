@@ -1,0 +1,29 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: var(--space-s);
+  color: var(--color-text-muted);
+}
+
+.spinner {
+  flex: none;
+  box-sizing: border-box;
+  inline-size: var(--size-tick);
+  block-size: var(--size-tick);
+  border: var(--size-focus-ring) solid var(--color-outline-control);
+  border-block-start-color: transparent;
+  border-radius: 50%;
+  animation: turn 1s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

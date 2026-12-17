@@ -78,7 +78,11 @@ grandes ([NFR-ACC-04](../reference/exigences.md#nfr-acc-04--taille-de-texte-en-s
 | Composant | S'écrit | Ce qu'il garantit |
 |---|---|---|
 | Bouton | `uiButton` sur un `button` ou un `a`, avec `variant` : `primary`, `secondary` ou `danger` | une cible de 44 px ; il n'envoie un formulaire qu'avec `type="submit"` |
-| Champ | `ui-field` autour d'un `input`, `textarea` ou `select` qui porte `uiControl` ; `layout="inline"` pour une case à cocher | le libellé, l'aide et l'erreur sont liés au contrôle ; l'erreur est annoncée sans déplacer le focus |
+| Champ | `ui-field` autour d'un `input`, `textarea` ou `select` qui porte `uiControl` ; `layout="inline"` pour une case à cocher, ou un interrupteur avec `role="switch"` | le libellé, l'aide et l'erreur sont liés au contrôle ; l'erreur est annoncée sans déplacer le focus |
+| Carte | `uiCard` sur l'élément qui dit ce qu'elle contient : `article`, `section` ou `li` | l'élément garde son sens |
+| Étiquette | `ui-badge`, avec `tone` : `neutral`, `accent` ou `danger` | son texte dit tout, la couleur le répète |
+| Chargement | `ui-loading`, avec `label` | l'attente est dite en mots ; rien ne tourne si la personne a réduit les animations |
+| État vide | `ui-empty-state`, avec `heading`, une explication et des boutons `uiButton` | l'ordre de lecture : ce qui est vide, pourquoi, quoi faire |
 | Message | `ui-message`, avec `tone` : `info` ou `danger` | il reste dans la page ; seul un échec interrompt un lecteur d'écran |
 | Fenêtre | `ui-dialog`, ouverte par `open`, ses boutons `uiButton` placés en bas | le focus y entre, Échap la ferme, et le focus revient d'où il vient |
 | Notification | `ui-notifications`, une seule fois dans l'app | elle est annoncée sans prendre le focus ; l'app décide de sa durée |
