@@ -1,0 +1,80 @@
+<main data-development-page>
+  <header class="row">
+    <h1>Composants de ui</h1>
+    <ui-field label="Thème sombre" layout="inline">
+      <input uiControl type="checkbox" role="switch" [checked]="isDark()" (change)="switchTheme()" />
+    </ui-field>
+  </header>
+
+  <section>
+    <h2>Bouton</h2>
+    <div class="row">
+      @for (variant of buttonVariants; track variant[0]) {
+        <button uiButton [variant]="variant[0]">{{ variant[1] }}</button>
+      }
+      <button uiButton disabled>Indisponible</button>
+      <a uiButton variant="secondary" href="/ui">Lien</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Champ</h2>
+    <ui-field label="Saisie" hint="Une aide"><input uiControl /></ui-field>
+    <ui-field label="En erreur" hint="Une aide" error="Donnez un nom."><input uiControl /></ui-field>
+    <ui-field label="Zone de texte"><textarea uiControl></textarea></ui-field>
+    <ui-field label="Liste">
+      <select uiControl>
+        <option>Premier choix</option>
+        <option>Second choix</option>
+      </select>
+    </ui-field>
+    <ui-field label="Case à cocher" layout="inline"><input uiControl type="checkbox" /></ui-field>
+    <ui-field label="Case en erreur" layout="inline" error="Cette case est nécessaire.">
+      <input uiControl type="checkbox" />
+    </ui-field>
+    <ui-field label="Interrupteur" layout="inline"><input uiControl type="checkbox" role="switch" checked /></ui-field>
+  </section>
+
+  <section>
+    <h2>Carte et étiquette</h2>
+    <article uiCard>
+      <div class="row">
+        <strong>Une carte</strong>
+        @for (tone of badgeTones; track tone[0]) {
+          <ui-badge [tone]="tone[0]">{{ tone[1] }}</ui-badge>
+        }
+      </div>
+    </article>
+  </section>
+
+  <section>
+    <h2>Message</h2>
+    @for (tone of messageTones; track tone[0]) {
+      <ui-message [tone]="tone[0]">{{ tone[1] }} <button uiButton variant="secondary">Réessayer</button></ui-message>
+    }
+  </section>
+
+  <section>
+    <h2>Chargement et état vide</h2>
+    <ui-loading label="Chargement des espaces…" />
+    <ui-empty-state heading="Aucune campagne">
+      Votre première campagne apparaîtra ici.
+      <button uiButton>Créer une campagne</button>
+    </ui-empty-state>
+  </section>
+
+  <section>
+    <h2>Fenêtre et notification</h2>
+    <div class="row">
+      <button uiButton (click)="isDialogOpen.set(true)">Ouvrir la fenêtre</button>
+      <button uiButton variant="secondary" (click)="notify()">Notifier</button>
+    </div>
+    <ui-dialog heading="Supprimer la campagne ?" [(open)]="isDialogOpen">
+      Elle ira dans la corbeille.
+      <button uiButton variant="secondary" (click)="isDialogOpen.set(false)">Annuler</button>
+      <button uiButton variant="danger" (click)="isDialogOpen.set(false)">Supprimer</button>
+    </ui-dialog>
+  </section>
+
+  <ui-notifications [notifications]="notifications()" dismissLabel="Fermer" (dismissed)="dismiss($event)" />
+</main>

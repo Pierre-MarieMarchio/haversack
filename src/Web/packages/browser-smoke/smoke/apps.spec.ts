@@ -74,4 +74,11 @@ for (const app of apps) {
       expect(providerCalls, `${app.name} never read the discovery document of ${provider.authority}`).toContain(provider.discovery);
     }
   });
+
+  test(`${app.name} ships no page made for development`, async ({ page }) => {
+    await page.goto(`${app.origin}/ui`);
+    await page.waitForLoadState('networkidle');
+
+    await expect(page.locator('[data-development-page]')).toHaveCount(0);
+  });
 }

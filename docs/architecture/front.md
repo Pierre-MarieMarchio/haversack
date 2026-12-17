@@ -23,6 +23,8 @@ expérimentale.
 | `shared` | les briques propres à l'App, sans règle métier | `core` |
 | `core` | la technique : session, navigateur, erreurs | rien de l'App |
 
+- `src/Web/apps/App/src/dev`, à côté de ces dossiers, contient ce qui ne sert qu'au développement et n'est
+  [jamais livré](systeme-de-design.md#voir-les-composants).
 - Une feature n'importe jamais une autre feature. Ce qu'elles partagent descend dans `shared` ou `core`, ou s'assemble
   dans une page.
 - Un dossier de rôle (composants, stores, ports) se crée quand il sert, pas d'avance.

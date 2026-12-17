@@ -1,0 +1,36 @@
+main {
+  display: grid;
+  gap: var(--space-l);
+  max-inline-size: 48rem;
+  margin: 0 auto;
+  padding: var(--space-l);
+}
+
+section {
+  display: grid;
+  gap: var(--space-m);
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+h1 {
+  font-size: var(--text-size-heading);
+}
+
+h2 {
+  font-size: var(--text-size-title);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+header.row {
+  justify-content: space-between;
+}

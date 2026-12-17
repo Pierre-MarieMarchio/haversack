@@ -127,8 +127,17 @@ Les autres composants arrivent avec le premier écran qui les demande. Pour en a
 Une icône est un SVG dans `ui`, jamais une police d'icônes. Le jeu se choisit avec le premier écran qui en demande
 plusieurs. Une cible tactile fait au moins 44 px.
 
-Il n'y a ni Storybook ni app de catalogue : l'App est trop petite pour en payer un de plus à construire. Les composants se
-vérifient sur les vrais écrans. À revoir quand un composant a des états qu'aucun écran ne montre.
+### Voir les composants
+
+`pnpm --filter app dev`, puis l'adresse `/ui` : une page montre chaque composant dans ses états, en thème clair ou sombre.
+Elle vit dans `src/Web/apps/App/src/dev`, avec ce qui ne sert qu'au développement.
+
+- **Elle n'est jamais livrée.** Le build de développement met ses routes à la place de
+  `src/Web/apps/App/src/app/development.routes.ts`, qui n'en contient aucune. Le smoke test ouvre `/ui` sur chaque app
+  servie et échoue s'il la trouve.
+- **Elle reste complète.** Un test échoue quand un composant exporté par `ui` n'y est pas, et le build quand une variante
+  y manque.
+- Il n'y a pas de Storybook : ce serait un outil de plus à construire et à suivre, pour le même service.
 
 ## Les tailles d'écran
 
@@ -151,4 +160,5 @@ Les navigateurs pris en charge sont la liste par défaut d'Angular, qui avance a
 | Des contrastes suffisants, dans les deux thèmes | `src/Web/packages/tokens/test/contrast.test.ts` |
 | `ui` ne connaît ni store ni API | le lint, prouvé par `src/Web/packages/eslint-config/test/angular.test.js` |
 | Les défauts d'accessibilité qu'une machine peut voir, dans les deux thèmes | axe, dans les [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) |
+| La page des composants est complète, et jamais livrée | `src/Web/apps/App/src/dev/ui-page/ui-page.spec.ts` et `src/Web/packages/browser-smoke/smoke/apps.spec.ts` |
 | L'usage au clavier | un parcours : axe ne le voit pas |
