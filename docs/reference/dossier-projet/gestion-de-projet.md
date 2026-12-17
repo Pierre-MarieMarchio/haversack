@@ -39,7 +39,7 @@ l'avis du juriste, a aussi ses tickets, car il prend sur le même temps.
 |---|---|
 | Product Owner : périmètre, priorités, décisions | Le porteur du projet |
 | Développement, tests et revue | Le porteur du projet |
-| Assistance | Une IA lit le tableau, rédige des brouillons et signale un blocage. Elle ne décide pas, ne fusionne pas, et n'écrit pas la rétrospective. Ses consignes sont dans `.claude/skills/pm/` |
+| Assistance | Une IA lit le tableau, rédige des brouillons et signale un blocage. Elle ne décide pas, ne fusionne pas, et n'écrit pas la rétrospective. Ses consignes sont dans `.agents/skills/pm/` |
 
 Si une personne rejoint le projet, la relecture des demandes de fusion devient obligatoire et la limite se compte par
 personne. Des sprints peuvent alors s'ajouter au tableau, sans refaire les tickets.

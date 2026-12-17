@@ -17,7 +17,7 @@ before reading code to find the answer. Before you:
 | Call another feature | [reaching another feature](docs/guides/appeler-une-autre-feature.md) |
 | Change the model | [migrations](docs/guides/migrations.md) |
 | Add a setting | [adding a setting](docs/guides/ajouter-un-reglage.md) |
-| Pick, write or move a ticket | the `/pm` skill in `.claude/skills/pm/`, [project management](CONTRIBUTING.md#project-management), [writing a ticket](docs/guides/concevoir-une-feature.md#écrire-un-ticket) |
+| Pick, write or move a ticket | the `pm` skill in `.agents/skills/pm/`, [project management](CONTRIBUTING.md#project-management), [writing a ticket](docs/guides/concevoir-une-feature.md#écrire-un-ticket) |
 | Write a test | [the house rules](docs/guides/tester.md#règles-de-la-maison) |
 | Ask why a choice was made | [the decisions](docs/decisions/README.md) |
 

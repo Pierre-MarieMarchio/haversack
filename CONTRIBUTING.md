@@ -62,7 +62,7 @@ and nothing in the repository copies them.
 - **A progress note** is a status update of the board, once per week worked at most: done, in progress, blocked, next.
 - **An epic ends** with its last ticket, the review and the retrospective: what was shown, what was not delivered, the
   cycle time, and one change to try. A ticket left over moves to another epic, or is closed as not planned with its reason.
-- **`/pm`**, the skill in `.claude/skills/pm/`, does the reading and the writing. Its `check` refuses a story or a rule without a
+- **`/pm`**, the skill in `.agents/skills/pm/`, does the reading and the writing. Its `check` refuses a story or a rule without a
   ticket, and a board that breaks these rules; it runs by hand, at each progress note.
 - **The board is public**: no name, address, price or secret in an issue.
 
