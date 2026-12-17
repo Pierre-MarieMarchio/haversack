@@ -85,6 +85,26 @@ Une feature qui choisit `PATCH` prend un JSON Merge Patch (RFC 7396) : le patch 
 représentation stockée, et le résultat fusionné est validé et écrit. Un membre mis à `null` est retiré et un
 membre que le patch omet est inchangé : les invariants sont donc vérifiés sur une ressource entière.
 
+Les features de Haversack font toutes le même choix, pas encore codé :
+
+| Écriture | Verbe | Raison |
+|---|---|---|
+| Le contenu d'un document | `PUT` sur ce contenu seul | enregistrer remplace tous les blocs |
+| Un nom, une description, un réglage | `PATCH` | renommer n'écrase rien d'autre |
+| Archiver, restaurer, partager, et toute autre transition | `POST` nommé, comme `…/archive` | la règle porte un nom |
+
+Le contenu a sa route à lui : un enregistrement automatique ne renvoie donc ni le titre ni les tags.
+
+## Valeurs et identifiants
+
+- Une valeur prise dans une liste fermée voyage en texte, sous le nom du domaine : `DRAFT`, `ACTIVE`, `GM_ONLY`. Un nombre
+  ne dirait rien à un client, et changerait de sens avec l'ordre de la liste. La réponse
+  l'écrit par une correspondance explicite, comme le fait la feature fichiers, qu'un test de contrat tient. Les fichiers
+  viennent du template et gardent leurs minuscules, `pending` par exemple.
+- Le serveur crée chaque identifiant, un UUID v7. Un identifiant venu du client ne sert qu'à relier les éléments d'un
+  import entre eux ([R-LOC-20](../features/mode-local/regles.md)). Le jeton d'un lien fait exception : il est en v4, car
+  un v7 commence par une date (R-SPA-19).
+
 ## ETag et If-Match
 
 Une ressource est versionnée quand son stockage garde une version, et une feature y adhère en en gardant une.
@@ -113,6 +133,10 @@ PUT /api/v1/{resource}/{id}
 If-Match: "AAAABw"
 ```
 
+**Haversack réglera `Concurrency:IfMatch` sur `Required`**, avec la première feature versionnée. Sans cela, une écriture
+de l'App qui oublierait l'en-tête pourrait écraser un texte sans prévenir, contre
+[R-LIB-48](../features/bibliotheque/regles.md). Le prix : un script doit lire une ressource avant de l'écrire.
+
 La version voyage dans l'en-tête seul : une représentation ne porte aucun champ de version. Un client qui veut
 être prévenu avant d'écraser envoie `If-Match`, et réagit à `412` et à `409` en relisant. Le serveur ne rejoue
 jamais un conflit, puisqu'une nouvelle tentative réappliquerait une décision prise sur un état qui n'existe
@@ -127,6 +151,7 @@ opaque d'au plus 128 caractères, sur une action qui en accepte un.
 | Action | Accepte une clé |
 |---|---|
 | `POST /api/v1/files` | oui |
+| toute création d'une feature de Haversack, à coder | oui : une campagne créée deux fois après une coupure serait un doublon visible |
 | `POST /api/v1/files/uploads` | non : le corps est le fichier, et un envoi retenté crée un second fichier |
 | les endpoints d'authentification | jamais : rejouer une connexion garderait un jeton au repos |
 

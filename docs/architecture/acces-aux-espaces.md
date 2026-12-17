@@ -115,6 +115,19 @@ Trois conséquences :
 - La réponse du port ne passe jamais par [le cache](mecanismes-partages.md#cache) : une révocation vaut
   dès la requête suivante.
 
+### Partir du générateur
+
+Le générateur ne connaît que deux accès, `owner` et `shared`, et aucun ne dit « selon l'espace ». Chaque feature de contenu
+part de **`--access owner`** :
+
+| Feature | Ensuite |
+|---|---|
+| Espaces | Le filtre par propriétaire vaut tant qu'un espace n'a pas de membre. Le port `ISpaceAccess` naît avec elle |
+| Dossiers et documents | Le filtre par propriétaire est remplacé par l'appel au port et l'espace dans la requête |
+
+Oublier ce remplacement ferme trop l'accès, ce qui se voit tout de suite. Partir de `shared` l'ouvrirait à tout compte
+connecté, ce qui ne se voit pas. Lancer d'abord le générateur avec `--dry-run`, pour lire ce qu'il écrirait.
+
 ## La décision
 
 ```mermaid
