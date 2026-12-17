@@ -1,0 +1,5 @@
+<dialog #dialog [attr.aria-labelledby]="headingId" (close)="open.set(false)">
+  <h2 [id]="headingId">{{ heading() }}</h2>
+  <ng-content />
+  <div class="actions"><ng-content select="[uiButton]" /></div>
+</dialog>

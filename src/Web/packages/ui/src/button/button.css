@@ -1,17 +1,49 @@
 :host {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
   min-block-size: var(--size-touch-target);
   min-inline-size: var(--size-touch-target);
   padding: var(--space-s) var(--space-m);
-  border: none;
+  border: var(--size-border) solid transparent;
   border-radius: var(--radius-control);
   background-color: var(--color-fill-accent);
   color: var(--color-on-accent);
   font: inherit;
+  text-decoration: none;
   cursor: pointer;
 }
 
 :host(:hover) {
   background-color: var(--color-fill-accent-hover);
+}
+
+:host([data-variant='secondary']) {
+  border-color: var(--color-outline-control);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-default);
+}
+
+:host([data-variant='secondary']:hover) {
+  background-color: var(--color-surface-sunken);
+}
+
+:host([data-variant='danger']) {
+  background-color: var(--color-fill-danger);
+  color: var(--color-on-danger);
+}
+
+:host([data-variant='danger']:hover) {
+  background-color: var(--color-fill-danger-hover);
+}
+
+:host(:disabled),
+:host([data-variant]:disabled:hover) {
+  border-color: var(--color-separator-default);
+  background-color: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
 }
 
 :host(:focus-visible) {

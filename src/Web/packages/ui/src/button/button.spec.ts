@@ -5,30 +5,35 @@ import { Button } from '../index.ts';
 @Component({
   imports: [Button],
   template: `
-    <button uiButton>{{ label }}</button>
-    <button uiButton type="submit">Envoyer</button>
+    <button uiButton>Ouvrir</button>
+    <button uiButton type="submit" variant="danger">Supprimer</button>
+    <a uiButton href="/aide">Aide</a>
   `,
 })
-class Host {
-  protected readonly label = 'Ouvrir';
-}
+class Host {}
 
 describe('Button', () => {
-  async function render(): Promise<HTMLButtonElement[]> {
+  async function render(): Promise<HTMLElement[]> {
     const fixture = TestBed.createComponent(Host);
     await fixture.whenStable();
-    return [...(fixture.nativeElement as HTMLElement).querySelectorAll('button')];
+    return [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('[uiButton]')];
   }
 
-  it('shows its content in the native button', async () => {
-    const [button] = await render();
+  it('shows its content in the native element', async () => {
+    const elements = await render();
 
-    expect(button?.textContent).toBe('Ouvrir');
+    expect(elements.map((element) => element.textContent)).toEqual(['Ouvrir', 'Supprimer', 'Aide']);
   });
 
-  it('sends a form only when asked to', async () => {
-    const buttons = await render();
+  it('sends a form only when asked to, and gives no type to a link', async () => {
+    const elements = await render();
 
-    expect(buttons.map((button) => button.type)).toEqual(['button', 'submit']);
+    expect(elements.map((element) => element.getAttribute('type'))).toEqual(['button', 'submit', null]);
+  });
+
+  it('is primary unless told otherwise', async () => {
+    const elements = await render();
+
+    expect(elements.map((element) => element.dataset['variant'])).toEqual(['primary', 'danger', 'primary']);
   });
 });

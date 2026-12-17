@@ -16,8 +16,10 @@
   --palette-clay-300: #c79a7e;
   --palette-clay-600: #7a5240;
   --palette-clay-700: #5f3e30;
+  --palette-red-200: #f0b5a9;
   --palette-red-300: #e8998a;
   --palette-red-700: #9b2c1f;
+  --palette-red-800: #7a2117;
 }
 
 :root {
@@ -39,6 +41,11 @@
 
   --size-touch-target: 44px;
   --size-focus-ring: 2px;
+  --size-border: 1px;
+  --size-tick: 1.25rem;
+  --size-dialog: 32rem;
+
+  --layer-notifications: 10;
 }
 
 /* The first word of a colour role says which contrast test/contrast.test.ts asks of it. */
@@ -58,12 +65,15 @@
   --color-fill-accent-hover: var(--palette-clay-700);
   --color-on-accent: var(--palette-sand-50);
   --color-fill-danger: var(--palette-red-700);
+  --color-fill-danger-hover: var(--palette-red-800);
   --color-on-danger: var(--palette-sand-50);
 
   --color-outline-control: var(--palette-sand-500);
   --color-outline-focus: var(--palette-sand-800);
+  --color-outline-danger: var(--palette-red-700);
 
   --color-separator-default: var(--palette-sand-300);
+  --color-backdrop-default: var(--palette-sand-950);
 }
 
 /* Not offered to anyone until every screen has been checked with it. */
@@ -83,10 +93,13 @@
   --color-fill-accent-hover: var(--palette-clay-200);
   --color-on-accent: var(--palette-sand-950);
   --color-fill-danger: var(--palette-red-300);
+  --color-fill-danger-hover: var(--palette-red-200);
   --color-on-danger: var(--palette-sand-950);
 
   --color-outline-control: var(--palette-sand-400);
   --color-outline-focus: var(--palette-sand-100);
+  --color-outline-danger: var(--palette-red-300);
 
   --color-separator-default: var(--palette-sand-700);
+  --color-backdrop-default: var(--palette-sand-950);
 }

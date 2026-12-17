@@ -33,6 +33,7 @@ function pairsOf(role: string, roles: readonly string[]): Pair[] {
       return fillsUnder(role, roles).map((back) => ({ front: role, back, minimum: TEXT_MINIMUM }));
     case 'surface':
     case 'separator':
+    case 'backdrop':
       return [];
     default:
       throw new Error(`No contrast rule covers the role "${role}": start its name with a known kind.`);

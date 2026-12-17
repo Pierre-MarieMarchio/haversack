@@ -1,0 +1,32 @@
+:host {
+  accent-color: var(--color-fill-accent);
+  font: inherit;
+}
+
+:host(:not([type='checkbox'], [type='radio'])) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--size-touch-target);
+  padding: var(--space-s);
+  border: var(--size-border) solid var(--color-outline-control);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-default);
+}
+
+:host([type='checkbox']),
+:host([type='radio']) {
+  flex: none;
+  inline-size: var(--size-tick);
+  block-size: var(--size-tick);
+  margin: 0;
+}
+
+:host([aria-invalid]:not([type='checkbox'], [type='radio'])) {
+  border-color: var(--color-outline-danger);
+}
+
+:host(:focus-visible) {
+  outline: var(--size-focus-ring) solid var(--color-outline-focus);
+  outline-offset: var(--size-focus-ring);
+}

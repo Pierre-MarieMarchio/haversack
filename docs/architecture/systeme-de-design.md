@@ -6,8 +6,8 @@ description: Comment le style du site peut changer sans toucher aux composants, 
 
 # Système de design
 
-**Les paquets `tokens` et `ui` sont codés**, et les deux apps les utilisent. `ui` n'a encore qu'un bouton, et le
-lint tient les règles de cette page.
+**Les paquets `tokens` et `ui` sont codés**, et les deux apps les utilisent. Le lint tient les règles
+de cette page.
 
 Le but : changer le style du site sans reprendre les composants. Un composant ne nomme donc jamais une couleur ni une
 taille, seulement un rôle.
@@ -42,6 +42,7 @@ Les deux sont dans `src/Web/packages/tokens/src/tokens.css`, que le style global
 | `--color-on-…` | le texte posé sur le remplissage du même nom | 4,5 sur ce remplissage et ses variantes, comme le survol |
 | `--color-outline-…` | le contour d'un contrôle, le focus | 3 sur chaque fond |
 | `--color-separator-…` | un trait décoratif, qui ne porte aucune information | aucun |
+| `--color-backdrop-…` | le voile derrière une fenêtre | aucun |
 
 Un rôle qui commence autrement fait échouer le test, tout comme un rôle absent d'un des deux thèmes.
 
@@ -71,6 +72,18 @@ NFR-ECO-07. Les tailles sont en `rem`, pour suivre le réglage du navigateur. La
 grandes ([NFR-ACC-04](../reference/exigences.md#nfr-acc-04--taille-de-texte-en-session)).
 
 ## Les composants
+
+`ui` contient les composants de base. Aucun ne porte de texte à lui : l'app les donne tous, déjà traduits.
+
+| Composant | S'écrit | Ce qu'il garantit |
+|---|---|---|
+| Bouton | `uiButton` sur un `button` ou un `a`, avec `variant` : `primary`, `secondary` ou `danger` | une cible de 44 px ; il n'envoie un formulaire qu'avec `type="submit"` |
+| Champ | `ui-field` autour d'un `input`, `textarea` ou `select` qui porte `uiControl` ; `layout="inline"` pour une case à cocher | le libellé, l'aide et l'erreur sont liés au contrôle ; l'erreur est annoncée sans déplacer le focus |
+| Message | `ui-message`, avec `tone` : `info` ou `danger` | il reste dans la page ; seul un échec interrompt un lecteur d'écran |
+| Fenêtre | `ui-dialog`, ouverte par `open`, ses boutons `uiButton` placés en bas | le focus y entre, Échap la ferme, et le focus revient d'où il vient |
+| Notification | `ui-notifications`, une seule fois dans l'app | elle est annoncée sans prendre le focus ; l'app décide de sa durée |
+
+Les autres composants arrivent avec le premier écran qui les demande. Pour en ajouter un :
 
 1. Partir de l'élément HTML natif : `button`, `dialog`, `input`.
 2. Prendre le CDK d'Angular (`@angular/cdk`, licence MIT) quand le natif ne suffit pas, comme pour déplacer un bloc au

@@ -1,0 +1,27 @@
+dialog {
+  box-sizing: border-box;
+  inline-size: min(var(--size-dialog), 100% - 2 * var(--space-m));
+  padding: var(--space-l);
+  border: var(--size-border) solid var(--color-separator-default);
+  border-radius: var(--radius-panel);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text-default);
+}
+
+dialog::backdrop {
+  background-color: var(--color-backdrop-default);
+  opacity: 0.6;
+}
+
+h2 {
+  margin: 0 0 var(--space-m);
+  font-size: var(--text-size-title);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-s);
+  margin-block-start: var(--space-l);
+}

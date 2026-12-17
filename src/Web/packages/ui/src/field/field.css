@@ -1,0 +1,35 @@
+:host {
+  display: block;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+:host([data-layout='inline']) .control {
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-s);
+  min-block-size: var(--size-touch-target);
+}
+
+.hint,
+.error {
+  margin: var(--space-xs) 0 0;
+  font-size: var(--text-size-small);
+}
+
+.hint {
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-text-danger);
+}
+
+.error:empty {
+  margin: 0;
+}
