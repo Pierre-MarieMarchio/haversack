@@ -1,0 +1,90 @@
+---
+type: concept
+title: Système de design
+description: Comment le style du site peut changer sans toucher aux composants, et quelles règles suivent les couleurs, les tailles et les composants.
+---
+
+# Système de design
+
+**Rien de ce que décrit cette page n'est codé.** Les paquets `tokens` et `ui` restent à créer dans `src/Web/packages`.
+
+Le but : changer le style du site sans reprendre les composants. Un composant ne nomme donc jamais une couleur ni une
+taille, seulement un rôle.
+
+## Deux paquets
+
+| Paquet | Contient | Ne contient jamais |
+|---|---|---|
+| `tokens` | les valeurs du style, en variables CSS | un composant |
+| `ui` | les composants Angular sans lien avec Haversack : bouton, champ, fenêtre, notification | un store, un appel à l'API, un mot du domaine |
+
+Le générateur crée un paquet indépendant de tout framework
+([d'autres apps et paquets](../features/front-web.md#dautres-apps-et-paquets)) : `tokens` en vient, `ui` se configure à la
+main. `Landing` utilise les mêmes deux paquets que `App`.
+
+## Les tokens
+
+Ils ont deux niveaux :
+
+1. **les valeurs**, comme une nuance de brun. Seul le paquet `tokens` les lit ;
+2. **les rôles**, comme texte, fond, bordure, accent ou danger, qui pointent vers une valeur. Les composants et les écrans
+   n'utilisent qu'eux.
+
+Changer de thème, c'est changer vers quoi pointent les rôles. `stylelint` refuse une couleur, une taille de texte ou un
+espacement écrit en dur hors de `tokens`.
+
+## Les couleurs
+
+- La palette de départ est la palette chaude des maquettes. Elle est **provisoire**, et ses contrastes sont corrigés : le
+  gris le plus courant des maquettes, `#a39a86` sur `#fbfaf6`, n'a qu'un contraste de 2,67.
+- Un texte a un contraste d'au moins 4,5 avec son fond, et 3 pour un grand texte ou le contour d'un contrôle (WCAG AA). Un
+  test unitaire calcule chaque paire de rôles, dans chaque thème.
+- Une couleur ne porte jamais seule une information.
+- Le thème sombre est écrit dans `tokens` dès le départ, pour prouver que le style change sans toucher aux composants. Il
+  n'est **pas proposé** tant que chaque écran n'a pas été vérifié avec lui.
+  [NFR-ACC-03](../reference/exigences.md#nfr-acc-03--lisibilité-en-faible-éclairage) n'en dépend pas.
+
+Le logo, la palette et la police définitifs sont reportés avant l'ouverture au public. Ce changement ne touchera que
+`tokens`.
+
+## Le texte
+
+La police est celle du système : aucun fichier à télécharger. Une police choisie plus tard tiendra dans la limite de
+NFR-ECO-07. Les tailles sont en `rem`, pour suivre le réglage du navigateur. La vue session a les siennes, plus
+grandes ([NFR-ACC-04](../reference/exigences.md#nfr-acc-04--taille-de-texte-en-session)).
+
+## Les composants
+
+1. Partir de l'élément HTML natif : `button`, `dialog`, `input`.
+2. Prendre le CDK d'Angular (`@angular/cdk`, licence MIT) quand le natif ne suffit pas, comme pour déplacer un bloc au
+   clavier.
+3. Ne pas prendre de bibliothèque de composants déjà stylés : son style se battrait avec `tokens`.
+
+Une icône est un SVG dans `ui`, jamais une police d'icônes. Le jeu se choisit avec le premier écran qui en demande
+plusieurs. Une cible tactile fait au moins 44 px.
+
+Il n'y a ni Storybook ni app de catalogue : l'App est trop petite pour en payer un de plus à construire. Les composants se
+vérifient sur les vrais écrans. À revoir quand un composant a des états qu'aucun écran ne montre.
+
+## Les tailles d'écran
+
+La mise en page a trois tailles : étroite, moyenne et large. Grand écran et tablette d'abord
+([AR-07](../reference/interface.md#ar-07--forme-cible-des-écrans)). Leurs bornes se fixent avec le premier écran qui change de
+forme.
+
+- Un composant s'adapte à la largeur de son conteneur, pas à celle de l'écran : un panneau étroit peut s'ouvrir sur un
+  grand écran.
+- L'accueil et les écrans de compte et d'erreur marchent dès 320 px : on ouvre souvent un lien reçu par e-mail sur son
+  téléphone.
+
+Les navigateurs pris en charge sont la liste par défaut d'Angular, qui avance avec ses versions.
+
+## Ce que tient chaque contrôle
+
+| Règle | Tenue par |
+|---|---|
+| Aucune valeur en dur hors de `tokens` | `stylelint` |
+| Des contrastes suffisants, dans les deux thèmes | un test unitaire de `tokens` |
+| `ui` ne connaît ni store ni API | le lint |
+| Les défauts d'accessibilité qu'une machine peut voir, dans les deux thèmes | axe, dans les [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) |
+| L'usage au clavier | un parcours : axe ne le voit pas |

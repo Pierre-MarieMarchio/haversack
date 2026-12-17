@@ -177,6 +177,12 @@ bien qu'un écrivain qui perd une course entre son chargement et son commit ne t
 `concurrency.conflict`. Rien ne le retente : réappliquer une décision prise sur un état qui n'existe plus est
 justement la mise à jour perdue que la version empêche.
 
+**La version est celle de la racine.** Un changement qui ne touche que des lignes enfants, un bloc ou un membre, laisse
+aujourd'hui la ligne de la racine intacte : ni `xmin` ni `LastModifiedAt` ne bougent, et un second appelant écrase le
+premier sans conflit. Un agrégat de Haversack qui a des enfants devra donc marquer sa racine modifiée dès qu'un enfant
+change. Cette règle arrive avec le premier agrégat qui en a, et un test d'intégration la tiendra : deux écritures sur des
+enfants différents, à la même version, dont la seconde est refusée.
+
 Une mise à jour en masse écrit sans passer par le pipeline de sauvegarde : `ExecuteUpdate` ne met aucune version dans
 sa clause `WHERE`, elle écrase donc tout ce dont un autre appelant a fait le commit depuis. `VersionedBulkUpdateTests`
 refuse `ExecuteUpdate` et `ExecuteUpdateAsync` sur un record dont la configuration appelle `IsVersion()`, quelle que
@@ -225,6 +231,14 @@ les jokers du terme et le caractère d'échappement `\`, pour qu'ils corresponde
 puisque cette base ne promet pas de lire `\[` comme un `[` littéral. Compose initialise le cluster avec
 `--locale=C` : la base compare donc le texte octet par octet, un index unique distingue `a` de `A`, et un
 accent compte.
+
+**Les accents demandent ICU, pas encore activé.** Le build met `InvariantGlobalization` à `true`, et .NET ne sait alors pas
+décomposer « ê » en « e » et son accent : un essai rend « Forêt » inchangé. La recherche doit pourtant trouver « Forêt »
+pour « foret » (R-SEA-02). Elle activera donc ICU dans l'API, plutôt que l'extension `unaccent` de PostgreSQL : la règle
+reste dans le code, à côté de sa jumelle du navigateur, et les mêmes exemples testent les deux. L'image devra passer à la
+variante `chiseled-extra`, qui contient ICU : sa base pèse 69 Mio compressés au lieu de 54, mesurés le 17 décembre 2026.
+
+Un titre se garde tel qu'il est saisi. Seule la copie qui sert à chercher est simplifiée.
 
 ## Décisions
 

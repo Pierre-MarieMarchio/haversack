@@ -65,7 +65,7 @@ flowchart LR
     subgraph NAV["Navigateur"]
         APP["App<br/>Angular"]
         IDB[("Stockage local<br/>IndexedDB")]
-        LANDV["Page d'accueil publique"]
+        LANDV["Page de présentation"]
     end
     subgraph SRV["Serveur"]
         RELAIS["Relais de l'App<br/>nginx"]

@@ -25,11 +25,12 @@ du code, et Testcontainers pour PostgreSQL. Ces outils sont des lignes de
 | Bout en bout | la pile telle qu'elle est livrée se compose et fonctionne : le fichier Compose, les images, les migrations au démarrage, le trajet des e-mails, le stockage d'objets, le relais web | tout ce qu'un type inférieur peut prouver | `tests/EndToEnd/H.EndToEnd.Tests`, en HTTP contre la pile Compose |
 | Smoke test de charge | rien ne se défait sous la concurrence | une barrière ; il ne fait jamais échouer un build | `tests/Load/smoke.js`, un script k6 contre une pile en marche |
 | Smoke test du navigateur | ce qu'un navigateur bloque ou casse dans chaque application web servie : une violation de la Content-Security-Policy, une erreur de console, une exception non interceptée, un appel au relais qui échoue, un premier chargement au-dessus de son budget | ce qu'un type inférieur peut prouver ; un parcours ou le contenu d'un écran | `src/Web/packages/browser-smoke`, Playwright dans Chromium contre la pile Compose |
+| Parcours ; prévu, pas encore codé | ce que vit une personne dans un vrai navigateur : le parcours d'un ticket et son refus, au clavier, sans défaut d'accessibilité qu'une machine peut voir | une règle qu'un type inférieur prouve déjà ; un cas de plus par champ | un paquet Playwright à part, dans `src/Web/packages`, contre la pile Compose |
 
 Les tests unitaires et d'architecture n'ont besoin de rien et durent quelques secondes. Les tests d'intégration
 et de contrat ont besoin de Docker et durent quelques minutes. La suite de bout en bout a besoin de toute la
 pile, construite et démarrée, et se lance à part des deux autres. Le smoke test du navigateur a besoin de la
-pile et de Chromium, et se lance avec la suite de bout en bout.
+pile et de Chromium, et se lance avec la suite de bout en bout. Les parcours feront de même.
 
 ## Les risques que ce projet tient
 
@@ -63,6 +64,7 @@ lente pour se lancer à chaque changement.
 | Sûreté des fichiers stockés : clés, autorisations, inspection | unitaire pour la politique et la machine à états ; intégration pour les stores | les suites des fichiers ([stockage](../features/fichiers.md#stockage)) |
 | La pile telle qu'elle est livrée | bout en bout, un test par parcours | `tests/EndToEnd/H.EndToEnd.Tests` |
 | Ce que le navigateur bloque ou casse dans une application web | smoke test du navigateur, un test par application | `src/Web/packages/browser-smoke` |
+| Le parcours d'un ticket, au clavier et sans défaut d'accessibilité visible par une machine | parcours, un par critère « testé dans un navigateur » d'un ticket | à coder, avec le socle du front |
 
 Une feature qui apporte un risque à elle ajoute une ligne ici.
 
@@ -77,6 +79,7 @@ Une feature qui apporte un risque à elle ajoute une ligne ici.
   et la référence OpenAPI réécrite par `dotnet cleanarch openapi` et lue pendant la revue.
 - **Bout en bout :** rien, sauf si la feature change ce que la pile fait tourner : un nouveau service, un e-mail,
   un relais.
+- **Parcours :** le chemin principal du ticket et son refus, rien de plus.
 - **Rien** pour la composition, le refus par défaut ou les conventions de dossiers : les tests sur toute la
   surface prennent la feature en compte.
 
@@ -221,6 +224,19 @@ applications et de leurs ports.
 `end-to-end` échoue avec cette commande dans son message quand le navigateur manque, et n'a pas d'option pour
 sauter le smoke test. La CI installe Chromium dans le job `end-to-end` et le met en cache selon la version de
 Playwright que résout le lockfile.
+
+## Les parcours dans un navigateur
+
+**Ce type est décidé, pas encore codé.** Un parcours joue un critère d'acceptation comme le ferait une personne, et non une
+ligne de plus par champ. Il vit dans un paquet à lui, car le smoke test ne prouve ni parcours ni contenu d'écran.
+
+- **Un compte par test**, créé par l'API. Deux tests qui partageraient une session feraient tourner le même jeton, ce que
+  l'API lit comme un vol.
+- **La limite de 10 connexions par minute et par adresse** est relevée par configuration, dans la pile des tests
+  seulement.
+- **Axe** (`@axe-core/playwright`, licence MPL-2.0, jamais livré) contrôle chaque écran visité, en thème clair puis
+  sombre. Il ne voit qu'une partie des défauts : l'usage au clavier est un parcours à part.
+- **Attendre un état visible**, jamais une durée.
 
 ## Couverture
 
