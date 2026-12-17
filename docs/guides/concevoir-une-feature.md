@@ -39,7 +39,7 @@ L'ordre compte : chaque étape s'appuie sur la précédente. Revenir en arrière
 | 6. Le domaine | Quels objets, états, événements, ports et données ? | `domaine.md`, d'après [son gabarit](../_page-templates/conception-domaine.md) |
 | 7. Les écrans | Que voit-on, y compris vide, en erreur et au clavier ? D'où vient-on, où va-t-on ? | `ecrans.md`, d'après [le gabarit d'écran](../../conception/ux/gabarit-ecran.md), et [une maquette](#la-maquette) si l'écran est nouveau |
 | 8. Les effets | Qui d'autre est touché ? | Les pages [de la liste](#les-effets-à-vérifier) |
-| 9. Les tickets | Quelle est la plus petite tranche qui se montre ? | [Un ticket](#écrire-un-ticket) dans [le backlog](../../conception/backlog.md) |
+| 9. Les tickets | Quelle est la plus petite tranche qui se montre ? | [Un ticket](#écrire-un-ticket) sur [le tableau](https://github.com/users/Pierre-MarieMarchio/projects/7) |
 
 Les cinq pages vivent dans `docs/features/<feature>/`, à côté de la page de synthèse `<feature>.md`, faite sur
 [le gabarit du socle](../_page-templates/feature.md). Deux exemples : [la recherche](../features/recherche.md), courte et sans
@@ -76,19 +76,25 @@ venir après les textes ; un ticket d'écran, lui, l'attend.
 
 ### Écrire un ticket
 
-| Ligne | Elle dit |
-|---|---|
-| Résultat | Ce qu'une personne peut faire à la fin, en une phrase |
-| Dépend de | Les tickets à finir avant, ou « rien » |
-| Scénarios | Les stories ou les règles à jouer, et celles qui attendent |
-| Contenu | Les écrans, ports et tables, par des liens |
-| À trancher au début | Les détails encore ouverts, avec une proposition ; absente s'il n'y en a pas |
-| Terminé quand | Ce qu'un test ou une commande montre |
+Un ticket est une issue GitHub, écrite en français. Son titre est `T<n> — <verbe et résultat>`.
 
-Le numéro suit le dernier du [backlog](../../conception/backlog.md#les-tickets), et ne se réutilise pas. Chaque sprint a
-sa page, et chaque ticket son issue. Un ticket se détaille quand son sprint approche ; avant, il n'a qu'une ligne, avec son résultat, ses stories et
-ses dépendances. Trop gros pour une demande de fusion, il se
-coupe entre le serveur et l'écran.
+| Partie | Elle dit | Pour |
+|---|---|---|
+| But | « En tant que…, je veux…, afin de… » ; pour une tâche, le résultat en une phrase | Story, tâche |
+| Constat | Comment le reproduire, l'attendu, l'observé | Bug |
+| Critères d'acceptation | Deux à cinq cases qu'un test ou une commande vérifie, dont un refus ou une erreur pour une story, avec les stories et les règles jouées | Tous |
+| À faire | Les écrans, ports et tables, par des liens | Story, tâche |
+| Hors du ticket | Ce qui attend, et le ticket qui le reprend | Story ; tâche si utile |
+| À trancher | Les détails encore ouverts, avec une proposition | Si besoin |
+
+L'epic, le type, la priorité, la taille et les blocages sont des champs de GitHub : le texte ne les répète pas.
+
+**Un ticket, un résultat, une demande de fusion.** Il se coupe s'il a plus de cinq critères, si son but contient deux
+actions indépendantes, si une partie se montre seule, ou si sa taille est L. Le nouveau morceau reçoit un nouveau numéro.
+
+Le numéro est le plus grand plus un, et ne se réutilise pas. Un ticket se détaille quand son epic approche ; avant, son
+résultat, ses stories et ses dépendances suffisent. Comment il avance est dans
+[les règles de contribution](../../CONTRIBUTING.md#project-management).
 
 ### Les effets à vérifier
 
@@ -116,13 +122,13 @@ Un ticket commence quand tout est vrai :
 - [ ] Dans un `Plan du scénario`, chaque variable `<nom>` a sa colonne sous `Exemples`. Hors d'un plan, aucun `<...>` ne
       reste du gabarit.
 - [ ] Ses scénarios ne vérifient rien que le ticket ne livre pas ; sinon, le ticket dit lesquels attendent, et quel
-      ticket ou sprint les reprend.
-- [ ] Aucune de ses règles n'attend une décision. Un détail peut rester « à trancher au début », s'il est nommé dans le ticket.
+      ticket les reprend.
+- [ ] Aucune de ses règles n'attend une décision. Un détail peut rester « à trancher », s'il est nommé dans le ticket.
 - [ ] On voit comment arriver à chaque écran, dans [la navigation](../reference/interface.md#navigation), et où mène chaque
       action.
 - [ ] Chaque état affiché a son texte, et chaque donnée affichée ou triée existe dans `domaine.md`.
 - [ ] Chaque port dont un écran a besoin est livré par ce ticket ou par un ticket d'avant.
-- [ ] « Terminé quand » se vérifie par un test ou une commande.
+- [ ] Chaque critère d'acceptation se vérifie par un test ou une commande.
 
 ## Fini
 

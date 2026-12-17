@@ -1,0 +1,46 @@
+name: Ticket
+description: A story or a task of this project, written in French. Add the story or task label, the milestone and the priority.
+title: "T<n> — "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One ticket, one result, one pull request. The number is the highest plus one. The issue is public: no name, address, price or secret.
+  - type: textarea
+    id: goal
+    attributes:
+      label: But
+      description: "Story: En tant que…, je veux…, afin de… Task: the result, in one sentence."
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Critères d'acceptation
+      description: Two to five, each checked by a test or a command. A story has at least one refusal or error.
+      value: |
+        - [ ] 
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: work
+    attributes:
+      label: À faire
+      description: The screens, ports and tables, as links.
+    validations:
+      required: true
+  - type: textarea
+    id: outside
+    attributes:
+      label: Hors du ticket
+      description: What waits, and the ticket that takes it.
+    validations:
+      required: false
+  - type: textarea
+    id: open
+    attributes:
+      label: À trancher
+      description: What is still open, each with a proposal.
+    validations:
+      required: false

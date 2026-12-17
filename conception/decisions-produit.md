@@ -77,7 +77,7 @@ L'assistant a proposé ces réponses ; le porteur les a acceptées ce jour-là.
 | Choix | Règles | Pourquoi |
 |---|---|---|
 | Les notes d'une session archivée sont figées : ni titre, ni texte, ni type, ni tags, ni liens, ni partage, ni corbeille ne changent. Seul leur dossier peut changer | R-SES-35 | Archiver promet une trace qui ne bouge plus. Sans cette exception, on ne pourrait plus supprimer le dossier |
-| Le mode local et le passage au compte viennent avant la session. L'export d'un espace est dans le même sprint que le mode local | [Backlog](backlog.md) | Une partie se prépare avant de se mener. On accepte de tester la vue session plus tard |
+| Le mode local et le passage au compte viennent avant la session. L'export d'un espace est dans la même epic que le mode local | [Epics](https://github.com/Pierre-MarieMarchio/haversack/milestones) | Une partie se prépare avant de se mener. On accepte de tester la vue session plus tard |
 | On se déconnecte depuis le profil, et on revient à l'accueil | R-ACC-16 | Un seul endroit pour ce qui touche au compte |
 | Un document naît d'un petit formulaire qui demande son titre, puis l'éditeur s'ouvre | R-LIB-44 | Le titre est le seul champ obligatoire, et l'éditeur se code après |
 | Au départ, l'éditeur propose paragraphe, titre, liste, gras et italique | R-LIB-12 | Assez pour écrire ; la liste s'allonge sans rien casser |
@@ -120,7 +120,7 @@ L'assistant a proposé ces réponses ; le porteur les a acceptées ce jour-là.
 | `Alt+N` ouvre la création rapide, à tester | RB-07-09 | Une lettre seule gênerait la saisie |
 | L'export d'un espace en ligne est un ZIP, images jointes | R-LOC-14 | Un export sans images est incomplet |
 | L'import garde l'ordre des notes, n'écrase rien, et tient un espace en corbeille pour absent | R-LOC-39 à R-LOC-41 | Ne jamais perdre la dernière bonne copie |
-| Les compteurs d'usage auront leur propre feature | [Ticket T17](backlog/sprint-3.md#t17--compter-lusage-de-la-préparation) | Ce sujet n'appartient à aucune autre |
+| Les compteurs d'usage auront leur propre feature | [Ticket T17](https://github.com/Pierre-MarieMarchio/haversack/issues/25) | Ce sujet n'appartient à aucune autre |
 | L'ouverture se fait d'abord en France ; le juriste est saisi pendant J2 | [Points ouverts](../docs/reference/dossier-projet/points-ouverts.md) | Une langue et un seul cadre à valider |
 | On dit « tag », jamais « étiquette » | [Glossaire](../docs/reference/glossaire.md) | Un mot par chose |
 | Une note créée depuis un scénario va dans le dossier qui a le rôle `NOTES`, comme en session ; sans lui, dans « Non classés » | R-LIB-57 | Une note se range au même endroit, d'où qu'elle vienne |
@@ -143,7 +143,7 @@ L'assistant a proposé ces réponses ; le porteur les a acceptées ce jour-là.
 | En mode local, le message sur le stockage ne se montre que sur l'accueil. Deux bandeaux le rappellent ensuite | [Écrans du mode local](../docs/features/mode-local/ecrans.md) | Le dire avant le choix, sans le répéter à chaque étape |
 | Le témoin de connexion se retire aussi quand le serveur refuse de renouveler la connexion, et après la suppression du compte. Il reste si l'échec vient du réseau | R-LOC-03 | Une panne de réseau ne déconnecte personne |
 | La limite d'espaces, à la migration, ne touche que les espaces actifs. Un espace archivé reste coché et affiche « archivé » | R-LOC-38, RB-02-13 | Un espace archivé ne compte pas dans la limite |
-| Les testeurs du sprint 3 n'ont que des données d'essai. Le porteur crée et supprime leurs comptes, et remet un mot de passe, par l'API. Les codes et les liens arrivent dans une boîte interne au serveur, que lui seul lit | [Ticket T22](backlog/sprint-3.md#t22--ouvrir-aux-testeurs) | Aucun e-mail ne sort, et aucun écran n'est à écrire |
+| Les testeurs de l'epic 3 n'ont que des données d'essai. Le porteur crée et supprime leurs comptes, et remet un mot de passe, par l'API. Les codes et les liens arrivent dans une boîte interne au serveur, que lui seul lit | [Ticket T22](https://github.com/Pierre-MarieMarchio/haversack/issues/30) | Aucun e-mail ne sort, et aucun écran n'est à écrire |
 | La cohorte de 20 MJ attend l'avis du juriste, les sauvegardes et le chiffrement du disque | [Plan de recrutement](decouverte/plan-de-recrutement.md#la-cohorte-pilote) | Elle joue de vraies parties |
 | Avant J3, H5 ne mesure que le besoin de sauvegarde en ligne ; le reste se mesure après. La cohorte est suivie jusqu'à 90 jours | [H5](vision/vision.md#23-ce-que-le-mvp-doit-démontrer) | Le partage avec un membre n'existe qu'en J3, et H5 se lit à 90 jours |
 | L'activation « préparation » demande trois documents, espace personnel compris | R-LIB-46 | Un dossier vide ne prouve rien |
@@ -178,8 +178,9 @@ Choisi le 14 décembre, avant de générer le projet. Les valeurs et la version 
 | Les tâches de fond dans l'API, sans programme à part | Seules des purges sont prévues ; une seule instance suffit |
 | Docker Compose, sans Aspire | Une seule façon de lancer le projet ; Aspire peut s'ajouter |
 | GitHub, avec l'analyse Sonar | Le dépôt sera public, et Sonar est gratuit dans ce cas. Une mesure de qualité sert au dossier de formation |
-| Trois branches : `develop` pour le sprint, `staging` pour l'essai, `main` pour la version publiée ([trajet](../CONTRIBUTING.md#branches)) | Essayer une version avant de la publier. Tant qu'aucun serveur ne suit `staging`, l'essai se fait sur la machine du porteur |
+| Trois branches : `develop` pour l'epic en cours, `staging` pour l'essai, `main` pour la version publiée ([trajet](../CONTRIBUTING.md#branches)) | Essayer une version avant de la publier. Tant qu'aucun serveur ne suit `staging`, l'essai se fait sur la machine du porteur |
 | Code visible, tous droits réservés : la [licence](../LICENSE) laisse lire et essayer le projet, pas le réutiliser | Le projet reste la propriété de son auteur, et l'offre Pro est protégée. Passer plus tard à l'open source reste possible ; l'inverse ne reprend pas ce qui est déjà publié |
+| Les tickets vivent sur GitHub seulement, en Kanban avec des pratiques de Scrum ([gestion de projet](../docs/reference/dossier-projet/gestion-de-projet.md)) | Un ticket ne s'écrit qu'une fois. Une seule personne, à la capacité variable, ne tient pas des sprints de durée fixe |
 | Deux apps Angular : `App` et `Landing` | [La décision 1007](../docs/decisions/1007-angular-pour-les-deux-apps.md) |
 
 ## Hébergement

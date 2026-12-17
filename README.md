@@ -19,7 +19,7 @@ The product pages are in French. Read them in this order:
 |---|---|
 | Why does it exist, and for whom? | [The vision](conception/vision/vision.md), then [the personas](conception/decouverte/personas/README.md) |
 | What is in the first version, and what waits? | [The priorities](conception/vision/matrice-de-priorites.md) |
-| What do I do next? | [The board](https://github.com/users/Pierre-MarieMarchio/projects/7) for where each ticket stands, [the backlog](conception/backlog.md) for what it asks |
+| What do I do next? | [The board](https://github.com/users/Pierre-MarieMarchio/projects/7) for what each ticket asks and where it stands, and [how tickets move](CONTRIBUTING.md#project-management) |
 | What must a feature do, and how do I know it works? | Its folder in [the features](docs/features/index.md): `besoin.md`, `regles.md`, `acceptation.md`, `domaine.md`, `ecrans.md` |
 | How do I design a feature, or change one, before coding it? | [Designing a feature](docs/guides/concevoir-une-feature.md): from the idea to a ticket ready to code |
 | What does a screen look like? | [The mockups](conception/ux/maquettes/README.md) |

@@ -344,7 +344,7 @@ est tenue par R-LOC-03 et son test ([mode local](../../docs/features/mode-local/
 **Sans passer par le mode local.** Un compte créé directement est compté à part : il ne dit rien de la conversion (H5).
 
 **Quand et où c'est écrit.** La mesure est un ticket à part, fait avant les premiers testeurs
-([backlog](../backlog.md)) : un usage non compté ne se rattrape pas. Les règles sont R-LIB-46
+([T17](https://github.com/Pierre-MarieMarchio/haversack/issues/25)) : un usage non compté ne se rattrape pas. Les règles sont R-LIB-46
 ([bibliothèque](../../docs/features/bibliotheque/regles.md)), R-SES-31 et R-SES-36
 ([sessions](../../docs/features/sessions/regles.md)). Les compteurs auront leur propre feature, `usage`, conçue avec
 ce ticket.

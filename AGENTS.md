@@ -17,6 +17,7 @@ before reading code to find the answer. Before you:
 | Call another feature | [reaching another feature](docs/guides/appeler-une-autre-feature.md) |
 | Change the model | [migrations](docs/guides/migrations.md) |
 | Add a setting | [adding a setting](docs/guides/ajouter-un-reglage.md) |
+| Pick, write or move a ticket | [project management](CONTRIBUTING.md#project-management), [writing a ticket](docs/guides/concevoir-une-feature.md#écrire-un-ticket) |
 | Write a test | [the house rules](docs/guides/tester.md#règles-de-la-maison) |
 | Ask why a choice was made | [the decisions](docs/decisions/README.md) |
 
@@ -94,7 +95,8 @@ dotnet cleanarch remove feature <Features>   # reports; --apply removes it, once
 
 - `docs/` and `conception/` are in French: text, titles, page and folder names. Everything else is in English: code,
   comments, commits, `.github/`, this file and every page outside those two folders. `DocumentationLanguageTests`
-  holds it. A code name stays as it is: the feature `Spaces` has its page in `docs/features/espaces.md`.
+  holds it. A ticket is in French, and so are the labels of `ticket.yml`, which become its headings. A code name stays
+  as it is: the feature `Spaces` has its page in `docs/features/espaces.md`.
 - A generator writes its page and its table rows in English, under the code's name: translate and rename them in the
   same change. [The project tool](docs/reference/cli.md#ce-que-loutil-lit-mot-pour-mot) lists what must stay in English.
 - One question per page, in the voice of "this project": no history, no plan vocabulary.
@@ -128,10 +130,12 @@ Written by this project's team: what no page above holds.
   [the glossary](docs/reference/glossaire.md) before naming anything.
 - Systems it talks to: none yet outside the local stack. Planned: Google sign-in, an e-mail relay to choose, and
   OVH as the host ([the deployment view](docs/reference/dossier-projet/dossier-d-architecture.md#déploiement)).
+- Tickets: on GitHub only, read with `gh`; [the board](https://github.com/users/Pierre-MarieMarchio/projects/7) says
+  what is next. A page never copies a ticket.
 - Leave alone: `conception/ux/maquettes/support.js`, which is generated and shared by every mockup; and the meaning of
-  an identifier (`UC-`, `US-`, `RB-`, `R-`, `NFR-`), since pages and tests cite it. A retired number is never reused.
+  an identifier (`T`, `UC-`, `US-`, `RB-`, `R-`, `NFR-`), since pages and tests cite it. A retired number is never reused.
 - Ask first: a new dependency, a public route, a new kind of personal data, a change to a rule already decided
-  ([the decisions](conception/decisions-produit.md)), and anything that leaves the machine: push, pull request, issue.
+  ([the decisions](conception/decisions-produit.md)), and anything that leaves the machine: push, pull request, issue, board.
 - Departures: access to a space's content comes from the space, not from an owner in the query
   ([ADR 1004](docs/decisions/1004-l-acces-passe-par-l-espace.md)); a guest is known by a cookie of their own, without an
   account ([ADR 1006](docs/decisions/1006-un-invite-n-est-pas-un-compte.md)); the landing page is to become static files

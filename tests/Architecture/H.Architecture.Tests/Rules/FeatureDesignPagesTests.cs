@@ -163,10 +163,10 @@ public sealed class FeatureDesignPagesTests
         Dictionary<string, string> pages = new(StringComparer.Ordinal)
         {
             ["docs/features/a/regles.md"] = "| R-LOC-01 | A rule. | Domaine | à coder |\n",
-            ["conception/backlog.md"] = "See R-LOC-01, then R-LOC-99.",
+            ["conception/a.md"] = "See R-LOC-01, then R-LOC-99.",
         };
 
-        Unknown(pages).ShouldBe(["conception/backlog.md: R-LOC-99 is stated in no regles.md"]);
+        Unknown(pages).ShouldBe(["conception/a.md: R-LOC-99 is stated in no regles.md"]);
     }
 
     private static IEnumerable<string> Unknown(Dictionary<string, string> pages)

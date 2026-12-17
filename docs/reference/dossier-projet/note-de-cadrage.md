@@ -65,7 +65,7 @@ Les personas sont décrits dans [leur page](../../../conception/decouverte/perso
 ```mermaid
 flowchart LR
     J0["J0<br/>Socle"] --> T["Première tranche<br/>en ligne"]
-    T --> S["Sprints 2 et 3<br/>Images, mise en ligne"]
+    T --> S["Epics 2 et 3<br/>Images, mise en ligne"]
     S --> J1["J1<br/>Mode local<br/>et passage au compte"]
     J1 --> J2["J2<br/>La partie"]
     J2 --> CO["Cohorte pilote"]
@@ -80,13 +80,13 @@ flowchart LR
 | Jalon | Ce qu'il apporte | Terminé quand | État |
 |---|---|---|---|
 | J0, socle | Le projet, ses contrôles automatiques, les comptes et les sessions de connexion | Le projet se construit, et un test refuse une dépendance interdite entre features | Atteint |
-| Première tranche | Se connecter, ouvrir une campagne, écrire un document, le retrouver et le modifier. Elle valide toute la chaîne avant de l'élargir ([tickets](../../../conception/backlog/sprint-1.md)) | Un test de bout en bout joue le parcours, mesuré avant et après optimisation | Commencée : T1 est fait |
-| Sprints 2 et 3 | Des images dans un document, puis la mise en ligne sur le serveur à domicile, pour quelques testeurs, avec des données d'essai | À préciser à la préparation de chaque [sprint](../../../conception/backlog.md#les-sprints) | Pas commencés |
+| Première tranche | Se connecter, ouvrir une campagne, écrire un document, le retrouver et le modifier. Elle valide toute la chaîne avant de l'élargir ([epic 1](https://github.com/Pierre-MarieMarchio/haversack/milestones)) | Un test de bout en bout joue le parcours, mesuré avant et après optimisation | Commencée : T1 est fait |
+| Epics 2 et 3 | Des images dans un document, puis la mise en ligne sur le serveur à domicile, pour quelques testeurs, avec des données d'essai | Les images sont mesurées avant et après optimisation ; les testeurs se connectent, et un essai de charge a donné la taille de la machine | Pas commencés |
 | J1, mode local et passage au compte | Préparer sans compte, dans le navigateur ; exporter un espace ; importer ses données locales dans un compte ; supprimer ce compte | Toute la préparation locale marche sans appel à l'API ; la conservation est demandée et son refus affiché ; un espace s'exporte ; un export local s'importe de bout en bout, et le rejouer ne crée pas de doublon ; toute lecture passe par le contrôle d'accès ; un espace s'efface en entier | Pas commencé |
 | J2, la partie | Mener une session, en ligne et sans compte | Tout le périmètre local, session comprise, marche sans appel à l'API ; toute lecture d'une session passe par le contrôle d'accès | Pas commencé |
 | J3, partage et temps réel | Inviter, partager, mettre à jour la vue du joueur en direct | Un invité révoqué ne reçoit plus rien et sa connexion se ferme ; aucun jeton n'apparaît dans une URL ni dans un journal | Pas commencé |
 
-J1, J2 et J3 sont les sprints 4, 5 et 6 du [backlog](../../../conception/backlog.md#les-sprints). Un jalon découpe le
+J1 réunit les [epics](https://github.com/Pierre-MarieMarchio/haversack/milestones) 4, 5 et 6 ; J2 est l'epic 7, et J3 l'epic 8. Un jalon découpe le
 travail ; il n'est pas une version publique. Le MVP est livré en une fois, après J3.
 Aucune date n'est fixée. L'ouverture se fait en France d'abord.
 
@@ -111,7 +111,7 @@ Le niveau multiplie la probabilité par l'impact, notés chacun de 1 à 4 : faib
 | Risque | Niveau | Réponse |
 |---|---|---|
 | Personne n'est trouvé pour la cohorte pilote : aucune hypothèse ne peut être mesurée | Élevé | Un [plan de recrutement](../../../conception/decouverte/plan-de-recrutement.md), à lancer avant la décision marché |
-| Les événements d'usage ne sont pas définis à temps | Élevé | Un ticket à part au sprint 3, avant les premiers testeurs ([matrice](../../../conception/vision/matrice-de-priorites.md#instrumentation-de-validation-du-mvp)) |
+| Les événements d'usage ne sont pas définis à temps | Élevé | [Un ticket à part](https://github.com/Pierre-MarieMarchio/haversack/issues/25) dans l'epic 3, avant les premiers testeurs ([matrice](../../../conception/vision/matrice-de-priorites.md#instrumentation-de-validation-du-mvp)) |
 | L'effacement d'un espace ou d'un compte laisse des restes | Élevé | Une transaction par espace, une politique par feature, un passage de rattrapage ([conservation](rgpd/conservation-et-effacement.md)) |
 | La vue session n'aide pas assez pendant la partie (H2) | Critique si elle est confirmée | La mesurer tôt, et demander pourquoi en entretien |
 | Un produit complet d'emblée rend un échec difficile à expliquer | Non coté | Une mesure séparée pour chaque pilier |
@@ -128,6 +128,7 @@ Le niveau multiplie la probabilité par l'impact, notés chacun de 1 à 4 : faib
 - Le porteur du projet tranche le périmètre et les points ouverts.
 - Une règle du produit vit dans la page de sa feature, un choix technique dans la page ou
   [la décision](../../decisions/README.md) concernée.
+- Le travail avance par tickets et par epics, selon [la gestion de projet](gestion-de-projet.md).
 - Un changement passe par les contrôles de [la chaîne de construction](../../guides/build-et-ci.md).
 
 ## Points ouverts

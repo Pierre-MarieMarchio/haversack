@@ -10,6 +10,7 @@ edit the pages, then run it again.
 - [Conception détaillée](conception-detaillee.md) - Où lire la conception de chaque feature, et une partie suivie de bout en bout à travers elles.
 - [Diagrammes de cas d'utilisation](cas-d-utilisation.md) - Qui fait quoi dans Haversack, en quatre vues par acteur, et l'ordre dans lequel les cas d'utilisation dépendent les uns des autres.
 - [Dossier d'architecture](dossier-d-architecture.md) - La forme du système en quatre vues, du plus large au plus fin, avec ses échanges, son déploiement et ce qui reste à construire.
+- [Gestion de projet](gestion-de-projet.md) - Comment le travail est organisé et suivi, pourquoi Kanban avec des pratiques de Scrum, qui décide, et où en voir les traces.
 - [Modèle de données](donnees.md) - Les données de Haversack et leurs liens, du modèle conceptuel au dictionnaire, avec l'état de la base réelle.
 - [Note de cadrage](note-de-cadrage.md) - La raison d'être du projet, son périmètre, ses parties prenantes, ses jalons, ses points de décision et ses risques principaux.
 - [Points ouverts](points-ouverts.md) - Tout ce qui attend encore une réponse, en un coup d'œil, avec la personne qui peut répondre, le moment où il la faut et la page concernée.

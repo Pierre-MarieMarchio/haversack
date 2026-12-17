@@ -14,10 +14,10 @@ réglé sort de cette page, et sa réponse va dans la page concernée.
 | Point | Il le faut avant | Où va la réponse |
 |---|---|---|
 | Budget, dates, capacité de travail | Non fixé | [Note de cadrage](note-de-cadrage.md) |
-| Seuils de la décision marché | Sprint 6 | [Points de décision](note-de-cadrage.md#points-de-décision) |
+| Seuils de la décision marché | Epic 8 | [Points de décision](note-de-cadrage.md#points-de-décision) |
 | Taille du marché | Non fixé | Hors du dépôt, avec la méthode de calcul |
-| Nom de domaine | Sprint 3 | [Déploiement](dossier-d-architecture.md#déploiement) |
-| Serveur à domicile : modèle, année, processeur, mémoire | Sprint 3 | [Déploiement](dossier-d-architecture.md#déploiement) |
+| Nom de domaine | Epic 3 | [Déploiement](dossier-d-architecture.md#déploiement) |
+| Serveur à domicile : modèle, année, processeur, mémoire | Epic 3 | [Déploiement](dossier-d-architecture.md#déploiement) |
 | Offre OVH et région | Le passage chez OVH | [Déploiement](dossier-d-architecture.md#déploiement) |
 | Outil de sauvegarde | Le passage chez OVH, et avant la cohorte pilote : la première vraie campagne d'une autre personne | [Déploiement](dossier-d-architecture.md#déploiement) |
 | Service d'envoi d'e-mails | La cohorte pilote : H5 demande que chaque MJ crée lui-même son compte | [Registre des traitements](rgpd/registre-des-traitements.md) |
@@ -30,7 +30,7 @@ réglé sort de cette page, et sa réponse va dans la page concernée.
 
 | Point | Il le faut avant | Où va la réponse |
 |---|---|---|
-| Cinq à sept pratiques, toutes appliquées, suffisent-elles ? | La fin du sprint 3 | [Certification](ecoconception.md#certification-rs7457) |
+| Cinq à sept pratiques, toutes appliquées, suffisent-elles ? | La fin de l'epic 3 | [Certification](ecoconception.md#certification-rs7457) |
 
 ## Le juriste répond
 
@@ -58,7 +58,7 @@ Aucun entretien n'a eu lieu. Les hypothèses H1 à H5 restent à vérifier.
 
 | Point | Quand | Où va le résultat |
 |---|---|---|
-| Un vrai long scénario tient-il dans 1 Mio ? | Sprint 1, ticket T5 | [R-LIB-45](../../features/bibliotheque/regles.md) |
-| Poids et coût du parcours UF1, avant et après optimisation | Sprint 1, tickets T7 et T8 | [Mesures](ecoconception/mesures.md#relevés-suivants) |
-| Taille de la machine d'OVH | Sprint 3, par un essai de charge, avec les chiffres publiés par OVH | [Déploiement](dossier-d-architecture.md#déploiement) |
-| Intervalles et repli du canal en direct | Sprint 6 | [Temps réel](../../architecture/temps-reel.md) |
+| Un vrai long scénario tient-il dans 1 Mio ? | [Ticket T5](https://github.com/Pierre-MarieMarchio/haversack/issues/13) | [R-LIB-45](../../features/bibliotheque/regles.md) |
+| Poids et coût du parcours UF1, avant et après optimisation | Tickets [T7](https://github.com/Pierre-MarieMarchio/haversack/issues/15) et [T8](https://github.com/Pierre-MarieMarchio/haversack/issues/16) | [Mesures](ecoconception/mesures.md#relevés-suivants) |
+| Taille de la machine d'OVH | Epic 3, par un essai de charge, avec les chiffres publiés par OVH | [Déploiement](dossier-d-architecture.md#déploiement) |
+| Intervalles et repli du canal en direct | Epic 8 | [Temps réel](../../architecture/temps-reel.md) |

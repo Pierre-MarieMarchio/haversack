@@ -156,7 +156,7 @@ Le même questionnaire est proposé à la fin, pour voir ce qui a changé.
 
 La charge reste vide, car la capacité de travail n'est pas fixée ([points ouverts](points-ouverts.md)).
 
-Les pratiques sont réparties dans les trois premiers [sprints](../../../conception/backlog.md#les-sprints).
+Les pratiques sont réparties dans les trois premières [epics](https://github.com/Pierre-MarieMarchio/haversack/milestones).
 
 ## Les choix déjà faits
 

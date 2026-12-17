@@ -19,7 +19,8 @@ public sealed class IssueFormTests
     internal static void AssertForms(string directory)
     {
         AssertConfig(Path.Combine(directory, "config.yml"));
-        AssertForm(Path.Combine(directory, "bug_report.yml"), ["version", "steps", "expected", "actual", "logs"]);
+        AssertForm(Path.Combine(directory, "bug_report.yml"), ["version", "steps", "expected", "actual"]);
+        AssertForm(Path.Combine(directory, "ticket.yml"), ["goal", "criteria", "work"]);
         AssertForm(Path.Combine(directory, "feature_request.yml"), ["need", "proposal"]);
     }
 

@@ -41,6 +41,7 @@ qui mesure une page aussi. Les fonctions propres à Haversack sont conçues, pas
 | Question | Page |
 |---|---|
 | Pourquoi ce projet, pour qui, en quelles étapes ? | [Note de cadrage](note-de-cadrage.md) |
+| Comment le travail est-il organisé et suivi ? | [Gestion de projet](gestion-de-projet.md) |
 | Que doit faire le produit ? | [Cahier des charges](cahier-des-charges.md) |
 | Qui fait quoi ? | [Diagrammes de cas d'utilisation](cas-d-utilisation.md) |
 | Comment l'interface a-t-elle été conçue ? | [Conception UX](conception-ux.md) |

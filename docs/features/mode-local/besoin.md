@@ -264,7 +264,7 @@ navigateur et partent avec la migration. La
 [matrice](../../../conception/vision/matrice-de-priorites.md#instrumentation-de-validation-du-mvp) les
 définit, et dit le biais qui en découle : on ne mesure que les personnes qui créent un compte.
 
-Côté serveur, les compteurs auront leur propre feature, usage. Elle se conçoit avec le ticket de mesure du sprint 3.
+Côté serveur, les compteurs auront leur propre feature, usage. Elle se conçoit avec [le ticket T17](https://github.com/Pierre-MarieMarchio/haversack/issues/25).
 Un compte créé sans passer par le mode local y est compté à part.
 
 ## Après le MVP

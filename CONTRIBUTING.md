@@ -29,20 +29,52 @@ Each rule has one home, and a test holds it wherever a test can.
 | Migrations | [Migrations](docs/guides/migrations.md) |
 | Every setting | [Configuration](docs/reference/configuration.md), held by `ConfigurationSurfaceTests` |
 | How a page is written, and which pages move with the code | [AGENTS.md › Writing docs](AGENTS.md#writing-docs), [AGENTS.md › Done means](AGENTS.md#done-means) |
+| How a ticket moves, from the backlog to the release | [Project management](#project-management) |
 | Why a choice was made | [Decisions](docs/decisions/README.md) |
 | What a deployment still owes | [SECURITY.md](SECURITY.md) |
+
+## Project management
+
+The work follows Kanban with practices borrowed from Scrum;
+[the project page](docs/reference/dossier-projet/gestion-de-projet.md) says why. Tickets live on GitHub only, in French,
+and nothing in the repository copies them.
+
+| Term | Here |
+|---|---|
+| Product backlog | Every open issue, on [the board](https://github.com/users/Pierre-MarieMarchio/projects/7) |
+| Epic | A milestone, with its goal and what ends it; no date |
+| Ticket | An issue titled `T<n> — <verb and result>`, labelled `story`, `task` or `bug`; `hors-code` marks a task without code |
+| Priority | Must, Should or Could, from [the priorities](conception/vision/matrice-de-priorites.md) |
+| Size | S, M or L, given when the ticket becomes ready; an L is cut first |
+
+| Column | A ticket enters it when | Limit |
+|---|---|---|
+| Backlog | it is created | none |
+| Ready | it meets [the definition of ready](docs/guides/concevoir-une-feature.md#prêt-à-coder) | 3 |
+| In progress | its branch exists and it has an assignee | 1, review included |
+| In review | its pull request is open | counted above |
+| Done | its issue is closed | none |
+
+- **The next ticket** is the first of Ready. A ticket blocked by an open one does not enter it.
+- **Done** means [done for the code](AGENTS.md#done-means), each acceptance criterion ticked, and the pull request merged
+  into `develop`. A task without code leaves its proof or its decision in the issue, with no private detail.
+- **A number** is the highest plus one. It is never changed nor used again.
+- **A progress note** is a status update of the board, once per week worked at most: done, in progress, blocked, next.
+- **An epic ends** with its last ticket, the review and the retrospective: what was shown, what was not delivered, the
+  cycle time, and one change to try. A ticket left over moves to another epic, or is closed as not planned with its reason.
+- **The board is public**: no name, address, price or secret in an issue.
 
 ## Branches
 
 | Branch | What it holds | How it moves |
 |---|---|---|
-| `develop`, the default | the work of the sprint | one pull request per ticket, squashed into one commit |
-| `staging` | the version to try before it is released | a pull request from `develop`, at the end of a sprint, merged with a merge commit |
+| `develop`, the default | the work of the epic | one pull request per ticket, squashed into one commit |
+| `staging` | the version to try before it is released | a pull request from `develop`, at the end of an epic, merged with a merge commit |
 | `main` | the released version | a pull request from `staging`, merged with a merge commit, then a `v*.*.*` tag |
 
-- **A ticket** starts from `develop`, on a branch named `<type>/<issue>-<few-words>`, such as `feat/12-sign-in`. The
-  type is the one of [the commit message](#commit-messages). `Closes #<issue>` closes the issue when the pull request
-  reaches `develop`.
+- **A ticket** starts from `develop`, on a branch named `<type>/T<n>-<few-words>`, such as `feat/T2-sign-in`. The
+  type is the one of [the commit message](#commit-messages). `Closes #<issue>`, with the number GitHub gives, closes the
+  issue when the pull request reaches `develop`.
 - **Never squash from one of the three branches to another**: the squashed commit would exist on one side only, and the
   two would drift apart.
 - **An urgent fix** starts from `main` on a `fix/` branch and returns to it by a pull request, with a merge commit.

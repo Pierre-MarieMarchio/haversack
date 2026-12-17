@@ -4,7 +4,7 @@
     {
       "app": "Landing",
       "kilobytes": 300,
-      "reason": "Its server sends its scripts uncompressed; ticket T8 of conception/backlog.md compresses them."
+      "reason": "Its server sends its scripts uncompressed; ticket T8 compresses them."
     }
   ]
 }

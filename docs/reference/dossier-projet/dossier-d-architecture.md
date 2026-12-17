@@ -235,7 +235,7 @@ Quatre précautions valent pour l'étape 1 :
   de vraies parties : elle attend ces deux protections et l'avis du juriste.
 - **Les comptes.** Le porteur crée et supprime ceux des testeurs, et remet un mot de passe, par l'API. Les codes et les
   liens arrivent dans une boîte interne au serveur ; aucun e-mail ne sort
-  ([ticket T22](../../../conception/backlog/sprint-3.md#t22--ouvrir-aux-testeurs)).
+  ([ticket T22](https://github.com/Pierre-MarieMarchio/haversack/issues/30)).
 - **Les pannes.** Une coupure d'électricité ou d'internet arrête le service. C'est acceptable pour un essai, pas pour
   ouvrir au public.
 
