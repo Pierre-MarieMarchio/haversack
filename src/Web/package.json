@@ -9,6 +9,7 @@
   "scripts": {
     "api": "pnpm --filter @haversack/api-client api",
     "build": "pnpm --recursive --if-present build",
+    "check": "pnpm lint && pnpm test && pnpm build",
     "lint": "pnpm --recursive --if-present lint && pnpm lint:styles",
     "test": "pnpm --recursive --if-present --workspace-concurrency=1 test",
     "lint:styles": "stylelint \"{apps,packages}/*/src/**/*.css\""
