@@ -186,9 +186,10 @@ règles font donc échouer `dotnet build` comme tout autre avertissement, et la 
 couvre les projets de la solution, comme le scanner que lance la CI : un programme en un seul fichier, que
 `dotnet run <file>.cs` construit de son côté, n'en est pas un. En local, toutes les règles passent aussi sur les
 tests ; la CI n'applique à un projet de test que les règles écrites pour les tests, donc le passage local est le
-plus strict. `.editorconfig` relève au rang d'avertissement neuf règles que le profil par défaut laisse
+plus strict. `.editorconfig` relève au rang d'avertissement dix règles que le profil par défaut laisse
 inactives : S107 (sept paramètres au plus), S110, S1192, S1479, S2342, S2436, S3776 (une complexité cognitive de
-15 au plus), S6664 et S6669. Une règle qui a tort pour un fichier est réduite au silence là où
+15 au plus), S4462 (aucun `.Result` ni `.Wait()` sur une tâche, même hors d'une méthode `async`, là où S6966 ne
+regarde pas), S6664 et S6669. Une règle qui a tort pour un fichier est réduite au silence là où
 [la barrière](#la-barrière) la liste, jamais par un `#pragma` ni par une sévérité abaissée.
 
 En CI, le scanner remplace les analyseurs du build par ceux que contient le profil de qualité du serveur : la
