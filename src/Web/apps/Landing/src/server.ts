@@ -21,7 +21,7 @@ const sessions = serverSessions(apiUpstream);
 
 const templateScriptHashes = existsSync(pageTemplate)
   ? [...readFileSync(pageTemplate, 'utf8').matchAll(/<script\b(?![^>]*\ssrc\s*=)[^>]*>([\s\S]*?)<\/script\s*>/gi)].map(
-      ([, script]) => `'sha256-${createHash('sha256').update(script ?? '', 'utf8').digest('base64')}'`,
+      ([, script]) => `'sha256-${createHash('sha256').update(script, 'utf8').digest('base64')}'`,
     )
   : [];
 
@@ -68,12 +68,18 @@ app.use((request, response, next) => {
 
   angularApp
     .handle(request, { nonce, apiUpstream, accessToken: () => sessions.accessToken(request, response) })
-    .then((answer) => (answer ? writeResponseToNodeResponse(answer, response) : next()))
+    .then(async (answer) => {
+      if (answer) {
+        await writeResponseToNodeResponse(answer, response);
+      } else {
+        next();
+      }
+    })
     .catch(next);
 });
 
 if (isMainModule(import.meta.url) || process.env['pm_id']) {
-  const port = process.env['PORT'] || 4000;
+  const port = process.env['PORT'] ?? '4000';
   app.listen(port, (error) => {
     if (error) {
       throw error;

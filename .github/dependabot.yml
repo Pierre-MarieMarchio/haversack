@@ -166,6 +166,8 @@ updates:
           - eslint
           - "@eslint/*"
           - typescript-eslint
+          - angular-eslint
+          - stylelint
           - globals
       web-api-client:
         applies-to: version-updates

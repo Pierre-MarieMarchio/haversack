@@ -1,0 +1,73 @@
+import path from 'node:path';
+import angular from 'angular-eslint';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import { typescriptConfig } from './index.js';
+import { folderBoundaries } from './rules/folder-boundaries.js';
+
+const experimentalResource = {
+  group: ['@ngrx/signals/resource'],
+  message: 'This entry is experimental: see docs/architecture/front.md.',
+};
+
+function angularConfig(rootDir, prefix) {
+  return defineConfig(
+    globalIgnores(['dist/', 'coverage/', '.angular/']),
+    { files: ['**/*.ts', '**/*.js', '**/*.mjs'], extends: [typescriptConfig(rootDir)] },
+    {
+      files: ['**/*.ts'],
+      extends: [angular.configs.tsRecommended],
+      processor: angular.processInlineTemplates,
+      rules: {
+        // An attribute dresses a native element, such as button[uiButton].
+        '@angular-eslint/component-selector': [
+          'error',
+          [
+            { type: 'element', prefix, style: 'kebab-case' },
+            { type: 'attribute', prefix, style: 'camelCase' },
+          ],
+        ],
+        '@angular-eslint/directive-selector': ['error', { type: 'attribute', prefix, style: 'camelCase' }],
+        // A component with no state is an empty class under its decorator.
+        '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
+        // Stylelint reads stylesheets only, so a style written elsewhere would escape it.
+        '@angular-eslint/component-max-inline-declarations': ['error', { styles: 0, template: 20, animations: 20 }],
+        'no-restricted-imports': ['error', { patterns: [experimentalResource] }],
+      },
+    },
+    {
+      files: ['**/*.html'],
+      extends: [angular.configs.templateRecommended, angular.configs.templateAccessibility],
+      rules: {
+        '@angular-eslint/template/no-inline-styles': 'error',
+      },
+    },
+  );
+}
+
+export function appConfig(rootDir) {
+  return defineConfig(angularConfig(rootDir, 'app'), {
+    files: ['src/app/**/*.ts'],
+    plugins: { haversack: { rules: { 'folder-boundaries': folderBoundaries } } },
+    rules: {
+      'haversack/folder-boundaries': ['error', { appFolder: path.join(rootDir, 'src', 'app') }],
+    },
+  });
+}
+
+export function uiConfig(rootDir) {
+  return defineConfig(angularConfig(rootDir, 'ui'), {
+    files: ['src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['@ngrx/*'], message: 'A component of ui knows no store: pass it a value.' },
+            { group: ['@haversack/api-client', '@haversack/api-client/*', '@angular/common/http'], message: 'A component of ui never calls the API.' },
+          ],
+        },
+      ],
+      'no-restricted-globals': ['error', { name: 'fetch', message: 'A component of ui never calls the API.' }],
+    },
+  });
+}

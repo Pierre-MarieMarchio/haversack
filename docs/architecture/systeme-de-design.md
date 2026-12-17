@@ -6,8 +6,8 @@ description: Comment le style du site peut changer sans toucher aux composants, 
 
 # Système de design
 
-**Les paquets `tokens` et `ui` sont codés**, et les deux apps les utilisent. `ui` n'a encore qu'un bouton. Les règles de
-`stylelint` et celles du lint sur `ui` restent à écrire.
+**Les paquets `tokens` et `ui` sont codés**, et les deux apps les utilisent. `ui` n'a encore qu'un bouton, et le
+lint tient les règles de cette page.
 
 Le but : changer le style du site sans reprendre les composants. Un composant ne nomme donc jamais une couleur ni une
 taille, seulement un rôle.
@@ -47,7 +47,8 @@ Un rôle qui commence autrement fait échouer le test, tout comme un rôle absen
 
 Changer de thème, c'est changer vers quoi pointent les rôles. Le thème sombre répond à `data-theme="dark"` sur la racine
 de la page. `stylelint` refuse une couleur, une taille de texte ou un
-espacement écrit en dur hors de `tokens`.
+espacement écrit en dur hors de `tokens`. Comme il ne lit que les fichiers CSS, le lint refuse un style écrit dans un
+template ou dans un composant.
 
 ## Les couleurs
 
@@ -99,8 +100,8 @@ Les navigateurs pris en charge sont la liste par défaut d'Angular, qui avance a
 
 | Règle | Tenue par |
 |---|---|
-| Aucune valeur en dur hors de `tokens` | `stylelint` |
+| Aucune valeur en dur hors de `tokens` | `src/Web/stylelint.config.js`, prouvé par `src/Web/packages/eslint-config/test/styles.test.js` |
 | Des contrastes suffisants, dans les deux thèmes | `src/Web/packages/tokens/test/contrast.test.ts` |
-| `ui` ne connaît ni store ni API | le lint |
+| `ui` ne connaît ni store ni API | le lint, prouvé par `src/Web/packages/eslint-config/test/boundaries.test.js` |
 | Les défauts d'accessibilité qu'une machine peut voir, dans les deux thèmes | axe, dans les [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) |
 | L'usage au clavier | un parcours : axe ne le voit pas |

@@ -28,8 +28,11 @@ project root does the same for one app.
 ## Lint
 
 `packages/eslint-config` holds the lint rules of the workspace's own packages, those
-`dotnet new cleanarch-webpackage` adds among them, and `pnpm lint` runs them; a web app keeps the
-lint its framework's CLI gave it. The rules are typescript-eslint's type-checked ones and one rule of
+`dotnet new cleanarch-webpackage` adds among them, and `pnpm lint` runs them. The Angular apps and `ui`
+take theirs from `@haversack/eslint-config/angular`, which adds angular-eslint, the folder boundaries of
+[the front's architecture](../../docs/architecture/front.md) and what `ui` may not import; a new app takes
+it by its own `eslint.config.mjs`. `stylelint.config.js` refuses a colour, a text size or a spacing written
+outside `tokens`, in every app and package. The rules are typescript-eslint's type-checked ones and one rule of
 `eslint-plugin-sonarjs`, `sonarjs/cognitive-complexity`, which fails on a function whose cognitive
 complexity is over 15. It is the measure of Sonar's S3776 for C#, with the same ceiling: each break
 in the linear flow costs, more when nested, and length costs nothing, so a function that nests deeply

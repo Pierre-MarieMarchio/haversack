@@ -4,20 +4,25 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./index.js"
+    ".": "./index.js",
+    "./angular": "./angular.js"
   },
   "scripts": {
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "vitest run"
   },
   "dependencies": {
     "@eslint/js": "10.0.1",
+    "angular-eslint": "22.8.0",
     "eslint-plugin-sonarjs": "4.2.3",
     "globals": "17.15.0",
     "typescript-eslint": "8.75.0"
   },
   "devDependencies": {
     "eslint": "10.17.0",
-    "typescript": "6.0.3"
+    "stylelint": "18.2.0",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
   },
   "peerDependencies": {
     "eslint": "^10.0.0",

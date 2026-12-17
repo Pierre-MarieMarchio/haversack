@@ -6,7 +6,7 @@ description: Comment le code de l'App est rangé, où vit son état, d'où vienn
 
 # Architecture du front
 
-**Rien de ce que décrit cette page n'est codé.** `src/Web/apps/App` n'affiche encore qu'un titre et un bouton sans effet. La
+**Seul le lint de cette page est codé** : les frontières des dossiers et l'entrée `/resource`. `src/Web/apps/App` n'affiche encore qu'un titre et un bouton sans effet. La
 page fixe les règles que son code devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans
 [Front web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans
 [le système de design](systeme-de-design.md).
@@ -28,7 +28,7 @@ expérimentale.
 - Un dossier de rôle (composants, stores, ports) se crée quand il sert, pas d'avance.
 - Les composants sans lien avec Haversack vivent dans le paquet `ui`, pas dans `shared`.
 
-Le lint tient ces frontières, par des imports interdits dossier par dossier. Sans elles, une app qui grossit finit par
+Le lint tient ces frontières : une règle du projet suit chaque import relatif jusqu'à son dossier. Sans elles, une app qui grossit finit par
 ne plus pouvoir changer un sujet seul.
 
 ## L'état
@@ -137,8 +137,7 @@ d'Angular à suivre à chaque version.
 
 | Règle | Tenue par |
 |---|---|
-| Les frontières des dossiers, et `ui` sans store | le lint |
-| `/resource` interdit | le lint |
+| Les frontières des dossiers, `ui` sans store, et `/resource` interdit | le lint, prouvé par `src/Web/packages/eslint-config/test/boundaries.test.js` |
 | Les stores globaux se vident à la déconnexion | un test unitaire par store |
 | Deux onglets ne ferment pas la session | un [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) |
 | Aucun appel à l'API en mode local | un parcours |

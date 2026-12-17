@@ -1,3 +1,3 @@
-import { typescriptConfig } from '@haversack/eslint-config';
+import { uiConfig } from '@haversack/eslint-config/angular';
 
-export default typescriptConfig(import.meta.dirname);
+export default uiConfig(import.meta.dirname);

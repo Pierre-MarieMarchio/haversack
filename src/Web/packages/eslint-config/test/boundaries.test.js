@@ -1,0 +1,71 @@
+import path from 'node:path';
+import { ESLint } from 'eslint';
+import tseslint from 'typescript-eslint';
+import { describe, expect, it } from 'vitest';
+
+const workspace = path.resolve(import.meta.dirname, '../../..');
+
+/** Lints with the project's own configuration; type-aware rules are off, since the file exists only here. */
+async function brokenRules(folder, file, code) {
+  const eslint = new ESLint({ cwd: path.join(workspace, folder), overrideConfig: tseslint.configs.disableTypeChecked });
+  const results = await eslint.lintText(code, { filePath: path.join(workspace, folder, file) });
+  return results.flatMap((result) => result.messages).map((message) => message.ruleId ?? message.message);
+}
+
+const boundaries = 'haversack/folder-boundaries';
+const imports = 'no-restricted-imports';
+
+describe.each(['apps/App', 'apps/Landing'])('the folders of %s', (app) => {
+  it.each([
+    ['another feature', 'features/library/list.ts', "import '../spaces/store';"],
+    ['another feature, loaded later', 'features/library/list.ts', "void import('../spaces/store');"],
+    ['another feature, exported again', 'features/library/list.ts', "export * from '../spaces/store';"],
+    ['a page from a feature', 'features/library/list.ts', "import '../../pages/home/home';"],
+    ['the root of the app from a feature', 'features/library/list.ts', "import '../../app.routes';"],
+    ['another page', 'pages/home/home.ts', "import '../profile/profile';"],
+    ['a feature from shared', 'shared/title.ts', "import '../features/spaces/store';"],
+    ['shared from core', 'core/session.ts', "import '../shared/title';"],
+  ])('refuse %s', async (_, file, code) => {
+    expect(await brokenRules(app, `src/app/${file}`, code)).toEqual([boundaries]);
+  });
+
+  it.each([
+    ['its own files from a feature', 'features/library/ui/list.ts', "import '../store';"],
+    ['shared and core from a feature', 'features/library/list.ts', "import '../../shared/title';\nimport '../../core/session';"],
+    ['a feature from a page', 'pages/home/home.ts', "import '../../features/spaces/store';"],
+    ['a page from the routes', 'app.routes.ts', "void import('./pages/home/home');"],
+    ['core from core', 'core/session.ts', "import './browser';"],
+  ])('accept %s', async (_, file, code) => {
+    expect(await brokenRules(app, `src/app/${file}`, code)).toEqual([]);
+  });
+
+  it('refuse the experimental entry of SignalStore, and accept the stable one', async () => {
+    const file = 'src/app/features/library/store.ts';
+
+    expect(await brokenRules(app, file, "import '@ngrx/signals/resource';")).toEqual([imports]);
+    expect(await brokenRules(app, file, "import '@ngrx/signals';\nimport '@ngrx/signals/entities';")).toEqual([]);
+  });
+
+  it('refuse a style that stylelint would not read', async () => {
+    const component = "import { Component } from '@angular/core';\n@Component({ selector: 'app-x', template: '', styles: 'p { color: red }' })\nexport class X {}";
+
+    expect(await brokenRules(app, 'src/app/shared/x.ts', component)).toEqual(['@angular-eslint/component-max-inline-declarations']);
+    expect(await brokenRules(app, 'src/app/shared/x.html', '<p style="color: red">x</p>')).toEqual(['@angular-eslint/template/no-inline-styles']);
+  });
+});
+
+describe('the ui package', () => {
+  it.each([
+    ['a store', "import '@ngrx/signals';", imports],
+    ['a part of a store', "import '@ngrx/signals/entities';", imports],
+    ['the API client', "import '@haversack/api-client';", imports],
+    ['the HTTP client of Angular', "import '@angular/common/http';", imports],
+    ['a call by hand', "void fetch('/api/v1/spaces');", 'no-restricted-globals'],
+  ])('refuses %s', async (_, code, rule) => {
+    expect(await brokenRules('packages/ui', 'src/field/field.ts', code)).toEqual([rule]);
+  });
+
+  it('accepts Angular', async () => {
+    expect(await brokenRules('packages/ui', 'src/field/field.ts', "import '@angular/core';")).toEqual([]);
+  });
+});

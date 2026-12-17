@@ -22,7 +22,8 @@ régression.
 - Seules les entrées stables du paquet servent. L'entrée `/resource`, expérimentale, est interdite par le lint.
 - Les règles d'usage sont dans [l'architecture du front](../architecture/front.md#létat).
 
-Rien n'est encore codé : le lint et les tests qui tiennent ces règles arrivent avec le socle du front.
+Le lint refuse déjà `/resource`, ce que prouve `src/Web/packages/eslint-config/test/boundaries.test.js`. Le paquet et les
+autres contrôles arrivent avec le premier store.
 
 ## Solutions écartées
 
