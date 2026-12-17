@@ -22,6 +22,7 @@ passe à la main, comme le dit [la chaîne d'approvisionnement](../guides/build-
 | `src/Web/apps/<Name>` | une app : ses sources, `Dockerfile`, `compose.yml`, `README.md`, et `nginx.conf` pour une app monopage |
 | `src/Web/packages/api-client` | le client TypeScript généré depuis le document OpenAPI de l'API |
 | `src/Web/packages/tsconfig`, `src/Web/packages/eslint-config` | les réglages partagés du compilateur et du lint |
+| `src/Web/packages/tokens` | les couleurs, tailles et espacements du [système de design](../architecture/systeme-de-design.md), en variables CSS |
 | `src/Web/packages/browser-smoke` | le test de fumée Playwright qui pilote chaque app dans Chromium contre la pile |
 
 Ce projet en a deux, toutes deux en Angular : `App`, l'outil, est une app monopage ; `Landing`, la page de

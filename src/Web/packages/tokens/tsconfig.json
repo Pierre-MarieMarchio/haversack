@@ -1,0 +1,4 @@
+{
+  "extends": "@haversack/tsconfig/base.json",
+  "include": ["test", "*.ts"]
+}

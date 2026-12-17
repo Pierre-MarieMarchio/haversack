@@ -36,7 +36,9 @@
         "port": 8082
       }
     ],
-    "packages": []
+    "packages": [
+      "tokens"
+    ]
   },
   "presentation": [
     {

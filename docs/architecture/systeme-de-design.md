@@ -6,7 +6,8 @@ description: Comment le style du site peut changer sans toucher aux composants, 
 
 # Système de design
 
-**Rien de ce que décrit cette page n'est codé.** Les paquets `tokens` et `ui` restent à créer dans `src/Web/packages`.
+**Seul le paquet `tokens` est codé**, avec son test de contraste, et aucune app ne le charge encore. Le paquet `ui` et les
+règles de `stylelint` restent à écrire.
 
 Le but : changer le style du site sans reprendre les composants. Un composant ne nomme donc jamais une couleur ni une
 taille, seulement un rôle.
@@ -30,7 +31,22 @@ Ils ont deux niveaux :
 2. **les rôles**, comme texte, fond, bordure, accent ou danger, qui pointent vers une valeur. Les composants et les écrans
    n'utilisent qu'eux.
 
-Changer de thème, c'est changer vers quoi pointent les rôles. `stylelint` refuse une couleur, une taille de texte ou un
+Les deux sont dans `src/Web/packages/tokens/src/tokens.css`, que le style global d'une app importe par
+`@haversack/tokens/tokens.css`. Le premier mot d'un rôle de couleur dit le contraste qui lui est demandé :
+
+| Rôle | Pour | Contraste minimum |
+|---|---|---|
+| `--color-surface-…` | un fond | celui de ce qui est posé dessus |
+| `--color-text-…` | un texte | 4,5 sur chaque fond |
+| `--color-fill-…` | le remplissage d'un contrôle | 3 sur chaque fond |
+| `--color-on-…` | le texte posé sur le remplissage du même nom | 4,5 sur ce remplissage |
+| `--color-outline-…` | le contour d'un contrôle, le focus | 3 sur chaque fond |
+| `--color-separator-…` | un trait décoratif, qui ne porte aucune information | aucun |
+
+Un rôle qui commence autrement fait échouer le test, tout comme un rôle absent d'un des deux thèmes.
+
+Changer de thème, c'est changer vers quoi pointent les rôles. Le thème sombre répond à `data-theme="dark"` sur la racine
+de la page. `stylelint` refuse une couleur, une taille de texte ou un
 espacement écrit en dur hors de `tokens`.
 
 ## Les couleurs
@@ -84,7 +100,7 @@ Les navigateurs pris en charge sont la liste par défaut d'Angular, qui avance a
 | Règle | Tenue par |
 |---|---|
 | Aucune valeur en dur hors de `tokens` | `stylelint` |
-| Des contrastes suffisants, dans les deux thèmes | un test unitaire de `tokens` |
+| Des contrastes suffisants, dans les deux thèmes | `src/Web/packages/tokens/test/contrast.test.ts` |
 | `ui` ne connaît ni store ni API | le lint |
 | Les défauts d'accessibilité qu'une machine peut voir, dans les deux thèmes | axe, dans les [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) |
 | L'usage au clavier | un parcours : axe ne le voit pas |

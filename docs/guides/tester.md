@@ -64,6 +64,7 @@ lente pour se lancer à chaque changement.
 | Sûreté des fichiers stockés : clés, autorisations, inspection | unitaire pour la politique et la machine à états ; intégration pour les stores | les suites des fichiers ([stockage](../features/fichiers.md#stockage)) |
 | La pile telle qu'elle est livrée | bout en bout, un test par parcours | `tests/EndToEnd/H.EndToEnd.Tests` |
 | Ce que le navigateur bloque ou casse dans une application web | smoke test du navigateur, un test par application | `src/Web/packages/browser-smoke` |
+| Des couleurs lisibles, dans les deux thèmes | unitaire, un test par paire de rôles | `src/Web/packages/tokens/test/contrast.test.ts` |
 | Le parcours d'un ticket, au clavier et sans défaut d'accessibilité visible par une machine | parcours, un par critère « testé dans un navigateur » d'un ticket | à coder, avec le socle du front |
 
 Une feature qui apporte un risque à elle ajoute une ligne ici.

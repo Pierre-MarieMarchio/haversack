@@ -1,0 +1,87 @@
+/* Provisional palette, taken from the mockups. Only the roles below may read it. */
+:root {
+  --palette-white: #ffffff;
+  --palette-sand-50: #fbfaf6;
+  --palette-sand-100: #f3efe6;
+  --palette-sand-200: #efe9de;
+  --palette-sand-300: #cdc6b8;
+  --palette-sand-400: #a39a86;
+  --palette-sand-500: #7a7264;
+  --palette-sand-600: #5c554a;
+  --palette-sand-700: #46403a;
+  --palette-sand-800: #2b2620;
+  --palette-sand-900: #1f1b16;
+  --palette-sand-950: #171410;
+  --palette-clay-300: #c79a7e;
+  --palette-clay-600: #7a5240;
+  --palette-red-300: #e8998a;
+  --palette-red-700: #9b2c1f;
+}
+
+:root {
+  --font-family-body: system-ui, sans-serif;
+
+  --text-size-small: 0.875rem;
+  --text-size-body: 1rem;
+  --text-size-title: 1.25rem;
+  --text-size-heading: 1.75rem;
+
+  --space-xs: 0.25rem;
+  --space-s: 0.5rem;
+  --space-m: 1rem;
+  --space-l: 1.5rem;
+  --space-xl: 2.5rem;
+
+  --radius-control: 0.5rem;
+  --radius-panel: 0.75rem;
+
+  --size-touch-target: 44px;
+}
+
+/* The first word of a colour role says which contrast test/contrast.test.ts asks of it. */
+:root {
+  color-scheme: light;
+
+  --color-surface-page: var(--palette-sand-50);
+  --color-surface-raised: var(--palette-white);
+  --color-surface-sunken: var(--palette-sand-200);
+
+  --color-text-default: var(--palette-sand-800);
+  --color-text-muted: var(--palette-sand-600);
+  --color-text-accent: var(--palette-clay-600);
+  --color-text-danger: var(--palette-red-700);
+
+  --color-fill-accent: var(--palette-clay-600);
+  --color-on-accent: var(--palette-sand-50);
+  --color-fill-danger: var(--palette-red-700);
+  --color-on-danger: var(--palette-sand-50);
+
+  --color-outline-control: var(--palette-sand-500);
+  --color-outline-focus: var(--palette-sand-800);
+
+  --color-separator-default: var(--palette-sand-300);
+}
+
+/* Not offered to anyone until every screen has been checked with it. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-surface-page: var(--palette-sand-900);
+  --color-surface-raised: var(--palette-sand-800);
+  --color-surface-sunken: var(--palette-sand-950);
+
+  --color-text-default: var(--palette-sand-100);
+  --color-text-muted: var(--palette-sand-300);
+  --color-text-accent: var(--palette-clay-300);
+  --color-text-danger: var(--palette-red-300);
+
+  --color-fill-accent: var(--palette-clay-300);
+  --color-on-accent: var(--palette-sand-950);
+  --color-fill-danger: var(--palette-red-300);
+  --color-on-danger: var(--palette-sand-950);
+
+  --color-outline-control: var(--palette-sand-400);
+  --color-outline-focus: var(--palette-sand-100);
+
+  --color-separator-default: var(--palette-sand-700);
+}
