@@ -176,6 +176,10 @@ Seul un fichier nommé comme une commande en est une : des mots en minuscules jo
 fichier nommé `help` n'est pas une commande : `help` reste à l'outil, puisqu'elle dit quelles commandes sont
 propres à ce projet.
 
+| Commande | Effet |
+|---|---|
+| `check-change` | lance, sur les fichiers qui diffèrent de `origin/develop`, `docs-index --check` quand une page sous `docs/` a changé, les tests d'un skill quand un de ses fichiers a changé, ses propres tests sous `tests/Tools` quand elle-même a changé, `check` dans tous les cas, `migrations add --check` et `openapi --check` quand un fichier de `src/` hors de `src/Web` a changé, `openapi --check` aussi quand c'est le client de l'API du front, et `pnpm check` dans `src/Web` quand un fichier du front a changé. Elle ne lance rien qui demande Docker, et le dit quand le changement atteint les tests d'intégration ou de bout en bout : ceux-là, la couverture et les audits restent à `verify`. Elle garde la sortie entière de chaque contrôle sous `artifacts/check-change/` et n'en affiche que la fin. `--unattended` sert à l'outil qui la lance de lui-même en fin de tour : elle ne fait rien quand les fichiers sont ceux qu'elle a déjà jugés, et sort avec 3 sur un rouge qu'elle n'a pas encore dit, le seul code sur lequel retenir le tour ; après trois états rouges de suite, elle sort avec 1 et le tour n'est plus retenu |
+
 ## Templates de code
 
 `dotnet cleanarch templates copy <generator> [<template>...]` copie les templates de code d'où un générateur

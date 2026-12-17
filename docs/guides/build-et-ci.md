@@ -48,6 +48,13 @@ n'en lance aucun, et laisse de côté `coverage`, la vérification d'écart des 
 vulnérabilités, les barrières de `verify` et, là où le projet en a, la comparaison des clients générés avec la
 référence OpenAPI. Lancer `verify` et `coverage` avant de déclarer un changement terminé.
 
+`check` ne lit ni `src/Web` ni les index de `docs/`. `dotnet cleanarch check-change`, une
+[commande propre à ce projet](../reference/cli.md#les-commandes-propres-à-ce-projet), lance `check` puis ce qui lui
+manque selon ce que le changement touche : c'est elle qui se lance après chaque tranche de travail. Elle ne lance
+aucun test qui demande Docker : verte, elle ne dit rien des tests d'intégration, que seule `verify` lance. Ce qu'elle
+décide, les contrôles à lancer, le compte des rouges et ses codes de sortie, est tenu par
+`tests/Tools/test_check_change.py`, qui la lance pour de vrai dans un dépôt à lui et qu'elle lance quand elle change.
+
 ## Les tests qui ne tournent que sous Windows
 
 Un projet de test dont le propre fichier de projet définit un framework cible Windows, comme
