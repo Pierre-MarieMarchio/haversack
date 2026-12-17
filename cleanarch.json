@@ -37,7 +37,8 @@
       }
     ],
     "packages": [
-      "tokens"
+      "tokens",
+      "ui"
     ]
   },
   "presentation": [

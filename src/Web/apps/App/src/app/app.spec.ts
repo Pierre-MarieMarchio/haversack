@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { Button } from '@haversack/ui';
 import { App } from './app';
 
 describe('App', () => {
@@ -9,16 +11,11 @@ describe('App', () => {
       .compileComponents();
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
+  it('offers its action in the shared button', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, app');
+
+    const button = fixture.debugElement.query(By.directive(Button));
+    expect((button.nativeElement as HTMLButtonElement).textContent).toBe('Commencer sans compte');
   });
 });

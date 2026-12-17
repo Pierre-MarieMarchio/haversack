@@ -11,6 +11,13 @@ interface Pair {
   minimum: number;
 }
 
+function fillsUnder(role: string, roles: readonly string[]): string[] {
+  const fill = role.replace(/^on-/, 'fill-');
+  const fills = roles.filter((back) => back === fill || back.startsWith(`${fill}-`));
+  if (fills.length === 0) throw new Error(`The role "${role}" has no "${fill}" under it.`);
+  return fills;
+}
+
 function pairsOf(role: string, roles: readonly string[]): Pair[] {
   const kind = role.split('-', 1)[0];
   const onEverySurface = (minimum: number) =>
@@ -23,7 +30,7 @@ function pairsOf(role: string, roles: readonly string[]): Pair[] {
     case 'outline':
       return onEverySurface(CONTROL_MINIMUM);
     case 'on':
-      return [{ front: role, back: role.replace(/^on-/, 'fill-'), minimum: TEXT_MINIMUM }];
+      return fillsUnder(role, roles).map((back) => ({ front: role, back, minimum: TEXT_MINIMUM }));
     case 'surface':
     case 'separator':
       return [];

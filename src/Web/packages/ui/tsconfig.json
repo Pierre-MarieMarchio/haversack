@@ -1,0 +1,13 @@
+{
+  "extends": "@haversack/tsconfig/base.json",
+  "compilerOptions": {
+    "rewriteRelativeImportExtensions": true,
+    "types": ["vitest/globals"]
+  },
+  "angularCompilerOptions": {
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  },
+  "include": ["src"]
+}

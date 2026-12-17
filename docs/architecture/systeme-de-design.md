@@ -6,8 +6,8 @@ description: Comment le style du site peut changer sans toucher aux composants, 
 
 # Système de design
 
-**Seul le paquet `tokens` est codé**, avec son test de contraste, et aucune app ne le charge encore. Le paquet `ui` et les
-règles de `stylelint` restent à écrire.
+**Les paquets `tokens` et `ui` sont codés**, et les deux apps les utilisent. `ui` n'a encore qu'un bouton. Les règles de
+`stylelint` et celles du lint sur `ui` restent à écrire.
 
 Le but : changer le style du site sans reprendre les composants. Un composant ne nomme donc jamais une couleur ni une
 taille, seulement un rôle.
@@ -39,7 +39,7 @@ Les deux sont dans `src/Web/packages/tokens/src/tokens.css`, que le style global
 | `--color-surface-…` | un fond | celui de ce qui est posé dessus |
 | `--color-text-…` | un texte | 4,5 sur chaque fond |
 | `--color-fill-…` | le remplissage d'un contrôle | 3 sur chaque fond |
-| `--color-on-…` | le texte posé sur le remplissage du même nom | 4,5 sur ce remplissage |
+| `--color-on-…` | le texte posé sur le remplissage du même nom | 4,5 sur ce remplissage et ses variantes, comme le survol |
 | `--color-outline-…` | le contour d'un contrôle, le focus | 3 sur chaque fond |
 | `--color-separator-…` | un trait décoratif, qui ne porte aucune information | aucun |
 

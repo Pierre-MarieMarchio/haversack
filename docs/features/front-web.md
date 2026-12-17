@@ -23,6 +23,7 @@ passe à la main, comme le dit [la chaîne d'approvisionnement](../guides/build-
 | `src/Web/packages/api-client` | le client TypeScript généré depuis le document OpenAPI de l'API |
 | `src/Web/packages/tsconfig`, `src/Web/packages/eslint-config` | les réglages partagés du compilateur et du lint |
 | `src/Web/packages/tokens` | les couleurs, tailles et espacements du [système de design](../architecture/systeme-de-design.md), en variables CSS |
+| `src/Web/packages/ui` | les composants Angular partagés, sans lien avec Haversack |
 | `src/Web/packages/browser-smoke` | le test de fumée Playwright qui pilote chaque app dans Chromium contre la pile |
 
 Ce projet en a deux, toutes deux en Angular : `App`, l'outil, est une app monopage ; `Landing`, la page de
@@ -274,7 +275,8 @@ dotnet new cleanarch-webpackage -n tokens --scope haversack
 Le consigner avec `dotnet cleanarch add web-package --name tokens`, lancer `pnpm install` dans `src/Web` et ajouter
 `"@haversack/tokens": "workspace:*"` à chaque app qui l'utilise. Les paquets internes sont privés et exportent leurs
 sources TypeScript, que compile le bundler de chaque app. Une app n'importe jamais une autre app. Un paquet pour un
-seul framework reste à écrire par le projet : ce sera le cas de `ui`, en Angular. Exporter les sources ne laisse aucun ordre de build entre les paquets et
+seul framework reste à configurer par le projet : c'est le cas de `ui`, en Angular. Chaque app le nomme sous `paths` dans
+son `tsconfig.json`, pour que `ng test` compile ses composants avec elle. Exporter les sources ne laisse aucun ordre de build entre les paquets et
 aucune sortie périmée : un changement apparaît aussitôt dans le serveur de développement de chaque app, et le `build`
 d'un paquet est une vérification des types. Les réglages partagés du compilateur allument ce qu'allume la CLI de
 chaque framework, donc un paquet qui passe son propre build passe dans n'importe quelle app. Un paquet qui doit

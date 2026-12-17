@@ -13,7 +13,11 @@
     "module": "preserve",
     "allowImportingTsExtensions": true,
     "noEmit": true,
-    "rewriteRelativeImportExtensions": true
+    "rewriteRelativeImportExtensions": true,
+    /* Without it, ng test leaves the package out of its build and Vitest meets raw decorators. */
+    "paths": {
+      "@haversack/ui": ["../../packages/ui/src/index.ts"]
+    }
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,

@@ -19,7 +19,9 @@
     "@angular/router": "22.3.3",
     "rxjs": "7.8.2",
     "tslib": "2.9.1",
-    "@haversack/api-client": "workspace:*"
+    "@haversack/api-client": "workspace:*",
+    "@haversack/tokens": "workspace:*",
+    "@haversack/ui": "workspace:*"
   },
   "devDependencies": {
     "@angular/build": "22.3.1",

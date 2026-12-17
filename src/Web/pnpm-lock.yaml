@@ -204,6 +204,12 @@ importers:
       '@haversack/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@haversack/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
+      '@haversack/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       rxjs:
         specifier: 7.8.2
         version: 7.8.2
@@ -262,6 +268,12 @@ importers:
       '@haversack/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@haversack/tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
+      '@haversack/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       express:
         specifier: 5.3.0
         version: 5.3.0(supports-color@10.2.2)
@@ -405,6 +417,55 @@ importers:
         version: 5.1.2(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1))
 
   packages/tsconfig: {}
+
+  packages/ui:
+    dependencies:
+      '@angular/common':
+        specifier: 22.3.3
+        version: 22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2)
+      '@angular/compiler':
+        specifier: 22.3.3
+        version: 22.3.3
+      '@angular/core':
+        specifier: 22.3.3
+        version: 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)
+      '@angular/platform-browser':
+        specifier: 22.3.3
+        version: 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))
+      rxjs:
+        specifier: 7.8.2
+        version: 7.8.2
+      tslib:
+        specifier: 2.9.1
+        version: 2.9.1
+    devDependencies:
+      '@angular/build':
+        specifier: 22.3.1
+        version: 22.3.1(a8ce22b7d5911d47cea71a2b28f0c7de)
+      '@angular/cli':
+        specifier: 22.3.1
+        version: 22.3.1(@types/node@26.6.12)(chokidar@6.0.0)
+      '@angular/compiler-cli':
+        specifier: 22.3.3
+        version: 22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3)
+      '@haversack/eslint-config':
+        specifier: workspace:*
+        version: link:../eslint-config
+      '@haversack/tsconfig':
+        specifier: workspace:*
+        version: link:../tsconfig
+      eslint:
+        specifier: 10.17.0
+        version: 10.17.0(supports-color@10.2.2)
+      jsdom:
+        specifier: 31.3.0
+        version: 31.3.0
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.12)(jsdom@31.3.0)(vite@8.3.8(@types/node@26.6.12)(esbuild@0.28.2)(sass-embedded@1.108.2)(sass@1.108.2)(yaml@2.9.1))
 
 packages:
 

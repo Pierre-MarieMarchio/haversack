@@ -12,8 +12,10 @@
   --palette-sand-800: #2b2620;
   --palette-sand-900: #1f1b16;
   --palette-sand-950: #171410;
+  --palette-clay-200: #d8b59e;
   --palette-clay-300: #c79a7e;
   --palette-clay-600: #7a5240;
+  --palette-clay-700: #5f3e30;
   --palette-red-300: #e8998a;
   --palette-red-700: #9b2c1f;
 }
@@ -36,6 +38,7 @@
   --radius-panel: 0.75rem;
 
   --size-touch-target: 44px;
+  --size-focus-ring: 2px;
 }
 
 /* The first word of a colour role says which contrast test/contrast.test.ts asks of it. */
@@ -52,6 +55,7 @@
   --color-text-danger: var(--palette-red-700);
 
   --color-fill-accent: var(--palette-clay-600);
+  --color-fill-accent-hover: var(--palette-clay-700);
   --color-on-accent: var(--palette-sand-50);
   --color-fill-danger: var(--palette-red-700);
   --color-on-danger: var(--palette-sand-50);
@@ -76,6 +80,7 @@
   --color-text-danger: var(--palette-red-300);
 
   --color-fill-accent: var(--palette-clay-300);
+  --color-fill-accent-hover: var(--palette-clay-200);
   --color-on-accent: var(--palette-sand-950);
   --color-fill-danger: var(--palette-red-300);
   --color-on-danger: var(--palette-sand-950);

@@ -6,7 +6,7 @@ description: Comment le code de l'App est rangé, où vit son état, d'où vienn
 
 # Architecture du front
 
-**Rien de ce que décrit cette page n'est codé.** `src/Web/apps/App` n'est encore que le squelette de la CLI Angular. La
+**Rien de ce que décrit cette page n'est codé.** `src/Web/apps/App` n'affiche encore qu'un titre et un bouton sans effet. La
 page fixe les règles que son code devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans
 [Front web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans
 [le système de design](systeme-de-design.md).

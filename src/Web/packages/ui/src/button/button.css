@@ -1,0 +1,20 @@
+:host {
+  min-block-size: var(--size-touch-target);
+  min-inline-size: var(--size-touch-target);
+  padding: var(--space-s) var(--space-m);
+  border: none;
+  border-radius: var(--radius-control);
+  background-color: var(--color-fill-accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+:host(:hover) {
+  background-color: var(--color-fill-accent-hover);
+}
+
+:host(:focus-visible) {
+  outline: var(--size-focus-ring) solid var(--color-outline-focus);
+  outline-offset: var(--size-focus-ring);
+}
