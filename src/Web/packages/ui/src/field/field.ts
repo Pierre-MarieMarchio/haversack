@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { uniqueId } from '../unique-id.ts';
 
 /** Gives a native control its label, its hint and its error. The control carries `uiControl`. */
@@ -6,7 +6,6 @@ import { uniqueId } from '../unique-id.ts';
   selector: 'ui-field',
   templateUrl: './field.html',
   styleUrl: './field.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[attr.data-layout]': 'layout()' },
 })
 export class Field {

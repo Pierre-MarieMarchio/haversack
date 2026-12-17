@@ -1,7 +1,7 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { Button } from '../button/button.ts';
 
-export interface Notification {
+export interface NotificationItem {
   readonly id: string;
   readonly text: string;
 }
@@ -12,12 +12,11 @@ export interface Notification {
   imports: [Button],
   templateUrl: './notifications.html',
   styleUrl: './notifications.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   // The region is in the page before its first message, or a screen reader would miss it.
   host: { role: 'status' },
 })
 export class Notifications {
-  readonly notifications = input.required<readonly Notification[]>();
+  readonly notifications = input.required<readonly NotificationItem[]>();
   readonly dismissLabel = input.required<string>();
   readonly dismissed = output<string>();
 }

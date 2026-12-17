@@ -87,6 +87,36 @@ grandes ([NFR-ACC-04](../reference/exigences.md#nfr-acc-04--taille-de-texte-en-s
 | Fenêtre | `ui-dialog`, ouverte par `open`, ses boutons `uiButton` placés en bas | le focus y entre, Échap la ferme, et le focus revient d'où il vient |
 | Notification | `ui-notifications`, une seule fois dans l'app | elle est annoncée sans prendre le focus ; l'app décide de sa durée |
 
+### Changer le style d'un composant
+
+Du plus large au plus précis, sans toucher à `ui` :
+
+| Où | Comment | Exemple |
+|---|---|---|
+| Tout le site | changer la valeur d'un rôle dans `tokens` | `--color-fill-accent` |
+| Un composant, partout ou dans une zone | donner une valeur à sa variable, sur `:root` ou sur l'élément qui entoure la zone | `--ui-button-radius: 0;` |
+| Un seul élément | lui donner une classe | `<button uiButton class="wide">` |
+
+- Une variable s'appelle `--ui-<composant>-<propriété>` : `background`, `color`, `border-color`, `radius`, `padding`. Le
+  contrôle d'un champ a les siennes sous `--ui-control-…`. Le fichier CSS du composant les montre toutes, et `stylelint`
+  refuse dans `ui` une couleur de fond ou de texte, un arrondi ou un remplissage écrits sans passer par une variable.
+- Une variable vaut pour toutes les variantes du composant, et pour un seul état : le survol du bouton a la sienne,
+  `--ui-button-background-hover`.
+- Les styles de `ui` sont dans la couche CSS `@layer ui`. Une classe de l'app l'emporte donc toujours, sans `!important`.
+  Elle n'atteint que l'élément qui la porte : pour l'intérieur d'une fenêtre, prendre les variables. Pour la même raison,
+  le style global d'une app ne vise jamais une balise seule, comme `button` ou `h2`.
+- Une variable reçoit un rôle, jamais une couleur en dur. Le test de contraste ne connaît pas le nouveau couple : choisir
+  un texte `on-…` avec son `fill-…`, ou un `text-…` avec un `surface-…`.
+
+### Étendre un composant
+
+- **Une variante** : son nom dans le type du composant, comme `ButtonVariant`, et un bloc CSS qui change ses variables
+  privées `--_…`. Aucune autre règle ne se répète.
+- **Un composant plus riche** : en écrire un nouveau qui contient ceux de `ui`, au lieu d'en hériter. S'il connaît
+  Haversack, il va dans `shared` ou dans une feature.
+- **Le code** suit Angular 22 : `input()`, `output()` et `model()`, la détection de changement par défaut (`OnPush`) et
+  l'objet `host`. Le lint refuse les anciennes formes.
+
 Les autres composants arrivent avec le premier écran qui les demande. Pour en ajouter un :
 
 1. Partir de l'élément HTML natif : `button`, `dialog`, `input`.

@@ -1,4 +1,4 @@
-import { afterRenderEffect, ChangeDetectionStrategy, Component, ElementRef, input, model, viewChild } from '@angular/core';
+import { afterRenderEffect, Component, ElementRef, input, model, viewChild } from '@angular/core';
 import { uniqueId } from '../unique-id.ts';
 
 /** A modal window. The native element keeps the focus inside, closes on Escape and gives the focus back. */
@@ -6,7 +6,6 @@ import { uniqueId } from '../unique-id.ts';
   selector: 'ui-dialog',
   templateUrl: './dialog.html',
   styleUrl: './dialog.css',
-  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Dialog {
   readonly heading = input.required<string>();

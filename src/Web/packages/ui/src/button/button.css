@@ -1,52 +1,53 @@
-:host {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  min-block-size: var(--size-touch-target);
-  min-inline-size: var(--size-touch-target);
-  padding: var(--space-s) var(--space-m);
-  border: var(--size-border) solid transparent;
-  border-radius: var(--radius-control);
-  background-color: var(--color-fill-accent);
-  color: var(--color-on-accent);
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
+@layer ui {
+  :host {
+    --_background: var(--color-fill-accent);
+    --_background-hover: var(--color-fill-accent-hover);
+    --_color: var(--color-on-accent);
+    --_border-color: transparent;
 
-:host(:hover) {
-  background-color: var(--color-fill-accent-hover);
-}
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-s);
+    box-sizing: border-box;
+    min-block-size: var(--size-touch-target);
+    min-inline-size: var(--size-touch-target);
+    padding: var(--ui-button-padding, var(--space-s) var(--space-m));
+    border: var(--size-border) solid var(--ui-button-border-color, var(--_border-color));
+    border-radius: var(--ui-button-radius, var(--radius-control));
+    background-color: var(--ui-button-background, var(--_background));
+    color: var(--ui-button-color, var(--_color));
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
 
-:host([data-variant='secondary']) {
-  border-color: var(--color-outline-control);
-  background-color: var(--color-surface-raised);
-  color: var(--color-text-default);
-}
+  :host([data-variant='secondary']) {
+    --_background: var(--color-surface-raised);
+    --_background-hover: var(--color-surface-sunken);
+    --_color: var(--color-text-default);
+    --_border-color: var(--color-outline-control);
+  }
 
-:host([data-variant='secondary']:hover) {
-  background-color: var(--color-surface-sunken);
-}
+  :host([data-variant='danger']) {
+    --_background: var(--color-fill-danger);
+    --_background-hover: var(--color-fill-danger-hover);
+    --_color: var(--color-on-danger);
+  }
 
-:host([data-variant='danger']) {
-  background-color: var(--color-fill-danger);
-  color: var(--color-on-danger);
-}
+  :host(:hover) {
+    background-color: var(--ui-button-background-hover, var(--_background-hover));
+  }
 
-:host([data-variant='danger']:hover) {
-  background-color: var(--color-fill-danger-hover);
-}
+  :host(:disabled) {
+    border-color: var(--color-separator-default);
+    background-color: var(--ui-button-disabled-background, var(--color-surface-sunken));
+    color: var(--ui-button-disabled-color, var(--color-text-muted));
+    cursor: not-allowed;
+  }
 
-:host(:disabled),
-:host([data-variant]:disabled:hover) {
-  border-color: var(--color-separator-default);
-  background-color: var(--color-surface-sunken);
-  color: var(--color-text-muted);
-  cursor: not-allowed;
-}
-
-:host(:focus-visible) {
-  outline: var(--size-focus-ring) solid var(--color-outline-focus);
-  outline-offset: var(--size-focus-ring);
+  :host(:focus-visible) {
+    outline: var(--size-focus-ring) solid var(--color-outline-focus);
+    outline-offset: var(--size-focus-ring);
+  }
 }

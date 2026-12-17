@@ -1,35 +1,41 @@
-:host {
-  display: block;
-}
+@layer ui {
+  :host {
+    display: block;
+  }
 
-.control {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-}
+  .control {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
 
-:host([data-layout='inline']) .control {
-  flex-direction: row-reverse;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-s);
-  min-block-size: var(--size-touch-target);
-}
+  :host([data-layout='inline']) .control {
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-s);
+    min-block-size: var(--size-touch-target);
+  }
 
-.hint,
-.error {
-  margin: var(--space-xs) 0 0;
-  font-size: var(--text-size-small);
-}
+  label {
+    color: var(--ui-field-label-color, var(--color-text-default));
+  }
 
-.hint {
-  color: var(--color-text-muted);
-}
+  .hint,
+  .error {
+    margin: var(--space-xs) 0 0;
+    font-size: var(--text-size-small);
+  }
 
-.error {
-  color: var(--color-text-danger);
-}
+  .hint {
+    color: var(--ui-field-hint-color, var(--color-text-muted));
+  }
 
-.error:empty {
-  margin: 0;
+  .error {
+    color: var(--ui-field-error-color, var(--color-text-danger));
+  }
+
+  .error:empty {
+    margin: 0;
+  }
 }

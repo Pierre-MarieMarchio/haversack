@@ -1,13 +1,13 @@
 import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Notifications, type Notification } from '../index.ts';
+import { Notifications, type NotificationItem } from '../index.ts';
 
 @Component({
   imports: [Notifications],
   template: `<ui-notifications [notifications]="notifications()" dismissLabel="Fermer" (dismissed)="dismissed.set($event)" />`,
 })
 class Host {
-  readonly notifications = signal<readonly Notification[]>([]);
+  readonly notifications = signal<readonly NotificationItem[]>([]);
   readonly dismissed = signal('');
 }
 

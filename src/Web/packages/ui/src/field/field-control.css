@@ -1,72 +1,79 @@
-:host {
-  accent-color: var(--color-fill-accent);
-  font: inherit;
-}
+@layer ui {
+  :host {
+    --_background: var(--ui-control-background, var(--color-surface-raised));
+    --_border-color: var(--ui-control-border-color, var(--color-outline-control));
+    --_accent: var(--ui-control-accent, var(--color-fill-accent));
 
-:host(:not([type='checkbox'], [type='radio'])) {
-  box-sizing: border-box;
-  inline-size: 100%;
-  min-block-size: var(--size-touch-target);
-  padding: var(--space-s);
-  border: var(--size-border) solid var(--color-outline-control);
-  border-radius: var(--radius-control);
-  background-color: var(--color-surface-raised);
-  color: var(--color-text-default);
-}
-
-:host([type='checkbox']),
-:host([type='radio']) {
-  flex: none;
-  inline-size: var(--size-tick);
-  block-size: var(--size-tick);
-  margin: 0;
-}
-
-:host([aria-invalid]:not([type='checkbox'], [type='radio'])) {
-  border-color: var(--color-outline-danger);
-}
-
-/* The state shows by the place of the thumb, not by the colour alone. */
-:host([role='switch']) {
-  appearance: none;
-  box-sizing: border-box;
-  inline-size: calc(2 * var(--size-tick));
-  padding: 0;
-  border: var(--size-border) solid var(--color-outline-control);
-  border-radius: var(--size-tick);
-  background-color: var(--color-surface-raised);
-  cursor: pointer;
-}
-
-:host([role='switch'])::before {
-  content: '';
-  display: block;
-  box-sizing: border-box;
-  block-size: 100%;
-  aspect-ratio: 1;
-  border: var(--size-focus-ring) solid var(--color-surface-raised);
-  border-radius: 50%;
-  background-color: var(--color-outline-control);
-}
-
-:host([role='switch']:checked) {
-  border-color: var(--color-fill-accent);
-  background-color: var(--color-fill-accent);
-}
-
-:host([role='switch']:checked)::before {
-  margin-inline-start: auto;
-  border-color: var(--color-fill-accent);
-  background-color: var(--color-on-accent);
-}
-
-@media (forced-colors: active) {
-  :host([role='switch']) {
-    appearance: auto;
+    accent-color: var(--_accent);
+    font: inherit;
   }
-}
 
-:host(:focus-visible) {
-  outline: var(--size-focus-ring) solid var(--color-outline-focus);
-  outline-offset: var(--size-focus-ring);
+  :host(:not([type='checkbox'], [type='radio'])) {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--size-touch-target);
+    padding: var(--ui-control-padding, var(--space-s));
+    border: var(--size-border) solid var(--_border-color);
+    border-radius: var(--ui-control-radius, var(--radius-control));
+    background-color: var(--_background);
+    color: var(--ui-control-color, var(--color-text-default));
+  }
+
+  :host([aria-invalid]) {
+    --_border-color: var(--ui-control-invalid-border-color, var(--color-outline-danger));
+  }
+
+  :host([type='checkbox']),
+  :host([type='radio']) {
+    flex: none;
+    inline-size: var(--size-tick);
+    block-size: var(--size-tick);
+    margin: 0;
+  }
+
+  /* The state shows by the place of the thumb, not by the colour alone. */
+  :host([role='switch']) {
+    --_thumb: var(--color-outline-control);
+
+    appearance: none;
+    box-sizing: border-box;
+    inline-size: calc(2 * var(--size-tick));
+    padding: 0;
+    border: var(--size-border) solid var(--_border-color);
+    border-radius: var(--size-tick);
+    background-color: var(--_background);
+    cursor: pointer;
+  }
+
+  :host([role='switch']:checked) {
+    --_background: var(--_accent);
+    --_border-color: var(--_accent);
+    --_thumb: var(--ui-control-on-accent, var(--color-on-accent));
+  }
+
+  :host([role='switch'])::before {
+    content: '';
+    display: block;
+    box-sizing: border-box;
+    block-size: 100%;
+    aspect-ratio: 1;
+    border: var(--size-focus-ring) solid var(--_background);
+    border-radius: 50%;
+    background-color: var(--_thumb);
+  }
+
+  :host([role='switch']:checked)::before {
+    margin-inline-start: auto;
+  }
+
+  @media (forced-colors: active) {
+    :host([role='switch']) {
+      appearance: auto;
+    }
+  }
+
+  :host(:focus-visible) {
+    outline: var(--size-focus-ring) solid var(--color-outline-focus);
+    outline-offset: var(--size-focus-ring);
+  }
 }

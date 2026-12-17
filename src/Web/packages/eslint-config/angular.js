@@ -41,6 +41,10 @@ function angularConfig(rootDir, prefix) {
         '@angular-eslint/directive-selector': ['error', { type: 'attribute', prefix, style: 'camelCase' }],
         // A component with no state is an empty class under its decorator.
         '@typescript-eslint/no-extraneous-class': ['error', { allowWithDecorator: true }],
+        '@angular-eslint/prefer-signals': 'error',
+        '@angular-eslint/prefer-output-emitter-ref': 'error',
+        '@angular-eslint/prefer-host-metadata-property': 'error',
+        '@angular-eslint/prefer-on-push-component-change-detection': 'error',
         // Stylelint reads stylesheets only, so a style written elsewhere would escape it.
         '@angular-eslint/component-max-inline-declarations': ['error', { styles: 0, template: 20, animations: 20 }],
         'no-restricted-imports': ['error', { patterns: [experimentalResource] }],

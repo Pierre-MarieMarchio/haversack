@@ -1,16 +1,21 @@
-:host {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-m);
-  padding: var(--space-m);
-  border: var(--size-border) solid var(--color-separator-default);
-  border-radius: var(--radius-panel);
-  background-color: var(--color-surface-raised);
-  color: var(--color-text-default);
-}
+@layer ui {
+  :host {
+    --_border-color: var(--color-separator-default);
+    --_color: var(--color-text-default);
 
-:host([data-tone='danger']) {
-  border-color: var(--color-outline-danger);
-  color: var(--color-text-danger);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-m);
+    padding: var(--ui-message-padding, var(--space-m));
+    border: var(--size-border) solid var(--ui-message-border-color, var(--_border-color));
+    border-radius: var(--ui-message-radius, var(--radius-panel));
+    background-color: var(--ui-message-background, var(--color-surface-raised));
+    color: var(--ui-message-color, var(--_color));
+  }
+
+  :host([data-tone='danger']) {
+    --_border-color: var(--color-outline-danger);
+    --_color: var(--color-text-danger);
+  }
 }

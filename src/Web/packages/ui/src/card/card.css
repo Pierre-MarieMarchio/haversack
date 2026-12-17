@@ -1,9 +1,11 @@
-:host {
-  display: block;
-  box-sizing: border-box;
-  padding: var(--space-m);
-  border: var(--size-border) solid var(--color-separator-default);
-  border-radius: var(--radius-panel);
-  background-color: var(--color-surface-raised);
-  color: var(--color-text-default);
+@layer ui {
+  :host {
+    display: block;
+    box-sizing: border-box;
+    padding: var(--ui-card-padding, var(--space-m));
+    border: var(--size-border) solid var(--ui-card-border-color, var(--color-separator-default));
+    border-radius: var(--ui-card-radius, var(--radius-panel));
+    background-color: var(--ui-card-background, var(--color-surface-raised));
+    color: var(--ui-card-color, var(--color-text-default));
+  }
 }

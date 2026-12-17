@@ -1,30 +1,32 @@
-:host {
-  position: fixed;
-  inset-block-end: var(--space-m);
-  inset-inline: var(--space-m);
-  z-index: var(--layer-notifications);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-s);
-  pointer-events: none;
-}
+@layer ui {
+  :host {
+    position: fixed;
+    inset-block-end: var(--space-m);
+    inset-inline: var(--space-m);
+    z-index: var(--layer-notifications);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-s);
+    pointer-events: none;
+  }
 
-.notification {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-m);
-  box-sizing: border-box;
-  inline-size: min(var(--size-dialog), 100%);
-  padding: var(--space-s) var(--space-m);
-  border: var(--size-border) solid var(--color-outline-control);
-  border-radius: var(--radius-panel);
-  background-color: var(--color-surface-raised);
-  color: var(--color-text-default);
-  pointer-events: auto;
-}
+  .notification {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-m);
+    box-sizing: border-box;
+    inline-size: min(var(--ui-notification-size, var(--size-dialog)), 100%);
+    padding: var(--ui-notification-padding, var(--space-s) var(--space-m));
+    border: var(--size-border) solid var(--ui-notification-border-color, var(--color-outline-control));
+    border-radius: var(--ui-notification-radius, var(--radius-panel));
+    background-color: var(--ui-notification-background, var(--color-surface-raised));
+    color: var(--ui-notification-color, var(--color-text-default));
+    pointer-events: auto;
+  }
 
-p {
-  margin: 0;
+  p {
+    margin: 0;
+  }
 }
