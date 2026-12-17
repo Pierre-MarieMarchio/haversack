@@ -223,13 +223,16 @@ importers:
     devDependencies:
       '@angular/build':
         specifier: 22.3.1
-        version: 22.3.1(a8ce22b7d5911d47cea71a2b28f0c7de)
+        version: 22.3.1(5b970d0a454b46275ee00496c1e2d8b2)
       '@angular/cli':
         specifier: 22.3.1
         version: 22.3.1(@types/node@26.6.12)(chokidar@6.0.0)
       '@angular/compiler-cli':
         specifier: 22.3.3
         version: 22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3)
+      '@angular/localize':
+        specifier: 22.3.3
+        version: 22.3.3(@angular/compiler-cli@22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3))(@angular/compiler@22.3.3)
       '@haversack/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
@@ -296,13 +299,16 @@ importers:
     devDependencies:
       '@angular/build':
         specifier: 22.3.1
-        version: 22.3.1(a8ce22b7d5911d47cea71a2b28f0c7de)
+        version: 22.3.1(5b970d0a454b46275ee00496c1e2d8b2)
       '@angular/cli':
         specifier: 22.3.1
         version: 22.3.1(@types/node@26.6.12)(chokidar@6.0.0)
       '@angular/compiler-cli':
         specifier: 22.3.3
         version: 22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3)
+      '@angular/localize':
+        specifier: 22.3.3
+        version: 22.3.3(@angular/compiler-cli@22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3))(@angular/compiler@22.3.3)
       '@haversack/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
@@ -466,13 +472,16 @@ importers:
     devDependencies:
       '@angular/build':
         specifier: 22.3.1
-        version: 22.3.1(a8ce22b7d5911d47cea71a2b28f0c7de)
+        version: 22.3.1(5b970d0a454b46275ee00496c1e2d8b2)
       '@angular/cli':
         specifier: 22.3.1
         version: 22.3.1(@types/node@26.6.12)(chokidar@6.0.0)
       '@angular/compiler-cli':
         specifier: 22.3.3
         version: 22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3)
+      '@angular/localize':
+        specifier: 22.3.3
+        version: 22.3.3(@angular/compiler-cli@22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3))(@angular/compiler@22.3.3)
       '@haversack/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
@@ -657,6 +666,14 @@ packages:
       '@angular/core': 22.3.3
       '@angular/platform-browser': 22.3.3
       rxjs: ^6.5.3 || ^7.4.0
+
+  '@angular/localize@22.3.3':
+    resolution: {integrity: sha512-xcgJPNwHQAbbSf5+cglxfNhRq2PeW1DOoEBXlQ+En08CAtwomCoADb65/Acpzw6u9BTx7LlcsarQbF3DL6TTYA==}
+    engines: {node: ^22.22.3 || ^24.15.0 || >=26.0.0}
+    hasBin: true
+    peerDependencies:
+      '@angular/compiler': 22.3.3
+      '@angular/compiler-cli': 22.3.3
 
   '@angular/platform-browser@22.3.3':
     resolution: {integrity: sha512-JDBPFi8OWIFw6+2F2pe/KD7OG7DvXLS73pt4zO/KjBB31jBDGpIF+7W6L89LfNWtjjeAvyHfvx7c1TbatikMKQ==}
@@ -3893,7 +3910,7 @@ snapshots:
       eslint: 10.17.0(supports-color@10.2.2)
       typescript: 6.0.3
 
-  '@angular/build@22.3.1(a8ce22b7d5911d47cea71a2b28f0c7de)':
+  '@angular/build@22.3.1(5b970d0a454b46275ee00496c1e2d8b2)':
     dependencies:
       '@ampproject/remapping': 2.3.0
       '@angular-devkit/architect': 0.2203.1(chokidar@6.0.0)
@@ -3929,6 +3946,7 @@ snapshots:
       xxhash-wasm: 1.1.0
     optionalDependencies:
       '@angular/core': 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)
+      '@angular/localize': 22.3.3(@angular/compiler-cli@22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3))(@angular/compiler@22.3.3)
       '@angular/platform-browser': 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))
       '@angular/platform-server': 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.3.3)(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@angular/ssr': 22.3.1(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(@angular/platform-server@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/compiler@22.3.3)(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)))(rxjs@7.8.2))(@angular/router@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)))(rxjs@7.8.2))
@@ -4014,6 +4032,14 @@ snapshots:
       rxjs: 7.8.2
       tslib: 2.9.1
       zod: 4.6.7
+
+  '@angular/localize@22.3.3(@angular/compiler-cli@22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3))(@angular/compiler@22.3.3)':
+    dependencies:
+      '@angular/compiler': 22.3.3
+      '@angular/compiler-cli': 22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3)
+      '@babel/core': 8.1.0
+      tinyglobby: 0.2.17
+      yargs: 18.2.1
 
   '@angular/platform-browser@22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2))':
     dependencies:

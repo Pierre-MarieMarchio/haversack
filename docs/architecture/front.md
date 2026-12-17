@@ -6,7 +6,7 @@ description: Comment le code de l'App est rangé, où vit son état, d'où vienn
 
 # Architecture du front
 
-**Seul le lint de cette page est codé** : les frontières des dossiers et l'entrée `/resource`. `src/Web/apps/App` n'affiche encore qu'un titre et un bouton sans effet. La
+**Deux parties de cette page sont codées** : le lint (dossiers, entrée `/resource`) et le marquage des textes. `src/Web/apps/App` n'affiche encore qu'un titre et un bouton sans effet. La
 page fixe les règles que son code devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans
 [Front web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans
 [le système de design](systeme-de-design.md).
@@ -124,6 +124,9 @@ d'essais » a le sien, qui dit d'attendre, car il ne révèle rien sur le compte
 Les textes s'écrivent dans les templates et le code, marqués pour `@angular/localize`, le paquet officiel d'Angular.
 Le français est la langue source.
 
+- Dans un template, un texte porte `i18n`, et un attribut `i18n-<attribut>` : le lint refuse un oubli. Dans le code, il
+  s'écrit avec `$localize`, qu'aucun contrôle ne vérifie.
+- Le build sort en français seul, par `localize` dans le `angular.json` de chaque app.
 - Au MVP, aucune autre langue, et aucun sélecteur à un seul choix.
 - Ensuite, la langue du navigateur sert au premier passage, puis le choix se fait dans le profil et suit le compte.
 - Changer de langue recharge l'App, après avoir enregistré la saisie en attente ou prévenu.
@@ -137,7 +140,8 @@ d'Angular à suivre à chaque version.
 
 | Règle | Tenue par |
 |---|---|
-| Les frontières des dossiers, `ui` sans store, et `/resource` interdit | le lint, prouvé par `src/Web/packages/eslint-config/test/boundaries.test.js` |
+| Les frontières des dossiers, `ui` sans store, et `/resource` interdit | le lint, prouvé par `src/Web/packages/eslint-config/test/angular.test.js` |
+| Un texte de template marqué pour la traduction | le lint, prouvé par le même test |
 | Les stores globaux se vident à la déconnexion | un test unitaire par store |
 | Deux onglets ne ferment pas la session | un [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) |
 | Aucun appel à l'API en mode local | un parcours |

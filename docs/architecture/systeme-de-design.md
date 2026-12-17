@@ -115,6 +115,6 @@ Les navigateurs pris en charge sont la liste par défaut d'Angular, qui avance a
 |---|---|
 | Aucune valeur en dur hors de `tokens` | `src/Web/stylelint.config.js`, prouvé par `src/Web/packages/eslint-config/test/styles.test.js` |
 | Des contrastes suffisants, dans les deux thèmes | `src/Web/packages/tokens/test/contrast.test.ts` |
-| `ui` ne connaît ni store ni API | le lint, prouvé par `src/Web/packages/eslint-config/test/boundaries.test.js` |
+| `ui` ne connaît ni store ni API | le lint, prouvé par `src/Web/packages/eslint-config/test/angular.test.js` |
 | Les défauts d'accessibilité qu'une machine peut voir, dans les deux thèmes | axe, dans les [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) |
 | L'usage au clavier | un parcours : axe ne le voit pas |

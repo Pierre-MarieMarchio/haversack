@@ -50,7 +50,20 @@ describe.each(['apps/App', 'apps/Landing'])('the folders of %s', (app) => {
     const component = "import { Component } from '@angular/core';\n@Component({ selector: 'app-x', template: '', styles: 'p { color: red }' })\nexport class X {}";
 
     expect(await brokenRules(app, 'src/app/shared/x.ts', component)).toEqual(['@angular-eslint/component-max-inline-declarations']);
-    expect(await brokenRules(app, 'src/app/shared/x.html', '<p style="color: red">x</p>')).toEqual(['@angular-eslint/template/no-inline-styles']);
+    expect(await brokenRules(app, 'src/app/shared/x.html', '<p style="color: red" i18n>x</p>')).toEqual(['@angular-eslint/template/no-inline-styles']);
+  });
+});
+
+describe.each(['apps/App', 'apps/Landing'])('the texts of %s', (app) => {
+  const i18n = '@angular-eslint/template/i18n';
+
+  it.each([
+    ['a text', '<p>Bonjour</p>', [i18n]],
+    ['a label', '<ui-field label="Nom"></ui-field>', [i18n]],
+    ['a marked text', '<p i18n>Bonjour</p>', []],
+    ['a marked label', '<ui-field label="Nom" i18n-label layout="inline"></ui-field>', []],
+  ])('are marked for translation: %s', async (_, template, rules) => {
+    expect(await brokenRules(app, 'src/app/shared/x.html', template)).toEqual(rules);
   });
 });
 

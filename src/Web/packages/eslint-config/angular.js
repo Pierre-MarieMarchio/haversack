@@ -9,6 +9,18 @@ const experimentalResource = {
   message: 'This entry is experimental: see docs/architecture/front.md.',
 };
 
+const translatedTemplates = {
+  files: ['src/app/**/*.html'],
+  ignores: ['**/*.spec.ts/**'],
+  rules: {
+    '@angular-eslint/template/i18n': [
+      'error',
+      // The inputs of ui that choose a look, and hold no text.
+      { checkId: false, ignoreAttributes: ['variant', 'tone', 'layout'] },
+    ],
+  },
+};
+
 function angularConfig(rootDir, prefix) {
   return defineConfig(
     globalIgnores(['dist/', 'coverage/', '.angular/']),
@@ -45,7 +57,7 @@ function angularConfig(rootDir, prefix) {
 }
 
 export function appConfig(rootDir) {
-  return defineConfig(angularConfig(rootDir, 'app'), {
+  return defineConfig(angularConfig(rootDir, 'app'), translatedTemplates, {
     files: ['src/app/**/*.ts'],
     plugins: { haversack: { rules: { 'folder-boundaries': folderBoundaries } } },
     rules: {
