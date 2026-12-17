@@ -3,6 +3,7 @@
     --_background: var(--ui-control-background, var(--color-surface-raised));
     --_border-color: var(--ui-control-border-color, var(--color-outline-control));
     --_accent: var(--ui-control-accent, var(--color-fill-accent));
+    --_color: var(--color-text-default);
 
     accent-color: var(--_accent);
     font: inherit;
@@ -16,7 +17,7 @@
     border: var(--size-border) solid var(--_border-color);
     border-radius: var(--ui-control-radius, var(--radius-control));
     background-color: var(--_background);
-    color: var(--ui-control-color, var(--color-text-default));
+    color: var(--ui-control-color, var(--_color));
   }
 
   :host([aria-invalid]) {
@@ -64,6 +65,16 @@
 
   :host([role='switch']:checked)::before {
     margin-inline-start: auto;
+  }
+
+  :host(:disabled),
+  :host([role='switch']:disabled) {
+    --_background: var(--ui-control-disabled-background, var(--color-surface-sunken));
+    --_border-color: var(--color-separator-default);
+    --_color: var(--color-text-muted);
+    --_thumb: var(--color-text-muted);
+
+    cursor: not-allowed;
   }
 
   @media (forced-colors: active) {

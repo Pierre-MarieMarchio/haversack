@@ -6,6 +6,12 @@ main {
   padding: var(--space-l);
 }
 
+/* Room for the notifications, which would cover the last buttons of the page. */
+main::after {
+  content: '';
+  block-size: 10rem;
+}
+
 section {
   display: grid;
   gap: var(--space-m);

@@ -85,7 +85,10 @@ grandes ([NFR-ACC-04](../reference/exigences.md#nfr-acc-04--taille-de-texte-en-s
 | État vide | `ui-empty-state`, avec `heading`, une explication et des boutons `uiButton` | l'ordre de lecture : ce qui est vide, pourquoi, quoi faire |
 | Message | `ui-message`, avec `tone` : `info` ou `danger` | il reste dans la page ; seul un échec interrompt un lecteur d'écran |
 | Fenêtre | `ui-dialog`, ouverte par `open`, ses boutons `uiButton` placés en bas | le focus y entre, Échap la ferme, et le focus revient d'où il vient |
-| Notification | `ui-notifications`, une seule fois dans l'app | elle est annoncée sans prendre le focus ; l'app décide de sa durée |
+| Notification | `ui-notifications`, une seule fois dans l'app | elle est annoncée sans prendre le focus, et le rend quand on la ferme ; l'app décide de sa durée |
+
+Une fenêtre ouverte rend inactif tout le reste de la page, notifications comprises : dans une fenêtre, le résultat d'une
+action s'affiche avec `ui-message`. La notification vient après la fermeture.
 
 ### Changer le style d'un composant
 
@@ -161,4 +164,5 @@ Les navigateurs pris en charge sont la liste par défaut d'Angular, qui avance a
 | `ui` ne connaît ni store ni API | le lint, prouvé par `src/Web/packages/eslint-config/test/angular.test.js` |
 | Les défauts d'accessibilité qu'une machine peut voir, dans les deux thèmes | axe, dans les [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) |
 | La page des composants est complète, et jamais livrée | `src/Web/apps/App/src/dev/ui-page/ui-page.spec.ts` et `src/Web/packages/browser-smoke/smoke/apps.spec.ts` |
+| Une case ou un interrupteur se touche sur 44 px, et un contrôle désactivé se voit | `src/Web/packages/browser-smoke/smoke/components.spec.ts` |
 | L'usage au clavier | un parcours : axe ne le voit pas |

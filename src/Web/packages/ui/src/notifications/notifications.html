@@ -1,6 +1,6 @@
-@for (notification of notifications(); track notification.id) {
+@for (notification of notifications(); track notification.id; let index = $index) {
   <div class="notification">
     <p>{{ notification.text }}</p>
-    <button uiButton variant="secondary" (click)="dismissed.emit(notification.id)">{{ dismissLabel() }}</button>
+    <button uiButton variant="secondary" (click)="dismiss(index, notification.id)">{{ dismissLabel() }}</button>
   </div>
 }

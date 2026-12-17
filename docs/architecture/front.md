@@ -116,7 +116,7 @@ de l'App, et les premiers testeurs diront si le cas arrive.
 |---|---|
 | Une saisie refusée | sous le champ |
 | Un chargement en échec | dans la page, avec « Réessayer » |
-| Le résultat d'une action | une notification, qui ne bloque rien |
+| Le résultat d'une action | une notification, qui ne bloque rien ; dans une fenêtre, un message |
 
 Les textes disent « vous ». Une connexion refusée donne toujours le même message, quelle que soit la cause ; seul « trop
 d'essais » a le sien, qui dit d'attendre, car il ne révèle rien sur le compte.

@@ -21,6 +21,7 @@
     <h2>Champ</h2>
     <ui-field label="Saisie" hint="Une aide"><input uiControl /></ui-field>
     <ui-field label="En erreur" hint="Une aide" error="Donnez un nom."><input uiControl /></ui-field>
+    <ui-field label="Saisie désactivée"><input uiControl disabled value="Les Cendres" /></ui-field>
     <ui-field label="Zone de texte"><textarea uiControl></textarea></ui-field>
     <ui-field label="Liste">
       <select uiControl>
@@ -33,6 +34,9 @@
       <input uiControl type="checkbox" />
     </ui-field>
     <ui-field label="Interrupteur" layout="inline"><input uiControl type="checkbox" role="switch" checked /></ui-field>
+    <ui-field label="Interrupteur désactivé" layout="inline">
+      <input uiControl type="checkbox" role="switch" checked disabled />
+    </ui-field>
   </section>
 
   <section>

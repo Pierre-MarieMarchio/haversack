@@ -214,6 +214,10 @@ et sur un profil lent (processeur ralenti quatre fois, 512 kbit/s), et écrit un
 dossier `measurements` du paquet, avec le commit, le navigateur et chaque passe. La commande pèse la pile qui
 tourne : construire d'abord ses images depuis le commit. Ce n'est pas une barrière, et la CI ne la lance pas.
 
+Deux tests de plus ouvrent chaque application : la page que son serveur a rendue est gardée par le navigateur, et aucune
+page de développement n'est livrée. D'autres mesurent les composants de `ui` sur la page `/ui`, que Playwright sert
+lui-même par le serveur de développement de l'App, car elle n'est dans aucune image.
+
 Une page rendue sur le serveur est pilotée de la même façon, au port de son serveur Node. Le smoke test a besoin
 de la pile, donc `pnpm test` le laisse de côté ; `pnpm test` lance les tests unitaires de la recherche des
 applications et de leurs ports.

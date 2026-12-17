@@ -4,11 +4,16 @@ import { Notifications, type NotificationItem } from '../index.ts';
 
 @Component({
   imports: [Notifications],
-  template: `<ui-notifications [notifications]="notifications()" dismissLabel="Fermer" (dismissed)="dismissed.set($event)" />`,
+  template: `<button id="before">Avant</button><ui-notifications [notifications]="notifications()" dismissLabel="Fermer" (dismissed)="dismiss($event)" />`,
 })
 class Host {
   readonly notifications = signal<readonly NotificationItem[]>([]);
   readonly dismissed = signal('');
+
+  dismiss(id: string): void {
+    this.dismissed.set(id);
+    this.notifications.update((shown) => shown.filter((notification) => notification.id !== id));
+  }
 }
 
 describe('Notifications', () => {
@@ -32,8 +37,30 @@ describe('Notifications', () => {
     ]);
     await fixture.whenStable();
 
-    (fixture.nativeElement as HTMLElement).querySelectorAll('button')[1]?.click();
+    (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('ui-notifications button')[1]?.click();
 
     expect(fixture.componentInstance.dismissed()).toBe('moved');
+  });
+
+  it('keeps the place of a keyboard: the next message, then where the person was', async () => {
+    const fixture = TestBed.createComponent(Host);
+    fixture.componentInstance.notifications.set([
+      { id: 'saved', text: 'Campagne créée.' },
+      { id: 'moved', text: 'Document déplacé.' },
+    ]);
+    await fixture.whenStable();
+    const page = fixture.nativeElement as HTMLElement;
+    const buttons = [...page.querySelectorAll<HTMLElement>('ui-notifications button')];
+    const before = page.querySelector<HTMLElement>('#before');
+    before?.focus();
+    buttons[0]?.focus();
+
+    buttons[0]?.click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(buttons[1]);
+
+    buttons[1]?.click();
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(before);
   });
 });
