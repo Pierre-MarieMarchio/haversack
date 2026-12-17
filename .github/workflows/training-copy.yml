@@ -1,0 +1,43 @@
+name: Training copy
+
+# The training repository mirrors the three branches; nothing is changed there.
+on:
+  push:
+    branches: [main, staging, develop]
+
+# One push at a time per branch; the newest commit waiting wins.
+concurrency:
+  group: training-copy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    name: Update the training copy
+    # A fork has neither the token nor a copy to update.
+    if: github.repository == 'Pierre-MarieMarchio/haversack'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          # The job's own token would otherwise be sent to the copy in place of the one below.
+          persist-credentials: false
+
+      # Never forced: a copy that has drifted is looked at by a person.
+      - name: Push the branch
+        env:
+          TRAINING_COPY_TOKEN: ${{ secrets.TRAINING_COPY_TOKEN }}
+        run: |
+          if [ -z "$TRAINING_COPY_TOKEN" ]; then
+            echo "::error::The secret TRAINING_COPY_TOKEN is missing: see docs/guides/build-et-ci.md."
+            exit 1
+          fi
+          git -c credential.helper= \
+            -c credential.helper='!f() { echo username=x-access-token; echo "password=$TRAINING_COPY_TOKEN"; }; f' \
+            push https://github.com/2025-10-CDA-ECO-P6/haversack-micro-saas.git \
+            "HEAD:refs/heads/$GITHUB_REF_NAME"

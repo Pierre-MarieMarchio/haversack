@@ -49,8 +49,8 @@ Each rule has one home, and a test holds it wherever a test can.
   `main` is then merged into `staging`, and `staging` into `develop`, or the next release would lose the fix.
 - **GitHub holds the rest**: none of the three takes a direct push, a rewrite or a deletion, and each asks for green
   checks. No approval is asked for, since GitHub lets nobody approve their own pull request.
-- **The training copy** of the repository mirrors the three branches, and opens on `develop`. It is updated by hand after
-  a merge, and nothing is changed there: `git push` refuses to update a copy that has drifted, and it is never forced.
+- **The training copy** of the repository mirrors the three branches, and opens on `develop`. `training-copy.yml`
+  updates it after each merge, and nothing is changed there: a copy that has drifted is refused, never forced.
 
 ## Pull requests
 

@@ -152,6 +152,7 @@ Le rôle de chaque branche, et le trajet d'un changement de l'une à l'autre, so
 | `.github/workflows/codeql.yml` | push et pull request vers `main`, `staging` ou `develop`, et chaque semaine | l'analyse de code CodeQL des sources C#, lues sans build, et du TypeScript de `src/Web` ; les alertes arrivent dans l'onglet Security du dépôt |
 | `.github/workflows/web.yml` | push et pull request vers `main`, `staging` ou `develop`, et lancement manuel | dans `src/Web` : installation figée, lint, test, build, et un échec quand le client de l'API diffère du document de l'API ; une image par application |
 | `.github/workflows/docs-site.yml` | pull request vers `main`, `staging` ou `develop` qui touche une page, et lancement manuel | construit le site de la documentation et contrôle ses liens ; seul le lancement manuel publie |
+| `.github/workflows/training-copy.yml` | push vers `main`, `staging` ou `develop` | envoie la branche vers la copie de formation, sans jamais forcer |
 
 
 CodeQL lit le C# sans le construire : il ne répète donc pas le build que lance `ci.yml`, et ne voit pas non plus
@@ -169,6 +170,10 @@ que `main`, `staging` et `develop` annule le plus ancien ; `web.yml` suit la mê
 et échoue sur une action nommée par autre chose que son SHA de commit de 40 caractères, sauf une action locale
 `./`, et sur une image qu'un workflow fait tourner sans son digest, que ce soit un `container:`, un service, une
 étape `docker://` ou le pilote BuildKit.
+
+La copie de formation se met à jour avec le secret `TRAINING_COPY_TOKEN`, un jeton GitHub à portée fine limité à ce seul
+dépôt, avec les droits d'écriture `Contents` et `Workflows` : sans le second, GitHub refuse un push qui change un
+workflow. Le jeton expire : quand le workflow échoue à s'authentifier, créez-en un autre et remplacez le secret.
 
 ## Sonar
 
