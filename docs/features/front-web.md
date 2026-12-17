@@ -6,7 +6,9 @@ description: Comment les apps web tournent à côté de l'API, l'appellent et co
 
 # Front web
 
-Comment des apps web tournent à côté de l'API dans ce projet, l'appellent et connectent leurs utilisateurs.
+Comment des apps web tournent à côté de l'API dans ce projet, l'appellent et connectent leurs utilisateurs. Comment le
+code de l'App est rangé est dans [l'architecture du front](../architecture/front.md), son style dans [le système de
+design](../architecture/systeme-de-design.md).
 
 ## Ce que cela apporte
 
@@ -137,7 +139,9 @@ l'API pose en mode cookie ([Authentification](authentification.md#navigateurs--l
 `createBrowserSession` tient le jeton ; `sessionMiddleware` l'envoie, demande le mode cookie sur les routes de
 connexion, de rafraîchissement et de déconnexion, et sur un `401` rafraîchit une fois et rejoue l'appel, sauf un `401`
 qui [demande une nouvelle connexion](../architecture/api-http.md#erreurs-et-codes), qu'il rend tel qu'il est arrivé.
-Appeler `refresh()` au démarrage : un rechargement perd la variable, et le cookie ramène le jeton.
+Un rechargement perd la variable, et `refresh()` ramène le jeton par le cookie. Au démarrage, l'App ne l'appelle que si
+le témoin de [R-LOC-03](mode-local/regles.md) dit qu'un compte s'est connecté ici : sans compte, elle n'appelle jamais
+l'API.
 
 ```ts
 import { createApiClient, createBrowserSession, sessionMiddleware, unwrap } from '@haversack/api-client';
@@ -145,7 +149,9 @@ import { createApiClient, createBrowserSession, sessionMiddleware, unwrap } from
 export const session = createBrowserSession();
 export const api = createApiClient({ middleware: [sessionMiddleware(session)] });
 
-await session.refresh();
+if (accountWasUsedHere()) {
+  await session.refresh();
+}
 
 const answer = await unwrap(api.POST('/api/v1/auth/login', { body: { email, password } }));
 
@@ -158,7 +164,8 @@ if ('challengeToken' in answer) {
 
 `session.signOut()` termine la session et efface le cookie ; `session.onChange` signale quand l'état connecté bascule.
 Des rafraîchissements simultanés partagent une seule requête, puisque l'API traite une deuxième présentation d'un
-cookie comme un vol ; seul un rafraîchissement refusé déconnecte la page.
+cookie comme un vol ; seul un rafraîchissement refusé déconnecte la page. Ce partage ne vaut que dans une page : le verrou
+entre onglets reste à écrire ([la session](../architecture/front.md#la-session)).
 
 ### Une app rendue sur le serveur
 
@@ -266,7 +273,7 @@ dotnet new cleanarch-webpackage -n tokens --scope haversack
 Le consigner avec `dotnet cleanarch add web-package --name tokens`, lancer `pnpm install` dans `src/Web` et ajouter
 `"@haversack/tokens": "workspace:*"` à chaque app qui l'utilise. Les paquets internes sont privés et exportent leurs
 sources TypeScript, que compile le bundler de chaque app. Une app n'importe jamais une autre app. Un paquet pour un
-seul framework reste à écrire par le projet. Exporter les sources ne laisse aucun ordre de build entre les paquets et
+seul framework reste à écrire par le projet : ce sera le cas de `ui`, en Angular. Exporter les sources ne laisse aucun ordre de build entre les paquets et
 aucune sortie périmée : un changement apparaît aussitôt dans le serveur de développement de chaque app, et le `build`
 d'un paquet est une vérification des types. Les réglages partagés du compilateur allument ce qu'allume la CLI de
 chaque framework, donc un paquet qui passe son propre build passe dans n'importe quelle app. Un paquet qui doit

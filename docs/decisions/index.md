@@ -16,3 +16,4 @@ edit the pages, then run it again.
 - [1005. Le temps réel n'envoie qu'un signal](1005-le-temps-reel-n-envoie-qu-un-signal.md) - Accepted. Pourquoi le canal de la session dit seulement que la vue a changé, par SignalR et SSE, et s'ouvre avec un cookie.
 - [1006. Un invité n'est pas un compte](1006-un-invite-n-est-pas-un-compte.md) - Accepted. Pourquoi une personne qui joue une seule fois est reconnue par un accès et un cookie à elle, sans compte caché.
 - [1007. Angular pour les deux apps](1007-angular-pour-les-deux-apps.md) - Accepted. Pourquoi l'application et la page publique sont écrites avec Angular, et non avec Blazor ou deux technologies différentes.
+- [1008. L'état du front dans NgRx SignalStore](1008-l-etat-du-front-dans-signalstore.md) - Accepted. Pourquoi l'App range son état dans NgRx SignalStore dès le départ, et non dans de simples signaux ou dans le Store classique.

@@ -1,0 +1,146 @@
+---
+type: concept
+title: Architecture du front
+description: Comment le code de l'App est rangé, où vit son état, d'où viennent ses données, et comment elle tient ses adresses, ses formulaires, sa session et ses textes.
+---
+
+# Architecture du front
+
+**Rien de ce que décrit cette page n'est codé.** `src/Web/apps/App` n'est encore que le squelette de la CLI Angular. La
+page fixe les règles que son code devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans
+[Front web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans
+[le système de design](systeme-de-design.md).
+
+Une règle vaut partout : prendre la dernière version stable d'Angular et de ses paquets, jamais une API marquée
+expérimentale.
+
+## Les dossiers
+
+| Dossier, sous celui de l'app | Contient | Peut importer |
+|---|---|---|
+| `pages` | un écran par dossier, qui assemble des features | `features`, `shared`, `core` |
+| `features` | un dossier par sujet : compte, espaces, bibliothèque, recherche | `shared`, `core` |
+| `shared` | les briques propres à l'App, sans règle métier | `core` |
+| `core` | la technique : session, navigateur, erreurs | rien de l'App |
+
+- Une feature n'importe jamais une autre feature. Ce qu'elles partagent descend dans `shared` ou `core`, ou s'assemble
+  dans une page.
+- Un dossier de rôle (composants, stores, ports) se crée quand il sert, pas d'avance.
+- Les composants sans lien avec Haversack vivent dans le paquet `ui`, pas dans `shared`.
+
+Le lint tient ces frontières, par des imports interdits dossier par dossier. Sans elles, une app qui grossit finit par
+ne plus pouvoir changer un sujet seul.
+
+## L'état
+
+L'état vit dans des stores [NgRx SignalStore](../decisions/1008-l-etat-du-front-dans-signalstore.md).
+
+| Sujet | Règle |
+|---|---|
+| Découpage | Un store par sujet, jamais un store unique |
+| Accès | Les pages et les composants de feature lisent les stores. Un composant de `ui` n'en connaît aucun |
+| Écriture | Seul le store change son état : SignalStore le protège par défaut, et cette protection ne se désactive pas |
+| Listes | `withEntities` pour toute liste d'objets qui ont un identifiant |
+| Durée de vie | Un store global pour la session et un pour l'espace ouvert. Tout autre store vit avec son écran |
+| Déconnexion | Chaque store global se vide. Un test le prouve pour chacun |
+| État d'un composant | Un menu ouvert ou un champ en cours reste un `signal` du composant |
+| Événements | Des méthodes sur le store. L'entrée `/events` du paquet ne sert pas au départ : deux styles se gêneraient |
+| Lecture en attente | L'entrée `/resource` du paquet est interdite par le lint tant qu'elle est expérimentale |
+
+## Les données
+
+Un store ne parle jamais à l'API ni au navigateur : il passe par un **port**, que deux adaptateurs remplissent.
+
+| Adaptateur | Pour | Parle à |
+|---|---|---|
+| En ligne | un espace du compte | l'API, par `@haversack/api-client` |
+| Local | un espace sans compte | le stockage du navigateur ([mode local](../features/mode-local/domaine.md#stockage-du-navigateur)) |
+
+Les écrans et les stores sont donc les mêmes dans les deux modes ([ADR
+1000](../decisions/1000-sans-compte-l-app-marche-sans-serveur.md)). Le port se définit avec la première feature en
+ligne, et l'adaptateur local arrive avec le mode local.
+
+Toute création envoie un en-tête [`Idempotency-Key`](api-http.md#idempotency-key), et toute écriture sur une ressource
+versionnée envoie l'`If-Match` de la version lue.
+
+## Les adresses
+
+`App` et `Landing` ont chacune leur origine. Un navigateur ne partage pas son stockage entre deux origines : la
+page publique ne peut donc pas savoir si un travail local existe. Elle porte un seul bouton vers l'App, et c'est
+[l'accueil](../features/mode-local/ecrans.md#accueil), premier écran de l'App, qui propose la suite. L'origine de l'App doit être
+définitive avant son ouverture : en changer ferait perdre l'accès aux données locales.
+
+- Les adresses sont en anglais, comme le code : `/spaces/<spaceId>/documents/<documentId>`.
+- Un espace local et un espace en ligne ont la même forme d'adresse. Le store choisit la source.
+- L'écran, le dossier et l'onglet ouverts sont dans l'adresse, pour que recharger et « Retour » rendent le même écran.
+- Aucun titre ni texte cherché n'y figure : une adresse se partage, et finit dans un historique et dans les journaux d'un
+  serveur. Les données d'un MJ contiennent des secrets pour ses joueurs.
+- Un jeton ne voyage que dans le fragment, après `#`, que le navigateur n'envoie pas au serveur. La page le lit, puis
+  le retire ([les liens des e-mails](../features/comptes.md#les-pages-quouvrent-les-liens-des-e-mails)).
+
+## Les formulaires
+
+Les formulaires utilisent Signal Forms, de `@angular/forms/signals`, public depuis Angular 22 : son modèle est un
+signal, comme celui des stores. Reactive Forms est plus éprouvé, mais ajouterait un second modèle de réactivité et une
+migration probable.
+
+- Une erreur s'affiche sous son champ, quand on le quitte ou quand on envoie. Elle est annoncée sans déplacer le focus.
+- Le bouton d'envoi reste actif. Un envoi refusé par un contrôle place le focus sur le premier champ en erreur.
+- Un refus du serveur se traduit depuis son `code` et ses `errors`, jamais depuis `detail`
+  ([erreurs et codes](api-http.md#erreurs-et-codes)).
+- Un refus ne vide pas la saisie, sauf les mots de passe.
+
+## La session
+
+| Moment | Ce que fait l'App |
+|---|---|
+| Démarrage | Elle n'appelle le serveur que si le témoin de [R-LOC-03](../features/mode-local/regles.md) dit qu'un compte s'est connecté ici |
+| Plusieurs onglets | Un seul rafraîchit à la fois, sous un verrou du navigateur (Web Locks). Le verrou de `createBrowserSession` ne vaut que pour une page |
+| Déconnexion | Tous les onglets se déconnectent et vident leurs stores, puis reviennent à l'accueil |
+| Session finie pendant une saisie | L'écran reste en place, une fenêtre demande de se reconnecter, et la saisie est gardée. Si un autre compte se connecte, elle est effacée |
+| Serveur injoignable | L'App le dit et propose de réessayer. Elle ne déconnecte pas et garde le témoin |
+
+`refresh()` répond aujourd'hui `false` pour un refus comme pour une panne : il devra distinguer les deux. Sans le
+verrou, deux onglets pourraient présenter le même jeton, ce que l'API lit comme un vol et qui ferme toutes les sessions
+du compte.
+
+**Reporté à l'ouverture au public** : une rotation dont la réponse se perd ferme aussi toutes les sessions
+(`SECURITY.md`). L'accepter, ou tolérer un court délai, est un choix de sécurité du serveur. Il ne change rien au code
+de l'App, et les premiers testeurs diront si le cas arrive.
+
+## Les messages
+
+| Cas | Où |
+|---|---|
+| Une saisie refusée | sous le champ |
+| Un chargement en échec | dans la page, avec « Réessayer » |
+| Le résultat d'une action | une notification, qui ne bloque rien |
+
+Les textes disent « vous ». Une connexion refusée donne toujours le même message, quelle que soit la cause ; seul « trop
+d'essais » a le sien, qui dit d'attendre, car il ne révèle rien sur le compte.
+
+## Les textes
+
+Les textes s'écrivent dans les templates et le code, marqués pour `@angular/localize`, le paquet officiel d'Angular.
+Le français est la langue source.
+
+- Au MVP, aucune autre langue, et aucun sélecteur à un seul choix.
+- Ensuite, la langue du navigateur sert au premier passage, puis le choix se fait dans le profil et suit le compte.
+- Changer de langue recharge l'App, après avoir enregistré la saisie en attente ou prévenu.
+- Un build par langue, ou des traductions chargées au démarrage par `loadTranslations()` : le choix attend la
+  deuxième langue, car les textes se marquent de la même façon.
+
+Transloco et ngx-translate changent de langue sans recharger. C'est un geste rare, qui ne vaut pas une dépendance hors
+d'Angular à suivre à chaque version.
+
+## Ce que tient chaque contrôle
+
+| Règle | Tenue par |
+|---|---|
+| Les frontières des dossiers, et `ui` sans store | le lint |
+| `/resource` interdit | le lint |
+| Les stores globaux se vident à la déconnexion | un test unitaire par store |
+| Deux onglets ne ferment pas la session | un [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) |
+| Aucun appel à l'API en mode local | un parcours |
+
+Chacun s'écrit avec le code qu'il tient, et se voit échouer une fois.

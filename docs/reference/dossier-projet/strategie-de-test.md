@@ -45,6 +45,7 @@ Chaque risque se teste au niveau le plus bas qui peut le voir :
 | Contrat | Les routes et les réponses de l'API |
 | Bout en bout | Un petit nombre de parcours entiers |
 | Navigateur | Ce que seul un navigateur bloque ou permet |
+| Parcours, prévu | Ce que vit une personne : le parcours d'un ticket et son refus, au clavier |
 | À la main | Performance perçue, lecteur d'écran, lisibilité en salle |
 
 ## Sécurité

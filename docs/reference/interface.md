@@ -451,5 +451,6 @@ Une nouvelle fiche suit le [gabarit](../../conception/ux/gabarit-ecran.md).
 
 ## Identité visuelle
 
-Il n'y a pas encore de logo, de charte graphique ni de bibliothèque de composants. Les couleurs et les
-polices des maquettes n'engagent rien.
+Il n'y a pas encore de logo ni de charte graphique. Les couleurs et les polices des maquettes n'engagent rien : une
+palette provisoire en part, et [le système de design](../architecture/systeme-de-design.md) permet de la changer sans
+toucher aux composants.
