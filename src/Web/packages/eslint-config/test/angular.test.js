@@ -2,13 +2,33 @@ import path from 'node:path';
 import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { describe, expect, it } from 'vitest';
+import { appConfig } from '../angular.js';
 
 const workspace = path.resolve(import.meta.dirname, '../../..');
+const typedFixtures = path.join(import.meta.dirname, 'fixtures', 'typed');
+
+const typeAwareAngularRules = [
+  '@angular-eslint/no-experimental',
+  '@angular-eslint/no-developer-preview',
+  '@angular-eslint/no-uncalled-signals',
+  '@angular-eslint/reactive-context-must-read-signal',
+];
 
 /** Lints with the project's own configuration; type-aware rules are off, since the file exists only here. */
 async function brokenRules(folder, file, code) {
-  const eslint = new ESLint({ cwd: path.join(workspace, folder), overrideConfig: tseslint.configs.disableTypeChecked });
+  const withoutTypes = [
+    tseslint.configs.disableTypeChecked,
+    { rules: Object.fromEntries(typeAwareAngularRules.map((rule) => [rule, 'off'])) },
+  ];
+  const eslint = new ESLint({ cwd: path.join(workspace, folder), overrideConfig: withoutTypes });
   const results = await eslint.lintText(code, { filePath: path.join(workspace, folder, file) });
+  return results.flatMap((result) => result.messages).map((message) => message.ruleId ?? message.message);
+}
+
+/** Lints a file of test/fixtures/typed, which has types, with the rules an app gets. */
+async function brokenTypedRules(file) {
+  const eslint = new ESLint({ cwd: typedFixtures, overrideConfigFile: true, overrideConfig: appConfig(typedFixtures) });
+  const results = await eslint.lintFiles([file]);
   return results.flatMap((result) => result.messages).map((message) => message.ruleId ?? message.message);
 }
 
@@ -80,5 +100,48 @@ describe('the ui package', () => {
 
   it('accepts Angular', async () => {
     expect(await brokenRules('packages/ui', 'src/field/field.ts', "import '@angular/core';")).toEqual([]);
+  });
+});
+
+describe.each([
+  ['apps/App', 'src/app/pages/home/home.ts'],
+  ['apps/Landing', 'src/app/app.ts'],
+  ['packages/ui', 'src/button/button.ts'],
+])('the Angular code of %s', (folder, file) => {
+  const error = 2;
+
+  it.each([
+    ...typeAwareAngularRules,
+    '@angular-eslint/computed-must-return',
+    '@angular-eslint/no-async-lifecycle-method',
+    '@angular-eslint/no-implicit-take-until-destroyed',
+    '@typescript-eslint/switch-exhaustiveness-check',
+  ])('is held by %s', async (rule) => {
+    const eslint = new ESLint({ cwd: path.join(workspace, folder) });
+    const config = await eslint.calculateConfigForFile(path.join(workspace, folder, file));
+
+    expect(config.rules[rule]?.[0]).toBe(error);
+  });
+
+  it('refuses a computed value that returns nothing, and a lifecycle method that hides a promise', async () => {
+    const computedWithoutValue = "import { computed } from '@angular/core';\nexport const total = computed(() => {});";
+    const asyncLifecycle = "import { Component } from '@angular/core';\n@Component({ selector: 'app-x', template: '' })\nexport class X {\n  async ngOnInit(): Promise<void> {\n    await Promise.resolve();\n  }\n}";
+
+    expect(await brokenRules(folder, file, computedWithoutValue)).toContain('@angular-eslint/computed-must-return');
+    expect(await brokenRules(folder, file, asyncLifecycle)).toContain('@angular-eslint/no-async-lifecycle-method');
+  });
+});
+
+describe('the rules that read types', () => {
+  it.each([
+    ['an API marked experimental', 'experimental.ts', '@angular-eslint/no-experimental'],
+    ['an API in developer preview', 'developer-preview.ts', '@angular-eslint/no-developer-preview'],
+    ['a switch that forgets a case', 'forgotten-case.ts', '@typescript-eslint/switch-exhaustiveness-check'],
+  ])('refuse %s', async (_, file, rule) => {
+    expect(await brokenTypedRules(file)).toEqual([rule]);
+  });
+
+  it('accept a stable API and a switch that names every case', async () => {
+    expect(await brokenTypedRules('accepted.ts')).toEqual([]);
   });
 });

@@ -48,6 +48,16 @@ function angularConfig(rootDir, prefix) {
         // Stylelint reads stylesheets only, so a style written elsewhere would escape it.
         '@angular-eslint/component-max-inline-declarations': ['error', { styles: 0, template: 20, animations: 20 }],
         'no-restricted-imports': ['error', { patterns: [experimentalResource] }],
+        // docs/architecture/front.md asks for the latest stable Angular, and never an API marked experimental.
+        '@angular-eslint/no-experimental': 'error',
+        '@angular-eslint/no-developer-preview': 'error',
+        // What follows compiles and is a mistake each time.
+        '@angular-eslint/no-uncalled-signals': 'error',
+        '@angular-eslint/reactive-context-must-read-signal': 'error',
+        '@angular-eslint/computed-must-return': 'error',
+        '@angular-eslint/no-async-lifecycle-method': 'error',
+        '@angular-eslint/no-implicit-take-until-destroyed': 'error',
+        '@typescript-eslint/switch-exhaustiveness-check': 'error',
       },
     },
     {
