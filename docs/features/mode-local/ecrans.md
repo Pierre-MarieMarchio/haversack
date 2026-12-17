@@ -81,7 +81,7 @@ Couvre : UC-01 A1, UC-10, RB-10-04, RB-10-09, NFR-CONF-02. Espaces : tous.
 - Plus d'espaces actifs que de places : les campagnes et les one-shots actifs sont décochés au départ, et le MJ
   choisit. L'espace personnel et les espaces archivés restent cochés : ils ne prennent pas de place (R-LOC-38).
   Au-delà de la limite, les cases restantes sont désactivées, avec la raison.
-- Espace trop lourd : au-delà de 10 Mio, il est désactivé, avec la raison. Il reste sur l'appareil et s'exporte (R-LOC-35).
+- Espace trop lourd : au-delà de 30 Mio, il est désactivé, avec la raison. Il reste sur l'appareil et s'exporte (R-LOC-35).
 - Rien à envoyer : la confirmation est inactive tant qu'aucun espace n'est coché.
 - Migration en cours : quitter l'écran n'annule rien ; le tableau de bord rappelle ce qui reste.
 - Terminé : le rapport distingue les espaces en ligne et les espaces refusés, et rappelle que ces derniers sont

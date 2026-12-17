@@ -68,7 +68,6 @@ classDiagram
         +DocumentProperties? Properties
         +Visibility Visibility
         +DocumentState State
-        +Slug Slug
         +TagSet Tags
         +bool IsReusable
         +DateTimeOffset? TrashedAt
@@ -172,8 +171,8 @@ réglage des dossiers quand un modèle est supprimé, ranger un document de l'es
 - **`Folder`** porte le nom, l'ordre, le rôle et les réglages par défaut. `IsSystem` dit seulement que le
   dossier a été créé avec l'espace. `IsVirtual` désigne « Non classés » : c'est lui qui permet à un document
   d'avoir toujours un dossier. `Role` ne connaît qu'une valeur, `NOTES`.
-- **`Slug`** est une version courte et lisible du titre, pour l'adresse de la page. L'identifiant reste la
-  seule clé de l'API.
+- **Un document n'a pas de slug** : son adresse porte son identifiant seul. Un titre dans une adresse partagée, ou dans
+  les journaux d'un serveur, pourrait révéler une intrigue.
 - **`AuthorId`** sert à décider qui lit un document `PLAYER_PRIVATE`. Il est distinct de l'audit du template,
   qui dit qui a écrit la ligne. Il est vide quand le compte n'existe plus.
 
@@ -194,6 +193,28 @@ propriétés : seule la liste des nœuds permis est fermée.
 La liste de départ des nœuds est paragraphe, titre à deux niveaux, liste à puces, liste numérotée, texte gras et texte
 italique. Les cases à cocher et la table viennent ensuite, dans le MVP. Allonger la liste ne casse aucun
 document déjà écrit (R-LIB-12).
+
+### De l'éditeur aux blocs
+
+Le MJ voit une seule page et ne choisit jamais un bloc pour écrire. L'App découpe cette page à l'enregistrement, et la
+recolle à l'ouverture ([décision 1009](../../decisions/1009-un-editeur-tiptap-decoupe-en-blocs.md)).
+
+```text
+Titre, paragraphe  →  TEXT
+Image              →  IMAGE
+Paragraphe, liste  →  TEXT
+```
+
+- Le texte qui se suit forme un seul bloc `TEXT`. Chaque élément spécial, comme une image ou un séparateur, a le sien
+  (R-LIB-60).
+- Un élément spécial est toujours au premier niveau, jamais dans une liste ni un paragraphe : il serait impossible à
+  découper.
+- Un document vide s'enregistre sans aucun bloc (R-LIB-01), et s'ouvre prêt à écrire.
+- Le document porte le numéro de version du format de son contenu, pour qu'un changement de format sache quoi convertir.
+- Un bloc n'a pas d'identifiant stable : rien ne pointe vers lui.
+
+**Ajouter un type de bloc** demande quatre choses, et aucune migration de table : une extension de l'éditeur, son
+affichage en lecture, le contrôle de son contenu par le serveur, et un test d'aller-retour.
 
 ## Types de document
 
@@ -529,7 +550,7 @@ erDiagram
         uuid TypeId FK "nullable"
         varchar Title "500"
         varchar SearchTitle "sans casse ni accents"
-        varchar Slug "300"
+        int ContentFormat "version du format des blocs"
         jsonb Properties "nullable"
         varchar Visibility "GM_ONLY par défaut"
         varchar State "ACTIVE ou TRASHED"
@@ -568,7 +589,6 @@ template.
 
 | Index | Sert à |
 |---|---|
-| `Documents` : unique sur `SpaceId`, `TypeId`, `Slug`, valeurs nulles comparées entre elles (`NULLS NOT DISTINCT`) | R-LIB-06, documents sans type compris |
 | `Documents` : `FolderId`, date de modification, lignes `ACTIVE` | Ouvrir un dossier, le plus récemment modifié d'abord (R-LIB-58) |
 | `Documents` : `SpaceId`, `TypeId`, lignes `ACTIVE` | Lister les scénarios ou les fiches de personnage d'un espace |
 | `Documents` : `SearchTitle` en trigrammes, lignes `ACTIVE` | Chercher une partie de titre. Demande l'extension `pg_trgm` |

@@ -77,12 +77,25 @@ pèsent le plus : un bon résultat ici ne suffit donc pas.
 | Environnement | Chromium de la version installée, sous Linux, images de production. Deux profils : ordinateur 1920 × 1080 au débit libre ; processeur ralenti quatre fois et 512 kbit/s. À la main : un ordinateur ancien |
 | Unité | UF1 d'abord. UF2 avec le partage |
 | Parcours de UF1 | Se connecter, ouvrir la campagne, taper une partie du titre, ouvrir le document, le lire en descendant, changer une phrase, attendre « enregistré ». Cache vide, puis seconde visite |
-| Jeu de données | Une campagne fictive, toujours la même. Son contenu reste à écrire. Aucune donnée réelle |
+| Jeu de données | Le [jeu courant](#les-jeux-de-données), toujours le même. Aucune donnée réelle |
 | Répétition | Cinq passes par profil ; garder la médiane et les extrêmes |
 | Déclencheurs | À chaque demande de fusion qui touche `src/Web`, et à chaque version |
 | Périodicité | Revue des résultats à chaque version, au moins tous les trois mois |
 | Serveur | Processeur et mémoire pendant l'essai de charge, pour P6 |
 | Conservation | Un fichier par relevé, avec date, commit, versions et profil |
+
+### Les jeux de données
+
+Trois jeux fictifs, à écrire. Les tailles partent de l'usage d'un MJ, deux à trois pages par séance et cinq à vingt
+séances par campagne, élargi par hypothèse. Les entretiens diront s'il faut les changer.
+
+| Jeu | Contenu | Sert à |
+|---|---|---|
+| Courant | 20 séances de 3 pages, avec fiches et lieux : 10 dossiers, 200 documents | Tout relevé avant et après une optimisation |
+| Long | Un document de 60 pages, 289 Kio d'après un essai sur un texte fictif | La frappe, et la limite de 1 Mio (R-LIB-45) |
+| Plafond | 200 dossiers et 2 000 documents (R-LIB-62) | Les listes, la recherche et l'import, avant l'ouverture au public |
+
+Une page compte 500 mots.
 
 ## Choix de l'outil
 

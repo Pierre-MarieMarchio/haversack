@@ -306,13 +306,13 @@ Fonctionnalité: Migration des données locales vers un compte
     Étant donné un espace local avec deux documents de même type, tous deux intitulés « Taverne »
     Quand le MJ migre cet espace
     Alors les deux documents sont en ligne
-    Et leurs noms techniques sont différents
+    Et leurs titres n'ont pas changé
 
   @US-01-05 @R-LOC-35
   Scénario: Un espace trop lourd reste sur l'appareil
-    Étant donné un espace local de plus de 10 Mio
+    Étant donné un espace local de plus de 30 Mio
     Quand la liste des espaces trouvés s'affiche
-    Alors la case de cet espace est désactivée, avec la limite de 10 Mio pour raison
+    Alors la case de cet espace est désactivée, avec la limite de 30 Mio pour raison
     Et un import demandé directement à l'API est refusé
     Et l'espace est intact sur l'appareil et s'exporte toujours
 

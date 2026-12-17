@@ -95,8 +95,11 @@ Rester sans type est un choix normal, pas un document incomplet.
   numérotées, gras et italique
 - Ajouter un bloc, à la fin ou entre deux autres → un menu propose texte, liste, image et séparateur ;
   checklist et tableau viennent ensuite, [dans le MVP](domaine.md#blocs) (UC-04). Le « + » entre deux
-  blocs et la poignée d'un bloc apparaissent au survol ou au focus ; le « + » de fin reste visible
-- Monter, descendre ou supprimer un bloc, à la souris ou au clavier → l'ordre change, et le changement est
+  blocs et la poignée d'un bloc apparaissent au survol ou au focus ; le « + » de fin reste visible. Taper « / » ouvre le
+  même menu
+- Écrire, sélectionner et annuler d'un bout à l'autre du document, sans choisir de bloc. On peut toujours écrire avant et
+  après une image (R-LIB-60)
+- Monter, descendre ou supprimer un paragraphe, une liste, une image ou un séparateur, à la souris ou au clavier → l'ordre change, et le changement est
   annoncé (NFR-ACC-01, NFR-ACC-02)
 - Ajouter ou retirer un tag → le document le porte ou non (UC-04)
 - Lier un document, en cherchant son titre → il apparaît dans les documents liés (UC-04)
@@ -111,7 +114,7 @@ Rester sans type est un choix normal, pas un document incomplet.
 
 **États**
 
-- Vide : le titre seul, et une invite à ajouter un bloc. Le document est déjà enregistré, privé MJ.
+- Vide : le titre, et un texte prêt à écrire. Le document est déjà enregistré, privé MJ.
 - Chargé : tout ce qui a été enregistré, avec la mention « Enregistré ».
 - Depuis un modèle : une mention dit que le document part d'une copie.
 - Note d'une session archivée : elle se lit, et une mention dit pourquoi rien ne s'y modifie. Seul son dossier peut
@@ -123,6 +126,7 @@ Rester sans type est un choix normal, pas un document incomplet.
   ([NFR-OFF-05](../../reference/exigences.md#nfr-off-05--perte-de-réseau-pendant-la-préparation-en-ligne)).
 - Document trop lourd : l'enregistrement est refusé, un message donne la limite, et le texte reste à l'écran
   (R-LIB-45).
+- Contenu plus récent que l'application : le document se lit sans se modifier, et l'écran propose de recharger (R-LIB-61).
 - Image refusée, trop lourde, d'un format non permis ou sans place : un message dit aussitôt pourquoi, et le document
   ne change pas (R-LIB-53, R-SPA-42).
 - Onglet fermé hors ligne avec une saisie non envoyée : le navigateur avertit avant de fermer (R-LIB-50).

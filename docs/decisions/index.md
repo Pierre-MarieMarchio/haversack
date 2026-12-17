@@ -16,3 +16,4 @@ edit the pages, then run it again.
 - [1005. Le temps réel n'envoie qu'un signal](1005-le-temps-reel-n-envoie-qu-un-signal.md) - Accepted. Pourquoi le canal de la session dit seulement que la vue a changé, par SignalR et SSE, et s'ouvre avec un cookie.
 - [1006. Un invité n'est pas un compte](1006-un-invite-n-est-pas-un-compte.md) - Accepted. Pourquoi une personne qui joue une seule fois est reconnue par un accès et un cookie à elle, sans compte caché.
 - [1007. Angular pour les deux apps](1007-angular-pour-les-deux-apps.md) - Accepted. Pourquoi l'application et la page publique sont écrites avec Angular, et non avec Blazor ou deux technologies différentes.
+- [1009. Un éditeur Tiptap, découpé en blocs à l'enregistrement](1009-un-editeur-tiptap-decoupe-en-blocs.md) - Accepted. Pourquoi un document s'écrit dans un seul éditeur Tiptap alors que le serveur le garde en blocs, et non dans un éditeur par bloc.

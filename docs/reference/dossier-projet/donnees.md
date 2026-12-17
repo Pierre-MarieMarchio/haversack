@@ -192,7 +192,7 @@ dans le [glossaire](../glossaire.md). Les index et les contraintes restent dans 
 | `TypeId` | uuid | Non | Type |
 | `Title` | texte, 500 | Oui | Titre |
 | `SearchTitle` | texte, 500 | Oui | Titre sans casse ni accents, pour la recherche |
-| `Slug` | texte, 300 | Oui | Titre court, pour l'adresse de la page |
+| `ContentFormat` | entier | Oui | Version du format des blocs |
 | `Properties` | JSON | Non | Propriétés du type |
 | `Visibility` | liste | Oui | `GM_ONLY` au départ, `PUBLIC`, `PLAYER_PRIVATE` |
 | `State` | liste | Oui | `ACTIVE`, `TRASHED` |

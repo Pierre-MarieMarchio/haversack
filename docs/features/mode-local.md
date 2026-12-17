@@ -72,7 +72,7 @@ Ce que l'app générée par le template apporte déjà, et ce qui manque
 
 Rien n'est configurable dans l'app. Côté serveur, l'import demandera :
 
-- une taille maximale propre à sa route, 10 Mio (R-LOC-35) : la limite générale, `RequestLimits:MaxRequestBodyBytes`,
+- une taille maximale propre à sa route, 30 Mio (R-LOC-35) : la limite générale, `RequestLimits:MaxRequestBodyBytes`,
   est de 64 Kio, et un espace pèse plusieurs mégaoctets. Le relais de l'app accepte 31 Mio ;
 - la version de format la plus ancienne acceptée : la première, au MVP.
 

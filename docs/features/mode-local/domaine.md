@@ -354,7 +354,8 @@ session se crée à la première ouverture de la vue (RB-06-07).
 
 - **Pas d'image.** Un bloc image demande un compte (R-LOC-33). La migration n'a donc aucun fichier à envoyer.
 - **Pas de corbeille.** Supprimer efface tout de suite, et l'écran le dit avant (R-LOC-34).
-- **10 Mio par espace importé** (R-LOC-35). Le relais de l'app laisse passer 31 Mio ; la route d'import demande
-  sa propre limite. Sans image, 10 Mio représentent des milliers de pages.
+- **30 Mio par espace importé** (R-LOC-35). Le relais de l'app laisse passer 31 Mio ; la route d'import demande
+  sa propre limite. Une page de 500 mots pèse environ 5 Kio : un espace au plafond de 2 000 documents (R-LIB-62), d'une
+  page et demie chacun, ferait 14 Mio. La mémoire que demande un tel import se mesure avec le ticket qui le code.
 - **Toutes les versions du format** publiées depuis la première sont acceptées au MVP.
 - **Le registre des imports** vit aussi longtemps que le compte, et disparaît avec lui.

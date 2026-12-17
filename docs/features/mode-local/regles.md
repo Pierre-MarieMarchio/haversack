@@ -134,7 +134,7 @@ Raisons de refus d'un espace :
 |---|---|
 | Une session est en cours | La terminer, puis réessayer |
 | Limite du compte atteinte | Archiver ou supprimer un espace en ligne, ou garder celui-ci sur l'appareil |
-| Espace de plus de 10 Mio | L'alléger, ou le garder sur l'appareil et l'exporter |
+| Espace de plus de 30 Mio | L'alléger, ou le garder sur l'appareil et l'exporter |
 | Propriétés d'un document invalides, ou contenu non reconnu | Corriger le document cité |
 | Document de plus de 1 Mio (R-LIB-45) | Le découper en plusieurs documents |
 | Type de document inconnu | Changer le type |
@@ -150,8 +150,8 @@ Raisons de refus d'un espace :
 |---|---|---|---|
 | R-LOC-33 | Le mode local n'accepte pas d'image. L'éditeur le dit et propose de créer un compte | Décision de décembre 2026 | À coder, App |
 | R-LOC-34 | Supprimer un document ou un espace en mode local l'efface aussitôt, sans corbeille. L'écran le dit et demande de confirmer | Décision de décembre 2026 | À coder, App |
-| R-LOC-35 | Un espace importé pèse 10 Mio au plus. Un espace plus lourd est refusé et reste sur l'appareil ; il s'exporte toujours | Décision de décembre 2026 | À coder, serveur |
-| R-LOC-36 | Le serveur calcule le nom technique d'un document à l'import et numérote les doublons. Deux titres identiques ne bloquent donc rien | Décision de décembre 2026 | À coder, serveur |
+| R-LOC-35 | Un espace importé pèse 30 Mio au plus. Un espace plus lourd est refusé et reste sur l'appareil ; il s'exporte toujours | Décision de décembre 2026 | À coder, serveur |
+| R-LOC-36 | Deux documents de même titre s'importent tous les deux, sans changer leur titre (R-LIB-59) | Décision de décembre 2026 | À coder, serveur |
 | R-LOC-37 | Dès que le serveur confirme un espace, sa copie locale est effacée : toute personne qui utilise l'appareil pourrait la lire. L'écran l'annonce avant la confirmation et propose d'exporter. Seule exception : R-LOC-39 | Décision de décembre 2026 | À coder, App |
 | R-LOC-38 | Un espace archivé sur l'appareil arrive archivé et ne compte pas dans la limite (RB-02-13). Dans la liste des espaces trouvés, il porte « archivé » et reste coché, même sans place libre | Décision de décembre 2026 | À coder, App et serveur |
 | R-LOC-39 | Le registre des imports note l'empreinte du contenu importé. Si le contenu local a changé depuis, ou si l'espace importé n'existe plus en ligne, relancer la migration n'est pas un succès : l'app garde la copie locale et le dit au MJ, qui peut l'exporter ou l'importer comme un nouvel espace. Un espace en corbeille en ligne est traité comme absent. Pour l'espace personnel modifié, voir R-LOC-41 | Décision de décembre 2026 | À coder, App et serveur |

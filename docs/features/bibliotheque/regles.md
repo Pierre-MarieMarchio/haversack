@@ -27,9 +27,13 @@ propriétaire. Qui entre dans un espace se lit dans les [règles des espaces](..
 | RB-04-05 | Un document typé garde un corps libre en blocs. Choisir, changer ou retirer le type ne touche pas aux blocs | US-04-01 | à coder |
 | R-LIB-04 | Les propriétés n'existent qu'avec un type, et suivent son schéma. Une propriété inconnue ou une valeur hors schéma est refusée | Domaine | à coder |
 | R-LIB-05 | Les types fournis ne se modifient pas et ne se suppriment pas | Domaine | à coder |
-| R-LIB-06 | Le slug d'un document est unique pour son espace et son type, sans type compris et corbeille comprise. Deux titres identiques sont permis : le second slug reçoit un suffixe | Domaine | à coder |
+| R-LIB-59 | Deux documents d'un même espace peuvent avoir le même titre | Décision de décembre 2026 | à coder |
+| R-LIB-62 | Un espace a 2 000 documents au plus, corbeille comprise, et 200 dossiers au plus, en mode local aussi : il serait sinon refusé à la migration. Au-delà, la création est refusée, avec la limite. C'est une protection, pas une limite d'offre | Décision de décembre 2026 | à coder |
 | R-LIB-07 | Une note rapide a pour titre la date, posée à l'ouverture et jamais changée seule, et le type note. Une note écrite dans la zone de notes de la vue session reçoit de même un titre tiré de la date. L'interface le pose : le serveur ne voit donc jamais un titre vide | US-04-02, décision de décembre 2026 | à coder |
 | R-LIB-08 | Une note rapide ou une note de session va dans le dossier de rôle `NOTES`, ou dans « Non classés » s'il n'existe plus ou n'a jamais existé | US-04-02, UC-06 | à coder |
+
+Les plafonds de R-LIB-62 et R-LIB-63 sont des valeurs de départ, choisies basses : en monter un est simple, en baisser un
+bloquerait des gens.
 
 « Note rapide » est le geste de la bibliothèque, sans formulaire. Le panneau de la vue session, qui demande un titre,
 s'appelle « création rapide » : c'est UC-07, dans la feature sessions.
@@ -55,6 +59,10 @@ Un tag est une valeur portée par le document : il n'a ni portée, ni table de r
 | R-LIB-12 | Les types de nœuds forment une [liste fermée](domaine.md#blocs), la même pour le serveur et le navigateur. Le serveur refuse un bloc qui contient un nœud ou un attribut inconnu ; il ne le corrige pas | Sécurité | à coder |
 | R-LIB-13 | L'interface construit ses éléments à partir de l'arbre. Elle n'injecte jamais une chaîne comme du HTML : ni script, ni gestionnaire d'événement ne peut passer | Sécurité | à coder |
 | R-LIB-14 | Un bloc ne porte pas de visibilité. Ce qui est destiné aux joueurs est un document à part | UC-04 | à coder |
+| R-LIB-60 | Le texte qui se suit forme un seul bloc. Chaque élément spécial a son bloc, et n'est jamais dans une liste ou un paragraphe. Découper puis recoller un document le rend identique | [Décision 1009](../../decisions/1009-un-editeur-tiptap-decoupe-en-blocs.md) | à coder |
+| R-LIB-61 | Un document qui contient un type de bloc que l'App ne connaît pas s'ouvre en lecture seule, et l'écran propose de recharger | Décision de décembre 2026 | à coder |
+| R-LIB-63 | Un document a 1 000 blocs au plus, et une liste 5 niveaux au plus | Décision de décembre 2026 | à coder |
+| R-LIB-64 | Un collage garde ce que la liste fermée permet. Le reste devient du texte simple | Décision de décembre 2026 | à coder |
 | R-LIB-47 | Deux blocs d'un document n'ont jamais la même position. Le serveur refuse l'écriture sinon | Domaine | à coder |
 | R-LIB-48 | Quand le document a changé ailleurs, rien n'est écrasé sans un choix : « Garder ma version » ou « Prendre la version enregistrée ». Le texte écarté reste affiché jusqu'au choix, pour être copié | Décision de décembre 2026 | à coder |
 | R-LIB-49 | L'éditeur enregistre deux secondes après la dernière frappe, et quand on quitte le document | Décision de décembre 2026 | à coder |

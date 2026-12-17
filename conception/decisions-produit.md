@@ -62,7 +62,7 @@ L'assistant de rédaction a proposé une partie de ces choix pour combler un man
 | Changer de type retire les propriétés en trop, après confirmation | R-LIB-39 | Pas de donnée cachée que personne ne voit | Validé le 15 décembre |
 | 50 tags au plus par document | R-LIB-40 | Le socle demande une limite | Validé le 15 décembre |
 | Pas d'image en mode local | R-LOC-33 | La place d'un navigateur est comptée, et la migration n'a pas de fichier à envoyer | Validé le 15 décembre |
-| Un espace importé pèse 10 Mio au plus | R-LOC-35 | Borner une requête, sans gêner un texte même très long | Validé le 15 décembre |
+| Un espace importé pèse 30 Mio au plus | R-LOC-35 | Borner une requête. 10 Mio au départ : trop peu pour un espace au plafond de documents | Changé le 17 décembre |
 | Deux titres identiques s'importent | R-LOC-36 | Un doublon de titre n'est pas une erreur | Validé le 15 décembre |
 | La copie locale est effacée après un import confirmé | R-LOC-37 | L'appareil peut être partagé | Validé le 15 décembre |
 | Le serveur garde l'empreinte de chaque import. Si la copie locale a changé depuis, elle n'est pas effacée | R-LOC-39 | Une reprise après coupure effaçait sinon les derniers ajouts | Validé le 15 décembre |
@@ -152,6 +152,22 @@ L'assistant a proposé ces réponses ; le porteur les a acceptées ce jour-là.
 | À la suppression du compte, l'écran dit qu'une copie peut rester 30 jours dans les sauvegardes, et renvoie à la politique | [NFR-CONF-03](../docs/reference/exigences.md#confidentialité) | Ne pas promettre plus que ce qui est fait. À valider par le juriste |
 | L'essai de charge mesure ce que la machine tient, sans chiffre fixé d'avance | [Déploiement](../docs/reference/dossier-projet/dossier-d-architecture.md#déploiement) | Aucune mesure ne fonde encore un chiffre |
 | Attendent l'après-MVP : le raccourci clavier de la recherche, les documents récents proposés, la proposition des documents de même titre, et la barre vide qui propose les documents de la session | — | Aucun n'est nécessaire pour mener une partie |
+
+## Choix du 17 décembre
+
+Décidés par le porteur avant de coder le premier écran. Les choix techniques du même jour sont dans les pages
+d'architecture et les décisions 1008 et 1009.
+
+| Choix | Règles | Pourquoi |
+|---|---|---|
+| L'accueil est dans l'App. La page de présentation a sa propre adresse, et un seul bouton | [Accueil](../docs/features/mode-local/ecrans.md#accueil) | Un site ne voit pas les données d'un autre |
+| Un document n'a pas de slug. Deux titres identiques restent permis | R-LIB-59 | Un titre dans une adresse peut révéler une intrigue |
+| Le MJ écrit dans une seule page, que l'App découpe en blocs | R-LIB-60, R-LIB-61 | Le moins de gêne possible, sans fermer la porte à de nouveaux blocs |
+| Un espace a 2 000 documents et 200 dossiers au plus | R-LIB-62, R-LIB-63 | Protéger le serveur. Des valeurs basses, car monter un plafond est simple |
+| Un collage garde la mise en forme permise, et rien d'autre | R-LIB-64 | Ni style étranger, ni script |
+| La saisie hors ligne d'un document reste dans l'onglet | R-LIB-50 | Rien ne traîne sur un appareil partagé. Un navigateur qui plante la perd |
+| L'application dit « vous » | [Messages](../docs/reference/interface.md#châssis-commun) | Le ton des textes déjà écrits |
+| Le logo, la palette et la police attendent l'ouverture au public | [Identité visuelle](../docs/reference/interface.md#identité-visuelle) | Le style se change sans toucher aux composants |
 
 ## Choix techniques
 

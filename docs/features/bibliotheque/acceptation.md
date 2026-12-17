@@ -383,12 +383,11 @@ Scénario: Un scénario change de type
   Et s'il confirme, ces propriétés sont retirées et les blocs ne changent pas
   Et s'il annule, le document n'a pas changé
 
-@US-04-01 @R-LIB-06
+@US-04-01 @R-LIB-59
 Scénario: Deux documents peuvent avoir le même titre
   Étant donné un document "Le garde" sans type
   Quand le MJ crée un autre document "Le garde" sans type
   Alors les deux documents existent
-  Et leurs slugs sont différents
 
 @US-04-01 @RB-01-19 @R-LIB-37
 Scénario: Ranger un document de l'espace personnel dans une campagne
@@ -1040,6 +1039,35 @@ Scénario: Un contenu inconnu est refusé
   Et le document n'a pas changé
   Et un texte qui ressemble à une balise script s'affiche comme du texte
 
+@UC-04 @R-LIB-60
+Scénario: Le découpage ne perd rien
+  Étant donné un document avec du texte, une image, une liste et un séparateur
+  Quand le MJ l'enregistre puis le rouvre
+  Alors tout est à la même place, avec la même mise en forme
+  Et il a pu sélectionner et annuler d'un bout à l'autre du document
+
+@UC-04 @R-LIB-61
+Scénario: Un vieil onglet reçoit un contenu plus récent
+  Étant donné un onglet ouvert avant une mise à jour de l'application
+  Et un document qui contient un type de bloc ajouté par cette mise à jour
+  Quand le MJ ouvre ce document dans cet onglet
+  Alors il le lit sans pouvoir le modifier, et l'écran propose de recharger
+  Et le bloc existe toujours sur le serveur
+
+@UC-04 @R-LIB-64
+Scénario: Coller un texte venu d'ailleurs
+  Étant donné un texte copié d'un autre site, avec du gras, des couleurs et un script
+  Quand le MJ le colle dans son document
+  Alors le texte et le gras sont là
+  Et les couleurs et le script n'y sont pas
+
+@US-04-01 @R-LIB-62
+Scénario: Un espace plein
+  Étant donné un espace qui a 2 000 documents, corbeille comprise
+  Quand le MJ en crée un de plus
+  Alors la création est refusée, et l'écran donne la limite
+  Et les documents existants se modifient toujours
+
 @UC-04 @R-LIB-11
 Scénario: Du HTML n'est pas un contenu
   Étant donné un document du MJ
@@ -1083,4 +1111,5 @@ Scénario: Constater qu'un MJ prépare vraiment
 
 | Règle | Comment on la vérifie |
 |---|---|
+| R-LIB-63 | Un test unitaire à chaque borne : 1 000 blocs et 5 niveaux passent, un de plus est refusé |
 | R-LIB-14 | Un test unitaire : un bloc n'a aucune visibilité, seul le document en porte une |

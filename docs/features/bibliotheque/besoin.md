@@ -467,7 +467,7 @@ Le rang de chaque élément est dans la [matrice](../../../conception/vision/mat
 | Sous-dossiers, glisser-déposer des dossiers | Un niveau et un numéro d'ordre suffisent |
 | Dupliquer un scénario | Besoin non exprimé dans UC-03 |
 | Proposer les documents récents au moment de lier | La recherche par titre existe déjà pour lier |
-| Proposer les documents de même titre avant de créer | Deux titres identiques sont permis (R-LIB-06) |
+| Proposer les documents de même titre avant de créer | Deux titres identiques sont permis (R-LIB-59) |
 
 ### UC-13 — Utiliser un scénario réutilisable
 

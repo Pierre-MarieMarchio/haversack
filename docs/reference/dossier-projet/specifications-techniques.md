@@ -64,7 +64,7 @@ Les données elles-mêmes sont dans [le modèle de données](donnees.md).
 | Le contrat OpenAPI est produit par le code, et le client web par le contrat | Fait | [HTTP API](../../architecture/api-http.md) |
 | Une ressource que l'appelant ne peut pas voir répond `404` | Fait pour les comptes et les fichiers, prévu pour les espaces | [404 ou 403](../../architecture/acces-aux-espaces.md#404-ou-403) |
 | Une création peut être renvoyée sans doublon | Fait | [Idempotency-Key](../../architecture/api-http.md#idempotency-key) |
-| L'import d'un espace dépasse la taille de requête permise par défaut | 10 Mio, sur la route d'import seule | [Mode local](../../features/mode-local.md) |
+| L'import d'un espace dépasse la taille de requête permise par défaut | 30 Mio, sur la route d'import seule (R-LOC-35) | [Mode local](../../features/mode-local.md) |
 | L'enregistrement d'un document la dépasse aussi | Décidé : 1 Mio au plus, images à part (R-LIB-45) | [Bibliothèque](../../features/bibliotheque/regles.md) |
 | L'envoi d'une image la dépasse aussi | Décidé : 10 Mio au plus, sur la route d'envoi (R-LIB-53) | [Fichiers](../../features/fichiers.md#catégories-et-visibilité) |
 
