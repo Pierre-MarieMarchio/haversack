@@ -74,6 +74,11 @@ public sealed class BriefTests
             .ShouldBe(["the section « Conception » is still to write"]);
 
     [Fact]
+    public void ADesignThatQuotesThePlaceholder_IsWritten() =>
+        new Brief(Framed().Replace("## Conception\n\nÉcrit.", "## Conception\n\nLe refus d'une conception « À écrire » a son test.", StringComparison.Ordinal))
+            .FramingProblems().ShouldBeEmpty();
+
+    [Fact]
     public void AFramingTheOwnerHasNotApproved_StopsTheCode() =>
         new Brief(Framed().Replace("Cadrage approuvé le : 2026-12-18", "Cadrage approuvé le : en attente", StringComparison.Ordinal)).FramingProblems()
             .ShouldBe(["the owner has not approved the framing: no date, as 2026-12-18, after « Cadrage approuvé le »"]);

@@ -127,7 +127,7 @@ internal sealed partial class Brief
     {
         var found = new List<string>();
         found.AddRange(_sections.Where(title => Section(title) is null).Select(title => $"the section « {title} » is missing"));
-        found.AddRange(_sections.Where(title => Section(title)?.Contains(ToWrite, StringComparison.Ordinal) == true).Select(title => $"the section « {title} » is still to write"));
+        found.AddRange(_sections.Where(title => Section(title) is { } part && Unwritten(part)).Select(title => $"the section « {title} » is still to write"));
         if (ChosenRoute is null)
         {
             found.Add("the route is not chosen: petit correctif, ticket simple or ticket risqué, with the reason");
@@ -183,6 +183,9 @@ internal sealed partial class Brief
             }
         }
     }
+
+    /// <summary>A line that starts with the placeholder of the skeleton; a text that only quotes it is written.</summary>
+    private static bool Unwritten(string part) => part.Split('\n').Any(line => line.StartsWith(ToWrite, StringComparison.Ordinal));
 
     private static string Short(string cell) => cell.Length <= 60 ? cell : cell[..57] + "...";
 
