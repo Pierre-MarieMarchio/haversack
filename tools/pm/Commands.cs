@@ -12,5 +12,8 @@ internal static class Commands
         new SetCommand(),
         new NoteCommand(),
         new ViewCommand(),
+        new ShowCommand(),
+        new BriefCommand(),
+        new GateCommand(),
     ];
 }

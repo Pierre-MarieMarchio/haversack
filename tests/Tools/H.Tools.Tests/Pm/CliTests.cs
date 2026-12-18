@@ -22,8 +22,8 @@ public sealed class CliTests : IDisposable
     }
 
     [Fact]
-    public void TheCommands_AreTheEightTheSkillUses() =>
-        Commands.All.Select(command => command.Name).ShouldBe(["check", "next", "status", "start", "create", "set", "note", "view"]);
+    public void TheCommands_AreTheOnesTheSkillsUse() =>
+        Commands.All.Select(command => command.Name).ShouldBe(["check", "next", "status", "start", "create", "set", "note", "view", "show", "brief", "gate"]);
 
     [Fact]
     public void Help_NamesEachCommand_AndExitsZero()

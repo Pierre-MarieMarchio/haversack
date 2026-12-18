@@ -36,6 +36,10 @@ internal sealed partial class StartCommand : ICommand
         call.Shell.Run("gh", ["issue", "edit", one.Number.ToString(CultureInfo.InvariantCulture), "-R", GitHub.Repository, "--add-assignee", "@me"]);
         call.SetField(one.Card!, BoardField.Status, Column.InProgress);
         call.Out.WriteLine($"Started. The pull request closes it with: Closes #{one.Number}");
+        if (branch is not null)
+        {
+            call.Out.WriteLine($"Next, before any production code: frame it. `dotnet cleanarch pm brief T{one.T}` writes the skeleton; a small fix needs none.");
+        }
         return Exit.Done;
     }
 

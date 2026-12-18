@@ -8,15 +8,17 @@ internal static partial class Lookup
 {
     public static Ticket Find(this IEnumerable<Ticket> tickets, string reference)
     {
-        var wanted = WantedTicket().Match(reference.ToUpperInvariant());
-        if (!wanted.Success)
-        {
-            throw new RefusalException($"{reference} is no ticket number: write T12.");
-        }
+        var number = Number(reference);
+        return tickets.FirstOrDefault(x => x.T == number) ?? throw new RefusalException($"T{number} does not exist.");
+    }
 
-        var digits = wanted.Groups[1].Value;
-        var found = int.TryParse(digits, CultureInfo.InvariantCulture, out var number) ? tickets.FirstOrDefault(x => x.T == number) : null;
-        return found ?? throw new RefusalException($"T{digits} does not exist.");
+    /// <summary>The number of <c>T12</c>, <c>t12</c> or <c>12</c>, read without the board.</summary>
+    public static int Number(string reference)
+    {
+        var wanted = WantedTicket().Match(reference.ToUpperInvariant());
+        return wanted.Success && int.TryParse(wanted.Groups[1].Value, CultureInfo.InvariantCulture, out var number)
+            ? number
+            : throw new RefusalException($"{reference} is no ticket number: write T12.");
     }
 
     /// <summary><c>T&lt;n&gt; (#&lt;issue&gt;)</c>, or <c>#&lt;issue&gt;</c> for an issue without a number.</summary>

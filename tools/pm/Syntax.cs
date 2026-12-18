@@ -11,9 +11,17 @@ internal enum OptionKind
 }
 
 /// <param name="IsNumber">Accepted only when it reads as an integer.</param>
-internal sealed record Positional(string Name, bool Required = true, bool IsNumber = false)
+/// <param name="Choices">The only words it accepts, when it names one of a group of commands, such as <c>gate code</c>.</param>
+internal sealed record Positional(string Name, bool Required = true, bool IsNumber = false, IReadOnlyList<string>? Choices = null)
 {
-    public string Usage => Required ? Name : $"[{Name}]";
+    public string Usage
+    {
+        get
+        {
+            var shown = Choices is { Count: > 0 } ? "{" + string.Join(',', Choices) + "}" : Name;
+            return Required ? shown : $"[{shown}]";
+        }
+    }
 }
 
 internal sealed record Option(string Name, OptionKind Kind, IReadOnlyList<string> Choices, bool Required = false)
@@ -87,10 +95,7 @@ internal sealed record Syntax(IReadOnlyList<Positional> Positionals, IReadOnlyLi
 
         foreach (var (positional, given) in Positionals.Zip(positionals))
         {
-            if (positional.IsNumber && !Integer.TryParse(given, out _))
-            {
-                throw new WrongUsageException($"argument {positional.Name}: invalid int value: '{given}'");
-            }
+            Check(positional, given);
         }
 
         var missing = Positionals.Skip(positionals.Count).Where(p => p.Required).Select(p => p.Name)
@@ -118,6 +123,19 @@ internal sealed record Syntax(IReadOnlyList<Positional> Positionals, IReadOnlyLi
 
         index++;
         return tokens[index];
+    }
+
+    private static void Check(Positional positional, string given)
+    {
+        if (positional.IsNumber && !Integer.TryParse(given, out _))
+        {
+            throw new WrongUsageException($"argument {positional.Name}: invalid int value: '{given}'");
+        }
+
+        if (positional.Choices is { Count: > 0 } choices && !choices.Contains(given, StringComparer.Ordinal))
+        {
+            throw new WrongUsageException($"argument {positional.Name}: invalid choice: '{given}' (choose from {string.Join(", ", choices)})");
+        }
     }
 
     private static void Check(Option option, string given)

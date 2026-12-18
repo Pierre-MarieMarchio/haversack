@@ -1,0 +1,161 @@
+﻿using Haversack.Tools.Pm;
+using Shouldly;
+using Xunit;
+
+namespace Haversack.Tools.Tests.Pm;
+
+/// <summary>
+/// <c>gate code</c> and <c>gate pr</c>: each refusal the method page gives, read from the brief and from git alone. The
+/// fake shell answers no <c>gh</c> call, so any call to GitHub fails the test.
+/// </summary>
+public sealed class GateCommandTests : IDisposable
+{
+    private const string _branch = "git branch --show-current";
+    private const string _commits = "git rev-list origin/develop..HEAD";
+    private const string _log = "git log --no-merges --format=%B%x00 origin/develop..HEAD";
+    private const string _read = "4ff7f95a0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f";
+    private const string _after = "8e224ca00112233445566778899aabbccddeeff0";
+    private const string _brief = "docs/plans/T3/brief.md";
+
+    private readonly Workspace _pm = new();
+
+    public GateCommandTests() => _pm.Shell
+        .On(_branch, "feat/T3-create-campaign")
+        .On(_commits, $"{_after}\n{_read}")
+        .On(_log, "feat(spaces): create a campaign\n\nAssisted-by: Tool:model\0docs: say it\0");
+
+    public void Dispose() => _pm.Dispose();
+
+    [Fact]
+    public void AnApprovedFraming_PassesTheCodeGate_OfTheTicketItsBranchNames()
+    {
+        _pm.Write(_brief, BriefTests.Framed());
+
+        _pm.Run("gate", "code").ShouldBe(new Answer(Exit.Done, "T3: nothing stands before the code gate.\n", ""));
+        _pm.Shell.Calls.ShouldBe([_branch]);
+    }
+
+    [Fact]
+    public void AnOpenQuestion_IsRefusedAtTheCodeGate()
+    {
+        _pm.Write(_brief, BriefTests.Framed().Replace("confirmée : regles.md", "ouverte", StringComparison.Ordinal));
+
+        _pm.Run("gate", "code", "T3").ShouldBe(new Answer(Exit.Problems, "- the assumption or question « 1 » is ouverte: it needs confirmée or décidée\n", ""));
+        _pm.Shell.Calls.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ADesignStillToWrite_IsRefusedAtTheCodeGate()
+    {
+        _pm.Write(_brief, BriefTests.Framed().Replace("## Conception\n\nÉcrit.", "## Conception\n\nÀ écrire.", StringComparison.Ordinal));
+
+        _pm.Run("gate", "code", "T3").Out.ShouldBe("- the section « Conception » is still to write\n");
+    }
+
+    [Fact]
+    public void AFramingWithoutApproval_IsRefusedAtTheCodeGate()
+    {
+        _pm.Write(_brief, BriefTests.Framed().Replace("2026-12-18", "en attente", StringComparison.Ordinal));
+
+        var answer = _pm.Run("gate", "code", "T3");
+
+        answer.Code.ShouldBe(Exit.Problems);
+        answer.Out.ShouldBe("- the owner has not approved the framing: no date, as 2026-12-18, after « Cadrage approuvé le »\n");
+    }
+
+    [Fact]
+    public void AMissingBrief_IsRefused_AndSaysWhichCommandWritesIt()
+    {
+        var answer = _pm.Run("gate", "code", "t3");
+
+        answer.Code.ShouldBe(Exit.Problems);
+        answer.Out.ShouldBe(
+            "- docs/plans/T3/brief.md does not exist: `dotnet cleanarch pm brief T3` writes its skeleton. Only a small fix has none, "
+            + "and its pull request is gated with `dotnet cleanarch pm gate pr --small-fix`\n");
+    }
+
+    [Fact]
+    public void AnUnansweredReviewRemark_IsRefusedAtThePullRequestGate()
+    {
+        _pm.Write(_brief, BriefTests.Delivered());
+        _pm.Write($"docs/plans/T3/relecture-{_read[..7]}.md", "Constat 1.");
+
+        _pm.Run("gate", "pr").ShouldBe(new Answer(
+            Exit.Problems,
+            "The review read 4ff7f95: 1 commit(s) of this branch came after it.\n- the finding « 1 » is ouvert: it needs corrigé or écarté or ticket\n",
+            ""));
+        _pm.Shell.Calls.ShouldBe([_branch, _commits, _log]);
+    }
+
+    [Fact]
+    public void ADeliveredBrief_WithItsReview_PassesThePullRequestGate()
+    {
+        _pm.Write(_brief, BriefTests.Delivered().Replace("| ouvert |", "| corrigé |", StringComparison.Ordinal));
+        _pm.Write($"docs/plans/T3/relecture-{_after[..7]}.md", "Rien trouvé.");
+
+        _pm.Run("gate", "pr", "T3").ShouldBe(new Answer(
+            Exit.Done,
+            "The review read 8e224ca: 0 commit(s) of this branch came after it.\nT3: nothing stands before the pr gate.\n",
+            ""));
+    }
+
+    [Fact]
+    public void ATicketWithoutReview_IsRefusedAtThePullRequestGate()
+    {
+        _pm.Write(_brief, BriefTests.Delivered().Replace("| ouvert |", "| corrigé |", StringComparison.Ordinal));
+
+        _pm.Run("gate", "pr", "T3").Out.ShouldStartWith("- no report of a review is named after a commit of this branch");
+    }
+
+    [Fact]
+    public void ACommitThatBreaksTheForm_IsRefusedAtThePullRequestGate()
+    {
+        var shell = new FakeShell().On(_log, "Add spaces\0fix: it\n\nCo-Authored-By: Claude <noreply@anthropic.com>\0");
+        using var pm = new Workspace(shell);
+
+        pm.Run("gate", "pr", "T3", "--small-fix").ShouldBe(new Answer(
+            Exit.Problems,
+            "- the commit « Add spaces » does not follow <type>(<scope>): <summary>, 72 characters at most\n"
+            + "- the commit « fix: it » names an AI tool as an author: remove the line\n",
+            ""));
+    }
+
+    [Fact]
+    public void ASmallFix_HasNoBriefToGate_ButItsCommitsAreRead()
+    {
+        _pm.Run("gate", "pr", "T3", "--small-fix").ShouldBe(new Answer(Exit.Done, "T3: nothing stands before the pr gate.\n", ""));
+        _pm.Shell.Calls.ShouldBe([_log]);
+    }
+
+    [Fact]
+    public void ASmallFix_HasNoCodeGate()
+    {
+        var answer = _pm.Run("gate", "code", "T3", "--small-fix");
+
+        answer.Code.ShouldBe(Exit.WrongUsage);
+        answer.Error.ShouldContain("--small-fix goes with pr");
+    }
+
+    [Theory]
+    [InlineData("develop")]
+    [InlineData("")]
+    public void ABranchThatNamesNoTicket_IsRefused_UnlessTheTicketIsNamed(string branch)
+    {
+        var shell = new FakeShell().On(_branch, branch);
+        using var pm = new Workspace(shell);
+
+        pm.Run("gate", "code").ShouldBe(new Answer(Exit.Refused, "", "pm: no ticket: name it, as in `dotnet cleanarch pm gate code T12`, or stand on its branch.\n"));
+    }
+
+    [Theory]
+    [InlineData(new[] { "gate" }, "the following arguments are required: step")]
+    [InlineData(new[] { "gate", "push" }, "argument step: invalid choice: 'push' (choose from code, pr)")]
+    public void AStepThatIsNoneOfTheTwo_ExitsTwo(string[] arguments, string error)
+    {
+        var answer = _pm.Run(arguments);
+
+        answer.Code.ShouldBe(Exit.WrongUsage);
+        answer.Error.ShouldContain(error);
+        answer.Error.ShouldContain("usage: dotnet cleanarch pm gate {code,pr} [ticket] [--small-fix]");
+    }
+}
