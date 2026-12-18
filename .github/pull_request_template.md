@@ -17,12 +17,19 @@ Closes #<issue>
 - [ ] `dotnet cleanarch verify`: <result>
 - [ ] `dotnet cleanarch coverage`: <result>
 - [ ] `dotnet cleanarch openapi`, after a change to a route or a contract: <result, or not applicable>
-- [ ] `pnpm lint`, `pnpm test` and `pnpm build` in the web workspace, after a change to it: <result, or not applicable>
+- [ ] `pnpm check` in the web workspace, after a change to it: <result, or not applicable>
 - Did not run, and why: <gate and reason, or none>
 
 ## What holds each guarantee
 
 <for each guarantee, the test that holds it, seen failing once: break the code, watch it go red, restore it>
+
+## Design and review
+
+<where each rule of the ticket lives, and why there; what was considered and left out; for a small fix, the cause>
+
+- Reviewed by: <a session that wrote none of the change; the author alone for a small fix>
+- Findings, each with its state: <fixed, set aside with its proof, or ticket #n; or none>
 
 ## Assistance
 
