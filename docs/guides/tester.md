@@ -254,15 +254,17 @@ La commande lance la suite avec la couverture et compare la couverture de lignes
 assembly que deux modules exercent compte donc une seule fois. Les réglages atteignent la plateforme par
 `--coverage-settings` ; `--settings` est accepté et ignoré.
 
-`coverage.runsettings` laisse de côté les assemblies de test, les commandes de `tools/`, les migrations, ce qu'un générateur de source a
-écrit sous `obj/`, le code que Kiota écrit pour un client .NET, les auto-propriétés et un membre marqué
+`coverage.runsettings` laisse de côté les assemblies de test, les commandes de `tools/`, les migrations, ce
+qu'un générateur de source a écrit sous `obj/`, le code que Kiota écrit pour un client .NET, les auto-propriétés
+et un membre marqué
 `[ExcludeFromCodeCoverage]`. Chaque source laissé de côté est nommé par son dossier sous le projet, car le
 collecteur compare le chemin complet d'un source sans tenir compte de la casse : un projet extrait sous un
 dossier nommé generated serait sinon écarté en entier. Il garde les types que génère le compilateur : une
 méthode async, un itérateur et une lambda ont leur corps dans l'un d'eux, et les exclure fait sortir du rapport
-un fichier dont tout le code est async. Une commande de `tools/` est un outil du développeur, pas le produit :
-`dotnet run` la construit sous son dossier `runfile`, d'où un test par processus la ferait mesurer, alors que sa
-logique est testée dans `tests/Tools`, à l'intérieur de l'assembly de test que la mesure laisse de côté.
+un fichier dont tout le code est async. Une commande de `tools/` est un outil du développeur, pas le produit,
+et ses tests, dans `tests/Tools`, la gardent : ils compilent la logique de `pm` dans l'assembly de test, que la
+mesure laisse de côté, et lancent `check-change` par processus, sous le dossier `runfile` où `dotnet run` la
+construit. Mesurée, une commande ne dirait que ce qu'en touchent ces processus.
 `CoverageSettingsTests` tient ces règles.
 
 Le plancher est une alarme : il attrape une zone livrée sans aucun test, ce qu'aucune revue de tests isolés ne
