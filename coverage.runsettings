@@ -8,10 +8,11 @@
         <Configuration>
           <CodeCoverage>
 
-            <!-- Test assemblies, also when one test project references another. -->
+            <!-- Test assemblies, also when one test project references another; and the single-file apps of tools/, which dotnet run builds under its runfile folder: developer tools, whose logic is tested inside tests/Tools. -->
             <ModulePaths>
               <Exclude>
                 <ModulePath>.*tests\.dll$</ModulePath>
+                <ModulePath>.*[\\/]dotnet[\\/]runfile[\\/][^\\/]+[\\/]bin[\\/][^\\/]+[\\/][^\\/]+\.dll$</ModulePath>
               </Exclude>
             </ModulePaths>
 

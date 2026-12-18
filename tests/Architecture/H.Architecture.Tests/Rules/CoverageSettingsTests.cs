@@ -64,6 +64,30 @@ public sealed class CoverageSettingsTests
             "this file is written by a tool, which coverage.runsettings leaves out of the report.");
     }
 
+    [Theory]
+    [InlineData("/home/me/.local/share/dotnet/runfile/pm-0a1b2c/bin/debug/pm.dll")]
+    [InlineData(@"C:\Users\me\AppData\Local\Temp\dotnet\runfile\check-change-3d4e\bin\debug\check-change.dll")]
+    public void ACommandOfTools_IsLeftOut(string module)
+    {
+        ExcludingModules(module, ExcludePatterns("ModulePath")).ShouldNotBeEmpty(
+            "a command under tools/ is a developer tool, not the product: dotnet run builds it under its runfile folder, "
+            + "and its logic is measured nowhere but tested inside tests/Tools, so a process test that runs it would "
+            + "count its lines as uncovered.");
+    }
+
+    [Theory]
+    [InlineData("/home/me/dotnet/runfile/src/Presentation/H.Api/bin/Debug/net10.0/Haversack.Api.dll")]
+    [InlineData("/home/runner/work/haversack/haversack/tests/Tools/H.Tools.Tests/bin/Debug/net10.0/Haversack.Application.dll")]
+    [InlineData(@"C:\app\src\Domain\H.Domain\bin\Release\net10.0\Haversack.Domain.dll")]
+    public void AModuleOfTheProduct_IsMeasured(string module)
+    {
+        ExcludingModules(module, ExcludePatterns("ModulePath")).ShouldBeEmpty(
+            "this module ships with the product; only test assemblies and the commands of tools/ are left out.");
+    }
+
+    private static string[] ExcludingModules(string module, IEnumerable<string> patterns) =>
+        [.. patterns.Where(pattern => Regex.IsMatch(module, pattern, RegexOptions.IgnoreCase, TimeSpan.FromSeconds(5)))];
+
     private static string[] ExcludingSources(string source, IEnumerable<string> patterns) =>
         [.. patterns.Where(pattern => Regex.IsMatch(source, pattern, RegexOptions.IgnoreCase, TimeSpan.FromSeconds(5)))];
 
