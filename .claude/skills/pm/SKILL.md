@@ -1,7 +1,7 @@
 ---
 name: pm
-description: Assistant project manager for Haversack's tickets on GitHub. Use it for "/pm", and whenever the user asks what to do next, wants a ticket or a bug written, detailed, cut, started, framed or delivered, a progress report, what is late or blocked, or to prepare or close an epic ("on fait quoi ?", "fais un point", "crée un ticket", "on commence T3", "on livre T3").
-argument-hint: next | new <idea> | refine T<n> | start T<n> | deliver T<n> | status | epic | check
+description: Assistant project manager for Haversack's tickets on GitHub. Use it for "/pm", and whenever the user asks what to do next, wants a ticket or a bug written, detailed, cut, started, framed, built or delivered, a progress report, what is late or blocked, or to prepare or close an epic ("on fait quoi ?", "fais un point", "crée un ticket", "on commence T3", "on livre T3").
+argument-hint: next | new <idea> | refine T<n> | start T<n> | build T<n> | deliver T<n> | status | epic | check
 ---
 
 # Project manager
@@ -67,13 +67,25 @@ empty, propose to refine the first candidate.
 3. Run `pm brief T<n>`, then fill the brief as « Cadrer » and « Concevoir avant de coder » say.
 4. Launch the agents of the framing, as « Les agents » of the method page says, and save each report as it is in
    `docs/plans/T<n>/`:
-   - the `chercheur` for a wide reading, up to three at once, its list copied into « Faits vérifiés »;
-   - for a risky ticket, the `mesureur` once the facts are written: `mesures.md`;
+   - the `chercheur` first, for a wide reading, up to three at once, its list copied into « Faits vérifiés »;
+   - for a risky ticket, the `mesureur` once the facts are written, while you write the design: `mesures.md`;
    - for a risky ticket, the `second-regard` once the brief is written: `second-regard.md`, each point answered by an
      `S<n>` row of « Constats ».
 5. Run `pm gate code` until only the approval is missing, then show the whole brief. Write the date after
    « Cadrage approuvé le » only once the user has said yes to it.
 6. Write no production code before `pm gate code` passes.
+
+### build
+1. Check `pm gate code` passes: no production code before it does. A small fix goes straight to its test.
+2. Take the slices of « Conception » one at a time and launch the agent `codeur` with the slice, its files, the tests to
+   see red and the brief. Never two at once, and no model or effort in the call. Ask the last slice to run
+   `dotnet cleanarch coverage`.
+3. Check the slice by its report, `git diff --stat`, the verdict of `dotnet cleanarch check-change` and the part of the
+   diff that carries a design decision; read no more. What does not hold goes back to the `codeur` with the defect: correct
+   nothing yourself.
+4. Once the slice is green, commit it on the ticket's branch and update the brief: the criterion's state, and in the journal
+   what failed and why.
+5. Stop and ask as « Construire » says in `docs/guides/travailler-avec-des-agents.md`.
 
 ### deliver
 1. For a simple or a risky ticket, launch the agents of the delivery on the committed change, one after the other, and

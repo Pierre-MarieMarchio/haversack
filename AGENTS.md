@@ -82,8 +82,9 @@ dotnet cleanarch remove feature <Features>   # reports; --apply removes it, once
   what is verified from what is supposed, says when a request seems wrong, costly or against a rule, and does not
   contradict on principle.
 - One agent writes: the `codeur`, one slice at a time, never two at once. The other agents read, measure and judge. A
-  fresh agent gets facts and a question, never your conclusion. The reviewer, which wrote none of the change, follows
-  `.claude/skills/review-ticket/SKILL.md` with the ticket number and nothing else.
+  fresh agent gets facts and a question, never your conclusion, except the second look, which critiques the brief.
+  The reviewer, which wrote none of the change, follows `.claude/skills/review-ticket/SKILL.md` with the ticket number
+  and nothing else.
 - Each agent's model and effort are in its file in `.claude/agents/`, and [working with agents](docs/guides/travailler-avec-des-agents.md#les-agents) says when each runs and which
   gate waits for its report. Launch an agent without a model or an effort of your own: the call would override the file.
 - Stop and ask when `check-change` says so, when the code shows the approved design does not hold, or

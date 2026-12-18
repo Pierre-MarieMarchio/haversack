@@ -30,6 +30,9 @@ quelle condition. Trois sujets ont leur page et ne sont pas repris ici :
   tient à leur consigne.
 - **Un agent neuf reçoit des faits et une question**, jamais la conclusion de celui qui le lance : un agent à qui l'on
   donne une hypothèse la confirme. Le relecteur reçoit le numéro du ticket, et rien d'autre.
+- **Une exception : le `second-regard` lit le brief.** Une critique du brief trouve autant de points justes qu'une
+  lecture à l'aveugle du ticket, avec bien moins de bruit (3 à 9 remarques hors sujet contre 15 à 27), alors qu'une
+  lecture à l'aveugle redit surtout le brief.
 - **Un rapport se garde tel quel.** Un agent neuf n'a pas d'outil pour écrire : il rend son rapport comme sa réponse, et
   l'orchestrateur l'enregistre sans résumé, sous le nom que donne [la table des agents](#les-agents), dans le dossier
   du ticket. Un résumé de résumé perd ce qui gênait.
@@ -77,7 +80,7 @@ brief : ses étapes sont sur cette page-là.
 |---|---|---|---|
 | 1. Cadrer le produit | orchestrateur, propriétaire | `/pm refine T<n>` | le propriétaire a confirmé le but, et le ticket tient [prêt à coder](concevoir-une-feature.md#prêt-à-coder) |
 | 2. Démarrer | propriétaire | `/pm start T<n>` | la branche existe, et le squelette du brief aussi, par `dotnet cleanarch pm brief T<n>` |
-| 3. Cadrer la technique et concevoir | orchestrateur ; `chercheur`, `mesureur` et `second-regard` selon le parcours | le brief | `dotnet cleanarch pm gate code` ne trouve plus rien : aucune hypothèse n'est `ouverte`, la conception est écrite, un ticket risqué a ses deux rapports, et le propriétaire a approuvé |
+| 3. Cadrer la technique et concevoir | orchestrateur ; d'abord les `chercheur`, puis le `mesureur` pendant que l'orchestrateur conçoit, puis le `second-regard`, selon le parcours | le brief | `dotnet cleanarch pm gate code` ne trouve plus rien : aucune hypothèse n'est `ouverte`, la conception est écrite, un ticket risqué a ses deux rapports, et le propriétaire a approuvé |
 | 4. Construire | `codeur`, une tranche à la fois ; l'orchestrateur vérifie et committe | les générateurs, puis les tranches de la conception | chaque tranche laisse `dotnet cleanarch check-change` vert et sa ligne à jour dans le journal du brief |
 | 5. Se relire | `codeur` pour son diff, orchestrateur pour les preuves, `garanties` | le diff, contre les critères et contre [écrire du code](ecrire-du-code.md) | chaque critère a sa preuve, le codeur a simplifié ce qui pouvait l'être ou écrit « rien à simplifier », et un ticket simple ou risqué a son rapport de garanties |
 | 6. Faire relire | `reviewer`, puis `relecteur-corrections` | le skill `review-ticket`, avec le numéro du ticket | chaque constat a un état dans le brief |
@@ -95,8 +98,8 @@ la table le recopie : `AgentInstructionTests` refuse qu'elles divergent. Qui lan
 
 | Agent | Étape | Quand | Reçoit | Rend, et où | Modèle | Effort | En parallèle |
 |---|---|---|---|---|---|---|---|
-| `chercheur` | 3 | à la demande de l'orchestrateur, pour un ticket qui n'est pas trivial | une question et le commit | une liste `chemin:ligne` avec sa raison, recopiée dans « Faits vérifiés » ; aucune barrière | `haiku` | `low` | jusqu'à trois ensemble, et avec le mesureur |
-| `mesureur` | 3 | ticket risqué, une fois les faits écrits, avant l'accord | le numéro du ticket et le commit | `mesures.md`, dont ce qui change le plan entre dans « Faits vérifiés » ; `pm gate code` le demande | `sonnet` | `high` | avec les chercheurs, pendant que l'orchestrateur conçoit |
+| `chercheur` | 3 | à la demande de l'orchestrateur, pour un ticket qui n'est pas trivial | une question et le commit | une liste `chemin:ligne` avec sa raison, recopiée dans « Faits vérifiés » ; aucune barrière | `haiku` | `low` | jusqu'à trois ensemble, avant le mesureur |
+| `mesureur` | 3 | ticket risqué, une fois les faits des chercheurs écrits, avant l'accord | le numéro du ticket et le commit | `mesures.md`, dont ce qui change le plan entre dans « Faits vérifiés » ; `pm gate code` le demande | `sonnet` | `high` | seul, pendant que l'orchestrateur conçoit |
 | `second-regard` | 3 | ticket risqué, une fois le brief écrit, avant l'accord | le numéro du ticket | `second-regard.md`, un point en ligne `S<n>` de « Constats » ; `pm gate code` le demande | `sonnet` | `high` | seul |
 | `codeur` | 4 | chaque tranche, après le cadrage approuvé | la tranche, ses fichiers, les tests à voir rouges et le brief | un rapport court, lu par l'orchestrateur, qui en tire le journal ; aucune barrière | `sonnet` | `high` | jamais deux, seul |
 | `garanties` | 5 | ticket simple ou risqué, le code fini et committé, avant la relecture | le numéro du ticket et le commit | `garanties-<sha court>.md`, une mutation qui survit ou un test manquant en ligne `G<n>` ; `pm gate pr` le demande | `sonnet` | `high` | seul |
@@ -107,21 +110,32 @@ Les étapes 1, 2, 7 et 8 n'ont pas d'agent. Aux étapes 2 et 8, c'est le propri�
 montré qu'une question échappe à l'orchestrateur et au propriétaire. À l'étape 7, `pm gate pr`, `verify` et `coverage`
 couvrent la livraison, et rien ne montre un manque.
 
-Chaque réglage a sa raison :
+Chaque réglage a sa raison, avec le chiffre qui la porte :
 
-- **`chercheur`** : localiser est une tâche de recherche, et Haiku à effort bas a trouvé autant de fichiers que Sonnet
-  à effort moyen pour quelques centimes.
-- **`mesureur`** : lancer pour de vrai ce que le brief a lu sans l'essayer est ce qui a trouvé un piège de couverture que
-  nul agent n'avait vu en lisant.
-- **`second-regard`** : critiquer le brief que l'orchestrateur a écrit trouve autant de points justes que lire le
-  ticket seul, avec bien moins de bruit, et Opus à effort élevé ne fait pas mieux pour près de trois fois le prix.
-- **`codeur`** : sur un ticket, un juge qui ne savait pas qui avait écrit quoi a préféré son code, aux tests plus
-  solides, à celui d'origine ; ce n'est pas plus qu'un ticket.
-- **`garanties`** : casser le code pour voir un test rouge trouve des tests qui ne prouvent rien, mais ne voit pas un
-  comportement oublié, que la relecture trouve : les deux restent.
-- **`reviewer`** : à effort élevé, Sonnet a fait jeu égal avec Opus pour à peu près la moitié du prix.
-- **`relecteur-corrections`** : la liste à vérifier est fermée, mais Sonnet a laissé passer un faux de plus qu'Opus sur
-  l'un des deux tickets essayés.
+- **`chercheur`** : sur deux tickets, Haiku à effort bas trouve autant de fichiers que Sonnet à effort moyen (31 contre
+  31, puis 20 contre 19), pour 0,01 à 0,02 $.
+- **`mesureur`** : lancer pour de vrai ce que le brief a lu sans l'essayer trouve un piège de couverture que nul agent
+  n'avait vu en lisant. À effort moyen comme élevé, il trouve les mêmes points de la vérité ; l'effort élevé coûte 1,54 $
+  au lieu de 0,60 $, mais apporte 6 points nouveaux et valides contre 1, et chiffre la pente de la couverture (0,64 point
+  par 100 lignes non couvertes), de quoi prévoir la chute.
+- **`second-regard`** : critiquer le brief trouve autant de points justes que lire le ticket seul, avec bien moins de
+  bruit, et Opus à effort élevé ne fait pas mieux : sur T86, 4 points justes et 10 nouveaux contre 4 et 6, pour 3,04 $ au
+  lieu de 1,13 $.
+- **`codeur`** : sur un ticket, un juge qui ne savait pas qui avait écrit quoi a préféré son code à celui d'origine, car
+  ses tests attrapent une correction à moitié faite ; il est moins simple (3 contre 5 en simplicité) et laisse une
+  condition morte. La tranche coûte 0,59 $ au codeur, 1,38 $ avec l'orchestrateur.
+- **`garanties`** : casser le code trouve 17 à 24 tests manquants et valides sur T86, et 8 à 11 sur T85, presque aucun
+  faux ; il ne voit pas un comportement oublié, que la relecture trouve : les deux restent. Un run coûte 1,21 à 1,61 $.
+- **`reviewer`** : sur deux tickets, Sonnet à effort élevé trouve 10 et 9 points justes, Opus à effort moyen 10 et 8, Opus
+  à effort élevé 12 et 6, pour 1,32 $ et 1,58 $ contre 2,90 $ et 3,39 $ pour Opus à effort élevé.
+- **`relecteur-corrections`** : la liste à vérifier est fermée, mais Sonnet à effort moyen laisse passer 2 des points nés
+  des corrections de T86 et 4 de ceux de T85. À effort élevé, il en voit presque tous mais ajoute un faux sur T86, ce
+  qu'Opus à effort moyen ne fait pas, pour 0,77 $ et 1,10 $ contre 1,12 $ et 2,00 $.
+
+**Ce qui n'a pas été essayé.** `garanties` ne l'a été que sur Sonnet à effort élevé, et comparé à la partie mutations
+d'une relecture d'Opus, qui trouve bien moins de tests manquants. `codeur` ne l'a été que sur Sonnet à effort élevé et
+sur un seul petit ticket, comparé à du code écrit par Opus seul. Le parallélisme, les chercheurs ensemble et le
+`mesureur` à côté de la conception de l'orchestrateur, est choisi sans essai comparé, pour le temps qu'il fait gagner.
 
 **Chaque rapport commence par la ligne** `Modèle, effort : <modèle>, <effort>`, celle du fichier de l'agent, et les
 barrières refusent un rapport demandé qui ne l'a pas : c'est ce qui dit, après coup, ce qui a produit le rapport.
@@ -135,7 +149,9 @@ sa source.
 **Ce que les barrières demandent.** `dotnet cleanarch pm gate code` demande, pour un ticket risqué,
 `second-regard.md` et `mesures.md`. `dotnet cleanarch pm gate pr` demande, pour un ticket simple ou risqué,
 `garanties-<sha court>.md` et `relecture-<sha court>.md`, chacun nommé d'après un commit de la branche. Les barrières refusent un
-rapport qui manque, qui ne commence pas par sa ligne « Modèle, effort », ou dont un point n'a pas sa ligne.
+rapport qui manque, qui ne commence pas par sa ligne « Modèle, effort », ou dont un point n'a pas sa ligne. Pour
+`mesures.md`, `pm gate code` ne vérifie que son existence et sa première ligne « Modèle, effort » : que le `mesureur` ait
+lancé les faits du brief, l'orchestrateur le lit, puis le propriétaire qui approuve.
 
 ## Cadrer
 

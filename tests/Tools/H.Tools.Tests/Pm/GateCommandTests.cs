@@ -216,7 +216,7 @@ public sealed class GateCommandTests : IDisposable
         _pm.Run("gate", "code", "T3").Out.ShouldBe(
             "- the finding 1 of second-regard.md has no row in « Constats »: add S1, from second-regard, with its state\n");
 
-        WriteFramed(BriefTests.Framed().Replace("| 1 | Une requête par espace | relecture | ouvert |", "| S1 | Aucun test | second-regard | entré |", StringComparison.Ordinal));
+        WriteFramed(BriefTests.Framed().Replace("| 1 | Une requête par espace | relecture | ouvert |", "| S1 | Aucun test | second-regard | corrigé |", StringComparison.Ordinal));
         _pm.Write("docs/plans/T3/second-regard.md", RequiredReportsTests.Model + "## Constats\n\n1. `brief.md`, no test planned.\n");
 
         _pm.Run("gate", "code", "T3").Out.ShouldBe("T3: nothing stands before the code gate.\n");

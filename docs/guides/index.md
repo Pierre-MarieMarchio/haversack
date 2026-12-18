@@ -18,4 +18,4 @@ edit the pages, then run it again.
 - [Retirer une feature](retirer-une-feature.md) - Comment supprimer une feature, un exemple ou une autre partie dont ce projet n'a plus besoin.
 - [Tester](tester.md) - Quel type de test tient quel risque, où va un nouveau test, et comment les suites se lancent.
 - [Travailler avec des agents](travailler-avec-des-agents.md) - Comment un ticket va de l'idée à la fusion quand des agents de code y travaillent, qui fait quoi, avec quel modèle et à quelle condition, et où reste la trace de ce qui a été trouvé.
-- [Écrire du code](ecrire-du-code.md) - À quoi se reconnaît ici un code bien conçu et bien écrit, les questions que se posent l'auteur puis le relecteur, et ce que les contrôles ne voient pas.
+- [Écrire du code](ecrire-du-code.md) - À quoi se reconnaît ici un code bien conçu et bien écrit, les questions que se posent le codeur puis le relecteur, et ce que les contrôles ne voient pas.

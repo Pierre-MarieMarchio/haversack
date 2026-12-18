@@ -1,16 +1,16 @@
 ---
 type: guide
 title: Écrire du code
-description: À quoi se reconnaît ici un code bien conçu et bien écrit, les questions que se posent l'auteur puis le relecteur, et ce que les contrôles ne voient pas.
+description: À quoi se reconnaît ici un code bien conçu et bien écrit, les questions que se posent le codeur puis le relecteur, et ce que les contrôles ne voient pas.
 ---
 
 # Écrire du code
 
 ## Quand
 
-À trois moments d'un ticket : avant de coder, pour écrire la conception ; avant de dire « fini », quand l'auteur relit
-son diff ; puis à la relecture par un autre. [Travailler avec des agents](travailler-avec-des-agents.md) dit qui le
-fait et quand.
+À trois moments d'un ticket : avant de coder, pour écrire la conception ; avant de dire « fini », quand le codeur relit
+son diff et que l'orchestrateur vérifie que chaque critère a sa preuve ; puis à la relecture par un autre.
+[Travailler avec des agents](travailler-avec-des-agents.md) dit qui le fait et quand.
 
 Cette page pose des questions ; la règle elle-même reste sur la page citée. Un code qui passe tous les contrôles peut
 encore être mal conçu : les contrôles tiennent la forme, ces questions cherchent le reste.

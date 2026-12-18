@@ -24,10 +24,6 @@ public sealed partial class AgentInstructionTests
 
     private const string _coder = "codeur";
 
-    // The orchestrator launches the coder at the build, as the method page says: the skill `pm` frames and delivers, and
-    // launches no coder.
-    private static readonly string[] _notLaunchedByPm = [_coder];
-
     private const string _reportLine = "Modèle, effort";
 
     private const string _noSkill = "qui n'a pas de skill";
@@ -97,12 +93,12 @@ public sealed partial class AgentInstructionTests
     }
 
     [Fact]
-    public void EveryAgent_IsLaunchedBySkillPm_UnlessItIsOneTheOrchestratorLaunchesAlone()
+    public void EveryAgent_IsLaunchedBySkillPm()
     {
         string pm = File.ReadAllText(Path.Combine(Skills, "pm", "SKILL.md"));
 
         string[] unlaunched =
-            [.. ReadAgents().Select(agent => agent.Name).Except(_notLaunchedByPm)
+            [.. ReadAgents().Select(agent => agent.Name)
                 .Where(name => !pm.Contains($"`{name}`", StringComparison.Ordinal) && !pm.Contains($".claude/agents/{name}.md", StringComparison.Ordinal))];
 
         unlaunched.ShouldBeEmpty("The skills of the method launch each agent at its step: an agent that no step names is never run.");
