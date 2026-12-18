@@ -64,8 +64,9 @@ internal sealed partial class StartCommand : ICommand
     }
 
     /// <summary>
-    /// A branch made by an earlier start is switched to, not made again; <c>git branch --list</c> marks the current one
-    /// with <c>*</c>, and one checked out in another worktree with <c>+</c>.
+    /// A branch made by an earlier start is switched to, not made again. <c>git branch --list</c> marks the current one
+    /// with <c>*</c>, and one checked out in another worktree with <c>+</c>: git refuses to switch to that one, and the
+    /// work goes on in its worktree, so both count as done.
     /// </summary>
     private static Step BranchStep(Call call, string branch)
     {
@@ -79,13 +80,15 @@ internal sealed partial class StartCommand : ICommand
             });
         }
 
-        return new Step($"the branch {branch}", $"- branch: {branch}, already made", Done: listed.StartsWith('*'), () => call.Shell.Run("git", ["switch", branch]));
+        return listed[0] is '*' or '+'
+            ? new Step($"the branch {branch}", $"- branch: {branch}, already done", Done: true, () => { })
+            : new Step($"the branch {branch}", $"- branch: {branch}, already made: switched to", Done: false, () => call.Shell.Run("git", ["switch", branch]));
     }
 
     /// <summary>Any assignee counts, as for the board's rules.</summary>
     private static Step AssigneeStep(Call call, Ticket one) => new(
         "the assignee",
-        one.Assigned ? "- assigned to: already assigned" : "- assigned to: you",
+        one.Assigned ? "- assigned to: already done" : "- assigned to: you",
         one.Assigned,
         () => call.Shell.Run("gh", ["issue", "edit", one.Number.ToString(CultureInfo.InvariantCulture), "-R", GitHub.Repository, "--add-assignee", "@me"]));
 

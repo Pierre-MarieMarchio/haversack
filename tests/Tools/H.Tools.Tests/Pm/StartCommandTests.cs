@@ -154,16 +154,18 @@ public sealed class StartCommandTests : IDisposable
             .Holding(Ready(1));
         using var pm = new Workspace(shell);
 
-        pm.Run("start", "T1", "sign-in").Out.ShouldStartWith("T1 — Faire (#9)\n- branch: feat/T1-sign-in, already made\n- assigned to: you\n");
+        pm.Run("start", "T1", "sign-in").Out.ShouldStartWith("T1 — Faire (#9)\n- branch: feat/T1-sign-in, already made: switched to\n- assigned to: you\n");
         shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _status, _branches, _switchTo, _assign, _setField]);
     }
 
-    [Fact]
-    public void ARestart_OnTheBranchItMade_StaysOnIt()
+    [Theory]
+    [InlineData("* feat/T1-sign-in")]
+    [InlineData("+ feat/T1-sign-in")]
+    public void ARestart_OnTheBranchItMade_OrBesideItsWorktree_LeavesTheBranchAsItIs(string listed)
     {
         var shell = new FakeShell()
             .On(_status, "")
-            .On(_branches, "* feat/T1-sign-in")
+            .On(_branches, listed)
             .On(_assign, "https://github.com/o/r/issues/9")
             .On(_setField, """{"data":{}}""")
             .Holding(Ready(1));
@@ -184,7 +186,7 @@ public sealed class StartCommandTests : IDisposable
         using var pm = new Workspace(shell);
 
         pm.Run("start", "T1", "sign-in").Out.ShouldStartWith(
-            "T1 — Faire (#9)\n- branch: feat/T1-sign-in, already made\n- assigned to: already assigned\n- column: In progress\n");
+            "T1 — Faire (#9)\n- branch: feat/T1-sign-in, already done\n- assigned to: already done\n- column: In progress\n");
         shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _status, _branches, _setField]);
     }
 
