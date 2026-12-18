@@ -8,14 +8,21 @@ namespace Haversack.Tools.Tests.Pm;
 /// <summary>How <c>dotnet cleanarch pm</c> reads its arguments, and the exit code of each way to get them wrong.</summary>
 public sealed class CliTests : IDisposable
 {
-    private const int _wrongUsage = 2;
-
     private readonly Workspace _pm = new();
 
     public void Dispose() => _pm.Dispose();
 
     [Fact]
-    public void TheCommands_AreTheEightOfTheScriptItReplaced() =>
+    public void TheExitCodes_AreTheOnesTheProjectToolPageGives()
+    {
+        Exit.Done.ShouldBe(0);
+        Exit.Problems.ShouldBe(1);
+        Exit.Refused.ShouldBe(1);
+        Exit.WrongUsage.ShouldBe(2);
+    }
+
+    [Fact]
+    public void TheCommands_AreTheEightTheSkillUses() =>
         Commands.All.Select(command => command.Name).ShouldBe(["check", "next", "status", "start", "create", "set", "note", "view"]);
 
     [Fact]
@@ -23,7 +30,7 @@ public sealed class CliTests : IDisposable
     {
         var answer = _pm.Run("--help");
 
-        answer.Code.ShouldBe(0);
+        answer.Code.ShouldBe(Exit.Done);
         foreach (var command in Commands.All)
         {
             answer.Out.ShouldContain($"  {command.Name}  ");
@@ -36,7 +43,7 @@ public sealed class CliTests : IDisposable
     {
         var answer = _pm.Run("start", "--help");
 
-        answer.ShouldBe(new Answer(0, "usage: dotnet cleanarch pm start ticket [words] [--type TYPE] [--dry-run]\n", ""));
+        answer.ShouldBe(new Answer(Exit.Done, "usage: dotnet cleanarch pm start ticket [words] [--type TYPE] [--dry-run]\n", ""));
         _pm.Shell.Calls.ShouldBeEmpty();
     }
 
@@ -57,9 +64,22 @@ public sealed class CliTests : IDisposable
     {
         var answer = _pm.Run(arguments);
 
-        answer.Code.ShouldBe(_wrongUsage);
+        answer.Code.ShouldBe(Exit.WrongUsage);
         answer.Error.ShouldContain(error);
         _pm.Shell.Calls.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void ANumberTheSyntaxRequires_IsReadAsAnInteger()
+    {
+        var syntax = new Syntax([new Positional("epic", IsNumber: true)], [Option.Number("days").Mandatory()]);
+
+        var arguments = syntax.Parse(["+3", "--days", " 7 "]);
+
+        arguments.NumberAt(0).ShouldBe(3);
+        arguments.Number("days").ShouldBe(7);
+        Should.Throw<InvalidOperationException>(() => arguments.Number("weeks"));
+        Should.Throw<InvalidOperationException>(() => arguments.NumberAt(1));
     }
 
     [Fact]

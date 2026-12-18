@@ -22,21 +22,21 @@ internal sealed class StatusCommand : ICommand
         output.WriteLine($"Done in the last {days} days:");
         foreach (var x in tickets.Where(x => x is { Closed: not null, Dropped: false } && x.Closed >= now.AddDays(-days)))
         {
-            output.WriteLine($"- {Rules.Name(x)}");
+            output.WriteLine($"- {x.Name}");
         }
 
         output.WriteLine("Started:");
         foreach (var x in tickets.Where(x => x.IsStarted))
         {
             var age = x.Started is { } started ? $", {(int)Math.Floor((now - started).TotalDays)} days" : "";
-            output.WriteLine($"- {Rules.Name(x)}: {x.Status}{age}");
+            output.WriteLine($"- {x.Name}: {x.Status}{age}");
         }
 
-        var epic = Rules.CurrentEpic(tickets);
-        output.WriteLine($"Blocked in epic {Epics.Number(epic)}:");
+        var epic = Flow.CurrentEpic(tickets);
+        output.WriteLine($"Blocked in epic {Flow.EpicName(epic)}:");
         foreach (var x in tickets.Where(x => x.Open && x.Epic == epic && x.Blockers.Count > 0))
         {
-            output.WriteLine($"- {Rules.Name(x)}: by {string.Join(", ", x.Blockers.Select(b => Rules.Short(b, tickets)))}");
+            output.WriteLine($"- {x.Name}: by {string.Join(", ", x.Blockers.Select(tickets.Short))}");
         }
 
         output.WriteLine("Epics, done on total:");
@@ -46,9 +46,9 @@ internal sealed class StatusCommand : ICommand
             output.WriteLine($"- {title}: {inside.Count(x => !x.Open)} / {inside.Count}");
         }
 
-        var cycles = Rules.CycleDays(tickets);
+        var cycles = Flow.CycleDays(tickets);
         output.WriteLine("Cycle time: " + (cycles.Count > 0
-            ? $"median {Rules.Median([.. cycles.Values]).ToString("F1", CultureInfo.InvariantCulture)} days over {cycles.Count} tickets"
+            ? $"median {Flow.Median([.. cycles.Values]).ToString("F1", CultureInfo.InvariantCulture)} days over {cycles.Count} tickets"
             : "not measured yet, no ticket went from In progress to closed"));
         return Exit.Done;
     }

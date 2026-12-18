@@ -14,14 +14,14 @@ internal sealed partial class StartCommand : ICommand
     public int Run(Call call)
     {
         var tickets = call.Board.Tickets;
-        var one = Rules.Find(tickets, call.Arguments.Positional(0)!);
-        if (Rules.StartProblems(one, tickets) is { Count: > 0 } problems)
+        var one = tickets.Find(call.Arguments.Positional(0)!);
+        if (Readiness.StartProblems(one, tickets) is { Count: > 0 } problems)
         {
-            throw new RefusalException($"{Rules.Name(one)} cannot start:\n" + string.Join('\n', problems.Select(p => $"- it {p}")));
+            throw Readiness.Refusal(one, "cannot start", problems);
         }
 
         var branch = one.HasCode ? Branch(call, one) : null;
-        call.Out.WriteLine($"{Rules.Name(one)}\n- branch: {branch ?? "none, a task without code"}\n- assigned to: you\n- column: In progress");
+        call.Out.WriteLine($"{one.Name}\n- branch: {branch ?? "none, a task without code"}\n- assigned to: you\n- column: In progress");
         if (call.Arguments.Flag(Option.DryRun.Name))
         {
             return Exit.Done;
@@ -34,7 +34,7 @@ internal sealed partial class StartCommand : ICommand
         }
 
         call.Shell.Run("gh", ["issue", "edit", one.Number.ToString(CultureInfo.InvariantCulture), "-R", GitHub.Repository, "--add-assignee", "@me"]);
-        call.GitHub.SetField(call.Board, one.Card, "Status", "In progress");
+        call.SetField(one.Card!, BoardField.Status, Column.InProgress);
         call.Out.WriteLine($"Started. The pull request closes it with: Closes #{one.Number}");
         return Exit.Done;
     }
@@ -64,9 +64,9 @@ internal sealed partial class StartCommand : ICommand
 
     private static string? TypeOf(Ticket one)
     {
-        var label = one.Labels.FirstOrDefault(Rules.Types.ContainsKey)
-            ?? throw new RefusalException($"{Rules.Name(one)} has 0 types: one of story, task or bug.");
-        return Rules.Types[label];
+        var label = one.Labels.FirstOrDefault(TicketTypes.Branches.ContainsKey)
+            ?? throw new RefusalException($"{one.Name} has 0 types: one of story, task or bug.");
+        return TicketTypes.Branches[label];
     }
 
     [GeneratedRegex(@"^[a-z0-9]+(-[a-z0-9]+){0,3}\z")]

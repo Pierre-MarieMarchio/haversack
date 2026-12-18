@@ -10,7 +10,8 @@ internal enum OptionKind
     Flag,
 }
 
-internal sealed record Positional(string Name, bool Required = true)
+/// <param name="IsNumber">Accepted only when it reads as an integer.</param>
+internal sealed record Positional(string Name, bool Required = true, bool IsNumber = false)
 {
     public string Usage => Required ? Name : $"[{Name}]";
 }
@@ -84,6 +85,14 @@ internal sealed record Syntax(IReadOnlyList<Positional> Positionals, IReadOnlyLi
             throw new WrongUsageException($"unrecognized argument: {positionals[Positionals.Count]}");
         }
 
+        foreach (var (positional, given) in Positionals.Zip(positionals))
+        {
+            if (positional.IsNumber && !Integer.TryParse(given, out _))
+            {
+                throw new WrongUsageException($"argument {positional.Name}: invalid int value: '{given}'");
+            }
+        }
+
         var missing = Positionals.Skip(positionals.Count).Where(p => p.Required).Select(p => p.Name)
             .Concat(Options.Where(o => o.Required && !values.ContainsKey(o.Name)).Select(o => "--" + o.Name))
             .ToList();
@@ -136,7 +145,14 @@ internal sealed class Arguments(IReadOnlyList<string> positionals, IReadOnlyDict
 
     public bool Flag(string name) => options.ContainsKey(name);
 
-    public int Number(string name, int fallback) => Value(name) is { } text && Integer.TryParse(text, out var number) ? number : fallback;
+    public int Number(string name, int fallback) => Value(name) is { } text ? Parsed(text) : fallback;
+
+    /// <summary>A number the syntax requires, as an option or as a positional, so that it is always there.</summary>
+    public int Number(string name) => Parsed(Value(name) ?? throw new InvalidOperationException($"--{name} is no required option."));
+
+    public int NumberAt(int index) => Parsed(Positional(index) ?? throw new InvalidOperationException($"No positional {index} is required."));
+
+    private static int Parsed(string text) => Integer.TryParse(text, out var number) ? number : throw new InvalidOperationException($"'{text}' passed the syntax as no integer.");
 }
 
 internal static class Integer

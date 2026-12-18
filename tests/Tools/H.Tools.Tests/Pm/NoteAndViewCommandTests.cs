@@ -1,4 +1,5 @@
-﻿using Shouldly;
+﻿using Haversack.Tools.Pm;
+using Shouldly;
 using Xunit;
 using static Haversack.Tools.Tests.Pm.Tickets;
 
@@ -24,7 +25,7 @@ public sealed class NoteAndViewCommandTests : IDisposable
     {
         var body = _pm.Write("note.md", "Fait : T1.\n");
 
-        _pm.Run("note", "--state", "AT_RISK", "--body-file", body).ShouldBe(new Answer(0, "AT_RISK\n\nFait : T1.\n\nPublished on the board.\n", ""));
+        _pm.Run("note", "--state", "AT_RISK", "--body-file", body).ShouldBe(new Answer(Exit.Done, "AT_RISK\n\nFait : T1.\n\nPublished on the board.\n", ""));
         _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _publish]);
         _pm.Shell.InputOf(_publish).ShouldContain("""{"p":"board","b":"Fait : T1.\n","s":"AT_RISK"}""".Replace("\n", "\\n", StringComparison.Ordinal));
     }
@@ -34,7 +35,7 @@ public sealed class NoteAndViewCommandTests : IDisposable
     {
         var body = _pm.Write("note.md", "Fait : T1.");
 
-        _pm.Run("note", "--state", "ON_TRACK", "--body-file", body, "--dry-run").ShouldBe(new Answer(0, "ON_TRACK\n\nFait : T1.\n", ""));
+        _pm.Run("note", "--state", "ON_TRACK", "--body-file", body, "--dry-run").ShouldBe(new Answer(Exit.Done, "ON_TRACK\n\nFait : T1.\n", ""));
         _pm.Shell.Calls.ShouldNotContain(_publish);
     }
 
@@ -45,7 +46,7 @@ public sealed class NoteAndViewCommandTests : IDisposable
 
         var answer = _pm.Run("note", "--state", "ON_TRACK", "--body-file", missing);
 
-        answer.Code.ShouldBe(1);
+        answer.Code.ShouldBe(Exit.Refused);
         answer.Error.ShouldStartWith($"pm: {missing} cannot be read: ");
         _pm.Shell.Calls.ShouldNotContain(_publish);
     }
@@ -53,7 +54,7 @@ public sealed class NoteAndViewCommandTests : IDisposable
     [Fact]
     public void AView_FiltersOnTheEpicsMilestone()
     {
-        _pm.Run("view", "2").ShouldBe(new Answer(0, "En ce moment -> Epic 2 — « B »\n", ""));
+        _pm.Run("view", "2").ShouldBe(new Answer(Exit.Done, "En ce moment -> Epic 2 — « B »\n", ""));
         _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _filter]);
         _pm.Shell.InputOf(_filter).ShouldContain($$"""{"v":"{{BoardFixture.CurrentView}}","f":"milestone:\u0022Epic 2 \u2014 \u00AB B \u00BB\u0022"}""");
     }
@@ -61,14 +62,14 @@ public sealed class NoteAndViewCommandTests : IDisposable
     [Fact]
     public void AViewDryRun_ChangesNothing()
     {
-        _pm.Run("view", "1", "--dry-run").ShouldBe(new Answer(0, "En ce moment -> Epic 1 — A\n", ""));
+        _pm.Run("view", "1", "--dry-run").ShouldBe(new Answer(Exit.Done, "En ce moment -> Epic 1 — A\n", ""));
         _pm.Shell.Calls.ShouldNotContain(_filter);
     }
 
     [Fact]
     public void AViewOfAnEpicWithoutTicket_IsRefused()
     {
-        _pm.Run("view", "3").ShouldBe(new Answer(1, "", "pm: epic 3 does not exist.\n"));
+        _pm.Run("view", "3").ShouldBe(new Answer(Exit.Refused, "", "pm: epic 3 does not exist.\n"));
         _pm.Shell.Calls.ShouldNotContain(_filter);
     }
 
@@ -80,6 +81,6 @@ public sealed class NoteAndViewCommandTests : IDisposable
             .On(BoardFixture.Issues, BoardFixture.IssuesAnswer([Make(1)]));
         using var pm = new Workspace(shell);
 
-        pm.Run("view", "1").ShouldBe(new Answer(1, "", "pm: no view En ce moment.\n"));
+        pm.Run("view", "1").ShouldBe(new Answer(Exit.Refused, "", "pm: no view En ce moment.\n"));
     }
 }

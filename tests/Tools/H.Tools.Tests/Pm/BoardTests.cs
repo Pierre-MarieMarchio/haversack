@@ -32,7 +32,7 @@ public sealed class BoardTests
         board.Id.ShouldBe("board");
         board.Fields.Keys.ShouldBe(BoardFixture.Fields.Keys, ignoreOrder: true);
         board.Fields["Taille"].Options.Select(o => o.Name).ShouldBe(["S", "M", "L"]);
-        board.Views.ShouldContain(new Named(Rules.CurrentView, BoardFixture.CurrentView));
+        board.Views.ShouldContain(new Named(Views.Current, BoardFixture.CurrentView));
     }
 
     [Fact]

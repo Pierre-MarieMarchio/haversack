@@ -1,4 +1,5 @@
-﻿using Shouldly;
+﻿using Haversack.Tools.Pm;
+using Shouldly;
 using Xunit;
 using static Haversack.Tools.Tests.Pm.Tickets;
 
@@ -48,7 +49,7 @@ public sealed class CreateCommandTests : IDisposable
     {
         _pm.Shell.Holding(Make(1), Make(2), Make(3) with { Open = false, Status = "Done" });
 
-        _pm.Run(Create("--dry-run")).ShouldBe(new Answer(0, _plan, ""));
+        _pm.Run(Create("--dry-run")).ShouldBe(new Answer(Exit.Done, _plan, ""));
         _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues]);
     }
 
@@ -57,7 +58,7 @@ public sealed class CreateCommandTests : IDisposable
     {
         _pm.Shell.Holding(Make(1), Make(2), Make(3));
 
-        _pm.Run(Create()).ShouldBe(new Answer(0, _plan + "Created: https://github.com/Pierre-MarieMarchio/haversack/issues/40\n", ""));
+        _pm.Run(Create()).ShouldBe(new Answer(Exit.Done, _plan + "Created: https://github.com/Pierre-MarieMarchio/haversack/issues/40\n", ""));
         _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _create, _made, _blocker, _blockedBy, _addToBoard, _setField, _setField]);
         _pm.Shell.InputOf(_create).ShouldBe("Le corps é.\n");
         _pm.Shell.InputOf(_blockedBy).ShouldBe("""{"issue_id":1010}""");
@@ -113,7 +114,7 @@ public sealed class CreateCommandTests : IDisposable
 
     private void ShouldRefuse(Answer answer, string refusal)
     {
-        answer.ShouldBe(new Answer(1, "", $"pm: {refusal}\n"));
+        answer.ShouldBe(new Answer(Exit.Refused, "", $"pm: {refusal}\n"));
         _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues]);
     }
 }

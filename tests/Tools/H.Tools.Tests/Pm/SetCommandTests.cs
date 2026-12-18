@@ -1,4 +1,5 @@
-﻿using Shouldly;
+﻿using Haversack.Tools.Pm;
+using Shouldly;
 using Xunit;
 using static Haversack.Tools.Tests.Pm.Tickets;
 
@@ -20,7 +21,7 @@ public sealed class SetCommandTests : IDisposable
     {
         _pm.Shell.Holding(Make(1));
 
-        _pm.Run("set", "T1", "--size", "M", "--priority", "Could", "--status", "Ready").ShouldBe(new Answer(0, """
+        _pm.Run("set", "T1", "--size", "M", "--priority", "Could", "--status", "Ready").ShouldBe(new Answer(Exit.Done, """
             T1 — Faire (#9): Status -> Ready
             T1 — Faire (#9): Priorité -> Could
             T1 — Faire (#9): Taille -> M
@@ -37,7 +38,7 @@ public sealed class SetCommandTests : IDisposable
     {
         _pm.Shell.Holding(Make(1));
 
-        _pm.Run("set", "T1", "--status", "Backlog", "--dry-run").ShouldBe(new Answer(0, "T1 — Faire (#9): Status -> Backlog\n", ""));
+        _pm.Run("set", "T1", "--status", "Backlog", "--dry-run").ShouldBe(new Answer(Exit.Done, "T1 — Faire (#9): Status -> Backlog\n", ""));
         _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues]);
     }
 
@@ -46,7 +47,7 @@ public sealed class SetCommandTests : IDisposable
     {
         _pm.Shell.Holding(Make(1) with { Body = "- [ ] one", Blockers = [10] }, Make(2));
 
-        _pm.Run("set", "T1", "--status", "Ready", "--size", "L").ShouldBe(new Answer(1, "", """
+        _pm.Run("set", "T1", "--status", "Ready", "--size", "L").ShouldBe(new Answer(Exit.Refused, "", """
             pm: T1 — Faire (#9) is not ready:
             - it has 1 acceptance criteria, not two to five
             - it has no « But »
@@ -62,7 +63,7 @@ public sealed class SetCommandTests : IDisposable
     {
         _pm.Shell.Holding(Make(1));
 
-        _pm.Run("set", "T1", "--status", "Ready", "--dry-run").Code.ShouldBe(1);
-        _pm.Run("set", "T1", "--status", "Ready", "--size", "S", "--dry-run").Code.ShouldBe(0);
+        _pm.Run("set", "T1", "--status", "Ready", "--dry-run").Code.ShouldBe(Exit.Refused);
+        _pm.Run("set", "T1", "--status", "Ready", "--size", "S", "--dry-run").Code.ShouldBe(Exit.Done);
     }
 }

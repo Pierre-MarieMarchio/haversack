@@ -7,18 +7,16 @@ namespace Haversack.Tools.Tests.Pm;
 /// <summary>What <see cref="GitHub"/> sends to <c>gh</c>, and what it refuses before sending anything.</summary>
 public sealed class GitHubTests
 {
+    private static readonly Field _size = new("Taille", "size", [new Named("S", "size-s"), new Named("M", "size-m")]);
+
+    private static readonly Board _board = new("board", new Dictionary<string, Field> { [_size.Name] = _size }, [], []);
+
     private readonly FakeShell _shell = new();
 
-    private static readonly Board _board = new(
-        "board",
-        new Dictionary<string, Field> { ["Taille"] = new("size", [new Named("S", "size-s"), new Named("M", "size-m")]) },
-        [],
-        []);
-
     [Fact]
-    public void AnOptionTheBoardLacks_IsRefused_WithTheOptionsItHas()
+    public void AnOptionTheFieldLacks_IsRefused_WithTheOptionsItHas()
     {
-        Should.Throw<RefusalException>(() => new GitHub(_shell).SetField(_board, "card", "Taille", "L"))
+        Should.Throw<RefusalException>(() => new GitHub(_shell).SetField("board", "card", _size, "L"))
             .Message.ShouldBe("Taille has no L: one of S, M.");
         _shell.Calls.ShouldBeEmpty();
     }
@@ -26,9 +24,8 @@ public sealed class GitHubTests
     [Fact]
     public void AFieldTheBoardLacks_IsRefused()
     {
-        Should.Throw<RefusalException>(() => new GitHub(_shell).SetField(_board, "card", "Status", "Ready"))
-            .Message.ShouldBe("the board has no field Status.");
-        _shell.Calls.ShouldBeEmpty();
+        _board.Field("Taille").ShouldBe(_size);
+        Should.Throw<RefusalException>(() => _board.Field("Status")).Message.ShouldBe("the board has no field Status.");
     }
 
     [Fact]
@@ -36,7 +33,7 @@ public sealed class GitHubTests
     {
         _shell.On("gh api graphql updateProjectV2ItemFieldValue", """{"data":{}}""");
 
-        new GitHub(_shell).SetField(_board, "card", "Taille", "M");
+        new GitHub(_shell).SetField("board", "card", _size, "M");
 
         _shell.Inputs.Single()!.ShouldEndWith("""
             "variables":{"p":"board","i":"card","f":"size","o":"size-m"}}

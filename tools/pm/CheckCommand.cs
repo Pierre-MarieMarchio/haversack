@@ -19,7 +19,7 @@ internal sealed class CheckCommand : ICommand
         }
 
         var tickets = call.Board.Tickets;
-        var problems = Rules.Check(tickets, acceptance, rules);
+        List<string> problems = [.. Coverage.Problems(tickets, acceptance, rules), .. BoardRules.Problems(tickets)];
         if (problems.Count == 0)
         {
             call.Out.WriteLine($"{tickets.Count} tickets: nothing to report.");

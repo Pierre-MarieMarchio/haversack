@@ -18,7 +18,7 @@ public sealed class PmCommandTests
     {
         var (code, said) = await Pm("--help");
 
-        code.ShouldBe(0, said);
+        code.ShouldBe(Exit.Done, said);
         foreach (var command in Commands.All)
         {
             said.ShouldContain($"  {command.Name}  ");
@@ -30,7 +30,7 @@ public sealed class PmCommandTests
     {
         var (code, said) = await Pm("frobnicate");
 
-        code.ShouldBe(2, said);
+        code.ShouldBe(Exit.WrongUsage, said);
         said.ShouldContain("invalid command: 'frobnicate'");
     }
 

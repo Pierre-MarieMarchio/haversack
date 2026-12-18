@@ -11,7 +11,6 @@ internal static class Tickets
 
     /// <summary>T<paramref name="t"/>, issue number <paramref name="t"/> + 8, a story in the Backlog of epic 1.</summary>
     public static Ticket Make(int t) => new(
-        Id: $"I_{t}",
         Number: t + 8,
         Title: $"T{t} — Faire",
         Body: Body,

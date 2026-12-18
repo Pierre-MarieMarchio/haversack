@@ -40,6 +40,8 @@ internal sealed class Call(Arguments arguments, Context context)
 
     /// <summary>Loaded from GitHub on first use, so that a command which never reads it never calls <c>gh</c>.</summary>
     public Board Board => _board ??= Board.Load(GitHub);
+
+    public void SetField(string card, string field, string value) => GitHub.SetField(Board.Id, card, Board.Field(field), value);
 }
 
 /// <summary>A command that will not do what it was asked: <c>pm: &lt;message&gt;</c> on the error output, exit code 1.</summary>

@@ -1,4 +1,5 @@
-﻿using Shouldly;
+﻿using Haversack.Tools.Pm;
+using Shouldly;
 using Xunit;
 using static Haversack.Tools.Tests.Pm.Tickets;
 
@@ -31,7 +32,7 @@ public sealed class StartCommandTests : IDisposable
     {
         _pm.Shell.Holding(Ready(1));
 
-        _pm.Run("start", "T1", "sign-in", "--dry-run").ShouldBe(new Answer(0, _plan, ""));
+        _pm.Run("start", "T1", "sign-in", "--dry-run").ShouldBe(new Answer(Exit.Done, _plan, ""));
         _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _status]);
     }
 
@@ -40,7 +41,7 @@ public sealed class StartCommandTests : IDisposable
     {
         _pm.Shell.Holding(Ready(1));
 
-        _pm.Run("start", "T1", "sign-in").ShouldBe(new Answer(0, _plan + "Started. The pull request closes it with: Closes #9\n", ""));
+        _pm.Run("start", "T1", "sign-in").ShouldBe(new Answer(Exit.Done, _plan + "Started. The pull request closes it with: Closes #9\n", ""));
         _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _status, _fetch, _switch, _assign, _setField]);
         _pm.Shell.InputOf(_setField).ShouldContain("{\"p\":\"board\",\"i\":\"card-1\"," + BoardFixture.Sent("Status", "In progress"));
     }
@@ -131,5 +132,5 @@ public sealed class StartCommandTests : IDisposable
         shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _status, _fetch, _switch]);
     }
 
-    private static void ShouldRefuse(Answer answer, string refusal) => answer.ShouldBe(new Answer(1, "", $"pm: {refusal}\n"));
+    private static void ShouldRefuse(Answer answer, string refusal) => answer.ShouldBe(new Answer(Exit.Refused, "", $"pm: {refusal}\n"));
 }

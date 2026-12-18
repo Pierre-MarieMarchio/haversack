@@ -33,11 +33,10 @@ internal sealed class GitHub(IShell shell)
     public JsonNode Rest(string path, JsonObject body) =>
         JsonNode.Parse(shell.Run("gh", ["api", $"repos/{Repository}/{path}", "-X", "POST", "--input", "-"], body.ToJsonString()))!;
 
-    public void SetField(Board board, string? card, string field, string value)
+    public void SetField(string project, string card, Field field, string value)
     {
-        var known = board.Fields.TryGetValue(field, out var found) ? found : throw new RefusalException($"the board has no field {field}.");
-        var option = known.Options.FirstOrDefault(o => o.Name == value)
-            ?? throw new RefusalException($"{field} has no {value}: one of {string.Join(", ", known.Options.Select(o => o.Name))}.");
-        Graphql(_setField, new JsonObject { ["p"] = board.Id, ["i"] = card, ["f"] = known.Id, ["o"] = option.Id });
+        var option = field.Options.FirstOrDefault(o => o.Name == value)
+            ?? throw new RefusalException($"{field.Name} has no {value}: one of {string.Join(", ", field.Options.Select(o => o.Name))}.");
+        Graphql(_setField, new JsonObject { ["p"] = project, ["i"] = card, ["f"] = field.Id, ["o"] = option.Id });
     }
 }

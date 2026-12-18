@@ -1,4 +1,5 @@
-﻿using Shouldly;
+﻿using Haversack.Tools.Pm;
+using Shouldly;
 using Xunit;
 using static Haversack.Tools.Tests.Pm.Tickets;
 
@@ -20,7 +21,7 @@ public sealed class ReadingCommandTests : IDisposable
         WriteFeature("a", _acceptance, _rules);
         _pm.Shell.Holding(Make(1) with { Body = Body + "US-01-01" });
 
-        _pm.Run("check").ShouldBe(new Answer(0, "1 tickets: nothing to report.\n", ""));
+        _pm.Run("check").ShouldBe(new Answer(Exit.Done, "1 tickets: nothing to report.\n", ""));
     }
 
     [Fact]
@@ -30,7 +31,7 @@ public sealed class ReadingCommandTests : IDisposable
         _pm.Shell.Holding(Make(1) with { Priority = null });
 
         _pm.Run("check").ShouldBe(new Answer(
-            1,
+            Exit.Problems,
             "- US-01-01 is in no ticket\n- R-LOC-01 is in no ticket\n- T1 — Faire (#9) has no priority\n",
             ""));
     }
@@ -52,7 +53,7 @@ public sealed class ReadingCommandTests : IDisposable
     {
         WriteFeature("a", acceptance ? _acceptance : null, rules ? _rules : null);
 
-        _pm.Run("check").ShouldBe(new Answer(1, "", "pm: docs/features/ holds no acceptance page or no page of rules.\n"));
+        _pm.Run("check").ShouldBe(new Answer(Exit.Refused, "", "pm: docs/features/ holds no acceptance page or no page of rules.\n"));
         _pm.Shell.Calls.ShouldBeEmpty();
     }
 
@@ -66,9 +67,12 @@ public sealed class ReadingCommandTests : IDisposable
             Make(4) with { Priority = "Could" },
             Make(5),
             Make(6) with { Blockers = [9] },
-            Make(7).WithoutCode() with { Epic = 2, EpicTitle = "Epic 2 — B" });
+            Make(7).WithoutCode() with { Epic = 2, EpicTitle = "Epic 2 — B" },
+            Make(8) with { Epic = 2, EpicTitle = "Epic 2 — B" },
+            Make(9).WithoutCode() with { Epic = 2, EpicTitle = "Epic 2 — B", Blockers = [9] },
+            Make(10).WithoutCode());
 
-        _pm.Run("next").ShouldBe(new Answer(0, """
+        _pm.Run("next").ShouldBe(new Answer(Exit.Done, """
             Started, to finish first:
             - T1 — Faire (#9) [Must, M] https://github.com/o/r/issues/9
             Ready, in the order of the board:
@@ -76,6 +80,7 @@ public sealed class ReadingCommandTests : IDisposable
             - T2 — Faire (#10) [Must, S] https://github.com/o/r/issues/10
             Not blocked in epic 1, to refine:
             - T5 — Faire (#13) [Must, no size] https://github.com/o/r/issues/13
+            - T10 — Faire (#18) [Must, no size] https://github.com/o/r/issues/18
             - T4 — Faire (#12) [Could, no size] https://github.com/o/r/issues/12
             Without code, not blocked:
             - T7 — Faire (#15) [Must, no size] https://github.com/o/r/issues/15
@@ -103,7 +108,7 @@ public sealed class ReadingCommandTests : IDisposable
             Make(6) with { Blockers = [12, 99] },
             Make(7) with { Epic = 2, EpicTitle = "Epic 10 — Z" });
 
-        _pm.Run("status", "--days", "10").ShouldBe(new Answer(0, """
+        _pm.Run("status", "--days", "10").ShouldBe(new Answer(Exit.Done, """
             Done in the last 10 days:
             - T1 — Faire (#9)
             Started:

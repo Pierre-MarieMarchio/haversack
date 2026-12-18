@@ -13,9 +13,9 @@ internal static class BoardFixture
 
     public static readonly IReadOnlyDictionary<string, string[]> Fields = new Dictionary<string, string[]>
     {
-        ["Status"] = ["Backlog", "Ready", "In progress", "In review", "Done"],
-        ["Priorité"] = ["Must", "Should", "Could"],
-        ["Taille"] = ["S", "M", "L"],
+        [BoardField.Status] = [Column.Backlog, Column.Ready, Column.InProgress, Column.InReview, Column.Done],
+        [BoardField.Priority] = [.. Priorities.All],
+        [BoardField.Size] = [.. Sizes.All],
     };
 
     public static FakeShell Holding(this FakeShell shell, params Ticket[] tickets) =>
@@ -23,9 +23,9 @@ internal static class BoardFixture
 
     private static readonly Dictionary<string, string> _fieldIds = new()
     {
-        ["Status"] = "status",
-        ["Priorité"] = "priority",
-        ["Taille"] = "size",
+        [BoardField.Status] = "status",
+        [BoardField.Priority] = "priority",
+        [BoardField.Size] = "size",
     };
 
     /// <summary>The field and the option a mutation sends to set this value.</summary>
@@ -50,7 +50,7 @@ internal static class BoardFixture
             ["fields"] = new JsonObject { ["nodes"] = new JsonArray([.. fields, new JsonObject()]) },
             ["views"] = Nodes(
                 new JsonObject { ["id"] = "view-all", ["name"] = "Tout" },
-                new JsonObject { ["id"] = CurrentView, ["name"] = Rules.CurrentView }),
+                new JsonObject { ["id"] = CurrentView, ["name"] = Views.Current }),
             ["items"] = Page(cards),
         };
         return new JsonObject { ["data"] = new JsonObject { ["user"] = new JsonObject { ["projectV2"] = project } } }.ToJsonString();
@@ -80,7 +80,6 @@ internal static class BoardFixture
 
     private static JsonObject Issue(Ticket one) => new()
     {
-        ["id"] = one.Id,
         ["number"] = one.Number,
         ["title"] = one.Title,
         ["body"] = one.Body,
@@ -95,13 +94,14 @@ internal static class BoardFixture
         ["timelineItems"] = Nodes([.. StatusChanges(one)]),
     };
 
+    /// <summary>The latest move first: GitHub promises no order, and the first move to In progress is the one that counts.</summary>
     private static IEnumerable<JsonNode> StatusChanges(Ticket one)
     {
         if (one.Started is { } started)
         {
-            yield return new JsonObject { ["createdAt"] = Date(started.AddDays(1)), ["status"] = "In review" };
-            yield return new JsonObject { ["createdAt"] = Date(started), ["status"] = "In progress" };
-            yield return new JsonObject { ["createdAt"] = Date(started.AddDays(1)), ["status"] = "In progress" };
+            yield return new JsonObject { ["createdAt"] = Date(started.AddDays(2)), ["status"] = Column.InProgress };
+            yield return new JsonObject { ["createdAt"] = Date(started.AddDays(1)), ["status"] = Column.InReview };
+            yield return new JsonObject { ["createdAt"] = Date(started), ["status"] = Column.InProgress };
         }
 
         yield return new JsonObject();

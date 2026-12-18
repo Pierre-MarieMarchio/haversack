@@ -8,7 +8,6 @@
 /// <param name="Card">The id of its card on the board, if it is on it.</param>
 /// <param name="Rank">Its place on the board; past every card when it is not on it.</param>
 internal sealed record Ticket(
-    string Id,
     int Number,
     string Title,
     string Body,
@@ -31,7 +30,9 @@ internal sealed record Ticket(
 {
     public const string WithoutCode = "hors-code";
 
-    public bool IsStarted => Open && Status is "In progress" or "In review";
+    public string Name => $"{Title} (#{Number})";
+
+    public bool IsStarted => Open && Status is Column.InProgress or Column.InReview;
 
     public bool HasCode => !Labels.Contains(WithoutCode);
 }
