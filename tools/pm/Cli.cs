@@ -2,8 +2,17 @@
 
 internal static class Cli
 {
+    private const string _dryRun = "--dry-run";
+
     public static int Run(IReadOnlyList<string> args, Context context)
     {
+        // Written first, a dry run reads as such before its command's name: a rule that asks before a command
+        // which writes, such as « pm create * » in .claude/settings.json, then leaves the preview alone.
+        if (args.Count > 1 && args[0] == _dryRun)
+        {
+            args = [.. args.Skip(1), _dryRun];
+        }
+
         if (args.Count == 0)
         {
             context.Error.Write(Overview());
@@ -54,7 +63,7 @@ internal static class Cli
         var width = Commands.All.Max(c => c.Name.Length);
         var lines = Commands.All.Select(c => $"  {c.Name.PadRight(width)}  {c.Summary}");
         return string.Join('\n', [
-            "usage: dotnet cleanarch pm <command> [--help]",
+            "usage: dotnet cleanarch pm [--dry-run] <command> [--help]",
             "",
             "Reads and moves the tickets of Haversack on GitHub, through gh.",
             "",
