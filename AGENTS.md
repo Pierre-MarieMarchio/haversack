@@ -2,7 +2,7 @@
 
 This project is a .NET 10 HTTP API on Clean Architecture whose callers sign in with local accounts.
 Your request comes first, then the `AGENTS.md` nearest the file you change, then this one; a folder
-holding its own, such as the web workspace when there is one, adds what that folder needs.
+holding its own, such as `src/Web`, adds what that folder needs.
 
 ## Start here
 
@@ -12,8 +12,11 @@ before reading code to find the answer. Before you:
 | Do this | Read |
 |---|---|
 | Add your first type | [the overview](docs/prise-en-main/vue-d-ensemble.md), then [the architecture](docs/architecture/README.md) |
+| Start, frame, resume, review or deliver a ticket | [working with agents](docs/guides/travailler-avec-des-agents.md) |
 | Design a feature, or change what one must do | [designing a feature](docs/guides/concevoir-une-feature.md) |
+| Decide where code goes and how it is written, or reread it | [writing code](docs/guides/ecrire-du-code.md) |
 | Code a feature | [adding a feature](docs/guides/ajouter-une-feature.md), [feature shapes](docs/architecture/formes-d-une-feature.md) |
+| Touch the front | `src/Web/AGENTS.md`, [the front architecture](docs/architecture/front.md), [the design system](docs/architecture/systeme-de-design.md) |
 | Call another feature | [reaching another feature](docs/guides/appeler-une-autre-feature.md) |
 | Change the model | [migrations](docs/guides/migrations.md) |
 | Add a setting | [adding a setting](docs/guides/ajouter-un-reglage.md) |
@@ -29,7 +32,8 @@ and code, then the ADRs in `docs/decisions/`, then the pages, then the tables in
 | When | Run |
 |---|---|
 | Once per clone | `dotnet tool restore`, then `dotnet cleanarch bootstrap`; it leaves nothing to commit |
-| While you work | `dotnet cleanarch check`: format, build and tests of what you touched |
+| While you work, after each slice | `dotnet cleanarch check-change`: the checks of all the change touched, none of which needs Docker |
+| For the .NET part alone | `dotnet cleanarch check`: format, build and tests; it reads neither `src/Web` nor the docs indexes |
 | Over the whole tree, without Docker | `dotnet cleanarch test --no-integration` |
 | After creating or moving a file | `dotnet cleanarch format` |
 | After adding a page under `docs/` or changing its frontmatter | `dotnet cleanarch docs-index` |
@@ -39,7 +43,7 @@ and code, then the ADRs in `docs/decisions/`, then the pages, then the tables in
 | Before calling a change done | `dotnet cleanarch verify`, then `dotnet cleanarch coverage`, with Docker |
 | Before taking a newer template version | `dotnet cleanarch upgrade-report --keep <folder>`, which writes nothing |
 | To read or move the tickets | `dotnet cleanarch pm next`, `status` or `check`; a command that writes, `--dry-run` first |
-| Any other command | `dotnet cleanarch help --json`, or [the project tool](docs/reference/cli.md) |
+| Any other command | `dotnet cleanarch help`, `dotnet cleanarch <command> --help`, or [the project tool](docs/reference/cli.md) |
 
 ## Generators first
 
@@ -61,6 +65,24 @@ dotnet cleanarch remove feature <Features>   # reports; --apply removes it, once
 - `add use-case` and `add event` need the rich shape; promote a simple feature first.
 - To change the code it writes: `templates copy`, [the guide](docs/guides/changer-le-code-genere.md).
 
+## Working on a ticket
+
+[Working with agents](docs/guides/travailler-avec-des-agents.md) holds the method; this is what never bends.
+
+- Every change to code has a ticket, and a route chosen by its risk: a small fix, a simple ticket, or a
+  risky one. A change to pages alone has neither: it follows
+  [changing a feature already written](docs/guides/concevoir-une-feature.md#changer-une-feature-déjà-écrite).
+- Outside a small fix, no production code before the framing is written and the owner has approved it.
+- No silent assumption: what would change the model, a contract, a text shown to someone or the scope, if
+  it were false, is confirmed by a source or decided by the owner before the code that rests on it.
+- One agent writes. A fresh agent gets facts and a question, never your conclusion. The reviewer, a session that
+  wrote none of the change, follows `.claude/skills/review-ticket/SKILL.md` with the ticket number and nothing else.
+- Stop and ask when `check-change` says so, when the code shows the approved design does not hold, or
+  when the work outgrows the brief.
+- What you find stays: in the ticket's brief while you work, in the ticket and the pull request
+  afterwards, and in a test or a page when it must hold for every ticket. What holds for the project is
+  written in the repository, not in a tool's private memory.
+
 ## Where code goes
 
 - Domain references nothing; Application, the domain; Infrastructure, the application; Presentation,
@@ -75,6 +97,11 @@ dotnet cleanarch remove feature <Features>   # reports; --apply removes it, once
 
 ## Changing code
 
+- Before the code, say where each rule of the ticket lives and what each new type answers for, in one
+  sentence each: a rule on the state of an object lives in that object, not around it.
+- Before calling it done, reread your whole diff against [writing code](docs/guides/ecrire-du-code.md),
+  and remove what does not serve. "Nothing to simplify" is a valid outcome; so is "no finding" for a
+  reviewer.
 - The code reads by itself. A comment says only what the code cannot: a reason, an outside
   constraint, a reference. One that explains what the code does asks for a rename or an extraction.
 - Extract an abstraction only once two real cases prove its shape.
@@ -87,7 +114,9 @@ dotnet cleanarch remove feature <Features>   # reports; --apply removes it, once
 - Silence a diagnostic with `#pragma`, `<NoWarn>`, a lowered severity or a skipped test: fix the
   code, or ask. [The gate](docs/guides/build-et-ci.md#la-barrière) lists the silences kept.
 - Edit by hand what a command writes: `.feature-manifest/`, `code-templates/manifest.json`,
-  `cleanarch.json`, `docs/<folder>/index.md`; nor rewrite a migration a database has applied.
+  `docs/<folder>/index.md`, and `cleanarch.json` outside the one step
+  [taking a newer template](docs/guides/mettre-a-jour-le-template.md) gives; nor rewrite a migration a
+  database has applied.
 - Lower `coverage.minimum` to pass: [re-measure it](docs/guides/tester.md#couverture).
 - Answer `403` for another caller's record: it answers `404`, the owner being in the query
   ([ADR 0004](docs/decisions/0004-la-propriete-est-dans-la-requete.md)).
@@ -109,18 +138,19 @@ dotnet cleanarch remove feature <Features>   # reports; --apply removes it, once
 
 ## Done means
 
-- `verify`, then `coverage`, pass without overrides.
-  `.github/workflows/ci.yml` runs the same gate on every pull request.
+- `verify`, then `coverage`, pass without overrides. `.github/workflows/ci.yml` and
+  `.github/workflows/web.yml` run the same checks on every pull request.
 - Without Docker, or when a gate stops on the machine rather than on a test, run what can run
   (`test --no-integration`, the failing step by hand) and say what did not run and why.
 - The report names what ran, with its result, and the test that holds each guarantee: a change that
   compiles proves nothing.
 - The docs move with the code: a moved file's citations, a new capability's page, a new setting's
-  row, a new choice's ADR.
+  row, a new choice on the page it concerns.
 - One concern per change, as [pull requests](CONTRIBUTING.md#pull-requests) asks, on a branch that starts from
   `develop`, as [branches](CONTRIBUTING.md#branches) says.
-- No `Co-Authored-By` nor "Generated with" in a commit or pull request: an `Assisted-by: <tool>:<model>`
-  trailer, and the author answers for every line ([pull requests](CONTRIBUTING.md#pull-requests)).
+- No `Co-Authored-By` nor "Generated with" in a commit or pull request. You are a tool, so your commits
+  carry the `Assisted-by: <tool>:<model>` trailer that [pull requests](CONTRIBUTING.md#pull-requests)
+  recommends; the author answers for every line.
 
 ## This project
 

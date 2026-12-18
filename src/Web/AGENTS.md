@@ -1,7 +1,13 @@
 # Agents: the web workspace
 
 What a change under `src/Web` needs beyond [the root AGENTS.md](../../AGENTS.md), which still applies.
-[The web front end](../../docs/features/front-web.md) says how the apps run and call the API.
+Three pages hold the rules of this workspace; read the one you need before the code:
+
+- [the front architecture](../../docs/architecture/front.md): folders, state, data, forms, session, texts,
+  and which check holds each rule;
+- [the design system](../../docs/architecture/systeme-de-design.md): tokens, the components of `ui`, how
+  to restyle or extend one;
+- [the web front end](../../docs/features/front-web.md): how the apps run and call the API.
 
 ## Commands
 
@@ -12,7 +18,7 @@ From `src/Web`, after `npm install --global corepack`, then `corepack enable`, o
 | After a clone or a pull | `pnpm install --frozen-lockfile` |
 | While you work on one app | `pnpm --filter <app> dev`, `<app>` being the folder's kebab name |
 | After a change to the API's routes or bodies | `pnpm api` |
-| Before calling a change done | `pnpm lint`, `pnpm test`, `pnpm build` |
+| While you work, and before calling a change done | `pnpm check`: lint, tests and build of the whole workspace, which `dotnet cleanarch check-change` runs with the rest |
 | After a change to an app's page, headers or relay | `dotnet cleanarch end-to-end`, which ends with `pnpm --filter "*browser-smoke" smoke` |
 
 `pnpm api` runs `dotnet cleanarch openapi`, which builds the API and writes the OpenAPI reference,
@@ -30,6 +36,11 @@ the API's last build instead.
 
 ## Rules
 
+- Angular moves fast: write what `src/Web/apps/App/node_modules/@angular/core/resources/best-practices.md`
+  says for the installed version, not what an older version did. The lint refuses an API marked
+  experimental or in developer preview.
+- A diagnostic of the lint or of the compiler is fixed, never silenced, and no test is skipped:
+  `FrontDiagnosticTests` refuses both.
 - A framework app starts from its framework's official CLI, which `bootstrap` and `dotnet cleanarch add web-app`
   run once; from then on the app is this project's own, and they leave it alone.
 - `packages/browser-smoke` finds the apps in `cleanarch.json` and their ports in the stack's environment:
@@ -45,8 +56,8 @@ the API's last build instead.
 
 ## Done means
 
-`pnpm lint`, `pnpm test` and `pnpm build` pass here, and the root gate too, which runs them and
-needs Node.js and pnpm. A change to what an app serves or relays is done once `end-to-end` passes:
+`pnpm check` passes here, and the root gate too, which runs its three steps and needs Node.js and
+pnpm. A change to what an app serves or relays is done once `end-to-end` passes:
 only the browser smoke runs the page.
-`.github/workflows/web.yml` runs the same three and fails when the committed client differs from what
+`.github/workflows/web.yml` runs the same three steps and fails when the committed client differs from what
 `pnpm api` writes.
