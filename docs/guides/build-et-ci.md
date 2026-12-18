@@ -21,9 +21,11 @@ une. [L'outil du projet](../reference/cli.md) dit ce que fait chaque commande et
 Une application C# sous `tools/`, un fichier et ceux de `tools/<name>/` qu'il inclut, est une commande propre à ce
 projet, comme le dit [l'outil du projet](../reference/cli.md#les-commandes-propres-à-ce-projet) : le SDK qu'exige
 `global.json` lui suffit. Le premier lancement d'un fichier le compile, ce qui prend un moment, sous les mêmes
-`Directory.Build.props` et `.editorconfig` que la solution, mais sans SonarAnalyzer. Le fichier d'entrée garde donc
-la seule ligne qui lance la commande, et la logique va dans `tools/<name>/`, que `Haversack.Tools.Tests` compile
-aussi : ses tests l'appellent sans processus, et elle passe par Sonar et par `format --check` comme la solution.
+`Directory.Build.props` et `.editorconfig` que la solution, mais sans SonarAnalyzer. Une commande qui a sa logique
+dans `tools/<name>/` ne garde donc dans son fichier d'entrée que la ligne qui la lance : `Haversack.Tools.Tests`
+compile aussi ce dossier, ses tests l'appellent sans processus, et elle passe par Sonar et par `format --check` comme
+la solution. `check-change`, en un seul fichier, n'a pas cette forme : sa logique n'est testée que par processus,
+dans `CheckChangeTests`.
 
 Les scripts de ce projet sont en C#, sous cette forme : un seul langage, que lisent les mêmes analyseurs et la même
 barrière que le reste. `ScriptLanguageTests` refuse tout fichier Python, les skills de `.claude/` compris.
