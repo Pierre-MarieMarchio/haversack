@@ -65,18 +65,28 @@ empty, propose to refine the first candidate.
 2. Propose the route, as « Choisir le parcours » says. A small fix goes straight to its test; any other ticket goes on
    here.
 3. Run `pm brief T<n>`, then fill the brief as « Cadrer » and « Concevoir avant de coder » say.
-4. Run `pm gate code` until only the approval is missing, then show the whole brief. Write the date after
+4. Launch the agents of the framing, as « Les agents » of the method page says, and save each report as it is in
+   `docs/plans/T<n>/`:
+   - the `chercheur` for a wide reading, up to three at once, its list copied into « Faits vérifiés »;
+   - for a risky ticket, the `mesureur` once the facts are written: `mesures.md`;
+   - for a risky ticket, the `second-regard` once the brief is written: `second-regard.md`, each point answered by an
+     `S<n>` row of « Constats ».
+5. Run `pm gate code` until only the approval is missing, then show the whole brief. Write the date after
    « Cadrage approuvé le » only once the user has said yes to it.
-5. Write no production code before `pm gate code` passes.
+6. Write no production code before `pm gate code` passes.
 
 ### deliver
-1. Run `pm gate pr`, or `pm gate pr --small-fix` for a small fix, which has no brief. Settle what it names: it never
+1. For a simple or a risky ticket, launch the agents of the delivery on the committed change, one after the other, and
+   save each report as it is in `docs/plans/T<n>/`: the `garanties` first, `garanties-<short sha>.md`, each finding a
+   `G<n>` row; once its findings are corrected and committed, the `reviewer`, `relecture-<short sha>.md`, each finding
+   an `R<n>` row.
+2. Run `pm gate pr`, or `pm gate pr --small-fix` for a small fix, which has no brief. Settle what it names: it never
    passes by editing a state that is not true, nor by a review report this session wrote. When it says that more than
-   the corrections came after the commit the review read, ask for `review-ticket` with `T<n> corrections`.
-2. Run `dotnet cleanarch verify`, then `dotnet cleanarch coverage`; say what did not run, and why.
-3. Write the pull request from `.github/pull_request_template.md`, its title in the form of a commit subject.
-4. Show the push, then the pull request, and wait for a yes before each. Never merge.
-5. Once the user says it is merged: propose to delete the ticket's folder, `docs/plans/T<n>/`, and do it after a yes.
+   the corrections came after the commit the review read, launch the agent `relecteur-corrections` with `T<n> corrections`.
+3. Run `dotnet cleanarch verify`, then `dotnet cleanarch coverage`; say what did not run, and why.
+4. Write the pull request from `.github/pull_request_template.md`, its title in the form of a commit subject.
+5. Show the push, then the pull request, and wait for a yes before each. Never merge.
+6. Once the user says it is merged: propose to delete the ticket's folder, `docs/plans/T<n>/`, and do it after a yes.
 
 ### status
 1. Run `pm status` and `pm check`.

@@ -26,6 +26,8 @@ public sealed partial class AgentInstructionTests
 
     private const string _reportLine = "Modèle, effort";
 
+    private const string _methodPage = "docs/guides/travailler-avec-des-agents.md";
+
     [Fact]
     public void EverySkill_IsNamedAfterItsFolder()
     {
@@ -120,6 +122,35 @@ public sealed partial class AgentInstructionTests
     }
 
     [Fact]
+    public void TheMethodPage_CopiesTheModelAndEffortOfEachAgentFile()
+    {
+        Dictionary<string, Setting> copied = ReadAgentTable(File.ReadAllText(Path.Combine(Root, _methodPage)));
+        Dictionary<string, Setting> declared = ReadAgents().ToDictionary(
+            agent => agent.Name,
+            agent => new Setting(agent.Frontmatter.GetValueOrDefault("model", string.Empty), agent.Frontmatter.GetValueOrDefault("effort", string.Empty)));
+
+        string[] divergent =
+            [.. declared.Keys.Union(copied.Keys).Order(StringComparer.Ordinal)
+                .Select(name => (Name: name, File: declared.GetValueOrDefault(name), Page: copied.GetValueOrDefault(name)))
+                .Where(agent => agent.File != agent.Page)
+                .Select(agent => $"{agent.Name}: its file gives {Describe(agent.File)}, the table of {_methodPage} gives {Describe(agent.Page)}")];
+
+        divergent.ShouldBeEmpty("The file of an agent is the reference, and the table of the method page copies it: change the page to say what the file declares.");
+    }
+
+    [Fact]
+    public void TheAgentTableReader_IsSensitive()
+    {
+        Dictionary<string, Setting> table = ReadAgentTable(
+            "# Page\n\n| Agent | Quand | Modèle | Effort |\n|---|---|---|---|\n| `chercheur` | always | `haiku` | `low` |\n| `codeur` | each slice | `sonnet` | `high` |\n\n"
+            + "| Agent | Ce que la session suit |\n|---|---|\n| `other` | a skill |\n");
+
+        table.Keys.ShouldBe(["chercheur", "codeur"]);
+        table["codeur"].ShouldBe(new Setting("sonnet", "high"));
+        new Setting("sonnet", "high").ShouldNotBe(new Setting("sonnet", "medium"));
+    }
+
+    [Fact]
     public void TheAgentMatchers_AreSensitive()
     {
         Named(AgentNamed(), "as the agent `reviewer`, and .claude/agents/codeur.md").ShouldBe(["reviewer", "codeur"]);
@@ -156,6 +187,26 @@ public sealed partial class AgentInstructionTests
         return agents;
     }
 
+    private static Dictionary<string, Setting> ReadAgentTable(string page)
+    {
+        string[] lines = [.. page.ReplaceLineEndings("\n").Split('\n')];
+        int header = Array.FindIndex(lines, line => line.StartsWith('|') && Cells(line) is ["Agent", ..] columns && columns.Contains("Modèle") && columns.Contains("Effort"));
+        header.ShouldBeGreaterThanOrEqualTo(0, $"{_methodPage} has no table of agents, with the columns Agent, Modèle and Effort.");
+
+        string[] heading = Cells(lines[header]);
+        int model = Array.IndexOf(heading, "Modèle");
+        int effort = Array.IndexOf(heading, "Effort");
+
+        return lines.Skip(header + 2).TakeWhile(line => line.StartsWith('|')).Select(Cells)
+            .ToDictionary(cells => Unquoted(cells[0]), cells => new Setting(Unquoted(cells[model]), Unquoted(cells[effort])));
+    }
+
+    private static string[] Cells(string row) => [.. row.Trim().Trim('|').Split('|').Select(cell => cell.Trim())];
+
+    private static string Unquoted(string cell) => cell.Trim('`');
+
+    private static string Describe(Setting? setting) => setting is null ? "no entry" : $"`{setting.Model}`, `{setting.Effort}`";
+
     private static string[] Tools(Agent agent) =>
         [.. agent.Frontmatter.GetValueOrDefault("tools", string.Empty).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)];
 
@@ -183,6 +234,8 @@ public sealed partial class AgentInstructionTests
 
     [GeneratedRegex(@"`Modèle, effort : (?<model>\w+), (?<effort>\w+)`")]
     private static partial Regex StatedLine();
+
+    private sealed record Setting(string Model, string Effort);
 
     private sealed record Agent(string Name, string Text)
     {

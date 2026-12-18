@@ -1,7 +1,7 @@
 ---
 type: guide
 title: Travailler avec des agents
-description: Comment un ticket va de l'idée à la fusion quand un agent de code y travaille, qui fait quoi et à quelle condition, et où reste la trace de ce qui a été trouvé.
+description: Comment un ticket va de l'idée à la fusion quand des agents de code y travaillent, qui fait quoi, avec quel modèle et à quelle condition, et où reste la trace de ce qui a été trouvé.
 ---
 
 # Travailler avec des agents
@@ -20,31 +20,46 @@ quelle condition. Trois sujets ont leur page et ne sont pas repris ici :
 | Rôle | Qui | Ce qu'il fait | Ce qu'il ne fait pas |
 |---|---|---|---|
 | Propriétaire | la personne qui répond du dépôt | décide du produit, approuve le cadrage, dit oui avant tout ce qui sort de la machine, fusionne | |
-| Auteur | un agent, dans la session principale | cadre, conçoit, code, contrôle, se relit, tient le brief à jour | fusionner, pousser ou publier sans un oui |
-| Second regard | un agent neuf, qui n'écrit pas | lit le ticket et ses pages, et dit ce qui manque avant de coder | lire le brief de l'auteur avant d'avoir répondu |
-| Relecteur | un agent neuf, qui n'écrit pas | juge le changement fini contre le ticket et contre [écrire du code](ecrire-du-code.md) | corriger, ou relire une deuxième fois en entier |
-| Chercheur | un agent neuf, qui n'écrit pas | répond à une question de l'auteur sur le dépôt ou sur un outil | écrire dans le dépôt |
+| Orchestrateur | la session principale, que le propriétaire lance : ce n'est pas un agent | réfléchit et décide avec le propriétaire ; cadre, conçoit, découpe en tranches, tient le brief ; lance les agents et lit leurs rapports ; vérifie chaque tranche ; committe | écrire du code de production, un test ou une page ; casser le code pour voir un test rouge, ce qui est le travail du codeur ; fusionner, pousser ou publier sans un oui |
+| Codeur | l'agent `codeur`, lancé par l'orchestrateur | écrit une tranche que l'orchestrateur a conçue : le code, les tests vus rouges, les pages qui bougent avec ; relit son diff avant de le rendre | concevoir plus que la tranche, trancher un point ouvert, committer, tourner en même temps qu'un autre codeur |
+| Agents neufs | `chercheur`, `mesureur`, `second-regard`, `garanties`, `reviewer` et `relecteur-corrections` | chacun une tâche de recherche, de mesure ou de jugement, dite dans [les agents](#les-agents) | écrire dans le dépôt |
 
-Les trois agents neufs gardent le shell, pour lire et lancer les tests : qu'ils n'écrivent pas tient à la consigne. Dans
-Claude Code, l'agent `reviewer` n'a en plus pas les outils d'édition.
-
-- **Un seul agent écrit** dans un ticket. Deux agents qui écrivent en même temps sur des règles voisines se
-  contredisent, et personne ne le voit avant la fusion.
+- **Un seul agent écrit** dans un ticket : le codeur, une tranche à la fois. Deux agents qui écrivent en même temps
+  sur des règles voisines se contredisent, et personne ne le voit avant la fusion. Dans Claude Code, seul `codeur` a
+  les outils d'édition ; les autres gardent le shell, pour lire et lancer les tests, et qu'ils n'écrivent pas par lui
+  tient à leur consigne.
 - **Un agent neuf reçoit des faits et une question**, jamais la conclusion de celui qui le lance : un agent à qui l'on
   donne une hypothèse la confirme. Le relecteur reçoit le numéro du ticket, et rien d'autre.
-- **Un rapport se garde tel quel.** Ce que rend un agent neuf est copié sans résumé dans le dossier du ticket ; un
-  résumé de résumé perd ce qui gênait.
+- **Un rapport se garde tel quel.** Un agent neuf n'a pas d'outil pour écrire : il rend son rapport comme sa réponse, et
+  l'orchestrateur l'enregistre sans résumé, sous le nom que donne [la table des agents](#les-agents), dans le dossier
+  du ticket. Un résumé de résumé perd ce qui gênait.
+- **L'orchestrateur garde un contexte maigre** : le but, les décisions, la conception, l'état de chaque tranche et les
+  constats, et rien de ce que coûte l'écriture du code, fichiers lus, essais ratés et sorties de build, qui reste dans le
+  contexte du codeur et disparaît avec sa tranche. Une lecture large part au `chercheur`.
+
+Aucune barrière ne tient que l'orchestrateur ne code pas, ni que son contexte reste maigre : sa session garde les
+outils d'édition pour le brief. Ce sont des règles de conduite.
+
+## La posture de l'orchestrateur
+
+Une règle de conduite aussi, que la session principale suit avec le propriétaire :
+
+- **Objectif et critique, d'un regard scientifique** : il sépare ce qui est vérifié de ce qui est supposé, dit sur quoi
+  repose chaque avis, et change d'avis devant une preuve.
+- **Il dit quand une demande lui paraît fausse, coûteuse ou contraire à une règle**, avec sa raison.
+- **Il ne contredit pas par principe** : quand la demande tient, il la fait, sans débat.
+- **Il ne parle que quand ce qu'il apporte change la décision.**
 
 ## Choisir le parcours
 
-L'auteur propose le parcours, avec sa raison, et le propriétaire le confirme ; hors petit correctif, le brief le
+L'orchestrateur propose le parcours, avec sa raison, et le propriétaire le confirme ; hors petit correctif, le brief le
 note et son approbation vaut confirmation.
 
 | Parcours | Quand | Ce qu'il demande |
 |---|---|---|
-| Petit correctif | un défaut dont la cause est connue et dont la correction ne demande aucun choix | un ticket, un test vu rouge sur l'ancien code, la relecture de l'auteur ; pas de brief : la pull request dit la cause, la correction et la preuve |
-| Ticket simple | un travail qui suit un modèle déjà présent dans le dépôt | un brief court, l'accord du propriétaire, puis la relecture par un agent neuf |
-| Ticket risqué | l'un des sujets ci-dessous, quelle que soit la taille | un brief complet, le générateur lancé pour de vrai dans une copie jetable, le second regard sur le cadrage, puis la relecture par un agent neuf |
+| Petit correctif | un défaut dont la cause est connue et dont la correction ne demande aucun choix | un ticket, un test que le codeur voit rouge sur l'ancien code, le contrôle de l'orchestrateur ; ni brief ni rapport d'agent neuf : la pull request dit la cause, la correction et la preuve |
+| Ticket simple | un travail qui suit un modèle déjà présent dans le dépôt | un brief court, l'accord du propriétaire, le codeur tranche par tranche, puis les garanties et la relecture par des agents neufs |
+| Ticket risqué | l'un des sujets ci-dessous, quelle que soit la taille | un brief complet dont le mesureur a lancé les faits, le second regard avant l'accord, le codeur tranche par tranche, puis les garanties et la relecture par des agents neufs |
 
 Un ticket est risqué dès qu'il touche à l'un de ces sujets : qui a accès à quoi, une donnée personnelle, une migration
 ou une suppression de données, un contrat public (route, corps, événement), la session ou l'authentification, ou la
@@ -60,27 +75,77 @@ brief : ses étapes sont sur cette page-là.
 
 | Étape | Qui | Avec quoi | Elle finit quand |
 |---|---|---|---|
-| 1. Cadrer le produit | auteur, propriétaire | `/pm refine T<n>` | le propriétaire a confirmé le but, et le ticket tient [prêt à coder](concevoir-une-feature.md#prêt-à-coder) |
+| 1. Cadrer le produit | orchestrateur, propriétaire | `/pm refine T<n>` | le propriétaire a confirmé le but, et le ticket tient [prêt à coder](concevoir-une-feature.md#prêt-à-coder) |
 | 2. Démarrer | propriétaire | `/pm start T<n>` | la branche existe, et le squelette du brief aussi, par `dotnet cleanarch pm brief T<n>` |
-| 3. Cadrer la technique et concevoir | auteur, second regard si le ticket est risqué | le brief | `dotnet cleanarch pm gate code` ne trouve plus rien : aucune hypothèse n'est `ouverte`, la conception est écrite, et le propriétaire a approuvé |
-| 4. Construire | auteur | les générateurs, puis une tranche à la fois | chaque tranche laisse `dotnet cleanarch check-change` vert et sa ligne à jour dans le brief |
-| 5. Se relire | auteur | le diff entier, contre les critères et contre [écrire du code](ecrire-du-code.md) | l'auteur a simplifié ce qui pouvait l'être, ou écrit « rien à simplifier » |
-| 6. Faire relire | relecteur | le skill `review-ticket`, avec le numéro du ticket | chaque constat a un état dans le brief |
-| 7. Livrer | auteur, propriétaire | `dotnet cleanarch pm gate pr`, `dotnet cleanarch verify`, `dotnet cleanarch coverage` | la pull request est ouverte, après un oui pour la poussée et un pour la pull request |
+| 3. Cadrer la technique et concevoir | orchestrateur ; `chercheur`, `mesureur` et `second-regard` selon le parcours | le brief | `dotnet cleanarch pm gate code` ne trouve plus rien : aucune hypothèse n'est `ouverte`, la conception est écrite, un ticket risqué a ses deux rapports, et le propriétaire a approuvé |
+| 4. Construire | `codeur`, une tranche à la fois ; l'orchestrateur vérifie et committe | les générateurs, puis les tranches de la conception | chaque tranche laisse `dotnet cleanarch check-change` vert et sa ligne à jour dans le journal du brief |
+| 5. Se relire | `codeur` pour son diff, orchestrateur pour les preuves, `garanties` | le diff, contre les critères et contre [écrire du code](ecrire-du-code.md) | chaque critère a sa preuve, le codeur a simplifié ce qui pouvait l'être ou écrit « rien à simplifier », et un ticket simple ou risqué a son rapport de garanties |
+| 6. Faire relire | `reviewer`, puis `relecteur-corrections` | le skill `review-ticket`, avec le numéro du ticket | chaque constat a un état dans le brief |
+| 7. Livrer | orchestrateur, propriétaire | `dotnet cleanarch pm gate pr`, `dotnet cleanarch verify`, `dotnet cleanarch coverage` | la pull request est ouverte, après un oui pour la poussée et un pour la pull request |
 | 8. Fusionner | propriétaire | GitHub | le dossier du ticket est supprimé, après un oui |
 
-Aucune ligne de production ne s'écrit avant la fin de l'étape 3. Un petit correctif passe de l'étape 2 à l'étape 4,
-et saute l'étape 6.
+Aucune ligne de production ne s'écrit avant la fin de l'étape 3. Un petit correctif passe de l'étape 2 à l'étape 4, et
+saute les agents neufs des étapes 5 et 6.
+
+## Les agents
+
+Chaque agent a son fichier dans `.claude/agents/`, qui dit son modèle, son effort et ses outils. Ce fichier fait foi, et
+la table le recopie : `AgentInstructionTests` refuse qu'elles divergent. Qui lance un agent ne passe ni modèle ni effort
+à l'appel : il l'emporterait sur le fichier, et la première ligne du rapport mentirait.
+
+| Agent | Étape | Quand | Reçoit | Rend, et où | Modèle | Effort | En parallèle |
+|---|---|---|---|---|---|---|---|
+| `chercheur` | 3 | à la demande de l'orchestrateur, pour un ticket qui n'est pas trivial | une question et le commit | une liste `chemin:ligne` avec sa raison, recopiée dans « Faits vérifiés » ; aucune barrière | `haiku` | `low` | jusqu'à trois ensemble, et avec le mesureur |
+| `mesureur` | 3 | ticket risqué, une fois les faits écrits, avant l'accord | le numéro du ticket et le commit | `mesures.md`, dont ce qui change le plan entre dans « Faits vérifiés » ; `pm gate code` le demande | `sonnet` | `high` | avec les chercheurs, pendant que l'orchestrateur conçoit |
+| `second-regard` | 3 | ticket risqué, une fois le brief écrit, avant l'accord | le numéro du ticket | `second-regard.md`, un point en ligne `S<n>` de « Constats » ; `pm gate code` le demande | `sonnet` | `high` | seul |
+| `codeur` | 4 | chaque tranche, après le cadrage approuvé | la tranche, ses fichiers, les tests à voir rouges et le brief | un rapport court, lu par l'orchestrateur, qui en tire le journal ; aucune barrière | `sonnet` | `high` | jamais deux, seul |
+| `garanties` | 5 | ticket simple ou risqué, le code fini et committé, avant la relecture | le numéro du ticket et le commit | `garanties-<sha court>.md`, une mutation qui survit ou un test manquant en ligne `G<n>` ; `pm gate pr` le demande | `sonnet` | `high` | seul |
+| `reviewer` | 6 | ticket simple ou risqué, après les garanties et leurs corrections | le numéro du ticket | `relecture-<sha court>.md`, un constat en ligne `R<n>` ; `pm gate pr` le demande | `sonnet` | `high` | seul |
+| `relecteur-corrections` | 6 | après les corrections de la relecture | `T<n> corrections` | `relecture-<sha court>.md`, d'après le commit relu, qui continue la numérotation du rapport vérifié | `opus` | `medium` | seul |
+
+Les étapes 1, 2, 7 et 8 n'ont pas d'agent. Aux étapes 2 et 8, c'est le propriétaire qui agit. À l'étape 1, rien n'a
+montré qu'une question échappe à l'orchestrateur et au propriétaire. À l'étape 7, `pm gate pr`, `verify` et `coverage`
+couvrent la livraison, et rien ne montre un manque.
+
+Chaque réglage a sa raison :
+
+- **`chercheur`** : localiser est une tâche de recherche, et Haiku à effort bas a trouvé autant de fichiers que Sonnet
+  à effort moyen pour quelques centimes.
+- **`mesureur`** : lancer pour de vrai ce que le brief a lu sans l'essayer est ce qui a trouvé un piège de couverture que
+  nul agent n'avait vu en lisant.
+- **`second-regard`** : critiquer le brief que l'orchestrateur a écrit trouve autant de points justes que lire le
+  ticket seul, avec bien moins de bruit, et Opus à effort élevé ne fait pas mieux pour près de trois fois le prix.
+- **`codeur`** : sur un ticket, un juge qui ne savait pas qui avait écrit quoi a préféré son code, aux tests plus
+  solides, à celui d'origine ; ce n'est pas plus qu'un ticket.
+- **`garanties`** : casser le code pour voir un test rouge trouve des tests qui ne prouvent rien, mais ne voit pas un
+  comportement oublié, que la relecture trouve : les deux restent.
+- **`reviewer`** : à effort élevé, Sonnet a fait jeu égal avec Opus pour à peu près la moitié du prix.
+- **`relecteur-corrections`** : la liste à vérifier est fermée, mais Sonnet a laissé passer un faux de plus qu'Opus sur
+  l'un des deux tickets essayés.
+
+**Chaque rapport commence par la ligne** `Modèle, effort : <modèle>, <effort>`, celle du fichier de l'agent, et les
+barrières refusent un rapport demandé qui ne l'a pas : c'est ce qui dit, après coup, ce qui a produit le rapport.
+
+**Les points d'un rapport entrent dans le brief.** Chaque point numéroté du second regard, des garanties et de la
+relecture prend une ligne `S<n>`, `G<n>` ou `R<n>` de « Constats », qui nomme le rapport dans « Venu de », et finit dans
+l'un de ces états : `corrigé` (un point du second regard que le brief a repris est `corrigé`), `écarté` avec sa preuve
+ou sa raison, ou `ticket` avec son numéro. Ce que rend un chercheur ou un mesureur entre dans « Faits vérifiés », avec
+sa source.
+
+**Ce que les barrières demandent.** `dotnet cleanarch pm gate code` demande, pour un ticket risqué,
+`second-regard.md` et `mesures.md`. `dotnet cleanarch pm gate pr` demande, pour un ticket simple ou risqué,
+`garanties-<sha court>.md` et `relecture-<sha court>.md`, chacun nommé d'après un commit de la branche. Les barrières refusent un
+rapport qui manque, qui ne commence pas par sa ligne « Modèle, effort », ou dont un point n'a pas sa ligne.
 
 ## Cadrer
 
 Le cadrage sert à ce qu'aucune hypothèse ne passe en silence et qu'aucune question ne reste en l'air quand le code
 commence.
 
-**Le produit d'abord.** L'auteur redit le but, ce que le ticket livre, ce qu'il ne livre pas et ce qui prouvera qu'il
-est fini, et le propriétaire confirme : un ticket compris de travers coûte plus que tout le reste. Il lit ensuite le
-ticket contre les pages qu'il cite, et y cherche ce qui empêcherait de coder : deux textes qui se contredisent, un cas
-que personne n'a écrit, un texte d'écran qui manque. Ne rien trouver est une réponse valable. Ce qu'il trouve part en
+**Le produit d'abord.** L'orchestrateur redit le but, ce que le ticket livre, ce qu'il ne livre pas et ce qui prouvera
+qu'il est fini, et le propriétaire confirme : un ticket compris de travers coûte plus que tout le reste. Il lit ensuite
+le ticket contre les pages qu'il cite, et y cherche ce qui empêcherait de coder : deux textes qui se contredisent, un
+cas que personne n'a écrit, un texte d'écran qui manque. Ne rien trouver est une réponse valable. Ce qu'il trouve part en
 une seule fois, chaque question avec ses options, ce que chacune entraîne et celle qu'il recommande. Les réponses
 s'écrivent dans le ticket, et une page fausse se corrige dans le premier commit de la branche.
 
@@ -95,21 +160,22 @@ de là, et les rapports s'y écrivent aussi.
 | Hypothèses et questions | tout ce qui n'est pas un fait, avec ce qui change si c'est faux, et un état |
 | Conception | ce que dit [concevoir avant de coder](#concevoir-avant-de-coder) |
 | Critères et preuves | chaque critère du ticket, la tranche qui le livre et le test ou la commande qui le prouvera |
-| Constats | chaque remarque d'une relecture, et ce qu'elle est devenue |
+| Constats | chaque point du second regard, des garanties et de la relecture, et ce qu'il est devenu |
 | Journal | l'état de chaque tranche, ce qui a été tenté sans succès, et la prochaine commande |
 
 - **Un fait se vérifie dans le dépôt**, au commit noté en tête du brief, pas de mémoire. Pour une feature, le
-  générateur se lance avec `--dry-run` ; pour un ticket risqué, il se lance pour de vrai dans une copie jetable,
-  faite par `git worktree add --detach <dossier temporaire>`, et ce que la copie révèle entre dans les faits.
+  générateur se lance avec `--dry-run` ; pour un ticket risqué, le `mesureur` le lance pour de vrai dans une copie
+  jetable du commit, avec ce que le brief a lu sans l'essayer, et ce que la copie révèle entre dans les faits. Une
+  lecture large du dépôt part au `chercheur`, avec une question et le commit.
 - **Une hypothèse compte dès que sa fausseté changerait** le modèle, un contrat, un texte montré à quelqu'un ou ce
   que le ticket livre. Elle est alors `confirmée` par une source, ou `décidée` par le propriétaire, avec la date ;
   tant qu'elle est `ouverte`, le code ne commence pas. Un point « à trancher » du ticket en est une.
-- **Le reste est un choix de l'auteur**, qu'il note dans la conception pour que le propriétaire le voie. « Aucune
+- **Le reste est un choix de l'orchestrateur**, qu'il note dans la conception pour que le propriétaire le voie. « Aucune
   hypothèse » est une réponse valable, et un tableau vide aussi.
-- **Le second regard**, pour un ticket risqué, reçoit le numéro du ticket et cette question : que faut-il savoir ou
-  décider avant de coder, et qu'est-ce que le ticket suppose sans le dire ? Il répond sans avoir lu le brief. Sa
-  réponse est gardée telle quelle dans le dossier du ticket, et chaque point que le brief n'avait pas y entre.
-- **Le propriétaire approuve** le brief entier. L'auteur écrit alors la date après « Cadrage approuvé le », au
+- **Le second regard**, pour un ticket risqué, reçoit le numéro du ticket et lit le ticket, les pages qu'il cite et le
+  brief : que manque-t-il, que dit le brief que le dépôt contredit, que prévoit-il sans preuve, et qu'est-ce qui est
+  risqué ? Sa réponse est gardée telle quelle dans le dossier du ticket, et chaque point prend sa ligne `S<n>`.
+- **Le propriétaire approuve** le brief entier. L'orchestrateur écrit alors la date après « Cadrage approuvé le », au
   format `2026-12-18`, et `dotnet cleanarch pm gate code` passe : le code peut commencer.
 
 ## Concevoir avant de coder
@@ -122,43 +188,56 @@ code](ecrire-du-code.md#concevoir) :
 - pour chaque règle du ticket, l'objet qui la protège et le test qui le prouvera ;
 - ce qui est repris de l'existant, et ce qui ne doit pas être copié ;
 - ce que la feature demande aux autres : ports, événements ;
-- pour un choix cher à défaire, l'autre solution regardée et pourquoi elle est écartée.
+- pour un choix cher à défaire, l'autre solution regardée et pourquoi elle est écartée ;
+- le découpage en tranches : chacune livre un critère ou une part d'un critère, nomme ses fichiers et les tests à voir
+  rouges, et se tient seule, pour que le codeur n'ait rien à concevoir.
 
 Pour un ticket simple, « comme `<Feature>`, sauf… » suffit, avec les différences. Si le code montre que la conception
-ne tient pas, l'auteur s'arrête, corrige le brief et le montre de nouveau : une conception approuvée ne se change pas
-en silence.
+ne tient pas, le codeur s'arrête et le dit ; l'orchestrateur corrige le brief et le montre de nouveau : une conception
+approuvée ne se change pas en silence.
 
 ## Construire
 
 - **Le générateur d'abord**, comme le dit [ajouter une feature](ajouter-une-feature.md) : ce qu'il écrit a déjà la
   bonne forme.
-- **Une tranche à la fois**, chacune avec son test vu rouge une fois, puis `dotnet cleanarch check-change`, qui lance
-  les contrôles de ce que le changement touche, et eux seuls. Elle ne lance aucun test qui demande Docker et le dit
-  quand le changement les atteint : un test d'intégration cassé ne se voit qu'à `verify`. Dans Claude Code, elle se
-  lance seule à la fin du tour quand l'auteur ne l'a pas fait, sur le dépôt où la session travaille, worktree
-  compris, et rend à l'agent un rouge qu'il n'a pas encore dit.
+- **Une tranche à la fois**, par le codeur, jamais deux ensemble. Il écrit chaque test et le voit rouge une fois, casse
+  lui-même le code de production quand le test achète une garantie, puis lance `dotnet cleanarch check-change`, qui
+  lance les contrôles de ce que le changement touche, et eux seuls. Elle ne lance aucun test qui demande Docker et le
+  dit quand le changement les atteint : un test d'intégration cassé ne se voit qu'à `verify`. Dans Claude Code, elle se
+  lance seule à la fin du tour quand personne ne l'a lancée, sur le dépôt où la session travaille, worktree compris, et
+  rend à la session un rouge qu'elle n'a pas encore dit. À la dernière tranche, le codeur lance aussi
+  `dotnet cleanarch coverage`.
+- **L'orchestrateur vérifie chaque tranche par ce qui se lit vite** : le rapport du codeur, `git diff --stat`, le
+  verdict de `check-change`, et la partie du diff qui porte une décision de conception. Il ne lit pas le reste : c'est le
+  travail du relecteur. Ce qui ne tient pas retourne au codeur, avec le défaut ; l'orchestrateur ne le corrige pas.
 - **Le brief suit** : l'état du critère, et dans le journal ce qui a raté et pourquoi, pour que personne ne
   retente la même chose.
-- **La documentation bouge avec le code**, dans la même tranche.
-- **Une tranche verte peut se committer** sur la branche du ticket : un commit ne sort pas de la machine, et la
-  fusion n'en gardera qu'un.
+- **La documentation bouge avec le code**, dans la même tranche, écrite par le codeur.
+- **Une tranche verte se committe** sur la branche du ticket, par l'orchestrateur : un commit ne sort pas de la
+  machine, et la fusion n'en gardera qu'un.
 
-L'auteur s'arrête et demande dans ces cas, et dans ceux que `AGENTS.md` range sous « Ask first » :
+Le codeur s'arrête et le dit quand ce qu'on lui a donné ne tient pas dans le code, ou laisse un choix ouvert. Dans ces
+cas, et dans ceux que `AGENTS.md` range sous « Ask first », l'orchestrateur s'arrête et demande :
 
-| Ce qui arrive | Ce que fait l'auteur |
+| Ce qui arrive | Ce que fait l'orchestrateur |
 |---|---|
-| `check-change` reste rouge après trois états différents des fichiers | il n'essaie pas une quatrième correction : il dit ce qui échoue, ce qu'il a tenté et la cause qu'il croit |
+| `check-change` reste rouge après trois états différents des fichiers | il n'essaie pas une quatrième correction : il dit ce qui échoue, ce que le codeur a tenté et la cause qu'il croit |
 | Une hypothèse nouvelle apparaît, qui changerait le modèle, un contrat, un texte ou le périmètre | il l'écrit dans le brief, `ouverte`, et pose la question |
 | Le travail déborde de ce que le brief prévoyait | il dit ce qui déborde, et propose de couper le ticket |
-| Il trouve un défaut qui n'est pas celui du ticket | il propose un ticket ; il ne le corrige ici que si un critère en dépend |
+| Le codeur trouve un défaut qui n'est pas celui du ticket | il propose un ticket ; il ne le corrige ici que si un critère en dépend |
 
 ## Relire
 
-**L'auteur d'abord.** Il relit le diff entier, `git diff origin/develop...HEAD`, comme s'il venait d'un autre : chaque
-critère a-t-il sa preuve, et le code répond-il aux questions de [écrire du code](ecrire-du-code.md) ? Il retire ce qui
-ne sert pas. « Rien à simplifier » est une réponse valable.
+**Le codeur d'abord, l'orchestrateur ensuite.** Le codeur relit son diff comme s'il venait d'un autre : le code
+répond-il aux questions de [écrire du code](ecrire-du-code.md) ? Il retire ce qui ne sert pas. « Rien à simplifier » est
+une réponse valable. L'orchestrateur vérifie que chaque critère a sa preuve dans le brief.
 
-**Un agent neuf ensuite**, pour un ticket simple ou risqué, avec le skill `review-ticket`. Le changement est d'abord
+**Les garanties ensuite**, pour un ticket simple ou risqué, sur un commit : l'agent `garanties` casse le code de
+production dans une copie jetable, une garantie à la fois, et voit si un test passe au rouge. Une mutation qui survit,
+ou un test manquant, devient une ligne `G<n>` ; le codeur corrige, l'orchestrateur committe. La mutation ne voit que
+le code qui existe : un comportement oublié reste au relecteur.
+
+**Un agent neuf enfin**, pour un ticket simple ou risqué, avec le skill `review-ticket`. Le changement est d'abord
 committé : le relecteur lit un commit, s'arrête si l'arbre de travail contient autre chose, et nomme son rapport
 `relecture-<sha court>.md` d'après ce commit.
 
@@ -175,14 +254,14 @@ committé : le relecteur lit un commit, s'arrête si l'arbre de travail contient
 - une remarque de conception dit quel changement à venir elle rendrait plus difficile, et propose plus simple ; sans
   cela, c'est une préférence, et elle est dite comme telle ;
 - « rien trouvé » est une réponse valable ;
-- il passe une fois. Après les corrections, appelé avec `T<n> corrections`, il part de son rapport et des états du
-  brief, vérifie ces corrections, et rien d'autre ; ses constats continuent la numérotation du rapport qu'il vérifie,
-  `7.` après `6.`, pour que chaque ligne `R<n>` du brief reste un seul constat.
+- il passe une fois. Après les corrections, l'agent `relecteur-corrections`, appelé avec `T<n> corrections`, part de son
+  rapport et des états du brief, vérifie ces corrections, et rien d'autre ; ses constats continuent la numérotation du
+  rapport qu'il vérifie, `7.` après `6.`, pour que chaque ligne `R<n>` du brief reste un seul constat.
 
 Son rapport est gardé tel quel dans le dossier du ticket ; l'agent `reviewer`, qui n'a pas d'outil pour écrire, le rend
-comme sa réponse, et la session qui l'a lancé l'enregistre sous ce nom. Le rapport numérote ses constats `1.`, `2.`… en
-début de ligne, sous `## 3. Constats`. Chaque constat prend une ligne `R<n>` dans le brief, qui nomme le rapport dans
-« Venu de », et finit dans l'un de ces états : `corrigé`, `écarté` avec sa preuve, ou `ticket` avec son numéro.
+comme sa réponse, et l'orchestrateur l'enregistre sous ce nom, comme celui de `relecteur-corrections`. Le rapport
+numérote ses constats `1.`, `2.`… en début de ligne, sous `## 3. Constats`. Chaque constat prend une ligne `R<n>` dans le
+brief, qui nomme le rapport dans « Venu de », et finit `corrigé`, `écarté` avec sa preuve, ou `ticket` avec son numéro.
 `dotnet cleanarch pm gate pr` refuse tant qu'un constat du dernier rapport n'a pas sa ligne, qu'une ligne est
 `ouvert`, que deux lignes portent le même numéro, ou qu'un rapport de corrections renumérote depuis `1.`. Il refuse aussi un ticket simple ou risqué sans rapport `relecture-<sha court>.md` nommé d'après un commit de
 la branche, et dit combien de commits ont suivi celui que la relecture a lu. Il ne sait pas qui a écrit le rapport :
@@ -190,16 +269,19 @@ que la session soit neuve reste une consigne.
 
 ## Livrer
 
+Aucun agent n'y travaille : `pm gate pr`, `verify` et `coverage` couvrent l'étape, et la pull request est un texte que
+l'orchestrateur écrit et que le propriétaire valide.
+
 1. `dotnet cleanarch pm gate pr` ne trouve plus rien : chaque critère est `prouvé`, ou `reporté` vers un ticket avec
-   l'accord du propriétaire ; chaque constat a son état ; un ticket simple ou risqué a le rapport de sa relecture, nommé
-   d'après un commit de la branche ; chaque message de commit suit la forme de `CONTRIBUTING.md`. Un petit correctif n'a
-   pas de brief : il se dit `dotnet cleanarch pm gate pr --small-fix`, et sa pull request dit la cause, la correction et
-   la preuve.
-2. `dotnet cleanarch verify`, puis `dotnet cleanarch coverage`. Sans Docker, l'auteur lance ce qui peut l'être et dit
-   ce qui n'a pas tourné.
+   l'accord du propriétaire ; chaque constat a son état ; un ticket simple ou risqué a le rapport de ses garanties et
+   celui de sa relecture, nommés d'après un commit de la branche ; chaque message de commit suit la forme de
+   `CONTRIBUTING.md`. Un petit correctif n'a pas de brief : il se dit `dotnet cleanarch pm gate pr --small-fix`, et sa
+   pull request dit la cause, la correction et la preuve.
+2. `dotnet cleanarch verify`, puis `dotnet cleanarch coverage`. Sans Docker, l'orchestrateur lance ce qui peut l'être et
+   dit ce qui n'a pas tourné.
 3. Le texte de la pull request suit son gabarit. Sa section « Design and review » reprend du brief la conception
    retenue, ce qui a été écarté, et chaque constat avec son état : c'est ce qui restera.
-4. La poussée et la pull request attendent chacune un oui. L'agent ne fusionne jamais.
+4. La poussée et la pull request attendent chacune un oui. L'orchestrateur ne fusionne jamais.
 
 ## La mémoire
 
@@ -234,16 +316,19 @@ Une autre session, ou un autre outil, reprend ainsi :
 | Règle | Tenue par |
 |---|---|
 | Un ticket ne commence que prêt, et dans la limite de la colonne In progress | le `start` de `/pm`, qui refuse |
-| Pas de code avant un cadrage complet et approuvé | `dotnet cleanarch pm gate code` ; la consigne pour le lancer |
+| Pas de code avant un cadrage complet et approuvé, rapports d'un ticket risqué compris | `dotnet cleanarch pm gate code` ; la consigne pour le lancer |
 | Le changement est vert à chaque tranche | `dotnet cleanarch check-change` ; à la fin du tour dans Claude Code, sans qu'on le demande |
 | Aucun constat perdu, aucun critère sans preuve | `dotnet cleanarch pm gate pr` ; la section « Design and review » de la pull request, que `PullRequestReviewSectionTests` garde dans le gabarit |
-| Un ticket simple ou risqué est relu avant sa pull request | `dotnet cleanarch pm gate pr`, qui demande le rapport ; la consigne, pour que la session qui relit soit neuve |
+| Un ticket simple ou risqué a ses garanties et sa relecture avant sa pull request | `dotnet cleanarch pm gate pr`, qui demande les rapports ; la consigne, pour que l'agent qui relit soit neuf |
+| Un rapport dit avec quel modèle et quel effort il a été fait | `dotnet cleanarch pm gate code` et `pr`, qui refusent un rapport demandé sans sa première ligne ; `AgentInstructionTests`, pour que chaque forme de rapport la demande et que chaque agent dise ce que son fichier déclare |
+| La table des agents dit ce que les fichiers déclarent | `AgentInstructionTests` |
 | La forme des commits, sans signature d'outil | `dotnet cleanarch pm gate pr` ; le réglage `attribution` dans Claude Code |
 | L'architecture, les noms, les listes fermées, la complexité | le compilateur, le lint et `tests/Architecture`, par `check-change`, `verify` et la CI |
-| La conception et l'écriture que nul contrôle ne voit | la section « Conception » approuvée, la relecture de l'auteur, puis celle d'un agent neuf |
+| La conception et l'écriture que nul contrôle ne voit | la section « Conception » approuvée, la relecture du codeur, les garanties, puis celle d'un agent neuf |
 | Rien ne sort de la machine et rien ne s'efface sans un oui | la consigne, partout. Dans Claude Code, `.claude/settings.json` fait demander en plus, et seulement, avant : `git push` ; `gh pr create`, `gh pr edit`, `gh pr comment`, `gh pr close`, `gh pr merge`, `gh pr review`, `gh pr ready` et `gh pr reopen` ; `gh issue create`, `gh issue edit`, `gh issue comment`, `gh issue close`, `gh issue delete`, `gh issue reopen` et `gh issue transfer` ; `gh release` ; `gh repo delete` et `gh repo edit` ; `gh project create`, `gh project edit`, `gh project close`, `gh project delete`, `gh project copy`, `gh project link`, `gh project unlink`, `gh project mark-template`, `gh project field-create`, `gh project field-delete`, `gh project item-add`, `gh project item-create`, `gh project item-edit`, `gh project item-archive` et `gh project item-delete` ; `gh api`, toujours, lecture comprise, puisqu'une règle par option laisserait passer `-XPOST` ou `--method=PATCH` ; les écritures de `dotnet cleanarch pm` (`start`, `create`, `set`, `note` et `view`), mais pas leur aperçu écrit `dotnet cleanarch pm --dry-run <commande>` ; et pour effacer, `git reset --hard`, `git clean`, `git branch -D`, `git restore`, `git checkout -- <chemin>`, `git stash drop`, `git stash clear`, `docker compose down` et `dotnet ef database drop`. Il ne demande rien pour une lecture, pour un `rm`, ni pour la même écriture lancée par un autre chemin, comme un script ou `git -C` : là, seule la consigne tient. Le tableau se lit donc par `dotnet cleanarch pm` ou `gh project item-list`, jamais par `gh api`. `AskRulesTests` tient cette liste et le réglage d'accord |
 | Un fichier qu'une commande écrit ne se modifie pas à la main | la consigne de `AGENTS.md` ; dans Claude Code, l'outil refuse en plus de l'éditer, mais pas de l'écrire par le shell |
-| Le relecteur ne corrige rien | dans Claude Code, l'agent `reviewer` n'a pas les outils d'édition, seulement la lecture et le shell ; ailleurs, la consigne |
+| Seul le codeur écrit | dans Claude Code, aucun autre agent n'a les outils d'édition, seulement la lecture et le shell, ce que tient `AgentInstructionTests` ; ailleurs, la consigne |
+| L'orchestrateur ne code pas, garde son contexte maigre et suit sa posture | la consigne : aucune barrière ne la tient |
 
 Les réglages de Claude Code évitent un accident ; ils ne protègent pas. Ils ne voient qu'une forme de chaque commande,
 et un agent qui écrit par un autre chemin passe à côté. Ce qui protège vraiment est ailleurs : les droits du jeton `gh`
@@ -258,13 +343,31 @@ Ce qui change tient en peu de lignes :
 |---|---|---|
 | Les skills | trouvés seuls dans `.claude/skills` | lus par le chemin que donne `AGENTS.md`, comme `.claude/skills/review-ticket/SKILL.md` |
 | `check-change` à la fin du tour | lancé seul, par `.claude/settings.json` | à lancer à chaque tranche |
-| Le relecteur | l'agent `reviewer`, ou une session neuve | une session neuve, qui suit le skill `review-ticket` |
+| Les agents | les fichiers de `.claude/agents/`, avec le modèle et l'effort qu'ils déclarent | une session neuve par agent, qui suit ce que dit la table ci-dessous, avec le modèle et l'effort réglés à la main |
 | L'accord avant ce qui sort de la machine | demandé par l'outil, en plus de la consigne | la consigne, et le bac à sable de l'outil |
+
+Codex et Mistral Vibe ne lisent pas `.claude/`, et aucun fichier `.codex/` ni `.vibe/` ne décrit les agents : la
+session que l'on y lance pour un agent suit ce que donne la table, et la personne règle à la main le modèle et l'effort de
+la ligne du même agent dans [les agents](#les-agents), ou le modèle de même rang de l'outil. Codex règle le modèle et
+l'effort de la session ; Vibe règle le modèle de la session, et l'effort par modèle ou par lancement, non par agent.
+
+| Agent | Ce que la session suit |
+|---|---|
+| `chercheur` | `.claude/agents/chercheur.md`, qui n'a pas de skill |
+| `mesureur` | `.claude/skills/measure-facts/SKILL.md` |
+| `second-regard` | `.claude/skills/second-look/SKILL.md` |
+| `codeur` | `.claude/agents/codeur.md`, qui n'a pas de skill |
+| `garanties` | `.claude/skills/check-guarantees/SKILL.md` |
+| `reviewer` | `.claude/skills/review-ticket/SKILL.md`, appelé sans le mot `corrections` |
+| `relecteur-corrections` | `.claude/skills/review-ticket/SKILL.md`, appelé avec `T<n> corrections` |
+
+Chaque rapport garde sa première ligne `Modèle, effort : <modèle>, <effort>`, avec le modèle et l'effort réellement
+réglés : les barrières la lisent, et ne savent pas la vérifier.
 
 ## Vérifier
 
-`dotnet cleanarch pm gate pr` répond « nothing stands before the pr gate » quand le brief, la relecture et les commits
-sont prêts, et `dotnet cleanarch check-change` finit par « green ».
+`dotnet cleanarch pm gate pr` répond « nothing stands before the pr gate » quand le brief, les rapports des agents et
+les commits sont prêts, et `dotnet cleanarch check-change` finit par « green ».
 
 ## Annuler
 
