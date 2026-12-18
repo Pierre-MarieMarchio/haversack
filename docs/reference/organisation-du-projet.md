@@ -96,7 +96,8 @@ src/Presentation/
                                                       Controllers,Jobs}
 src/Web/                                l'espace de travail pnpm : apps/ et packages/
 tests/                                  un projet de test par projet source, avec les mêmes dossiers,
-                                        plus Architecture/, EndToEnd/, Integration/ et Load/
+                                        plus Architecture/, EndToEnd/, Integration/, Load/ et Tools/,
+                                        qui teste les commandes de tools/
 ```
 
 ## Le fichier du projet

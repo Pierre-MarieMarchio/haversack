@@ -52,8 +52,8 @@ référence OpenAPI. Lancer `verify` et `coverage` avant de déclarer un changem
 [commande propre à ce projet](../reference/cli.md#les-commandes-propres-à-ce-projet), lance `check` puis ce qui lui
 manque selon ce que le changement touche : c'est elle qui se lance après chaque tranche de travail. Elle ne lance
 aucun test qui demande Docker : verte, elle ne dit rien des tests d'intégration, que seule `verify` lance. Ce qu'elle
-décide, les contrôles à lancer, le compte des rouges et ses codes de sortie, est tenu par
-`tests/Tools/test_check_change.py`, qui la lance pour de vrai dans un dépôt à lui et qu'elle lance quand elle change.
+décide, les contrôles à lancer, le compte des rouges et ses codes de sortie, est tenu par `CheckChangeTests`, dans
+`tests/Tools/H.Tools.Tests` : ce test la lance pour de vrai dans un dépôt à lui, et elle le lance quand elle change.
 
 ## Les tests qui ne tournent que sous Windows
 

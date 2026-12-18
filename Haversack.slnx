@@ -49,4 +49,7 @@
     <Project Path="tests/Presentation/H.Api.UnitTests/Haversack.Api.UnitTests.csproj" />
     <Project Path="tests/Presentation/H.Presentation.Core.UnitTests/Haversack.Presentation.Core.UnitTests.csproj" />
   </Folder>
+  <Folder Name="/tests/Tools/">
+    <Project Path="tests/Tools/H.Tools.Tests/Haversack.Tools.Tests.csproj" />
+  </Folder>
 </Solution>

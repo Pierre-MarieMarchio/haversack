@@ -216,7 +216,7 @@ internal static class CheckChange
 
         if (changed.Any(file => file is "tools/check-change.cs" || file.StartsWith("tests/Tools/", StringComparison.Ordinal)))
         {
-            yield return new Step("tools", "", "python3", ["-m", "unittest", "discover", "-s", "tests/Tools"]);
+            yield return new Step("tools", "", "dotnet", ["test", "--project", "tests/Tools/H.Tools.Tests/Haversack.Tools.Tests.csproj"]);
         }
 
         yield return new Step("check", "", "dotnet", ["cleanarch", "check"]);
