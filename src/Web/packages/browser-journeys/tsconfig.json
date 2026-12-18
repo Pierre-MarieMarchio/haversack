@@ -1,0 +1,7 @@
+{
+  "extends": "@haversack/tsconfig/base.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["src", "journeys", "*.ts"]
+}

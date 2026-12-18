@@ -3,6 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    "./apps": "./src/apps.ts"
+  },
   "scripts": {
     "build": "tsc --project tsconfig.json",
     "lint": "eslint .",

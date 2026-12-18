@@ -1,0 +1,21 @@
+{
+  "name": "@haversack/browser-journeys",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "journeys": "playwright test",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@haversack/browser-smoke": "workspace:*",
+    "@haversack/eslint-config": "workspace:*",
+    "@haversack/tsconfig": "workspace:*",
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3"
+  }
+}
