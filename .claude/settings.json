@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "permissions": {
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(git branch -D *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr edit *)",
+      "Bash(gh pr comment *)",
+      "Bash(gh pr close *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh issue create *)",
+      "Bash(gh issue edit *)",
+      "Bash(gh issue comment *)",
+      "Bash(gh issue close *)",
+      "Bash(gh issue delete *)",
+      "Bash(gh release *)",
+      "Bash(gh repo delete *)",
+      "Bash(gh repo edit *)",
+      "Bash(dotnet cleanarch pm start *)",
+      "Bash(dotnet cleanarch pm create *)",
+      "Bash(dotnet cleanarch pm set *)",
+      "Bash(dotnet cleanarch pm note *)",
+      "Bash(dotnet cleanarch pm view *)",
+      "Bash(docker compose down *)",
+      "Bash(dotnet ef database drop *)"
+    ],
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.local)",
+      "Read(**/.env.*.local)",
+      "Read(**/.env.development)",
+      "Read(**/.env.production)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Edit(/docs/**/index.md)",
+      "Edit(/src/Web/packages/api-client/src/generated/**)",
+      "Edit(/conception/ux/maquettes/support.js)",
+      "Edit(/.feature-manifest/**)",
+      "Edit(/code-templates/manifest.json)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/check-change.sh",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}
