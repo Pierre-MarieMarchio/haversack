@@ -135,7 +135,8 @@ en silence.
 - **Une tranche à la fois**, chacune avec son test vu rouge une fois, puis `dotnet cleanarch check-change`, qui lance
   les contrôles de ce que le changement touche, et eux seuls. Elle ne lance aucun test qui demande Docker et le dit
   quand le changement les atteint : un test d'intégration cassé ne se voit qu'à `verify`. Dans Claude Code, elle se
-  lance seule à la fin du tour quand l'auteur ne l'a pas fait, et rend à l'agent un rouge qu'il n'a pas encore dit.
+  lance seule à la fin du tour quand l'auteur ne l'a pas fait, sur le dépôt où la session travaille, worktree
+  compris, et rend à l'agent un rouge qu'il n'a pas encore dit.
 - **Le brief suit** : l'état du critère, et dans le journal ce qui a raté et pourquoi, pour que personne ne
   retente la même chose.
 - **La documentation bouge avec le code**, dans la même tranche.

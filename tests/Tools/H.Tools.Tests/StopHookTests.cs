@@ -7,7 +7,8 @@ namespace Haversack.Tools.Tests;
 
 /// <summary>
 /// What <c>.claude/hooks/check-change.sh</c> hands to Claude Code when a turn ends: the exit code 2, which gives its
-/// error stream to the agent and keeps the turn open, only when check-change answers the code that holds a turn.
+/// error stream to the agent and keeps the turn open, only when check-change answers the code that holds a turn; and
+/// the change it judges, the one of the repository the session works in, a worktree included.
 /// </summary>
 /// <remarks>
 /// A fake <c>dotnet</c>, first on the path, stands for the project tool: it says where it ran and with which
@@ -59,6 +60,21 @@ public sealed class StopHookTests : IDisposable
         error.ShouldContain($"{_said} in {_project} for: cleanarch check-change --unattended", Case.Sensitive);
     }
 
+    [Fact]
+    public async Task TheChangeJudged_IsTheOneOfTheSessionsRepository_NotOfTheProjectFolder()
+    {
+        var worktree = Directory.CreateDirectory(Path.Combine(_project, "worktree", "src")).Parent!.FullName;
+        using (var init = Process.Start(new ProcessStartInfo("git", ["init", "--quiet", worktree]))!)
+        {
+            await init.WaitForExitAsync(TestContext.Current.CancellationToken);
+        }
+
+        var (code, _, error) = await RunHook(checkChangeExit: 3, Path.Combine(worktree, "src"), Path.Combine(_project, "main"));
+
+        code.ShouldBe(2, error);
+        error.ShouldContain($"{_said} in {worktree} for:", Case.Sensitive);
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(2)]
@@ -71,17 +87,20 @@ public sealed class StopHookTests : IDisposable
         error.ShouldContain(_said, Case.Sensitive);
     }
 
-    private async Task<(int Code, string Output, string Error)> RunHook(int checkChangeExit)
+    /// <param name="session">The folder Claude Code runs the hook in, the session's; outside any repository by default.</param>
+    /// <param name="project">CLAUDE_PROJECT_DIR, the folder the session started in.</param>
+    private async Task<(int Code, string Output, string Error)> RunHook(int checkChangeExit, string? session = null, string? project = null)
     {
         var start = new ProcessStartInfo("sh")
         {
             ArgumentList = { _hook },
-            WorkingDirectory = Path.GetTempPath(),
+            WorkingDirectory = session ?? _project,
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
         start.Environment["PATH"] = $"{_fakes}{Path.PathSeparator}{Environment.GetEnvironmentVariable("PATH")}";
-        start.Environment["CLAUDE_PROJECT_DIR"] = _project;
+        start.Environment["CLAUDE_PROJECT_DIR"] = project ?? _project;
+        start.Environment["GIT_CEILING_DIRECTORIES"] = Path.GetDirectoryName(_project);
         start.Environment["FAKE_EXIT"] = checkChangeExit.ToString(System.Globalization.CultureInfo.InvariantCulture);
 
         var cancellation = TestContext.Current.CancellationToken;
