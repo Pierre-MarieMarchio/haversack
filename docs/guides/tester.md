@@ -109,6 +109,7 @@ suites en mémoire et d'intégration.
 dotnet cleanarch test                                          # la solution
 dotnet cleanarch test --no-integration                         # les projets qui n'ont pas besoin de Docker
 dotnet test --project tests/Architecture/H.Architecture.Tests # les règles d'architecture seules
+dotnet test --project <projet de test> --filter-class '*<Classe>' # une seule classe de test
 dotnet cleanarch openapi                                       # réécrit la référence OpenAPI après un changement de contrat
 dotnet cleanarch end-to-end                                    # la suite de bout en bout contre une pile à elle
 ```
@@ -281,7 +282,8 @@ sous WSL garder aussi `TMPDIR` court.
 ## Règles de la maison
 
 Un test qui achète une garantie doit pouvoir échouer : casser le code de production, regarder le test passer au
-rouge, rétablir le code, et vérifier que l'échec nommait bien ce qui était visé.
+rouge, rétablir le code, et vérifier que l'échec nommait bien ce qui était visé. Pour un défaut, le test s'écrit
+avant la correction et se voit rouge sur le code tel qu'il est.
 
 | Règle | Exemple |
 |---|---|

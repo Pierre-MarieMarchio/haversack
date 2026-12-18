@@ -115,6 +115,8 @@ résultat, ses stories et ses dépendances suffisent. Comment il avance est dans
 
 Un ticket commence quand tout est vrai :
 
+- [ ] Le propriétaire a confirmé le but, ce que le ticket livre et ce qu'il ne livre pas, tels que les a redits celui
+      qui a détaillé le ticket.
 - [ ] Il livre quelque chose qui se montre. Les tickets dont il dépend existent et viennent avant lui.
 - [ ] Chaque story a un scénario, avec au moins un refus ou une erreur, et chaque refus a son code de
       réponse. Le code se choisit ici, avec la route, pas pendant la conception.

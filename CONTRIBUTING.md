@@ -24,6 +24,8 @@ Each rule has one home, and a test holds it wherever a test can.
 | The contract every endpoint offers | [HTTP API](docs/architecture/api-http.md) |
 | Clean comments: the code reads by itself; a comment only says what the code cannot | [AGENTS.md › Changing code](AGENTS.md#changing-code), [the stack](docs/architecture/README.md#la-pile) |
 | Extract an abstraction only once two real cases prove it | [AGENTS.md › Changing code](AGENTS.md#changing-code) |
+| How a ticket goes from framing to merge when a coding agent works on it | [Working with agents](docs/guides/travailler-avec-des-agents.md) |
+| What well designed and well written code is here, and what a review looks at | [Writing code](docs/guides/ecrire-du-code.md) |
 | How tests are written | [Testing › House rules](docs/guides/tester.md#règles-de-la-maison) |
 | Adding and removing a feature | [Adding a feature](docs/guides/ajouter-une-feature.md), [Removing features](docs/guides/retirer-une-feature.md) |
 | Migrations | [Migrations](docs/guides/migrations.md) |
