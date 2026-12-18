@@ -25,7 +25,8 @@ public sealed class PasskeyCeremonyStateTests(ApiFixture fixture) : IntegrationT
     public async Task ReplayingASignIn_IsRefused_ThoughVerificationWouldAcceptIt()
     {
         var (_, _, session) = await SignInAsync();
-        await SeedPasskeyAsync(session.UserId);
+        await PasskeyTestSupport.SeedAsync(
+            Fixture, session.UserId, AcceptingPasskeyHandler.APasskey(AcceptingPasskeyHandler.CredentialId), TestToken);
         using var host = AcceptingHost(out var ledger);
         using var client = AcceptingClient(host);
 
@@ -70,7 +71,8 @@ public sealed class PasskeyCeremonyStateTests(ApiFixture fixture) : IntegrationT
     public async Task AStateTheClientRewrote_IsRefusedBeforeVerification()
     {
         var (_, _, session) = await SignInAsync();
-        await SeedPasskeyAsync(session.UserId);
+        await PasskeyTestSupport.SeedAsync(
+            Fixture, session.UserId, AcceptingPasskeyHandler.APasskey(AcceptingPasskeyHandler.CredentialId), TestToken);
         using var host = AcceptingHost(out var ledger);
         using var client = AcceptingClient(host);
 
@@ -94,7 +96,8 @@ public sealed class PasskeyCeremonyStateTests(ApiFixture fixture) : IntegrationT
     public async Task AStatePastItsLifetime_IsRefusedBeforeVerification()
     {
         var (_, _, session) = await SignInAsync();
-        await SeedPasskeyAsync(session.UserId);
+        await PasskeyTestSupport.SeedAsync(
+            Fixture, session.UserId, AcceptingPasskeyHandler.APasskey(AcceptingPasskeyHandler.CredentialId), TestToken);
         using var host = AcceptingHost(out var ledger);
         using var client = AcceptingClient(host);
 
@@ -146,17 +149,6 @@ public sealed class PasskeyCeremonyStateTests(ApiFixture fixture) : IntegrationT
         client.DefaultRequestHeaders.Add(TestClientAddressStartupFilter.HeaderName, $"10.251.0.{(index % 250) + 1}");
 
         return client;
-    }
-
-    private async Task SeedPasskeyAsync(Guid userId)
-    {
-        await using var scope = Fixture.Factory.Services.CreateAsyncScope();
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
-        var user = await userManager.FindByIdAsync(userId.ToString())
-            ?? throw new InvalidOperationException($"No account has the id '{userId}'.");
-
-        (await userManager.AddOrUpdatePasskeyAsync(user, AcceptingPasskeyHandler.APasskey(AcceptingPasskeyHandler.CredentialId)))
-            .Succeeded.ShouldBeTrue();
     }
 
     private static async Task<string> BeginSignInAsync(HttpClient client)

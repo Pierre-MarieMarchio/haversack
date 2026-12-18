@@ -2,6 +2,7 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Haversack.Api.Features.Auth.Contracts.Requests;
+using Haversack.Api.Features.Auth.Contracts.Responses;
 using Haversack.Api.IntegrationTests.Infrastructure;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Shouldly;
@@ -9,8 +10,13 @@ using Xunit;
 
 namespace Haversack.Api.IntegrationTests.Auth;
 
-public sealed class EndedSessionTokenTests(ApiFixture fixture) : IntegrationTestBase(fixture)
+public sealed class EndedSessionTokenTests(ApiFixture fixture) : IntegrationTestBase(fixture), IDeclaresForeignRecords
 {
+    public static IEnumerable<ForeignRecord> ForeignRecords =>
+    [
+        new("DELETE api/v{version:apiVersion}/auth/sessions/{sessionId:guid}", TheOwnersSessionAsync, IsStillListedAsync),
+    ];
+
     private const string _sessionEnded = "This token's session has ended.";
 
     [Fact]
@@ -168,5 +174,21 @@ public sealed class EndedSessionTokenTests(ApiFixture fixture) : IntegrationTest
 
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
         response.Headers.GetValues(ApiFactory.AuthFailureHeader).ShouldContain(_sessionEnded);
+    }
+
+    private static async Task<string> TheOwnersSessionAsync(ForeignRecordScene scene) =>
+        (await ListSessionsAsync(scene.Owner.Client, scene.CancellationToken)).Single().Id.ToString();
+
+    private static async Task<bool> IsStillListedAsync(ForeignRecordScene scene, string sessionId) =>
+        (await ListSessionsAsync(scene.Owner.Client, scene.CancellationToken))
+            .Any(session => session.Id.ToString() == sessionId);
+
+    private static async Task<IReadOnlyList<SessionResponse>> ListSessionsAsync(HttpClient client, CancellationToken cancellationToken)
+    {
+        using var response = await client.GetAsync(new Uri($"{AuthRoute}/sessions", UriKind.Relative), cancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync(cancellationToken));
+
+        return (await ApiJson.ReadAsync<SessionsResponse>(response, cancellationToken)).Sessions;
     }
 }

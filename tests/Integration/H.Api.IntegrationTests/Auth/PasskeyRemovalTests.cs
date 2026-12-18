@@ -3,16 +3,21 @@ using System.Net;
 using System.Net.Http.Json;
 using Haversack.Api.Features.Auth.Contracts.Requests;
 using Haversack.Api.IntegrationTests.Infrastructure;
-using Haversack.Infrastructure.Auth.Common.Identity;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 using Xunit;
 
 namespace Haversack.Api.IntegrationTests.Auth;
 
-public sealed class PasskeyRemovalTests(ApiFixture fixture) : IntegrationTestBase(fixture)
+public sealed class PasskeyRemovalTests(ApiFixture fixture) : IntegrationTestBase(fixture), IDeclaresForeignRecords
 {
+    public static IEnumerable<ForeignRecord> ForeignRecords =>
+    [
+        new("POST api/v{version:apiVersion}/auth/passkeys/{credentialId}/remove", GiveTheOwnerAPasskeyAsync, IsStillListedAsync)
+        {
+            Body = scene => JsonContent.Create(new RemovePasskeyRequest(scene.Intruder.User.Password, TwoFactorCode: null)),
+        },
+    ];
+
     [Fact]
     public async Task RemovingAPasskey_EndsEveryOtherSessionButSparesTheCallersOwn()
     {
@@ -22,7 +27,8 @@ public sealed class PasskeyRemovalTests(ApiFixture fixture) : IntegrationTestBas
         var otherTokens = await LoginAsync(otherDevice, user);
 
         byte[] credentialId = [1, 2, 3, 4, 5, 6, 7, 8];
-        await SeedPasskeyAsync(session.UserId, credentialId);
+        await PasskeyTestSupport.SeedAsync(
+            Fixture, session.UserId, AcceptingPasskeyHandler.APasskey(credentialId), TestToken);
 
         using var removed = await PasskeyTestSupport.RemoveAsync(
             client, Base64Url.EncodeToString(credentialId), user.Password, TestToken);
@@ -69,28 +75,20 @@ public sealed class PasskeyRemovalTests(ApiFixture fixture) : IntegrationTestBas
         otherRefreshed.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
-    private async Task SeedPasskeyAsync(Guid userId, byte[] credentialId)
+    private static async Task<string> GiveTheOwnerAPasskeyAsync(ForeignRecordScene scene)
     {
-        await using var scope = Fixture.Factory.Services.CreateAsyncScope();
-        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
-        var user = await userManager.FindByIdAsync(userId.ToString())
-            ?? throw new InvalidOperationException($"No account has the id '{userId}'.");
+        byte[] credentialId = Guid.CreateVersion7().ToByteArray();
 
-        var added = await userManager.AddOrUpdatePasskeyAsync(user, new UserPasskeyInfo(
-            credentialId,
-            publicKey: [4, 5, 6],
-            createdAt: Clock.GetUtcNow(),
-            signCount: 1,
-            transports: [],
-            isUserVerified: true,
-            isBackupEligible: false,
-            isBackedUp: false,
-            attestationObject: [],
-            clientDataJson: [])
-        {
-            Name = "YubiKey 5",
-        });
+        await PasskeyTestSupport.SeedAsync(
+            scene.Fixture,
+            scene.Owner.Session.UserId,
+            AcceptingPasskeyHandler.APasskey(credentialId),
+            scene.CancellationToken);
 
-        added.Succeeded.ShouldBeTrue();
+        return Base64Url.EncodeToString(credentialId);
     }
+
+    private static async Task<bool> IsStillListedAsync(ForeignRecordScene scene, string credentialId) =>
+        (await PasskeyTestSupport.ListAsync(scene.Owner.Client, scene.CancellationToken))
+            .Any(passkey => passkey.Id == credentialId);
 }

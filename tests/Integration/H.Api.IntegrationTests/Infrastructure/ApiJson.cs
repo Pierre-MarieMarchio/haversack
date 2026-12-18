@@ -8,15 +8,17 @@ namespace Haversack.Api.IntegrationTests.Infrastructure;
 
 public sealed record ProblemResponse(int? Status, string? Title, string? Detail, string? Code, string? Type, string Body)
 {
-    public string BodyWithoutTraceId =>
-        Regex.Replace(Body, "\"traceId\"\\s*:\\s*\"[^\"]*\"", "\"traceId\":\"·\"", RegexOptions.None, _timeout);
-
-    private static readonly TimeSpan _timeout = TimeSpan.FromSeconds(5);
+    public string BodyWithoutTraceId => ApiJson.WithoutTraceId(Body);
 }
 
 public static class ApiJson
 {
     private static readonly JsonSerializerOptions _options = new(JsonSerializerDefaults.Web);
+
+    private static readonly TimeSpan _timeout = TimeSpan.FromSeconds(5);
+
+    public static string WithoutTraceId(string body) =>
+        Regex.Replace(body, "\"traceId\"\\s*:\\s*\"[^\"]*\"", "\"traceId\":\"·\"", RegexOptions.None, _timeout);
 
     public static async Task<T> ReadAsync<T>(HttpResponseMessage response, CancellationToken cancellationToken)
     {

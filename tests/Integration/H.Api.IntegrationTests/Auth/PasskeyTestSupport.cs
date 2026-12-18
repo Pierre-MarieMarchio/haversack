@@ -5,7 +5,9 @@ using Haversack.Api.Features.Auth.Contracts.Requests;
 using Haversack.Api.Features.Auth.Contracts.Responses;
 using Haversack.Api.IntegrationTests.Infrastructure;
 using Haversack.Application.Auth.Features.ExternalLogins.Ports.ExternalIdentity;
+using Haversack.Infrastructure.Auth.Common.Identity;
 using Haversack.Infrastructure.InMemory.Features.ExternalLogins;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 
@@ -146,6 +148,22 @@ internal static class PasskeyTestSupport
         using var data = JsonDocument.Parse(counts.ShouldHaveSingleItem());
 
         return data.RootElement.GetProperty("SignCount").GetUInt32();
+    }
+
+    public static async Task SeedAsync(
+        ApiFixture fixture,
+        Guid userId,
+        UserPasskeyInfo passkey,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await using var scope = fixture.Factory.Services.CreateAsyncScope();
+        var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+        var user = await userManager.FindByIdAsync(userId.ToString())
+            ?? throw new InvalidOperationException($"No account has the id '{userId}'.");
+
+        (await userManager.AddOrUpdatePasskeyAsync(user, passkey)).Succeeded.ShouldBeTrue();
     }
 
     public static PasskeyCeremonyFailures Failures(ApiFixture fixture) =>

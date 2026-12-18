@@ -1,81 +1,33 @@
 ﻿using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Reflection;
 using Haversack.Api.Common.Contracts;
 using Haversack.Api.Features.Files.Contracts.Requests;
 using Haversack.Api.Features.Files.Contracts.Responses;
-using Haversack.Api.Features.Files.Controllers;
 using Haversack.Api.IntegrationTests.Infrastructure;
 using Shouldly;
 using Xunit;
 
 namespace Haversack.Api.IntegrationTests.Files;
 
-public sealed class StoredFileOwnershipTests(ApiFixture fixture) : IntegrationTestBase(fixture)
+public sealed class StoredFileOwnershipTests(ApiFixture fixture) : IntegrationTestBase(fixture), IDeclaresForeignRecords
 {
     private const string _filesRoute = "/api/v1/files";
 
-    private const int _entryPointsNamingAFile = 5;
+    private const string _fileRoute = "api/v{version:apiVersion}/files/{fileId:guid}";
 
-    [Fact]
-    public async Task AnotherUsersFile_IsNotFoundOnEveryEntryPointThatNamesOne()
-    {
-        new[] { typeof(FilesController), typeof(FileTagsController) }
-            .SelectMany(controller => controller
-                .GetMethods(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly))
-            .Count(action => action.GetParameters().Any(parameter => parameter.Name == "fileId"))
-            .ShouldBe(
-                _entryPointsNamingAFile,
-                "an action that names a file is an action a stranger can aim at an id that is not " +
-                "theirs, so each one is asked the question below. This count is what says they all " +
-                "are.");
-
-        var (owner, _, _) = await SignInAsync("owner");
-        var (intruder, _, _) = await SignInAsync("intruder");
-
-        var registered = await RegisterFileAsync(owner);
-
-        using (var toItsOwner = await owner.GetAsync(new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative), TestToken))
+    public static IEnumerable<ForeignRecord> ForeignRecords =>
+    [
+        new($"GET {_fileRoute}", GiveTheOwnerAFileAsync, IsStillThereAsync),
+        new($"HEAD {_fileRoute}", GiveTheOwnerAFileAsync, IsStillThereAsync),
+        new($"GET {_fileRoute}/content", GiveTheOwnerAFileAsync, IsStillThereAsync),
+        new($"POST {_fileRoute}/confirm", GiveTheOwnerAFileAsync, IsStillThereAsync),
+        new($"PUT {_fileRoute}/tags", GiveTheOwnerAFileAsync, IsStillThereAsync)
         {
-            toItsOwner.StatusCode.ShouldBe(
-                HttpStatusCode.OK,
-                "the file has to be reachable by the person who registered it, or the refusals below " +
-                "prove nothing about ownership.");
-        }
-
-        await ShouldBeNotFoundAsync(
-            "GET the representation",
-            () => intruder.GetAsync(new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative), TestToken));
-
-        await ShouldBeNotFoundAsync(
-            "GET the content, which is where a leak hands out a signed URL rather than a document",
-            () => intruder.GetAsync(new Uri($"{_filesRoute}/{registered.Id}/content", UriKind.Relative), TestToken));
-
-        await ShouldBeNotFoundAsync(
-            "POST the confirmation, which would move somebody else's file into a servable state",
-            () => intruder.PostAsync(new Uri($"{_filesRoute}/{registered.Id}/confirm", UriKind.Relative), null, TestToken));
-
-        await ShouldBeNotFoundAsync(
-            "PUT the tags, which would relabel somebody else's file",
-            () => intruder.PutAsJsonAsync(
-                new Uri($"{_filesRoute}/{registered.Id}/tags", UriKind.Relative),
-                new ReplaceStoredFileTagsRequest(["intruded"]),
-                TestToken));
-
-        await ShouldBeNotFoundAsync(
-            "DELETE, which would destroy somebody else's row and let its bytes be reclaimed",
-            () => intruder.DeleteAsync(new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative), TestToken));
-
-        using var afterwards = await owner.GetAsync(
-            new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative),
-            TestToken);
-
-        afterwards.StatusCode.ShouldBe(
-            HttpStatusCode.OK,
-            "every refusal above must also have refused to act. A file deleted or confirmed by " +
-            "somebody who was answered 404 is a 404 that lied.");
-    }
+            Body = _ => JsonContent.Create(new ReplaceStoredFileTagsRequest(["intruded"])),
+        },
+        new($"DELETE {_fileRoute}", GiveTheOwnerAFileAsync, IsStillThereAsync),
+    ];
 
     [Fact]
     public async Task TheDownloadEndpoint_TellsItsOwnerToWaitAndTellsAStrangerNothing()
@@ -196,14 +148,15 @@ public sealed class StoredFileOwnershipTests(ApiFixture fixture) : IntegrationTe
         return await client.SendAsync(request, TestToken);
     }
 
-    private static async Task ShouldBeNotFoundAsync(string entryPoint, Func<Task<HttpResponseMessage>> call)
-    {
-        using var response = await call();
+    private static async Task<string> GiveTheOwnerAFileAsync(ForeignRecordScene scene) =>
+        (await RegisterFileAsync(scene.Owner.Client)).Id.ToString();
 
-        response.StatusCode.ShouldBe(
-            HttpStatusCode.NotFound,
-            $"{entryPoint}: another caller's file has to be indistinguishable from one that does not " +
-            $"exist. This entry point answered {(int)response.StatusCode}, and a 403 would confirm " +
-            "the file is real.");
+    private static async Task<bool> IsStillThereAsync(ForeignRecordScene scene, string fileId)
+    {
+        using var response = await scene.Owner.Client.GetAsync(
+            new Uri($"{_filesRoute}/{fileId}", UriKind.Relative),
+            scene.CancellationToken);
+
+        return response.StatusCode == HttpStatusCode.OK;
     }
 }
