@@ -64,6 +64,22 @@ export function readPorts(root: string, environment: Record<string, string | und
   return ports;
 }
 
+/** The origin of a service the stack publishes on the port that variable names, the environment overriding the stack's file. */
+export function stackOrigin(root: string, environment: Record<string, string | undefined>, portVariable: string): string {
+  const { file, overrides } = stackLines(root, environment);
+  const prefix = `${portVariable}=`;
+  const port = [...file, ...overrides].filter((line) => line.startsWith(prefix)).map((line) => line.slice(prefix.length).trim()).at(-1);
+  if (port === undefined || port === '') {
+    throw new Error(`The stack's environment gives no ${portVariable}.`);
+  }
+  return `http://${stackHost(environment)}:${port}`;
+}
+
+function stackHost(environment: Record<string, string | undefined>): string {
+  const named = environment[hostVariable];
+  return named !== undefined && named !== '' ? named : defaultHost;
+}
+
 export function standInProvider(root: string, environment: Record<string, string | undefined>): StandInProvider | undefined {
   const { file, overrides } = stackLines(root, environment);
   const authority = [...file, ...overrides].map((line) => authorityVariable.exec(line)?.[1]).filter((value) => value !== undefined).at(-1);
@@ -95,8 +111,7 @@ export function discoveryDocument({ authority, origin }: StandInProvider): Recor
 export function discoverApps(root: string, environment: Record<string, string | undefined>): WebApp[] {
   const recorded = JSON.parse(readFileSync(join(root, projectFileName), 'utf8')) as { web?: { apps?: { name: string; framework?: string }[] } };
   const ports = readPorts(root, environment);
-  const named = environment[hostVariable];
-  const host = named !== undefined && named !== '' ? named : defaultHost;
+  const host = stackHost(environment);
   return (recorded.web?.apps ?? []).map(({ name, framework }) => {
     const port = ports.get(squash(name));
     if (port === undefined) {

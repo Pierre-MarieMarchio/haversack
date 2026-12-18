@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { chromiumArguments, discoverApps, findProjectRoot, standInProvider } from '../src/apps.ts';
+import { chromiumArguments, discoverApps, findProjectRoot, stackOrigin, standInProvider } from '../src/apps.ts';
 
 describe('the apps the smoke drives', () => {
   let root = '';
@@ -30,6 +30,14 @@ describe('the apps the smoke drives', () => {
       { name: 'Storefront', origin: 'http://127.0.0.1:4301', signsInFromThePage: false },
       { name: 'BackOffice', origin: 'http://127.0.0.1:8082', signsInFromThePage: false },
     ]);
+  });
+
+  it('find a service of the stack at the port its variable names, the environment first', () => {
+    project([], 'MAILPIT_UI_PORT=8025\n');
+
+    expect(stackOrigin(root, {}, 'MAILPIT_UI_PORT')).toBe('http://127.0.0.1:8025');
+    expect(stackOrigin(root, { MAILPIT_UI_PORT: '9025', STACK_HOST: 'stack' }, 'MAILPIT_UI_PORT')).toBe('http://stack:9025');
+    expect(() => stackOrigin(root, {}, 'API_HOST_PORT')).toThrow("The stack's environment gives no API_HOST_PORT.");
   });
 
   it('take the port the environment overrides', () => {
