@@ -151,6 +151,10 @@ internal sealed partial class Brief
     public IReadOnlyList<string> DeliveryProblems() =>
         [.. FramingProblems(), .. StateProblems(_criteria, _criterionStates, "the criterion"), .. StateProblems(_findings, _findingStates, "the finding")];
 
+    /// <summary>The rows of « Constats »: the number of each, and where it came from.</summary>
+    public IReadOnlyList<(string Number, string Source)> Findings() =>
+        [.. Rows(_findings).Select(row => (row[0], row.Count > 2 ? row[2] : ""))];
+
     private string? Section(string title)
     {
         var found = Regex.Match(_text, $@"^## {Regex.Escape(title)}[ \t]*$(.*?)(?=^## |\z)", RegexOptions.Multiline | RegexOptions.Singleline, TimeSpan.FromSeconds(1));

@@ -84,7 +84,9 @@ que personne n'a écrit, un texte d'écran qui manque. Ne rien trouver est une r
 une seule fois, chaque question avec ses options, ce que chacune entraîne et celle qu'il recommande. Les réponses
 s'écrivent dans le ticket, et une page fausse se corrige dans le premier commit de la branche.
 
-**La technique ensuite**, dans le brief, `docs/plans/T<n>/brief.md`, que git ignore :
+**La technique ensuite**, dans le brief, `docs/plans/T<n>/brief.md`, que git ignore. Ce dossier est celui de l'arbre de
+travail principal, même quand le ticket avance dans un worktree : `dotnet cleanarch pm brief` et `gate` le retrouvent
+de là, et les rapports s'y écrivent aussi.
 
 | Section du brief | Ce qu'elle contient |
 |---|---|
@@ -157,8 +159,14 @@ ne sert pas. « Rien à simplifier » est une réponse valable.
 
 **Un agent neuf ensuite**, pour un ticket simple ou risqué, avec le skill `review-ticket`. Le changement est d'abord
 committé : le relecteur lit un commit, s'arrête si l'arbre de travail contient autre chose, et nomme son rapport
-d'après ce commit.
+`relecture-<sha court>.md` d'après ce commit.
 
+- il ne lit le dossier du ticket, brief compris, qu'une fois ses propres constats écrits, et ne lance
+  `dotnet cleanarch pm gate pr` qu'après ; il lance `dotnet cleanarch check-change` pour laisser de côté ce qu'elle dit déjà ;
+- un essai se fait dans un clone jetable du commit, qui n'écrit rien dans le dépôt relu, jamais dans l'arbre de travail ;
+- une preuve qui est un réglage ou un texte se cite par son fichier et sa ligne, et ce que seule une session prouve est
+  dit « non prouvé par le dépôt » ;
+- quand le ticket ne cite aucune page, il lit celles que `AGENTS.md` donne pour ce que le diff change ;
 - il ne reçoit que le numéro du ticket, lit le diff avant toute explication, et peut lancer les tests, pas écrire ;
 - il répond à deux questions séparées : le changement fait-il ce que le ticket demande, et est-il bien conçu et bien
   écrit ;
@@ -168,9 +176,12 @@ d'après ce commit.
 - il passe une fois. Après les corrections, appelé avec `T<n> corrections`, il part de son rapport et des états du
   brief, vérifie ces corrections, et rien d'autre.
 
-Son rapport est gardé tel quel dans le dossier du ticket. Chaque constat prend une ligne dans le brief et finit dans
-l'un de ces états : `corrigé`, `écarté` avec sa preuve, ou `ticket` avec son numéro. Tant qu'un constat est `ouvert`,
-`dotnet cleanarch pm gate pr` refuse. Il refuse aussi un ticket simple ou risqué sans rapport nommé d'après un commit de
+Son rapport est gardé tel quel dans le dossier du ticket ; l'agent `reviewer`, qui n'a pas d'outil pour écrire, le rend
+comme sa réponse, et la session qui l'a lancé l'enregistre sous ce nom. Le rapport numérote ses constats `1.`, `2.`… en
+début de ligne, sous `## 3. Constats`. Chaque constat prend une ligne `R<n>` dans le brief, qui nomme le rapport dans
+« Venu de », et finit dans l'un de ces états : `corrigé`, `écarté` avec sa preuve, ou `ticket` avec son numéro.
+`dotnet cleanarch pm gate pr` refuse tant qu'un constat du dernier rapport n'a pas sa ligne, ou qu'une ligne est
+`ouvert`. Il refuse aussi un ticket simple ou risqué sans rapport `relecture-<sha court>.md` nommé d'après un commit de
 la branche, et dit combien de commits ont suivi celui que la relecture a lu. Il ne sait pas qui a écrit le rapport :
 que la session soit neuve reste une consigne.
 

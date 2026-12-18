@@ -97,7 +97,7 @@ public sealed class GateCommandTests : IDisposable
     public void AnUnansweredReviewRemark_IsRefusedAtThePullRequestGate()
     {
         _pm.Write(_brief, BriefTests.Delivered());
-        _pm.Write($"docs/plans/T3/relecture-{_read[..7]}.md", "Constat 1.");
+        _pm.Write($"docs/plans/T3/relecture-{_read[..7]}.md", "## Constats\n\nAucun constat.\n");
 
         _pm.Run("gate", "pr").ShouldBe(new Answer(
             Exit.Problems,
@@ -110,7 +110,7 @@ public sealed class GateCommandTests : IDisposable
     public void ADeliveredBrief_WithItsReview_PassesThePullRequestGate()
     {
         _pm.Write(_brief, BriefTests.Delivered().Replace("| ouvert |", "| corrigé |", StringComparison.Ordinal));
-        _pm.Write($"docs/plans/T3/relecture-{_after[..7]}.md", "Rien trouvé.");
+        _pm.Write($"docs/plans/T3/relecture-{_after[..7]}.md", "## Constats\n\nAucun constat.\n");
 
         _pm.Run("gate", "pr", "T3").ShouldBe(new Answer(
             Exit.Done,
@@ -119,11 +119,22 @@ public sealed class GateCommandTests : IDisposable
     }
 
     [Fact]
+    public void AFindingOfTheReviewNeverCopiedIntoTheBrief_IsRefusedAtThePullRequestGate()
+    {
+        _pm.Write(_brief, BriefTests.Delivered().Replace("| ouvert |", "| corrigé |", StringComparison.Ordinal));
+        _pm.Write($"docs/plans/T3/relecture-{_after[..7]}.md", "## 3. Constats\n\n1. `A.cs:3`, wrong.\n");
+
+        _pm.Run("gate", "pr", "T3").Out.ShouldBe(
+            "The review read 8e224ca: 0 commit(s) of this branch came after it.\n"
+            + "- the finding 1 of relecture-8e224ca.md has no row in « Constats »: add R1, from relecture-8e224ca, with its state\n");
+    }
+
+    [Fact]
     public void ATicketWithoutReview_IsRefusedAtThePullRequestGate()
     {
         _pm.Write(_brief, BriefTests.Delivered().Replace("| ouvert |", "| corrigé |", StringComparison.Ordinal));
 
-        _pm.Run("gate", "pr", "T3").Out.ShouldStartWith("- no report of a review is named after a commit of this branch");
+        _pm.Run("gate", "pr", "T3").Out.ShouldStartWith("- no report of a review is named relecture-<short sha>.md after a commit of this branch");
     }
 
     [Fact]

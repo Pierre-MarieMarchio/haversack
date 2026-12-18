@@ -76,17 +76,15 @@ internal sealed class GateCommand : ICommand
     /// <summary>Says which commit the review read, since the commits made after it were not read.</summary>
     private static IReadOnlyList<string> ReviewProblems(Call call, string file, Brief brief)
     {
-        var reports = Directory.EnumerateFiles(Path.GetDirectoryName(file)!, "*.md")
+        List<Report> reports = [.. Directory.EnumerateFiles(Path.GetDirectoryName(file)!, "*.md")
             .Where(report => report != file)
-            .Select(Path.GetFileNameWithoutExtension)
-            .OfType<string>()
-            .ToList();
+            .Select(report => new Report(Path.GetFileNameWithoutExtension(report), File.ReadAllText(report)))];
         var commits = call.Shell.Run("git", ["rev-list", "origin/develop..HEAD"]).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (Review.Read(reports, commits) is [var read, ..])
+        if (Review.Read([.. reports.Select(report => report.Name)], commits) is [var read, ..])
         {
             call.Out.WriteLine($"The review read {read[..7]}: {Array.IndexOf(commits, read)} commit(s) of this branch came after it.");
         }
 
-        return Review.Problems(brief.ChosenRoute, reports, commits);
+        return Review.Problems(brief.ChosenRoute, reports, commits, brief.Findings());
     }
 }
