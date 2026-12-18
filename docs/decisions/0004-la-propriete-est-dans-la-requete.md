@@ -52,7 +52,7 @@ tous les appelants authentifiés voient les lignes, sans aucun propriétaire.
 - L'index derrière chaque champ triable commence par l'identifiant du propriétaire, par lequel chaque lecture filtre ;
   pour le contenu d'un espace, par celui de l'espace.
 - Un test de divulgation vérifie la réponse entière, comparée à la réponse pour un identifiant absent.
-  `StoredFileOwnershipTests` le fait pour les fichiers.
+  `ForeignRecordTests` le fait pour chaque route qui nomme une ligne.
 
 [Autorisation](../architecture/pipeline-des-requetes.md#autorisation) situe la règle sur le chemin de la
 requête, et [Générer](../guides/ajouter-une-feature.md#la-générer) montre `--access`.
