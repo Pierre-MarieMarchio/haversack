@@ -25,6 +25,9 @@ projet, comme le dit [l'outil du projet](../reference/cli.md#les-commandes-propr
 la seule ligne qui lance la commande, et la logique va dans `tools/<name>/`, que `Haversack.Tools.Tests` compile
 aussi : ses tests l'appellent sans processus, et elle passe par Sonar et par `format --check` comme la solution.
 
+Les scripts de ce projet sont en C#, sous cette forme : un seul langage, que lisent les mêmes analyseurs et la même
+barrière que le reste. `ScriptLanguageTests` refuse tout fichier Python, les skills de `.claude/` compris.
+
 ## Vérifier
 
 Pendant le travail, `dotnet cleanarch check` lance la part de la barrière qu'un changement de quelques fichiers
