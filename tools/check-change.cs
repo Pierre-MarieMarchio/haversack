@@ -18,7 +18,8 @@ if (args.Any(argument => argument is "--help" or "-h"))
 
         Runs, over the files that differ from origin/develop:
           - dotnet cleanarch docs-index --check       when a page under docs/ changed
-          - the tests under tests/Tools               when a C# file under tools/, or a file under tests/Tools/, changed
+          - the tests under tests/Tools               when a C# file under tools/, or a file under tests/Tools/
+                                                      or .claude/, or AGENTS.md or CONTRIBUTING.md changed
           - dotnet cleanarch check                    whatever changed
           - dotnet cleanarch migrations add --check   when a file under src/, outside src/Web/, changed
           - dotnet cleanarch openapi --check          when one did, or a file of the web API client
@@ -241,10 +242,15 @@ internal static class CheckChange
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));
     }
 
-    /// <summary>Nothing else builds the commands under tools/: their tests compile them.</summary>
+    /// <summary>
+    /// Nothing else builds the commands under tools/: their tests compile them. They also read the instructions that
+    /// cite those commands, and the hook and settings of Claude Code, which `check` alone would leave unchecked.
+    /// </summary>
     private static bool IsToolOrItsTest(string file)
         => (file.StartsWith("tools/", StringComparison.Ordinal) && file.EndsWith(".cs", StringComparison.Ordinal))
-            || file.StartsWith("tests/Tools/", StringComparison.Ordinal);
+            || file.StartsWith("tests/Tools/", StringComparison.Ordinal)
+            || file.StartsWith(".claude/", StringComparison.Ordinal)
+            || file is "AGENTS.md" or "CONTRIBUTING.md";
 
     private static bool IsDotnetSource(string file)
         => file.StartsWith("src/", StringComparison.Ordinal) && !file.StartsWith("src/Web/", StringComparison.Ordinal);

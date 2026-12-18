@@ -141,7 +141,11 @@ public sealed partial class CheckChangeTests : IAsyncLifetime
     [InlineData(new[] { "tests/Tools/H.Tools.Tests/CheckChangeTests.cs" }, new[] { _tools, _check })]
     [InlineData(new[] { "tools/pm.cs" }, new[] { _tools, _check })]
     [InlineData(new[] { "tools/pm/Readiness.cs" }, new[] { _tools, _check })]
-    [InlineData(new[] { ".claude/skills/pm/SKILL.md" }, new[] { _check })]
+    [InlineData(new[] { ".claude/skills/pm/SKILL.md" }, new[] { _tools, _check })]
+    [InlineData(new[] { ".claude/settings.json" }, new[] { _tools, _check })]
+    [InlineData(new[] { "AGENTS.md" }, new[] { _tools, _check })]
+    [InlineData(new[] { "CONTRIBUTING.md" }, new[] { _tools, _check })]
+    [InlineData(new[] { "src/Web/AGENTS.md" }, new[] { _check, _web })]
     [InlineData(new[] { "tools/sonar-scanner.Dockerfile" }, new[] { _check })]
     public async Task AChange_CallsForTheChecksOfWhatItTouches(string[] changed, string[] expected) =>
         (await ChecksStarted(changed)).Checks.ShouldBe(expected);
