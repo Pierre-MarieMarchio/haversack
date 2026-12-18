@@ -11,7 +11,7 @@ public sealed class SdkBandTests
     private static readonly string[] _rollForwardsAcceptingLaterBands = ["latestFeature", "latestMinor", "latestMajor"];
 
     private static readonly Regex _firstBandThatRunsTheCommands = new(
-        @"^\d+\.0\.300$",
+        @"^10\.0\.300$",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
@@ -25,9 +25,9 @@ public sealed class SdkBandTests
         bool? allowPrerelease = sdk?["allowPrerelease"]?.GetValue<bool>();
 
         (version is not null && _firstBandThatRunsTheCommands.IsMatch(version)).ShouldBeTrue(
-            $"global.json requires SDK '{version}': `dotnet cleanarch pm` includes its files with #:include, which a single-file app "
-            + "knows from the 3xx band on, so a lower floor accepts an SDK that cannot run it, and a higher one refuses bands that can. "
-            + "Write <major>.0.300.");
+            $"global.json requires SDK '{version}': `dotnet cleanarch pm` includes its files with #:include, which a .NET 10 "
+            + "single-file app knows from the 3xx band on, so a lower floor accepts an SDK that cannot run it, and a higher one "
+            + "refuses bands that can. Write 10.0.300; on another major, measure the first band that runs the commands again.");
 
         _rollForwardsAcceptingLaterBands.ShouldContain(
             rollForward,

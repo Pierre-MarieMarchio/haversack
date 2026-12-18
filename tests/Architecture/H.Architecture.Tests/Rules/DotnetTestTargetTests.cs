@@ -32,8 +32,8 @@ public sealed class DotnetTestTargetTests
             .SelectMany(Violations)
             .ShouldBeEmpty(
                 "Microsoft.Testing.Platform takes the solution as --solution <path> and a project as --project <path>: a newer SDK "
-                + "refuses the positional path with \"Specifying a solution for 'dotnet test' should be via '--solution'\", and "
-                + "10.0.100, which CI installs, still accepts it, so only a machine with a current SDK sees the failure.");
+                + "refuses the positional path with \"Specifying a solution for 'dotnet test' should be via '--solution'\", and an "
+                + "older SDK still accepts it, so only a machine with a newer SDK sees the failure.");
     }
 
     [Fact]
