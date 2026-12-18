@@ -90,6 +90,40 @@ public sealed class StoredFileTaggingTests(ApiFixture fixture) : IntegrationTest
     }
 
     [Fact]
+    public async Task DeletingTheOnlyFileThatCarriesATag_TakesItOffTheUsedTags()
+    {
+        var (owner, _, _) = await SignInAsync("owner");
+        var registered = await RegisterFileAsync(owner);
+        var file = new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative);
+        var usedTags = new Uri($"{_filesRoute}/tags", UriKind.Relative);
+
+        using (var tagged = await owner.PutAsJsonAsync(
+            new Uri($"{_filesRoute}/{registered.Id}/tags", UriKind.Relative),
+            new ReplaceStoredFileTagsRequest(["invoice"]),
+            TestToken))
+        {
+            tagged.StatusCode.ShouldBe(HttpStatusCode.OK);
+        }
+
+        var before = await owner.GetFromJsonAsync<UsedTagsResponse>(usedTags, TestToken);
+
+        before.ShouldNotBeNull().Tags.ShouldBe(
+            ["invoice"],
+            "the list has to be read, and so cached, before the delete, or the read below proves "
+            + "nothing about the cache.");
+
+        using (var deleted = await owner.DeleteAsync(file, TestToken))
+        {
+            deleted.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        }
+
+        var after = await owner.GetFromJsonAsync<UsedTagsResponse>(usedTags, TestToken);
+
+        after.ShouldNotBeNull().Tags.ShouldBeEmpty(
+            "no file carries the tag any more, so suggesting it offers a filter that finds nothing.");
+    }
+
+    [Fact]
     public async Task MoreTagsThanTheFileWillCarry_IsRefused()
     {
         var (owner, _, _) = await SignInAsync("owner");

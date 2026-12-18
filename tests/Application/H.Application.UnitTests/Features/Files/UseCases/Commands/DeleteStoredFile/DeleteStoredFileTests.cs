@@ -1,7 +1,9 @@
 ﻿using Haversack.Application.Core.Common.Ports;
 using Haversack.Application.Core.Common.Results;
+using Haversack.Application.Features.Files.Ports.StoredFileTagQueries;
 using Haversack.Application.Features.Files.Services;
 using Haversack.Application.Features.Files.UseCases.Commands.DeleteStoredFile;
+using Haversack.Application.Features.Files.UseCases.Queries.GetUsedFileTags;
 using Haversack.Application.UnitTests.TestDoubles;
 using Haversack.Domain.Core.Common.Primitives;
 using Haversack.Domain.Features.Files.Model.Entities;
@@ -19,6 +21,8 @@ public sealed class DeleteStoredFileTests
 
     private readonly IStoredFileRepository _repository = Substitute.For<IStoredFileRepository>();
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
+    private readonly IStoredFileTagQueries _tagQueries = Substitute.For<IStoredFileTagQueries>();
+    private readonly RecordingCacheStore _cache = new();
 
     private static CancellationToken TestToken => TestContext.Current.CancellationToken;
 
@@ -82,6 +86,25 @@ public sealed class DeleteStoredFileTests
     }
 
     [Fact]
+    public async Task TheCallersOwnFile_TakesItsTagsOffTheOwnersUsedTags()
+    {
+        var storedFile = GivenTheCallerOwnsAFile();
+        var usedTags = new GetUsedFileTagsQueryHandler(_tagQueries, _cache, StubCurrentUser.WithId(_callerId));
+
+        _tagQueries.GetUsedTagsForOwnerAsync(_callerId, Arg.Any<CancellationToken>()).Returns(["invoice"]);
+        await usedTags.Handle(new GetUsedFileTagsQuery(), TestToken);
+
+        await UseCase().Handle(new DeleteStoredFileCommand(storedFile.Id), TestToken);
+        _tagQueries.GetUsedTagsForOwnerAsync(_callerId, Arg.Any<CancellationToken>()).Returns([]);
+
+        var afterwards = await usedTags.Handle(new GetUsedFileTagsQuery(), TestToken);
+
+        afterwards.Value.ShouldBeEmpty(
+            "the list was cached before the delete: it has to be read again, or it keeps offering a tag "
+            + "that no file carries any more.");
+    }
+
+    [Fact]
     public async Task APendingFile_IsDeletableToo()
     {
         var storedFile = AStoredFile.PendingOwnedBy(_callerId);
@@ -127,5 +150,6 @@ public sealed class DeleteStoredFileTests
     private ValidatedHandler<DeleteStoredFileCommand, Result> UseCaseFor(ICurrentUser currentUser) => new(new DeleteStoredFileCommandHandler(new StoredFileService(_repository, currentUser, FilesSettings.Default().AsOptions()),
         _repository,
         _unitOfWork,
+        _cache,
         TheClock.Start()).Handle, new DeleteStoredFileCommandValidator());
 }

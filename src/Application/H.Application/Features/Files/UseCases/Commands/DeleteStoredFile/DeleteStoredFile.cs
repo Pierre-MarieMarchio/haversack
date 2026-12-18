@@ -1,4 +1,5 @@
-﻿using Haversack.Application.Core.Common.Concurrency;
+﻿using Haversack.Application.Common.Tagging;
+using Haversack.Application.Core.Common.Concurrency;
 using Haversack.Application.Core.Common.Ports;
 using Haversack.Application.Core.Common.Results;
 using Haversack.Application.Core.Common.Validation;
@@ -14,6 +15,7 @@ public sealed class DeleteStoredFileCommandHandler(
     IStoredFileService files,
     IStoredFileRepository repository,
     IUnitOfWork unitOfWork,
+    ICacheStore cache,
     TimeProvider timeProvider) : ICommandHandler<DeleteStoredFileCommand, Result>
 {
     public async ValueTask<Result> Handle(
@@ -40,6 +42,10 @@ public sealed class DeleteStoredFileCommandHandler(
 
         repository.Remove(storedFile);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        await cache.RemoveAsync(
+            UsedTagsCache.KeyFor(UsedTagsCache.FileScope, storedFile.OwnerId),
+            cancellationToken);
 
         return Result.Success();
     }

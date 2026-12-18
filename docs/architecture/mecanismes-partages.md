@@ -35,8 +35,9 @@ port promet d'être plus rapide, jamais de se souvenir. Une clé nomme le propri
 
 Les tags qu'un propriétaire a déjà utilisés sont mis en cache ainsi, sous la clé et pour la durée de vie d'une
 minute que décide `UsedTagsCache` : une suggestion en retard d'une minute coûte un tag tapé en entier. Un use
-case qui ajoute, retire ou remplace les tags d'un propriétaire supprime l'entrée ; celui qui supprime ce qui
-porte des tags la laisse expirer.
+case qui ajoute, retire ou remplace les tags d'un propriétaire, ou supprime ce qui en porte, vide l'entrée
+après son commit : sinon la liste proposerait, juste après l'action de la personne, un tag qu'aucun de ses
+éléments ne porte plus. Une suppression sans appelant, comme une passe de fond, la laisse expirer.
 
 Les réponses ne sont pas mises en cache. Chaque lecture est propre à un appelant, derrière une autorisation
 qui refuse par défaut : un cache dont la clé serait la requête pourrait donc servir à un appelant les données
