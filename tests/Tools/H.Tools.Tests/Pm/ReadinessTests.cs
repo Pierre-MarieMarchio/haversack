@@ -34,13 +34,25 @@ public sealed class ReadinessTests
     }
 
     [Fact]
-    public void OnlyAReadyTicket_Starts_AndAlone()
+    public void OnlyAReadyTicket_Starts_AndThreeWithCodeAtMost()
     {
         var one = Ready(1) with { Size = Sizes.Medium };
+        Ticket[] two = [one, InProgress(2), Make(3) with { Status = Column.InReview }];
 
         Readiness.StartProblems(one, [one]).ShouldBeEmpty();
         Readiness.StartProblems(Make(1) with { Size = Sizes.Medium }, [])[0].ShouldContain("not in Ready");
-        Readiness.StartProblems(one, [one, Make(2) with { Status = Column.InReview }])[0].ShouldContain("waits for T2");
+        Readiness.StartProblems(one, two).ShouldBeEmpty();
+        Readiness.StartProblems(one, [.. two, InProgress(4)]).ShouldBe(
+            ["waits for T2 — Faire (#10), T3 — Faire (#11), T4 — Faire (#12), already started: 3 with code at most"]);
+    }
+
+    [Fact]
+    public void OneTicketWithoutCode_Starts_AtATime()
+    {
+        var one = Ready(1).WithoutCode();
+
+        Readiness.StartProblems(one, [one, InProgress(2).WithoutCode()]).ShouldBe(
+            ["waits for T2 — Faire (#10), already started: 1 without code at most"]);
     }
 
     [Fact]

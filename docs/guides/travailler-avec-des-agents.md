@@ -215,7 +215,7 @@ Une autre session, ou un autre outil, reprend ainsi :
 
 | Règle | Tenue par |
 |---|---|
-| Un ticket ne commence que prêt, un seul à la fois | le `start` de `/pm`, qui refuse |
+| Un ticket ne commence que prêt, et dans la limite de la colonne In progress | le `start` de `/pm`, qui refuse |
 | Pas de code avant un cadrage complet et approuvé | la consigne |
 | Le changement est vert à chaque tranche | `dotnet cleanarch check-change` ; à la fin du tour dans Claude Code, sans qu'on le demande |
 | Aucun constat perdu, aucun critère sans preuve | la consigne ; la section « Design and review » de la pull request, que `PullRequestReviewSectionTests` garde dans le gabarit |

@@ -13,7 +13,7 @@ demande une équipe et des sprints de durée fixe, un mois au plus.
 
 | Pratique | Vient de | Pourquoi ici |
 |---|---|---|
-| Un tableau visible, et un seul ticket de code en cours, plus un hors code | Kanban | Une personne seule finit plus vite ce qu'elle ne mène pas de front |
+| Un tableau visible, et trois tickets de code en cours au plus, plus un hors code | Kanban | Une personne seule finit plus vite ce qu'elle ne mène pas trop de front |
 | Un flux, sans sprint | Kanban | La capacité de travail varie, et aucune date n'est fixée |
 | Le temps de cycle et le nombre de tickets finis | Kanban | Ils se calculent depuis GitHub, sans rien saisir |
 | Un objectif de produit et un backlog ordonné | Scrum | Dire ce qui compte, et ce qu'on coupe d'abord |

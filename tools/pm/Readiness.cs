@@ -41,7 +41,12 @@ internal static partial class Readiness
         }
 
         found.AddRange(ReadyProblems(one, tickets));
-        found.AddRange(StartedBeside(one, tickets).Select(x => $"waits for {x.Name}, already started"));
+        var beside = StartedBeside(one, tickets).ToList();
+        var limit = BoardRules.StartedLimit(one.HasCode);
+        if (beside.Count >= limit)
+        {
+            found.Add($"waits for {string.Join(", ", beside.Select(x => x.Name))}, already started: {limit} {BoardRules.Family(one.HasCode)} at most");
+        }
         return found;
     }
 

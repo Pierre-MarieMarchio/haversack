@@ -8,6 +8,11 @@ internal static partial class BoardRules
 {
     public const int ReadyLimit = 3;
 
+    /// <summary>How many tickets of a family In progress and In review hold together: with code, or without.</summary>
+    public static int StartedLimit(bool withCode) => withCode ? 3 : 1;
+
+    public static string Family(bool withCode) => withCode ? "with code" : "without code";
+
     public static IReadOnlyList<string> Problems(IReadOnlyList<Ticket> tickets)
     {
         var found = new List<string>();
@@ -20,12 +25,13 @@ internal static partial class BoardRules
             found.AddRange(TicketProblems(x, tickets, byNumber).Select(problem => $"{x.Name} {problem}"));
         }
 
-        foreach (var (family, withCode) in new[] { ("with code", true), ("without code", false) })
+        foreach (var withCode in new[] { true, false })
         {
             var started = tickets.Where(x => x.IsStarted && x.HasCode == withCode).ToList();
-            if (started.Count > 1)
+            if (started.Count > StartedLimit(withCode))
             {
-                found.Add($"more than one ticket {family} is started: " + string.Join(", ", started.Select(x => x.Name)));
+                found.Add($"{started.Count} tickets {Family(withCode)} are started, over the limit of {StartedLimit(withCode)}: "
+                    + string.Join(", ", started.Select(x => x.Name)));
             }
         }
 

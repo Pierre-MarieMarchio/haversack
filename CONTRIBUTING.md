@@ -53,7 +53,7 @@ and nothing in the repository copies them.
 |---|---|---|
 | Backlog | it is created | none |
 | Ready | it meets [the definition of ready](docs/guides/concevoir-une-feature.md#prêt-à-coder) | 3 |
-| In progress | its branch exists and it has an assignee | 1 with code and 1 without, review included |
+| In progress | its branch exists and it has an assignee | 3 with code and 1 without, review included |
 | In review | its pull request is open | counted above |
 | Done | its issue is closed | none |
 
