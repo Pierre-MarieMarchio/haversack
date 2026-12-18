@@ -12,7 +12,7 @@ Tickets live on GitHub only. The rules have one home each; read the one you need
 - what a ticket holds, when to cut it, when it is ready: `docs/guides/concevoir-une-feature.md`, under « Écrire un ticket »
   and « Prêt à coder ».
 
-Answer in French, short and plain. The script is `python3 .agents/skills/pm/scripts/pm.py`, called `pm.py` below.
+Answer in French, short and plain. The script is `python3 .claude/skills/pm/scripts/pm.py`, called `pm.py` below.
 
 ## What needs an agreement
 
@@ -72,4 +72,4 @@ Run `pm.py check`. Group what it reports, propose a correction for each, and app
 
 ## When the script changes
 
-Run `python3 -m unittest discover -s .agents/skills/pm/scripts`. A new check comes with a test seen failing once.
+Run `python3 -m unittest discover -s .claude/skills/pm/scripts`. A new check comes with a test seen failing once.

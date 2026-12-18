@@ -28,7 +28,7 @@ class CheckChange(unittest.TestCase):
         self.git("init", "--quiet", "--initial-branch", "feat/T1-first")
         self.write(".gitignore", "artifacts/\n")
         self.write("README.md", "The start.\n")
-        self.write(".agents/skills/gone/scripts/gone.py", "")
+        self.write(".claude/skills/gone/scripts/gone.py", "")
         self.commit("start")
 
     def git(self, *arguments):
@@ -112,12 +112,12 @@ class CheckChange(unittest.TestCase):
 
     def test_a_change_calls_for_the_checks_of_what_it_touches(self):
         docs, check = "dotnet cleanarch docs-index --check", "dotnet cleanarch check"
-        skill, tool = "python3 -m unittest discover -s .agents/skills/pm/scripts", "python3 -m unittest discover -s tests/Tools"
+        skill, tool = "python3 -m unittest discover -s .claude/skills/pm/scripts", "python3 -m unittest discover -s tests/Tools"
         migrations, openapi, web = "dotnet cleanarch migrations add --check", "dotnet cleanarch openapi --check", "pnpm check"
         cases = {
             ("README.md",): [check],
             ("src/Web/packages/api-client/src/generated/schema.ts",): [check, openapi, web],
-            ("docs/guides/tester.md", ".agents/skills/pm/SKILL.md", ".agents/skills/pm/scripts/pm.py", ".agents/skills/review-ticket/SKILL.md",
+            ("docs/guides/tester.md", ".claude/skills/pm/SKILL.md", ".claude/skills/pm/scripts/pm.py", ".claude/skills/review-ticket/SKILL.md",
              "src/Presentation/H.Api/Files/FilesController.cs", "src/Web/apps/App/src/main.ts", "tools/check-change.cs"):
                 [docs, skill, tool, check, migrations, openapi, web],
         }
@@ -127,7 +127,7 @@ class CheckChange(unittest.TestCase):
                 self.assertEqual(expected, self.checks_started(*changed)[0])
 
     def test_a_skill_that_the_change_deletes_has_no_test_to_run(self):
-        shutil.rmtree(self.folder / ".agents/skills/gone")
+        shutil.rmtree(self.folder / ".claude/skills/gone")
         self.assertEqual(["dotnet cleanarch check"], self.checks_started()[0])
 
     def test_a_change_that_reaches_tests_which_need_docker_is_told_they_did_not_run(self):

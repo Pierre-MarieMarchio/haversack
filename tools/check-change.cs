@@ -18,7 +18,7 @@ if (args.Any(argument => argument is "--help" or "-h"))
 
         Runs, over the files that differ from origin/develop:
           - dotnet cleanarch docs-index --check       when a page under docs/ changed
-          - the unit tests of a skill                 when a file under .agents/skills/<skill>/ changed
+          - the unit tests of a skill                 when a file under .claude/skills/<skill>/ changed
           - the tests of this command                 when it changed, or a file under tests/Tools/
           - dotnet cleanarch check                    whatever changed
           - dotnet cleanarch migrations add --check   when a file under src/, outside src/Web/, changed
@@ -205,8 +205,8 @@ internal static class CheckChange
         // that the change deletes, has none to run.
         var skills = changed
             .Select(file => file.Split('/'))
-            .Where(parts => parts is [".agents", "skills", _, _, ..])
-            .Select(parts => (Name: parts[2], Scripts: $".agents/skills/{parts[2]}/scripts"))
+            .Where(parts => parts is [".claude", "skills", _, _, ..])
+            .Select(parts => (Name: parts[2], Scripts: $".claude/skills/{parts[2]}/scripts"))
             .Distinct()
             .Where(skill => folderExists(skill.Scripts));
         foreach (var (name, scripts) in skills)
