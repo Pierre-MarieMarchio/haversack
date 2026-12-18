@@ -19,7 +19,8 @@ if (args.Any(argument => argument is "--help" or "-h"))
         Runs, in this order:
           - dotnet cleanarch end-to-end --keep-stack   with RATE_LIMITING_AUTHENTICATION_PERMIT_LIMIT raised
                                                        for its stack alone; the options given are passed on
-          - pnpm --filter "*browser-journeys" journeys  in src/Web, against that stack
+          - pnpm --filter "*browser-journeys" journeys  in src/Web, against that stack, then the stack's
+                                                       logs if a journey failed
           - docker compose down --volumes               on that stack, whatever happened before
 
         Exit codes: 0 green, otherwise the code of the first step that failed. Playwright keeps the
@@ -31,7 +32,19 @@ if (args.Any(argument => argument is "--help" or "-h"))
 try
 {
     var started = Run("dotnet", ["cleanarch", "end-to-end", "--keep-stack", .. args], ".", ("RATE_LIMITING_AUTHENTICATION_PERMIT_LIMIT", RaisedSignInLimit));
-    return started != 0 ? started : Run("pnpm", ["--filter", "*browser-journeys", "journeys"], "src/Web", ("SMOKE_ENV_FILE", StackFile));
+    if (started != 0)
+    {
+        return started;
+    }
+
+    var played = Run("pnpm", ["--filter", "*browser-journeys", "journeys"], "src/Web", ("SMOKE_ENV_FILE", StackFile));
+    if (played != 0)
+    {
+        // `end-to-end` prints the stack's logs on its own failures only; a journey's trace shows an answer, not why.
+        Run("docker", ["compose", "--project-name", StackProject, "--env-file", StackFile, "logs", "--no-color", "--tail", "200"], ".");
+    }
+
+    return played;
 }
 finally
 {

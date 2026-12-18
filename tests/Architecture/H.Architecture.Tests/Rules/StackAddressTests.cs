@@ -44,13 +44,18 @@ public sealed partial class StackAddressTests
         string[] clients =
         [
             .. new[] { Path.Combine(root, "tests", "EndToEnd") }.Where(Directory.Exists).SelectMany(folder => RepositoryTree.SourceFiles(folder, "*.cs")),
-            .. new[] { Path.Combine(root, "src", "Web", "packages", "browser-smoke", "src") }.Where(Directory.Exists).SelectMany(folder => RepositoryTree.SourceFiles(folder, "*.ts")),
+            .. new[]
+            {
+                Path.Combine(root, "src", "Web", "packages", "browser-smoke", "src"),
+                Path.Combine(root, "src", "Web", "packages", "browser-journeys", "src"),
+                Path.Combine(root, "src", "Web", "packages", "browser-journeys", "journeys"),
+            }.Where(Directory.Exists).SelectMany(folder => RepositoryTree.SourceFiles(folder, "*.ts")),
         ];
 
         clients
             .Where(file => LoopbackUrl().IsMatch(File.ReadAllText(file)))
             .Select(RepositoryTree.Relative)
-            .ShouldBeEmpty($"The end-to-end suite and the browser smoke reach the stack on the host {_hostVariable} names, localhost or 127.0.0.1 without it; a URL that names the loopback misses a daemon elsewhere.");
+            .ShouldBeEmpty($"The end-to-end suite, the browser smoke and the browser journeys reach the stack on the host {_hostVariable} names, localhost or 127.0.0.1 without it; a URL that names the loopback misses a daemon elsewhere.");
 
         if (clients.Length > 0)
         {

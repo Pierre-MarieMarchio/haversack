@@ -237,8 +237,10 @@ Playwright que résout le lockfile.
 Un parcours joue un critère d'acceptation comme le ferait une personne, et non une ligne de plus par champ. Il vit dans
 `src/Web/packages/browser-journeys`, car le smoke test ne prouve ni parcours ni contenu d'écran.
 `dotnet cleanarch journeys` démarre la pile par `end-to-end --keep-stack`, lance les parcours contre elle, puis la
-supprime avec ses volumes, même après un échec. La CI lance cette commande dans le job `End-to-end`, et garde le rapport
-et la trace de chaque parcours qui échoue.
+supprime avec ses volumes, même après un échec, et affiche ses journaux quand un parcours échoue. La CI lance cette
+commande dans le job `End-to-end`, et garde le rapport et la trace de chaque parcours qui échoue. La suite de bout en bout
+et le smoke y partagent la pile des parcours, limite de connexions relevée : un test de la limite elle-même n'y a pas sa
+place.
 
 - **Un compte par test**, créé par l'API. La fixture `account` de `src/Web/packages/browser-journeys/src/account.ts`
   inscrit une adresse à elle, lit le code dans mailpit et le confirme en mode cookie à travers le relais de l'App : le
