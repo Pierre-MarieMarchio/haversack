@@ -1,4 +1,5 @@
-﻿using System.Buffers.Binary;
+﻿using System.Buffers;
+using System.Buffers.Binary;
 using System.Buffers.Text;
 using Microsoft.Net.Http.Headers;
 
@@ -32,9 +33,10 @@ internal static class EntityTagMapping
             return false;
         }
 
+        var encoded = quoted.AsSpan(1, quoted.Length - 2);
         Span<byte> bytes = stackalloc byte[_versionByteCount];
 
-        if (!Base64Url.TryDecodeFromChars(quoted.AsSpan(1, quoted.Length - 2), bytes, out int decoded)
+        if (Base64Url.DecodeFromChars(encoded, bytes, out _, out int decoded) != OperationStatus.Done
             || decoded != _versionByteCount)
         {
             return false;

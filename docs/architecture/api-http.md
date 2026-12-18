@@ -141,7 +141,8 @@ La version voyage dans l'en-tête seul : une représentation ne porte aucun cham
 être prévenu avant d'écraser envoie `If-Match`, et réagit à `412` et à `409` en relisant. Le serveur ne rejoue
 jamais un conflit, puisqu'une nouvelle tentative réappliquerait une décision prise sur un état qui n'existe
 plus ; [la concurrence](modele-de-persistance.md#concurrence) dit comment la base tranche. `EntityTagMappingTests`
-et `IfMatchPreconditionTests` tiennent le contrat de l'en-tête.
+et `IfMatchPreconditionTests` tiennent le contrat de l'en-tête, et `StoredFilePreconditionTests` le `412` d'une étiquette
+inconnue à travers la pile.
 
 ## Idempotency-Key
 

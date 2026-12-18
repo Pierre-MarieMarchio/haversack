@@ -42,10 +42,13 @@ public sealed class EntityTagMappingTests
         EntityTagMapping.TryReadVersion(weak, out _).ShouldBeFalse();
     }
 
-    [Fact]
-    public void TryReadVersion_RejectsATagThisApiNeverIssued()
+    [Theory]
+    [InlineData("\"1\"")]
+    [InlineData("\"AAAAAR\"")]
+    [InlineData("\"not-base64url!!\"")]
+    public void TryReadVersion_RejectsATagThisApiNeverIssued(string value)
     {
-        var tag = new EntityTagHeaderValue("\"not-base64url!!\"");
+        var tag = new EntityTagHeaderValue(value);
 
         EntityTagMapping.TryReadVersion(tag, out _).ShouldBeFalse();
     }
