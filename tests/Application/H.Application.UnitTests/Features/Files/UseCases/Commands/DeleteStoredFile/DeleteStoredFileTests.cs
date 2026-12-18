@@ -105,6 +105,24 @@ public sealed class DeleteStoredFileTests
     }
 
     [Fact]
+    public async Task TheUsedTags_AreClearedOnlyOnceTheDeleteIsCommitted()
+    {
+        var storedFile = GivenTheCallerOwnsAFile();
+        int? clearedBeforeTheCommit = null;
+
+        _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .Returns(_ => { clearedBeforeTheCommit = _cache.Removed.Count; return 1; });
+
+        await UseCase().Handle(new DeleteStoredFileCommand(storedFile.Id), TestToken);
+
+        clearedBeforeTheCommit.ShouldBe(
+            0,
+            "a read between the clearing and the commit would cache the tags of the file still there, for a "
+            + "whole minute.");
+        _cache.Removed.ShouldNotBeEmpty();
+    }
+
+    [Fact]
     public async Task APendingFile_IsDeletableToo()
     {
         var storedFile = AStoredFile.PendingOwnedBy(_callerId);

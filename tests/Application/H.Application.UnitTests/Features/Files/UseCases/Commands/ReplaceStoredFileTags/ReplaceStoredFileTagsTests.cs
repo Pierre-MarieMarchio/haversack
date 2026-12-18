@@ -49,6 +49,25 @@ public sealed class ReplaceStoredFileTagsTests
             + "leaves the old tags on offer until the entry expires.");
     }
 
+    [Fact]
+    public async Task TheUsedTags_AreClearedOnlyOnceTheReplacementIsCommitted()
+    {
+        var storedFile = AStoredFile.AvailableOwnedBy(_callerId);
+        _repository.GetAsync(_callerId, storedFile.Id, Arg.Any<CancellationToken>()).Returns(storedFile);
+        int? clearedBeforeTheCommit = null;
+
+        _unitOfWork.SaveChangesAsync(Arg.Any<CancellationToken>())
+            .Returns(_ => { clearedBeforeTheCommit = _cache.Removed.Count; return 1; });
+
+        await UseCase().Handle(new ReplaceStoredFileTagsCommand(storedFile.Id, ["receipt"]), TestToken);
+
+        clearedBeforeTheCommit.ShouldBe(
+            0,
+            "a read between the clearing and the commit would cache the tags from before the replacement, for "
+            + "a whole minute.");
+        _cache.Removed.ShouldNotBeEmpty();
+    }
+
     private ValidatedHandler<ReplaceStoredFileTagsCommand, Result<Versioned<StoredFileDto>>> UseCase() =>
         new(
             new ReplaceStoredFileTagsCommandHandler(
