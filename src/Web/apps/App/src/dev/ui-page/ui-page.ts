@@ -40,12 +40,18 @@ export class UiPage {
 
   protected readonly isDark = signal(false);
   protected readonly isDialogOpen = signal(false);
+  protected readonly hasDeletionFailed = signal(false);
   protected readonly notifications = signal<readonly NotificationItem[]>([]);
 
   protected switchTheme(): void {
     this.isDark.update((isDark) => !isDark);
     if (this.isDark()) this.root.dataset['theme'] = 'dark';
     else delete this.root.dataset['theme'];
+  }
+
+  protected openDialog(): void {
+    this.hasDeletionFailed.set(false);
+    this.isDialogOpen.set(true);
   }
 
   protected notify(): void {

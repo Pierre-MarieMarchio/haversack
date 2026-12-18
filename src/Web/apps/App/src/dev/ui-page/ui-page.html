@@ -70,13 +70,16 @@
   <section>
     <h2>Fenêtre et notification</h2>
     <div class="row">
-      <button uiButton (click)="isDialogOpen.set(true)">Ouvrir la fenêtre</button>
+      <button uiButton (click)="openDialog()">Ouvrir la fenêtre</button>
       <button uiButton variant="secondary" (click)="notify()">Notifier</button>
     </div>
     <ui-dialog heading="Supprimer la campagne ?" [(open)]="isDialogOpen">
       Elle ira dans la corbeille.
+      @if (hasDeletionFailed()) {
+        <ui-message tone="danger">La campagne n'a pas pu être supprimée.</ui-message>
+      }
       <button uiButton variant="secondary" (click)="isDialogOpen.set(false)">Annuler</button>
-      <button uiButton variant="danger" (click)="isDialogOpen.set(false)">Supprimer</button>
+      <button uiButton variant="danger" (click)="hasDeletionFailed.set(true)">Supprimer</button>
     </ui-dialog>
   </section>
 

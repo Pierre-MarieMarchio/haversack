@@ -46,3 +46,40 @@ for (const [enabled, disabled] of [
     expect(border).not.toBe(enabledBorder);
   });
 }
+
+test.describe('a failure inside the dialog', () => {
+  const failure = "La campagne n'a pas pu être supprimée.";
+
+  test('is read, then closed with the keyboard', async ({ page }) => {
+    const opener = page.getByRole('button', { name: 'Ouvrir la fenêtre' });
+    await opener.focus();
+    await page.keyboard.press('Enter');
+    const dialog = page.getByRole('dialog', { name: 'Supprimer la campagne ?' });
+    await expect(dialog.getByRole('button', { name: 'Annuler' })).toBeFocused();
+
+    await page.keyboard.press('Tab');
+    await expect(dialog.getByRole('button', { name: 'Supprimer' })).toBeFocused();
+    await page.keyboard.press('Enter');
+
+    await expect(dialog.getByRole('alert')).toHaveText(failure);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+  });
+
+  test('is read, then closed with the mouse, and gone when the dialog opens again', async ({ page }) => {
+    const opener = page.getByRole('button', { name: 'Ouvrir la fenêtre' });
+    await opener.click();
+    const dialog = page.getByRole('dialog', { name: 'Supprimer la campagne ?' });
+
+    await dialog.getByRole('button', { name: 'Supprimer' }).click();
+    await expect(dialog.getByRole('alert')).toHaveText(failure);
+    await dialog.getByRole('button', { name: 'Annuler' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+
+    await opener.click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('alert')).toHaveCount(0);
+  });
+});
