@@ -31,6 +31,11 @@ internal sealed class SetCommand : ICommand
             (BoardField.Size, arguments.Value("size")),
         ];
         var given = wanted.Where(pair => !string.IsNullOrEmpty(pair.Value)).ToList();
+        if (given.Count > 0 && one.Card is null)
+        {
+            throw new RefusalException($"{one.Name} is not on the board.");
+        }
+
         foreach (var (field, value) in given)
         {
             call.Out.WriteLine($"{one.Name}: {field} -> {value}");

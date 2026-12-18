@@ -16,6 +16,7 @@ public sealed class BoardRulesTests
         ["is not on the board"] = [Make(1) with { Card = null, Status = null }],
         ["has no epic"] = [Make(1) with { Epic = null }],
         ["has no priority"] = [Make(1) with { Priority = null }],
+        ["has the priority Won't, not one of Must, Should, Could"] = [Make(1) with { Priority = "Won't" }],
         ["is in no column"] = [Make(1) with { Status = null }],
         ["is in Done but open"] = [Make(1) with { Status = Column.Done }],
         ["is closed but in Backlog"] = [Make(1) with { Open = false }],

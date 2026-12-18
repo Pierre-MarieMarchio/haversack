@@ -18,6 +18,11 @@ public sealed class FlowTests
             .Select(x => x.T).ShouldBe([3, 4, 2]);
 
     [Fact]
+    public void ACandidateWithoutPriority_OrWithOneTheBoardAdded_ComesLast() =>
+        Flow.Candidates([Make(1) with { Priority = "Won't" }, Make(2) with { Priority = null }, Make(3) with { Priority = Priorities.Could }])
+            .Select(x => x.T).ShouldBe([3, 1, 2]);
+
+    [Fact]
     public void TheCycleTime_LeavesOutWhatNeverStarted_OrWasDropped()
     {
         const string started = "2027-01-04T08:00:00Z";

@@ -66,4 +66,15 @@ public sealed class SetCommandTests : IDisposable
         _pm.Run("set", "T1", "--status", "Ready", "--dry-run").Code.ShouldBe(Exit.Refused);
         _pm.Run("set", "T1", "--status", "Ready", "--size", "S", "--dry-run").Code.ShouldBe(Exit.Done);
     }
+
+    [Theory]
+    [InlineData("--priority", "Must")]
+    [InlineData("--size", "S")]
+    public void ATicketOffTheBoard_IsRefused_BeforeAnythingIsWritten(string option, string value)
+    {
+        _pm.Shell.Holding(Make(1) with { Card = null, Status = null });
+
+        _pm.Run("set", "T1", option, value).ShouldBe(new Answer(Exit.Refused, "", "pm: T1 — Faire (#9) is not on the board.\n"));
+        _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues]);
+    }
 }

@@ -89,6 +89,10 @@ internal static partial class BoardRules
         {
             yield return "has no priority";
         }
+        else if (!Priorities.All.Contains(x.Priority))
+        {
+            yield return $"has the priority {x.Priority}, not one of {string.Join(", ", Priorities.All)}";
+        }
 
         if (x.Card is not null && x.Status is null)
         {

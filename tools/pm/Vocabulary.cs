@@ -26,16 +26,8 @@ internal static class Priorities
 
     public static readonly IReadOnlyList<string> All = [Must, Should, Could];
 
-    /// <summary>Its place in <see cref="All"/>; past them all for no priority.</summary>
-    public static int Rank(string? priority)
-    {
-        if (priority is null)
-        {
-            return All.Count;
-        }
-
-        return All.Contains(priority) ? All.ToList().IndexOf(priority) : throw new RefusalException($"{priority} is no priority: one of {string.Join(", ", All)}.");
-    }
+    /// <summary>Its place in <see cref="All"/>; past them all for no priority, or one the board added since.</summary>
+    public static int Rank(string? priority) => priority is null || !All.Contains(priority) ? All.Count : All.ToList().IndexOf(priority);
 }
 
 internal static class Sizes
