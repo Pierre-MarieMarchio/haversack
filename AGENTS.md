@@ -17,7 +17,7 @@ before reading code to find the answer. Before you:
 | Call another feature | [reaching another feature](docs/guides/appeler-une-autre-feature.md) |
 | Change the model | [migrations](docs/guides/migrations.md) |
 | Add a setting | [adding a setting](docs/guides/ajouter-un-reglage.md) |
-| Pick, write or move a ticket | the `/pm` skill in `.claude/skills/pm/`, [project management](CONTRIBUTING.md#project-management), [writing a ticket](docs/guides/concevoir-une-feature.md#écrire-un-ticket) |
+| Pick, write or move a ticket | the `/pm` skill in `.claude/skills/pm/`, which runs `dotnet cleanarch pm`, [project management](CONTRIBUTING.md#project-management), [writing a ticket](docs/guides/concevoir-une-feature.md#écrire-un-ticket) |
 | Write a test | [the house rules](docs/guides/tester.md#règles-de-la-maison) |
 | Ask why a choice was made | [the decisions](docs/decisions/README.md) |
 
@@ -38,6 +38,7 @@ and code, then the ADRs in `docs/decisions/`, then the pages, then the tables in
 | After changing the stack, a mail or a relay | `dotnet cleanarch end-to-end`, with Docker |
 | Before calling a change done | `dotnet cleanarch verify`, then `dotnet cleanarch coverage`, with Docker |
 | Before taking a newer template version | `dotnet cleanarch upgrade-report --keep <folder>`, which writes nothing |
+| To read or move the tickets | `dotnet cleanarch pm next`, `status` or `check`; a command that writes, `--dry-run` first |
 | Any other command | `dotnet cleanarch help --json`, or [the project tool](docs/reference/cli.md) |
 
 ## Generators first

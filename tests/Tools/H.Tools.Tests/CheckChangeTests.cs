@@ -23,7 +23,6 @@ public sealed partial class CheckChangeTests : IAsyncLifetime
     private const string _stop = "Do not try another fix";
 
     private const string _docs = "dotnet cleanarch docs-index --check";
-    private const string _skill = "python3 -m unittest discover -s .claude/skills/pm/scripts";
     private const string _tools = "dotnet test --project tests/Tools/H.Tools.Tests/Haversack.Tools.Tests.csproj";
     private const string _check = "dotnet cleanarch check";
     private const string _migrations = "dotnet cleanarch migrations add --check";
@@ -49,7 +48,6 @@ public sealed partial class CheckChangeTests : IAsyncLifetime
         await Git("init", "--quiet", "--initial-branch", "feat/T1-first");
         Write(".gitignore", "artifacts/\n");
         Write("README.md", "The start.\n");
-        Write(".claude/skills/gone/scripts/gone.py", "");
         await Commit("start");
     }
 
@@ -136,21 +134,17 @@ public sealed partial class CheckChangeTests : IAsyncLifetime
     [InlineData(
         new[]
         {
-            "docs/guides/tester.md", ".claude/skills/pm/SKILL.md", ".claude/skills/pm/scripts/pm.py",
-            ".claude/skills/review-ticket/SKILL.md", "src/Presentation/H.Api/Files/FilesController.cs",
-            "src/Web/apps/App/src/main.ts", "tools/check-change.cs",
+            "docs/guides/tester.md", ".claude/skills/pm/SKILL.md", ".claude/skills/review-ticket/SKILL.md",
+            "src/Presentation/H.Api/Files/FilesController.cs", "src/Web/apps/App/src/main.ts", "tools/check-change.cs",
         },
-        new[] { _docs, _skill, _tools, _check, _migrations, _openapi, _web })]
+        new[] { _docs, _tools, _check, _migrations, _openapi, _web })]
     [InlineData(new[] { "tests/Tools/H.Tools.Tests/CheckChangeTests.cs" }, new[] { _tools, _check })]
+    [InlineData(new[] { "tools/pm.cs" }, new[] { _tools, _check })]
+    [InlineData(new[] { "tools/pm/Rules.cs" }, new[] { _tools, _check })]
+    [InlineData(new[] { ".claude/skills/pm/SKILL.md" }, new[] { _check })]
+    [InlineData(new[] { "tools/sonar-scanner.Dockerfile" }, new[] { _check })]
     public async Task AChange_CallsForTheChecksOfWhatItTouches(string[] changed, string[] expected) =>
         (await ChecksStarted(changed)).Checks.ShouldBe(expected);
-
-    [Fact]
-    public async Task ASkillThatTheChangeDeletes_HasNoTestToRun()
-    {
-        Directory.Delete(Path.Combine(_folder, ".claude/skills/gone"), recursive: true);
-        (await ChecksStarted([])).Checks.ShouldBe([_check]);
-    }
 
     [Theory]
     [InlineData("README.md", false)]

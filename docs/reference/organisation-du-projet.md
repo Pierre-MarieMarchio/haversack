@@ -95,6 +95,8 @@ src/Presentation/
                                                       Contracts/{Mapping,Requests,Responses},
                                                       Controllers,Jobs}
 src/Web/                                l'espace de travail pnpm : apps/ et packages/
+tools/                                  une commande propre au projet par fichier <name>.cs, et sa logique
+                                        dans tools/<name>/ quand elle en a
 tests/                                  un projet de test par projet source, avec les mêmes dossiers,
                                         plus Architecture/, EndToEnd/, Integration/, Load/ et Tools/,
                                         qui teste les commandes de tools/

@@ -12,7 +12,7 @@ Tickets live on GitHub only. The rules have one home each; read the one you need
 - what a ticket holds, when to cut it, when it is ready: `docs/guides/concevoir-une-feature.md`, under « Écrire un ticket »
   and « Prêt à coder ».
 
-Answer in French, short and plain. The script is `python3 .claude/skills/pm/scripts/pm.py`, called `pm.py` below.
+Answer in French, short and plain. The command is `dotnet cleanarch pm`, called `pm` below; `pm --help` lists what it does.
 
 ## What needs an agreement
 
@@ -29,47 +29,48 @@ Answer in French, short and plain. The script is `python3 .claude/skills/pm/scri
 ## Commands
 
 ### next
-Run `pm.py next`. Name one ticket, with the reason, then at most two others. A started ticket comes first. If Ready is
+Run `pm next`. Name one ticket, with the reason, then at most two others. A started ticket comes first. If Ready is
 empty, propose to refine the first candidate.
 
 ### new
 1. Look for an issue that already says it, and for the rule the idea contradicts. An idea that changes the product goes
    through `docs/guides/concevoir-une-feature.md` first.
 2. Read the stories and the rules it plays, then write the text in a temporary file.
-3. Show `pm.py create … --dry-run`: the script gives the number. After a yes, run it without `--dry-run`.
+3. Show `pm create … --dry-run`: the command gives the number. After a yes, run it without `--dry-run`.
 
 ### refine
 1. Read the issue, the scenarios and the rules it cites, the screens, and the code it touches.
 2. Write it in the form of the guide. A ticket that must be cut gives two texts; the first keeps its number.
 3. Go through « Prêt à coder », and say what is missing instead of filling it in.
 4. Show the text and the size you propose. After a yes: `gh issue edit <issue> --body-file <file>`, then
-   `pm.py set T<n> --size <S|M> --status Ready`, which refuses a ticket that is blocked or too big.
+   `pm set T<n> --size <S|M> --status Ready`, which refuses a ticket that is blocked or too big.
 
 ### start
-Run `pm.py start T<n> <words>`, with one to four English words for the branch; a task also needs `--type`. If it refuses,
+Run `pm start T<n> <words>`, with one to four English words for the branch; a task also needs `--type`. If it refuses,
 give its reasons and change nothing. Do not write code unless asked to.
 
 ### status
-1. Run `pm.py status` and `pm.py check`.
+1. Run `pm status` and `pm check`.
 2. Say what is done, started, blocked, and next. Compare the open tickets of epics 1 to 3 with the exam period written in
    `docs/reference/dossier-projet/ecoconception.md`: it is a landmark, not a deadline. Say how many weeks remain and how many
    tickets, without promising a pace.
-3. Propose the note. After a yes, `pm.py note --state <state> --body-file <file>`. Once per week worked at most.
+3. Propose the note. After a yes, `pm note --state <state> --body-file <file>`. Once per week worked at most.
 
 ### epic
 **To close one**, when only its review is left:
-1. Gather the facts: delivered, not delivered, cycle time from `pm.py status`, and the demonstration to make.
+1. Gather the facts: delivered, not delivered, cycle time from `pm status`, and the demonstration to make.
 2. Ask, one at a time: what went well, what got in the way, and which single change to try. Write the answers as given.
 3. For each ticket left, ask whether it moves or is dropped, with its reason.
 4. Show the review. After a yes, put it as a comment of the review ticket.
 5. Remind the user of the release, from `develop` to `staging` to `main`, then the tag.
 
 **To prepare the next one**: refine its first tickets, three at most in Ready, propose its review ticket, and after a yes run
-`pm.py view <epic>` so that the current view shows it.
+`pm view <epic>` so that the current view shows it.
 
 ### check
-Run `pm.py check`. Group what it reports, propose a correction for each, and apply none without a yes.
+Run `pm check`. Group what it reports, propose a correction for each, and apply none without a yes.
 
-## When the script changes
+## When the command changes
 
-Run `python3 -m unittest discover -s .claude/skills/pm/scripts`. A new check comes with a test seen failing once.
+It lives in `tools/pm.cs` and `tools/pm/`, and its tests in `tests/Tools/H.Tools.Tests/Pm/`. Run
+`dotnet cleanarch check-change`, which runs them. A new check comes with a test seen failing once.

@@ -4,10 +4,10 @@ using System.Security.Cryptography;
 using System.Text;
 using static CheckChange;
 
-// `dotnet cleanarch check` reads neither `src/Web` nor the documentation indexes, and nothing runs the
-// tests of a skill's scripts: this command runs, over what a change touched, the checks `CheckChange.ChecksFor`
-// names, so that one line answers "is what I changed still green?" whatever the change holds. It runs
-// nothing that needs Docker: `dotnet cleanarch verify` stays the gate.
+// `dotnet cleanarch check` reads neither `src/Web`, nor the documentation indexes, nor the commands under
+// `tools/`: this command runs, over what a change touched, the checks `CheckChange.ChecksFor` names, so that
+// one line answers "is what I changed still green?" whatever the change holds. It runs nothing that needs
+// Docker: `dotnet cleanarch verify` stays the gate.
 
 const int ShownLines = 60;
 
@@ -18,8 +18,7 @@ if (args.Any(argument => argument is "--help" or "-h"))
 
         Runs, over the files that differ from origin/develop:
           - dotnet cleanarch docs-index --check       when a page under docs/ changed
-          - the unit tests of a skill                 when a file under .claude/skills/<skill>/ changed
-          - the tests of this command                 when it changed, or a file under tests/Tools/
+          - the tests under tests/Tools               when a C# file under tools/, or a file under tests/Tools/, changed
           - dotnet cleanarch check                    whatever changed
           - dotnet cleanarch migrations add --check   when a file under src/, outside src/Web/, changed
           - dotnet cleanarch openapi --check          when one did, or a file of the web API client
@@ -75,7 +74,7 @@ if (unattended && state.HasJudged(before))
 
 Directory.CreateDirectory(stateFolder);
 var failures = new List<string>();
-foreach (var step in ChecksFor(changed, folder => Directory.Exists(Path.Combine(root, folder))))
+foreach (var step in ChecksFor(changed))
 {
     var watch = Stopwatch.StartNew();
     var (exitCode, lines) = Run(Path.Combine(root, step.Folder), step.Program, step.Arguments);
@@ -194,27 +193,14 @@ static string? TryGit(string folder, params string[] arguments)
 }
 internal static class CheckChange
 {
-    public static IEnumerable<Step> ChecksFor(IReadOnlyCollection<string> changed, Func<string, bool> folderExists)
+    public static IEnumerable<Step> ChecksFor(IReadOnlyCollection<string> changed)
     {
         if (changed.Any(file => file.StartsWith("docs/", StringComparison.Ordinal)))
         {
             yield return new Step("docs-index", "", "dotnet", ["cleanarch", "docs-index", "--check"]);
         }
 
-        // The tests of a skill read its instructions as well as its scripts. A skill without scripts, or one
-        // that the change deletes, has none to run.
-        var skills = changed
-            .Select(file => file.Split('/'))
-            .Where(parts => parts is [".claude", "skills", _, _, ..])
-            .Select(parts => (Name: parts[2], Scripts: $".claude/skills/{parts[2]}/scripts"))
-            .Distinct()
-            .Where(skill => folderExists(skill.Scripts));
-        foreach (var (name, scripts) in skills)
-        {
-            yield return new Step("skill-" + name, "", "python3", ["-m", "unittest", "discover", "-s", scripts]);
-        }
-
-        if (changed.Any(file => file is "tools/check-change.cs" || file.StartsWith("tests/Tools/", StringComparison.Ordinal)))
+        if (changed.Any(IsToolOrItsTest))
         {
             yield return new Step("tools", "", "dotnet", ["test", "--project", "tests/Tools/H.Tools.Tests/Haversack.Tools.Tests.csproj"]);
         }
@@ -254,6 +240,11 @@ internal static class CheckChange
 
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text.ToString())));
     }
+
+    /// <summary>Nothing else builds the commands under tools/: their tests compile them.</summary>
+    private static bool IsToolOrItsTest(string file)
+        => (file.StartsWith("tools/", StringComparison.Ordinal) && file.EndsWith(".cs", StringComparison.Ordinal))
+            || file.StartsWith("tests/Tools/", StringComparison.Ordinal);
 
     private static bool IsDotnetSource(string file)
         => file.StartsWith("src/", StringComparison.Ordinal) && !file.StartsWith("src/Web/", StringComparison.Ordinal);
