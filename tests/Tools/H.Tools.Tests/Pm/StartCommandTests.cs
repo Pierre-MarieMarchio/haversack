@@ -9,6 +9,8 @@ namespace Haversack.Tools.Tests.Pm;
 public sealed class StartCommandTests : IDisposable
 {
     private const string _status = "git status --porcelain";
+    private const string _branches = "git branch --list feat/T1-sign-in";
+    private const string _switchTo = "git switch feat/T1-sign-in";
     private const string _fetch = "git fetch origin develop";
     private const string _switch = "git switch --no-track -c feat/T1-sign-in origin/develop";
     private const string _assign = "gh issue edit 9 -R Pierre-MarieMarchio/haversack --add-assignee @me";
@@ -20,6 +22,7 @@ public sealed class StartCommandTests : IDisposable
 
     public StartCommandTests() => _pm.Shell
         .On(_status, "")
+        .On(_branches, "")
         .On(_fetch, "")
         .On(_switch, "")
         .On(_assign, "https://github.com/o/r/issues/9")
@@ -33,7 +36,7 @@ public sealed class StartCommandTests : IDisposable
         _pm.Shell.Holding(Ready(1));
 
         _pm.Run("start", "T1", "sign-in", "--dry-run").ShouldBe(new Answer(Exit.Done, _plan, ""));
-        _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _status]);
+        _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _status, _branches]);
     }
 
     [Fact]
@@ -43,7 +46,7 @@ public sealed class StartCommandTests : IDisposable
 
         _pm.Run("start", "T1", "sign-in").ShouldBe(new Answer(Exit.Done, _plan + "Started. The pull request closes it with: Closes #9\n"
             + "Next, before any production code: frame it. `dotnet cleanarch pm brief T1` writes the skeleton; a small fix needs none.\n", ""));
-        _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _status, _fetch, _switch, _assign, _setField]);
+        _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _status, _branches, _fetch, _switch, _assign, _setField]);
         _pm.Shell.InputOf(_setField).ShouldContain("{\"p\":\"board\",\"i\":\"card-1\"," + BoardFixture.Sent("Status", "In progress"));
     }
 
@@ -65,7 +68,7 @@ public sealed class StartCommandTests : IDisposable
     [InlineData("task", "test", "test/T1-sign-in")]
     public void TheBranch_TakesItsTypeFromTheLabel_UnlessTypeIsGiven(string label, string? type, string branch)
     {
-        _pm.Shell.Holding(Ready(1) with { Labels = [label] });
+        _pm.Shell.On($"git branch --list {branch}", "").Holding(Ready(1) with { Labels = [label] });
 
         _pm.Run(["start", "T1", "sign-in", .. type is null ? [] : new[] { "--type", type }, "--dry-run"]).Out
             .ShouldContain($"- branch: {branch}\n");
@@ -126,15 +129,93 @@ public sealed class StartCommandTests : IDisposable
     {
         var shell = new FakeShell()
             .On(_status, "")
+            .On(_branches, "")
             .On(_fetch, "")
-            .Failing(_switch, "git switch --no-track -c feat/T1-sign-in failed: a branch named 'feat/T1-sign-in' already exists")
+            .Failing(_switch, "git switch --no-track -c feat/T1-sign-in failed: fatal: not a valid object name")
             .Holding(Ready(1));
         using var pm = new Workspace(shell);
 
         var answer = pm.Run("start", "T1", "sign-in");
 
-        ShouldRefuse(answer with { Out = "" }, "git switch --no-track -c feat/T1-sign-in failed: a branch named 'feat/T1-sign-in' already exists");
-        shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _status, _fetch, _switch]);
+        ShouldRefuse(answer with { Out = "" }, "git switch --no-track -c feat/T1-sign-in failed: fatal: not a valid object name\n"
+            + "- done: nothing\n- left: the branch feat/T1-sign-in, the assignee, the column In progress; run start again to finish");
+        shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _status, _branches, _fetch, _switch]);
+    }
+
+    [Fact]
+    public void ARestart_AfterTheBranchWasMade_SwitchesToIt_ThenFinishes()
+    {
+        var shell = new FakeShell()
+            .On(_status, "")
+            .On(_branches, "  feat/T1-sign-in")
+            .On(_switchTo, "")
+            .On(_assign, "https://github.com/o/r/issues/9")
+            .On(_setField, """{"data":{}}""")
+            .Holding(Ready(1));
+        using var pm = new Workspace(shell);
+
+        pm.Run("start", "T1", "sign-in").Out.ShouldStartWith("T1 — Faire (#9)\n- branch: feat/T1-sign-in, already made\n- assigned to: you\n");
+        shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _status, _branches, _switchTo, _assign, _setField]);
+    }
+
+    [Fact]
+    public void ARestart_OnTheBranchItMade_StaysOnIt()
+    {
+        var shell = new FakeShell()
+            .On(_status, "")
+            .On(_branches, "* feat/T1-sign-in")
+            .On(_assign, "https://github.com/o/r/issues/9")
+            .On(_setField, """{"data":{}}""")
+            .Holding(Ready(1));
+        using var pm = new Workspace(shell);
+
+        pm.Run("start", "T1", "sign-in").Code.ShouldBe(Exit.Done);
+        shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _status, _branches, _assign, _setField]);
+    }
+
+    [Fact]
+    public void ARestart_AfterTheAssignee_OnlyMovesTheCard()
+    {
+        var shell = new FakeShell()
+            .On(_status, "")
+            .On(_branches, "* feat/T1-sign-in")
+            .On(_setField, """{"data":{}}""")
+            .Holding(Ready(1) with { Assigned = true });
+        using var pm = new Workspace(shell);
+
+        pm.Run("start", "T1", "sign-in").Out.ShouldStartWith(
+            "T1 — Faire (#9)\n- branch: feat/T1-sign-in, already made\n- assigned to: already assigned\n- column: In progress\n");
+        shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _status, _branches, _setField]);
+    }
+
+    [Fact]
+    public void AFailureAtTheAssignee_SaysTheBranchIsMade_AndWhatIsLeft()
+    {
+        var shell = new FakeShell()
+            .On(_status, "")
+            .On(_branches, "")
+            .On(_fetch, "")
+            .On(_switch, "")
+            .Failing(_assign, "gh issue edit 9 -R failed: HTTP 403")
+            .Holding(Ready(1));
+        using var pm = new Workspace(shell);
+
+        ShouldRefuse(pm.Run("start", "T1", "sign-in") with { Out = "" }, "gh issue edit 9 -R failed: HTTP 403\n"
+            + "- done: the branch feat/T1-sign-in\n- left: the assignee, the column In progress; run start again to finish");
+    }
+
+    [Fact]
+    public void AFailureAtTheColumn_SaysEveryOtherStepIsDone()
+    {
+        var shell = new FakeShell()
+            .On(_status, "")
+            .On(_branches, "* feat/T1-sign-in")
+            .Failing(_setField, "gh api graphql failed: HTTP 502")
+            .Holding(Ready(1) with { Assigned = true });
+        using var pm = new Workspace(shell);
+
+        ShouldRefuse(pm.Run("start", "T1", "sign-in") with { Out = "" }, "gh api graphql failed: HTTP 502\n"
+            + "- done: the branch feat/T1-sign-in, the assignee\n- left: the column In progress; run start again to finish");
     }
 
     private static void ShouldRefuse(Answer answer, string refusal) => answer.ShouldBe(new Answer(Exit.Refused, "", $"pm: {refusal}\n"));

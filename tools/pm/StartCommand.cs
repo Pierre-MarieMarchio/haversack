@@ -21,20 +21,40 @@ internal sealed partial class StartCommand : ICommand
         }
 
         var branch = one.HasCode ? Branch(call, one) : null;
-        call.Out.WriteLine($"{one.Name}\n- branch: {branch ?? "none, a task without code"}\n- assigned to: you\n- column: In progress");
+        IReadOnlyList<Step> steps = [.. branch is null ? [] : new[] { BranchStep(call, branch) }, AssigneeStep(call, one), ColumnStep(call, one)];
+        call.Out.WriteLine(one.Name);
+        if (branch is null)
+        {
+            call.Out.WriteLine("- branch: none, a task without code");
+        }
+
+        foreach (var step in steps)
+        {
+            call.Out.WriteLine(step.Plan);
+        }
+
         if (call.Arguments.Flag(Option.DryRun.Name))
         {
             return Exit.Done;
         }
 
-        if (branch is not null)
+        for (var next = 0; next < steps.Count; next++)
         {
-            call.Shell.Run("git", ["fetch", "origin", "develop"]);
-            call.Shell.Run("git", ["switch", "--no-track", "-c", branch, "origin/develop"]);
+            try
+            {
+                if (!steps[next].Done)
+                {
+                    steps[next].Make();
+                }
+            }
+            catch (RefusalException failure)
+            {
+                var done = next == 0 ? "nothing" : string.Join(", ", steps.Take(next).Select(step => step.Name));
+                var left = string.Join(", ", steps.Skip(next).Select(step => step.Name));
+                throw new RefusalException($"{failure.Message}\n- done: {done}\n- left: {left}; run start again to finish");
+            }
         }
 
-        call.Shell.Run("gh", ["issue", "edit", one.Number.ToString(CultureInfo.InvariantCulture), "-R", GitHub.Repository, "--add-assignee", "@me"]);
-        call.SetField(one.Card!, BoardField.Status, Column.InProgress);
         call.Out.WriteLine($"Started. The pull request closes it with: Closes #{one.Number}");
         if (branch is not null)
         {
@@ -42,6 +62,36 @@ internal sealed partial class StartCommand : ICommand
         }
         return Exit.Done;
     }
+
+    /// <summary>
+    /// A branch made by an earlier start is switched to, not made again; <c>git branch --list</c> marks the current one
+    /// with <c>*</c>, and one checked out in another worktree with <c>+</c>.
+    /// </summary>
+    private static Step BranchStep(Call call, string branch)
+    {
+        var listed = call.Shell.Run("git", ["branch", "--list", branch]);
+        if (listed.Length == 0)
+        {
+            return new Step($"the branch {branch}", $"- branch: {branch}", Done: false, () =>
+            {
+                call.Shell.Run("git", ["fetch", "origin", "develop"]);
+                call.Shell.Run("git", ["switch", "--no-track", "-c", branch, "origin/develop"]);
+            });
+        }
+
+        return new Step($"the branch {branch}", $"- branch: {branch}, already made", Done: listed.StartsWith('*'), () => call.Shell.Run("git", ["switch", branch]));
+    }
+
+    /// <summary>Any assignee counts, as for the board's rules.</summary>
+    private static Step AssigneeStep(Call call, Ticket one) => new(
+        "the assignee",
+        one.Assigned ? "- assigned to: already assigned" : "- assigned to: you",
+        one.Assigned,
+        () => call.Shell.Run("gh", ["issue", "edit", one.Number.ToString(CultureInfo.InvariantCulture), "-R", GitHub.Repository, "--add-assignee", "@me"]));
+
+    /// <summary>Never done on a restart: a ticket already In progress is refused before any step.</summary>
+    private static Step ColumnStep(Call call, Ticket one) =>
+        new($"the column {Column.InProgress}", $"- column: {Column.InProgress}", Done: false, () => call.SetField(one.Card!, BoardField.Status, Column.InProgress));
 
     /// <summary>Checked before anything is written; the working tree is read even for a dry run.</summary>
     private static string Branch(Call call, Ticket one)
@@ -75,4 +125,9 @@ internal sealed partial class StartCommand : ICommand
 
     [GeneratedRegex(@"^[a-z0-9]+(-[a-z0-9]+){0,3}\z")]
     private static partial Regex BranchWords();
+
+    /// <param name="Name">How a failure names it, among the steps done and those left.</param>
+    /// <param name="Plan">Its line in the plan shown before anything is written.</param>
+    /// <param name="Done">Already done by an earlier start.</param>
+    private sealed record Step(string Name, string Plan, bool Done, Action Make);
 }
