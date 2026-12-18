@@ -67,7 +67,7 @@ test.describe('a failure inside the dialog', () => {
     await expect(opener).toBeFocused();
   });
 
-  test('is read, then closed with the mouse, and gone when the dialog opens again', async ({ page }) => {
+  test('is read, then closed with the mouse', async ({ page }) => {
     const opener = page.getByRole('button', { name: 'Ouvrir la fenêtre' });
     await opener.click();
     const dialog = page.getByRole('dialog', { name: 'Supprimer la campagne ?' });
@@ -77,6 +77,15 @@ test.describe('a failure inside the dialog', () => {
     await dialog.getByRole('button', { name: 'Annuler' }).click();
     await expect(dialog).toBeHidden();
     await expect(opener).toBeFocused();
+  });
+
+  test('is gone when the dialog opens again', async ({ page }) => {
+    const opener = page.getByRole('button', { name: 'Ouvrir la fenêtre' });
+    await opener.click();
+    const dialog = page.getByRole('dialog', { name: 'Supprimer la campagne ?' });
+    await dialog.getByRole('button', { name: 'Supprimer' }).click();
+    await expect(dialog.getByRole('alert')).toHaveText(failure);
+    await dialog.getByRole('button', { name: 'Annuler' }).click();
 
     await opener.click();
     await expect(dialog).toBeVisible();
