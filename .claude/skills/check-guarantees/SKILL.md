@@ -1,7 +1,7 @@
 ---
 name: check-guarantees
 description: Break the production code of a finished ticket, one guarantee at a time, in a throwaway copy of its commit, and see whether a test goes red. Only for an agent that wrote none of the change.
-argument-hint: T<n> <commit>
+argument-hint: T<n> <commit> [second]
 disable-model-invocation: true
 ---
 
@@ -17,19 +17,21 @@ For a simple or a risky ticket, once the code is written and before the review, 
 
 At most two passes per ticket. The first runs on the finished code. A second runs only if the code changed since, and
 is bounded to checking that the findings of the earlier report are now held and to mutating what changed: the session
-that calls you says it is the second and gives you the earlier report. There is never a third: what the second finds is
-corrected, or set aside with its reason, without launching you again.
+that calls you says it is the second with the word `second` after the commit. There is never a third: what the second
+finds is corrected, or set aside with its reason, without launching you again.
 
-On the second pass, number the findings on from the last number of the earlier report: after its `3.` comes `4.`, so
-that each finding keeps one row `G<n>` in the brief; `dotnet cleanarch pm gate pr` refuses a report that numbers again
-from `1.`.
+On the second pass, take the earlier report from the latest `garanties-*.md` in `docs/plans/T<n>/`, check that each of
+its findings is now held, and mutate only what changed since the commit it names. Number your findings on from its
+last number: after its `3.` comes `4.`, so that each finding keeps one row `G<n>` in the brief;
+`dotnet cleanarch pm gate pr` refuses a report that numbers again from `1.`.
 
 ## What you receive
 
-The ticket number and the commit. Read the ticket (`dotnet cleanarch pm show T<n>`), its acceptance criteria, and the
-brief, `docs/plans/T<n>/brief.md`, for the guarantees it announces and the test that holds each: it lies in the main
-working tree, even when the change is worked in a worktree, and `git rev-parse --path-format=absolute --git-common-dir`
-names the main tree's `.git`, beside which the folder is.
+The ticket number and the commit, followed by the word `second` for the second pass, and nothing else. Read the ticket
+(`dotnet cleanarch pm show T<n>`), its acceptance criteria, and the brief, `docs/plans/T<n>/brief.md`, for the
+guarantees it announces and the test that holds each. The ticket's folder, `docs/plans/T<n>/`, lies in the main working
+tree, even when the change is worked in a worktree: `git rev-parse --path-format=absolute --git-common-dir` names the
+main tree's `.git`, beside which the folder is.
 
 ## What you do
 

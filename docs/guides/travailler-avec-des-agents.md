@@ -102,7 +102,7 @@ la table le recopie : `AgentInstructionTests` refuse qu'elles divergent. Qui lan
 | `mesureur` | 3 | ticket risqué, une fois les faits des chercheurs écrits, avant l'accord | le numéro du ticket et le commit | `mesures.md`, dont ce qui change le plan entre dans « Faits vérifiés » ; `pm gate code` le demande | `sonnet` | `high` | seul, pendant que l'orchestrateur conçoit |
 | `second-regard` | 3 | ticket risqué, une fois le brief écrit, avant l'accord | le numéro du ticket | `second-regard.md`, un point en ligne `S<n>` de « Constats » ; `pm gate code` le demande | `sonnet` | `high` | seul |
 | `codeur` | 4 | chaque tranche, après le cadrage approuvé | la tranche, ses fichiers, les tests à voir rouges et le brief | un rapport court, lu par l'orchestrateur, qui en tire le journal ; aucune barrière | `sonnet` | `high` | jamais deux, seul |
-| `garanties` | 5 | ticket simple ou risqué, le code fini et committé, avant la relecture ; au plus deux passes, la seconde seulement si le code a changé | le numéro du ticket et le commit | `garanties-<sha court>.md`, une mutation qui survit ou un test manquant en ligne `G<n>` ; `pm gate pr` le demande | `sonnet` | `high` | seul |
+| `garanties` | 5 | ticket simple ou risqué, le code fini et committé, avant la relecture ; au plus deux passes, la seconde seulement si le code a changé | le numéro du ticket et le commit, suivis du mot `second` pour la seconde passe | `garanties-<sha court>.md`, une mutation qui survit ou un test manquant en ligne `G<n>` ; `pm gate pr` le demande | `sonnet` | `high` | seul |
 | `reviewer` | 6 | ticket simple ou risqué, après les garanties et leurs corrections | le numéro du ticket | `relecture-<sha court>.md`, un constat en ligne `R<n>` ; `pm gate pr` le demande | `sonnet` | `high` | seul |
 | `relecteur-corrections` | 6 | après les corrections de la relecture | `T<n> corrections` | `relecture-<sha court>.md`, d'après le commit relu, qui continue la numérotation du rapport vérifié | `opus` | `medium` | seul |
 
@@ -255,9 +255,10 @@ une réponse valable. L'orchestrateur vérifie que chaque critère a sa preuve d
 production dans une copie jetable, une garantie à la fois, et voit si un test passe au rouge. Une mutation qui survit,
 ou un test manquant, devient une ligne `G<n>` ; le codeur corrige, l'orchestrateur committe. La mutation ne voit que
 le code qui existe : un comportement oublié reste au relecteur. Il y a au plus deux passes par ticket : une sur le code
-fini, une seconde seulement si le code a changé depuis, bornée à vérifier que les constats précédents sont tenus et à
-muter ce qui a changé ; ses constats continuent la numérotation de la première passe, `4.` après `3.`, pour que chaque
-ligne `G<n>` du brief reste un seul constat. Jamais une troisième : ce que la seconde trouve est corrigé, ou écarté avec
+fini, une seconde seulement si le code a changé depuis, lancée avec le mot `second` après le commit : l'agent retrouve
+seul le dernier `garanties-*.md` du ticket, vérifie que ses constats sont tenus et mute ce qui a changé depuis son
+commit ; ses constats continuent la numérotation de la première passe, `4.` après `3.`, pour que chaque ligne `G<n>` du
+brief reste un seul constat. Jamais une troisième : ce que la seconde trouve est corrigé, ou écarté avec
 sa raison, sans relancer l'agent.
 
 **Un agent neuf enfin**, pour un ticket simple ou risqué, avec le skill `review-ticket`. Le changement est d'abord
