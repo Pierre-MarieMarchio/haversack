@@ -295,6 +295,37 @@ public sealed class RequiredReportsTests
             .ShouldBeEmpty();
 
     [Fact]
+    public void AReportOfTwelveFindings_IsAnsweredUpToTheLast()
+    {
+        var findings = string.Concat(Enumerable.Range(1, 12).Select(n => $"{n}. finding {n}\n"));
+        (string Number, string Source)[] answered = [.. Enumerable.Range(1, 11).Select(n => ($"R{n}", "relecture-4ff7f95"))];
+
+        AtPullRequest(Route.Risky, [new("relecture-4ff7f95", Model + "## 3. Constats\n\n" + findings), new("garanties-4ff7f95", _nothingFound)], answered)
+            .ShouldBe(["the finding 12 of relecture-4ff7f95.md has no row in « Constats »: add R12, from relecture-4ff7f95, with its state"]);
+    }
+
+    [Fact]
+    public void ALineThatStartsWithADecimalNumber_IsNoFinding() =>
+        AtPullRequest(
+                Route.Risky,
+                [new("relecture-4ff7f95", Model + "## 3. Constats\n\n1. a\n2.5 s of the run\n"), new("garanties-4ff7f95", _nothingFound)],
+                [("R1", "relecture-4ff7f95")])
+            .ShouldBeEmpty();
+
+    [Theory]
+    [InlineData("## Constats \n\n1. a\n")]
+    [InlineData("## Constats\t\n\n1. a\n")]
+    [InlineData("## 10. Constats\n\n1. a\n")]
+    public void AFindingsTitle_IsReadWhateverItsNumberAndTrailingBlanks(string title) =>
+        AtPullRequest(Route.Risky, [new("relecture-4ff7f95", Model + title), new("garanties-4ff7f95", _nothingFound)], [])
+            .ShouldBe(["the finding 1 of relecture-4ff7f95.md has no row in « Constats »: add R1, from relecture-4ff7f95, with its state"]);
+
+    [Fact]
+    public void AThirdLevelFindingsTitle_IsNoFindingsSection() =>
+        AtPullRequest(Route.Risky, [new("relecture-4ff7f95", Model + "### Constats\n\n1. a\n"), new("garanties-4ff7f95", _nothingFound)], [])
+            .ShouldBe(["the report relecture-4ff7f95.md has no section « Constats »: the skill `review-ticket` gives its form"]);
+
+    [Fact]
     public void TwoRowsOfTheBriefWithOneNumber_StopThePullRequest() =>
         AtPullRequest(Route.Risky, [new("relecture-4ff7f95", _nothingFound), new("garanties-4ff7f95", _nothingFound)], [("3", ""), ("R1", "a"), ("3", "")])
             .ShouldBe(["2 rows of « Constats » are numbered 3: number each finding once"]);

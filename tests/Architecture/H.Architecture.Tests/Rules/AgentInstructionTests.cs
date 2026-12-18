@@ -1,4 +1,5 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Text;
+using System.Text.RegularExpressions;
 using Haversack.Architecture.Tests.Fixtures;
 using Shouldly;
 using Xunit;
@@ -21,6 +22,12 @@ public sealed partial class AgentInstructionTests
     private static readonly string[] _declared = ["name", "description", "model", "effort", "tools"];
 
     private static readonly string[] _editingTools = ["Edit", "Write", "NotebookEdit"];
+
+    private static readonly string[] _readingTools = ["Read", "Grep", "Glob", "Bash"];
+
+    private static readonly string[] _models = ["haiku", "sonnet", "opus", "fable", "inherit"];
+
+    private static readonly string[] _efforts = ["low", "medium", "high", "xhigh", "max"];
 
     private const string _coder = "codeur";
 
@@ -59,15 +66,30 @@ public sealed partial class AgentInstructionTests
     }
 
     [Fact]
+    public void EveryAgent_DeclaresAModelAndAnEffortThatClaudeCodeAccepts()
+    {
+        string[] unknown =
+            [.. ReadAgents().SelectMany(agent => new[] { ("model", _models), ("effort", _efforts) }
+                .Where(setting => !setting.Item2.Contains(agent.Frontmatter.GetValueOrDefault(setting.Item1, string.Empty)))
+                .Select(setting => $"{agent.Name}: `{setting.Item1}` is `{agent.Frontmatter.GetValueOrDefault(setting.Item1)}`, not one of {string.Join(", ", setting.Item2)}"))];
+
+        unknown.ShouldBeEmpty("Claude Code runs an agent on a model and an effort it knows: a file, a report line and a page that agree on a value it rejects say nothing true.");
+    }
+
+    [Fact]
     public void OnlyTheCoder_HasAToolThatEdits()
     {
         Agent[] agents = ReadAgents();
         agents.ShouldContain(agent => agent.Name == _coder, "the coder is the one agent that writes; a scan without it is broken.");
+        Agent coder = agents.Single(agent => agent.Name == _coder);
 
-        string[] writers =
-            [.. agents.Where(agent => agent.Name != _coder && Tools(agent).Intersect(_editingTools).Any()).Select(agent => agent.Name)];
+        Tools(coder).Intersect(_editingTools).ShouldNotBeEmpty("The coder is the one agent that writes in a ticket: without an editing tool it cannot.");
 
-        writers.ShouldBeEmpty("One agent writes in a ticket, the coder: any other agent that can edit a file can contradict it.");
+        string[] beyondReading =
+            [.. agents.Where(agent => agent.Name != _coder)
+                .SelectMany(agent => Tools(agent).Where(tool => !_readingTools.Contains(tool)).Select(tool => $"{agent.Name}: `{tool}`"))];
+
+        beyondReading.ShouldBeEmpty($"One agent writes in a ticket, the coder: any other agent that has a tool beyond {string.Join(", ", _readingTools)}, `*` included, can edit a file and contradict it.");
     }
 
     [Fact]
@@ -95,13 +117,21 @@ public sealed partial class AgentInstructionTests
     [Fact]
     public void EveryAgent_IsLaunchedBySkillPm()
     {
-        string pm = File.ReadAllText(Path.Combine(Skills, "pm", "SKILL.md"));
+        string[] launched = LaunchedAgents(File.ReadAllText(Path.Combine(Skills, "pm", "SKILL.md")));
 
-        string[] unlaunched =
-            [.. ReadAgents().Select(agent => agent.Name)
-                .Where(name => !pm.Contains($"`{name}`", StringComparison.Ordinal) && !pm.Contains($".claude/agents/{name}.md", StringComparison.Ordinal))];
+        string[] unlaunched = [.. ReadAgents().Select(agent => agent.Name).Where(name => !launched.Contains(name))];
 
-        unlaunched.ShouldBeEmpty("The skills of the method launch each agent at its step: an agent that no step names is never run.");
+        unlaunched.ShouldBeEmpty("The skills of the method launch each agent at its step: an agent that no step launches is never run.");
+    }
+
+    [Fact]
+    public void TheLaunchReader_IsSensitive()
+    {
+        const string skill = "### build\n1. Check the gate.\n2. Take a slice, launch the agent `codeur` with it.\n3. What fails goes back to the `reviewer`.\n"
+            + "4. Launch the agents of the delivery:\n   - the `garanties` first;\n   - then the `chercheur`.\n\nLaunch the `mesureur` in a paragraph.\n";
+
+        LaunchedAgents(skill).ShouldBe(["codeur", "garanties", "chercheur"], ignoreOrder: true);
+        LaunchedAgents(skill.Replace("launch the agent `codeur`", "launch the agent", StringComparison.Ordinal)).ShouldNotContain("codeur");
     }
 
     [Fact]
@@ -186,6 +216,33 @@ public sealed partial class AgentInstructionTests
     }
 
     [Fact]
+    public void TheStepOfEachAgent_IsOneWhereTheTableOfTheStepsNamesIt()
+    {
+        string page = File.ReadAllText(Path.Combine(Root, _methodPage));
+        (string[] heading, string[][] agents) = ReadTable(page, columns => columns is ["Agent", ..] && columns.Contains("Étape"), "of agents, with the columns Agent and Étape");
+        int stepColumn = Array.IndexOf(heading, "Étape");
+
+        string[] divergent =
+            [.. agents.Select(cells => (Name: Unquoted(cells[0]), Step: cells[stepColumn]))
+                .Where(agent => !StepsNaming(page, agent.Name).Contains(agent.Step))
+                .Select(agent => $"{agent.Name}: its row says step {agent.Step}, the table of the steps names it at {DescribeSteps(StepsNaming(page, agent.Name))}")];
+
+        agents.ShouldNotBeEmpty();
+        StepsNaming(page, _coder).ShouldNotBeEmpty("the table of the steps names the coder; a scan that finds none is broken.");
+        divergent.ShouldBeEmpty("The table of the agents says the step of each agent, and the table of the steps names who acts at each: they must agree.");
+    }
+
+    [Fact]
+    public void TheStepsReader_IsSensitive()
+    {
+        const string page = "| Étape | Qui | Avec quoi |\n|---|---|---|\n| 3. Cadrer | d'abord les `chercheur`, puis `mesureur` | le brief |\n| 4. Construire | `codeur` | un skill `pm` |\n\n";
+
+        StepsNaming(page, "mesureur").ShouldBe(["3"]);
+        StepsNaming(page, "codeur").ShouldBe(["4"]);
+        StepsNaming(page, "pm").ShouldBeEmpty();
+    }
+
+    [Fact]
     public void TheAgentTableReader_IsSensitive()
     {
         Dictionary<string, Setting> table = ReadAgentTable(
@@ -226,6 +283,33 @@ public sealed partial class AgentInstructionTests
         HookScript().Match("\"command\": \"\\\"$CLAUDE_PROJECT_DIR\\\"/.claude/hooks/check-change.sh\"").Value
             .ShouldBe(".claude/hooks/check-change.sh");
 
+    /// <summary>The agents a skill names, in backticks, in a list item that launches: the item of a list, its continuation and its nested items.</summary>
+    private static string[] LaunchedAgents(string skill)
+    {
+        List<StringBuilder> items = [];
+        StringBuilder? current = null;
+
+        foreach (string line in skill.ReplaceLineEndings("\n").Split('\n'))
+        {
+            if (ListItem().IsMatch(line))
+            {
+                current = new StringBuilder();
+                items.Add(current);
+            }
+            else if (line.Length == 0 || !char.IsWhiteSpace(line[0]))
+            {
+                current = null;
+            }
+
+            current?.AppendLine(line);
+        }
+
+        return [.. items.Select(item => item.ToString())
+            .Where(item => item.Contains("launch", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(item => QuotedName().Matches(item).Select(match => match.Groups["name"].Value))
+            .Distinct(StringComparer.Ordinal)];
+    }
+
     private static Agent[] ReadAgents()
     {
         Agent[] agents = [.. Directory.EnumerateFiles(Agents, "*.md").Order(StringComparer.Ordinal).Select(file => new Agent(Path.GetFileNameWithoutExtension(file), File.ReadAllText(file)))];
@@ -236,16 +320,20 @@ public sealed partial class AgentInstructionTests
 
     private static Dictionary<string, Setting> ReadAgentTable(string page)
     {
-        string[] lines = [.. page.ReplaceLineEndings("\n").Split('\n')];
-        int header = Array.FindIndex(lines, line => line.StartsWith('|') && Cells(line) is ["Agent", ..] columns && columns.Contains("Modèle") && columns.Contains("Effort"));
-        header.ShouldBeGreaterThanOrEqualTo(0, $"{_methodPage} has no table of agents, with the columns Agent, Modèle and Effort.");
-
-        string[] heading = Cells(lines[header]);
+        (string[] heading, string[][] rows) = ReadTable(page, columns => columns is ["Agent", ..] && columns.Contains("Modèle") && columns.Contains("Effort"), "of agents, with the columns Agent, Modèle and Effort");
         int model = Array.IndexOf(heading, "Modèle");
         int effort = Array.IndexOf(heading, "Effort");
 
-        return lines.Skip(header + 2).TakeWhile(line => line.StartsWith('|')).Select(Cells)
-            .ToDictionary(cells => Unquoted(cells[0]), cells => new Setting(Unquoted(cells[model]), Unquoted(cells[effort])));
+        return rows.ToDictionary(cells => Unquoted(cells[0]), cells => new Setting(Unquoted(cells[model]), Unquoted(cells[effort])));
+    }
+
+    private static (string[] Heading, string[][] Rows) ReadTable(string page, Func<string[], bool> isHeading, string what)
+    {
+        string[] lines = [.. page.ReplaceLineEndings("\n").Split('\n')];
+        int header = Array.FindIndex(lines, line => line.StartsWith('|') && isHeading(Cells(line)));
+        header.ShouldBeGreaterThanOrEqualTo(0, $"{_methodPage} has no table {what}.");
+
+        return (Cells(lines[header]), [.. lines.Skip(header + 2).TakeWhile(line => line.StartsWith('|')).Select(Cells)]);
     }
 
     private static Dictionary<string, string> ReadFollowedTable(string page)
@@ -256,6 +344,16 @@ public sealed partial class AgentInstructionTests
 
         return lines.Skip(header + 2).TakeWhile(line => line.StartsWith('|')).Select(Cells).ToDictionary(cells => Unquoted(cells[0]), cells => cells[1]);
     }
+
+    private static string[] StepsNaming(string page, string agent)
+    {
+        (string[] heading, string[][] steps) = ReadTable(page, columns => columns is ["Étape", "Qui", ..], "of the steps, with the columns Étape and Qui");
+        int who = Array.IndexOf(heading, "Qui");
+
+        return [.. steps.Where(cells => cells[who].Contains($"`{agent}`", StringComparison.Ordinal)).Select(cells => cells[0].Split('.')[0])];
+    }
+
+    private static string DescribeSteps(string[] steps) => steps.Length == 0 ? "no step" : $"step {string.Join(", ", steps)}";
 
     private static string[] Cells(string row) => [.. row.Trim().Trim('|').Split('|').Select(cell => cell.Trim())];
 
@@ -275,6 +373,12 @@ public sealed partial class AgentInstructionTests
 
         return File.Exists(file) && File.ReadLines(file).Take(2).SequenceEqual(["---", $"name: {skill}"]);
     }
+
+    [GeneratedRegex(@"^(?:\d+\.|-) ")]
+    private static partial Regex ListItem();
+
+    [GeneratedRegex(@"`(?<name>[\w\-]+)`")]
+    private static partial Regex QuotedName();
 
     [GeneratedRegex(@"\.claude/hooks/[\w.\-]+")]
     private static partial Regex HookScript();

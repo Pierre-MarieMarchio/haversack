@@ -119,8 +119,9 @@ Chaque réglage a sa raison, avec le chiffre qui la porte :
   au lieu de 0,60 $, mais apporte 6 points nouveaux et valides contre 1, et chiffre la pente de la couverture (0,64 point
   par 100 lignes non couvertes), de quoi prévoir la chute.
 - **`second-regard`** : critiquer le brief trouve autant de points justes que lire le ticket seul, avec bien moins de
-  bruit, et Opus à effort élevé ne fait pas mieux : sur T86, 4 points justes et 10 nouveaux contre 4 et 6, pour 3,04 $ au
-  lieu de 1,13 $.
+  bruit. Opus à effort élevé trouve autant de points justes (4 contre 4 sur T86) et plus de nouveaux (10 contre 6), mais
+  plus de faux (3 contre 2), pour près de trois fois le prix (3,04 $ contre 1,13 $) : Sonnet à effort élevé est gardé
+  pour ce prix.
 - **`codeur`** : sur un ticket, un juge qui ne savait pas qui avait écrit quoi a préféré son code à celui d'origine, car
   ses tests attrapent une correction à moitié faite ; il est moins simple (3 contre 5 en simplicité) et laisse une
   condition morte. La tranche coûte 0,59 $ au codeur, 1,38 $ avec l'orchestrateur.
@@ -129,8 +130,10 @@ Chaque réglage a sa raison, avec le chiffre qui la porte :
 - **`reviewer`** : sur deux tickets, Sonnet à effort élevé trouve 10 et 9 points justes, Opus à effort moyen 10 et 8, Opus
   à effort élevé 12 et 6, pour 1,32 $ et 1,58 $ contre 2,90 $ et 3,39 $ pour Opus à effort élevé.
 - **`relecteur-corrections`** : la liste à vérifier est fermée, mais Sonnet à effort moyen laisse passer 2 des points nés
-  des corrections de T86 et 4 de ceux de T85. À effort élevé, il en voit presque tous mais ajoute un faux sur T86, ce
-  qu'Opus à effort moyen ne fait pas, pour 0,77 $ et 1,10 $ contre 1,12 $ et 2,00 $.
+  des corrections de T86 et 4 de ceux de T85. Chacun des deux autres réglages a un faux : Sonnet à effort élevé sur T86,
+  Opus à effort moyen sur T85. Ce qui porte Opus, c'est d'avoir vu en entier, sur T86, deux des trois points nés des
+  corrections (V18 et V26), là où Sonnet à effort élevé en voit un en entier et deux en partie. Opus coûte presque le
+  double (1,12 $ et 2,00 $ contre 0,77 $ et 1,10 $).
 
 **Ce qui n'a pas été essayé.** `garanties` ne l'a été que sur Sonnet à effort élevé, et comparé à la partie mutations
 d'une relecture d'Opus, qui trouve bien moins de tests manquants. `codeur` ne l'a été que sur Sonnet à effort élevé et
@@ -345,6 +348,7 @@ Une autre session, ou un autre outil, reprend ainsi :
 | Un fichier qu'une commande écrit ne se modifie pas à la main | la consigne de `AGENTS.md` ; dans Claude Code, l'outil refuse en plus de l'éditer, mais pas de l'écrire par le shell |
 | Seul le codeur écrit | dans Claude Code, aucun autre agent n'a les outils d'édition, seulement la lecture et le shell, ce que tient `AgentInstructionTests` ; ailleurs, la consigne |
 | L'orchestrateur ne code pas, garde son contexte maigre et suit sa posture | la consigne : aucune barrière ne la tient |
+| Qui lance un agent ne passe ni modèle ni effort à l'appel | la consigne : aucune barrière ne la tient |
 
 Les réglages de Claude Code évitent un accident ; ils ne protègent pas. Ils ne voient qu'une forme de chaque commande,
 et un agent qui écrit par un autre chemin passe à côté. Ce qui protège vraiment est ailleurs : les droits du jeton `gh`
