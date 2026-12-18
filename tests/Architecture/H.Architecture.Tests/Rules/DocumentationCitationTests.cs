@@ -22,9 +22,11 @@ public sealed class DocumentationCitationTests
 
     private const string _toolPage = "docs/reference/cli.md";
 
-    private static readonly string[] _alsoSkipped = ["plans", "code-templates"];
+    // Claude Code may keep whole copies of the repository under .claude/worktrees: the copies are not its pages.
+    private static readonly string[] _alsoSkipped = ["plans", "code-templates", "worktrees"];
 
-    private static readonly string[] _keptDotDirectories = [".github", ".template.config"];
+    // .claude holds the skills and agent definitions, which an agent follows word for word.
+    private static readonly string[] _keptDotDirectories = [".github", ".template.config", ".claude"];
 
     private static readonly Regex _commandCitation = new(
         @"dotnet cleanarch (?<first>[a-z][a-z-]*)(?:[ \t]+(?<second>[a-z][a-z-]*))?(?<rest>[^`\n#]*)",
@@ -47,7 +49,7 @@ public sealed class DocumentationCitationTests
         TimeSpan.FromSeconds(1));
 
     private static readonly Regex _rootedPath = new(
-        @"^(?:src|tests|tools|docs|\.github|\.config)/[\w\-./]+$",
+        @"^(?:src|tests|tools|docs|\.github|\.config|\.claude)/[\w\-./]+$",
         RegexOptions.CultureInvariant,
         TimeSpan.FromSeconds(1));
 
@@ -138,6 +140,9 @@ public sealed class DocumentationCitationTests
         pages.Keys.ShouldContain(
             page => page.StartsWith("docs/", StringComparison.Ordinal),
             "the documentation pages are read; a scan that finds none is broken.");
+        pages.Keys.ShouldContain(
+            page => page.StartsWith(".claude/skills/", StringComparison.Ordinal),
+            "the skills an agent follows are read; a scan that finds none is broken.");
         checkedPaths.ShouldBeGreaterThan(0, "the pages cite paths; a scan that checks none is broken.");
         missing.ShouldBeEmpty(
             "A page cites a path that does not exist in this project, so whoever follows it is lost. "
@@ -206,6 +211,7 @@ public sealed class DocumentationCitationTests
         _ownerAccess.IsMatch(" --access shared").ShouldBeFalse();
 
         _rootedPath.IsMatch("src/Web/packages/api-client/src/generated/").ShouldBeTrue();
+        _rootedPath.IsMatch(".claude/skills/review-ticket/SKILL.md").ShouldBeTrue();
         _rootedPath.IsMatch("src/Web/apps/<App>").ShouldBeFalse();
         _bareFileName.IsMatch("coverage.minimum").ShouldBeTrue();
         _bareFileName.IsMatch("pnpm api").ShouldBeFalse();
@@ -345,7 +351,7 @@ public sealed class DocumentationCitationTests
 
     private static List<string> PathCitingPages() =>
         [.. CitingPages()
-            .Concat(MarkdownPages().Where(page => Relative(page).StartsWith("docs/", StringComparison.Ordinal)
+            .Concat(MarkdownPages().Where(page => (Relative(page).StartsWith("docs/", StringComparison.Ordinal) || Relative(page).StartsWith(".claude/", StringComparison.Ordinal))
                 && !_pagesWithoutCitations.Any(prefix => Relative(page).StartsWith(prefix, StringComparison.Ordinal))))
             .Distinct(StringComparer.Ordinal)];
 
@@ -361,8 +367,8 @@ public sealed class DocumentationCitationTests
         Directory.EnumerateFiles(directory)
             .Concat(Directory.EnumerateDirectories(directory)
                 .Where(child => Path.GetFileName(child) is var name
-                    && !RepositoryTree.Skips(name, _alsoSkipped)
-                    && (!name.StartsWith('.') || _keptDotDirectories.Contains(name, StringComparer.Ordinal)))
+                    && (_keptDotDirectories.Contains(name, StringComparer.Ordinal)
+                        || (!RepositoryTree.Skips(name, _alsoSkipped) && !name.StartsWith('.'))))
                 .SelectMany(TreeFiles));
 
     private static string? Unresolved(string page, string target)
