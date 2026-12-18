@@ -1,5 +1,6 @@
 ﻿using System.Buffers.Text;
 using System.Net;
+using System.Reflection;
 using System.Security.Cryptography;
 using Haversack.Api.IntegrationTests.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
@@ -13,40 +14,26 @@ namespace Haversack.Api.IntegrationTests.Security;
 
 public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase(fixture)
 {
-    private const string _accounts = "api/v{version:apiVersion}/auth/accounts/{userId:guid}";
-
-    private static readonly string[] _administration =
-    [
-        $"DELETE {_accounts}",
-        $"DELETE {_accounts}/lockout",
-        $"DELETE {_accounts}/roles/{{role}}",
-        $"DELETE {_accounts}/two-factor",
-        $"GET {_accounts}/security-events",
-        $"POST {_accounts}/lockout",
-        $"PUT {_accounts}/roles/{{role}}",
-    ];
-
     [Fact]
     public void EveryRouteThatNamesARecord_DeclaresHowToGiveOneToAnotherAccount()
     {
         var named = RoutesNamingARecord();
 
         named.ShouldNotBeEmpty("The endpoint data source read as empty, so nothing below is checked.");
-        named.ShouldContain(_administration[0]);
 
-        string[] undeclared = [.. named.Except(_administration).Except(Declared().Select(record => record.Route))];
-        string[] stale = [.. Declared().Select(record => record.Route).Except(named.Except(_administration))];
+        string[] declared = [.. Declared().Select(record => record.Route), .. Declarations<string>(nameof(OpenAcrossAccountsOf))];
+
+        string[] undeclared = [.. named.Except(declared)];
+        string[] stale = [.. declared.Except(named)];
 
         undeclared.ShouldBeEmpty(
             "These routes name a record, so another account can aim them at one that is not theirs. Declare each " +
-            "one in its feature's test class, through IDeclaresForeignRecords, or, for a route whose very purpose " +
-            "is to reach another account, add it to the administration list above.");
+            "one in its feature's test class, through IDeclaresForeignRecords: how to give an owner such a record, " +
+            "or, for a route whose purpose is to reach any account's record, that it is open across accounts.");
 
         stale.ShouldBeEmpty("These declarations name a route the API no longer has.");
 
-        Declared().CountBy(record => record.Route).ShouldAllBe(
-            route => route.Value == 1,
-            "a route is declared once.");
+        declared.CountBy(route => route).ShouldAllBe(route => route.Value == 1, "a route is declared once.");
     }
 
     [Fact]
@@ -97,12 +84,22 @@ public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase
             .Distinct()
             .Order(StringComparer.Ordinal)];
 
-    private static List<ForeignRecord> Declared() =>
-        [.. typeof(ForeignRecordTests).Assembly.GetTypes()
+    private static List<ForeignRecord> Declared() => Declarations<ForeignRecord>(nameof(ForeignRecordsOf));
+
+    private static List<T> Declarations<T>(string reader)
+    {
+        var read = typeof(ForeignRecordTests).GetMethod(reader, BindingFlags.NonPublic | BindingFlags.Static)!;
+
+        return [.. typeof(ForeignRecordTests).Assembly.GetTypes()
             .Where(type => type.IsClass && type.IsAssignableTo(typeof(IDeclaresForeignRecords)))
-            .SelectMany(type => (IEnumerable<ForeignRecord>)type
-                .GetProperty(nameof(IDeclaresForeignRecords.ForeignRecords))!
-                .GetValue(null)!)];
+            .SelectMany(type => (IEnumerable<T>)read.MakeGenericMethod(type).Invoke(null, null)!)];
+    }
+
+    private static IEnumerable<ForeignRecord> ForeignRecordsOf<TFeature>()
+        where TFeature : IDeclaresForeignRecords => TFeature.ForeignRecords;
+
+    private static IEnumerable<string> OpenAcrossAccountsOf<TFeature>()
+        where TFeature : IDeclaresForeignRecords => TFeature.RoutesOpenAcrossAccounts;
 
     private static async Task<(HttpStatusCode Status, string Body)> CallAsync(ForeignRecord record, ForeignRecordScene scene, string id)
     {

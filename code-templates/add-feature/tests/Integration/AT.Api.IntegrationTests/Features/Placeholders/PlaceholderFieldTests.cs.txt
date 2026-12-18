@@ -11,9 +11,49 @@ using Xunit;
 
 namespace AppTemplate.Api.IntegrationTests.Features.Placeholders;
 
-public sealed class PlaceholderFieldTests(ApiFixture fixture) : IntegrationTestBase(fixture)
+public sealed class PlaceholderFieldTests(ApiFixture fixture) : IntegrationTestBase(fixture), IDeclaresForeignRecords
 {
     private const string _route = "/api/v1/%R%";
+#if get || update || delete
+
+    private const string _oneRoute = "api/v{version:apiVersion}/%R%/{placeholderId:guid}";
+#endif
+#if owner && create
+
+    public static IEnumerable<ForeignRecord> ForeignRecords =>
+    [
+#if get
+        new($"GET {_oneRoute}", GiveTheOwnerAPlaceholderAsync, IsStillThereAsync),
+        new($"HEAD {_oneRoute}", GiveTheOwnerAPlaceholderAsync, IsStillThereAsync),
+#endif
+#if update
+        new($"PUT {_oneRoute}", GiveTheOwnerAPlaceholderAsync, IsStillThereAsync)
+        {
+            Body = _ => JsonContent.Create(AValidUpdate()),
+        },
+#endif
+#if delete
+        new($"DELETE {_oneRoute}", GiveTheOwnerAPlaceholderAsync, IsStillThereAsync),
+#endif
+    ];
+#endif
+#if shared && (get || update || delete)
+
+    /// <summary>Every account reaches every placeholder: the feature is shared.</summary>
+    public static IEnumerable<string> RoutesOpenAcrossAccounts =>
+    [
+#if get
+        $"GET {_oneRoute}",
+        $"HEAD {_oneRoute}",
+#endif
+#if update
+        $"PUT {_oneRoute}",
+#endif
+#if delete
+        $"DELETE {_oneRoute}",
+#endif
+    ];
+#endif
 
     [Fact]
     public async Task %An%Placeholder_IsCreatedWithEveryField_AndAnswersThemBack()
@@ -74,4 +114,31 @@ public sealed class PlaceholderFieldTests(ApiFixture fixture) : IntegrationTestB
 //#each field separator ",\n"
         %field.Sample%
 //#end ");"
+#if owner && create
+
+    private static async Task<string> GiveTheOwnerAPlaceholderAsync(ForeignRecordScene scene)
+    {
+        using var response = await scene.Owner.Client.PostAsJsonAsync(_route, AValidRequest(), scene.CancellationToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        return (await ApiJson.ReadAsync<PlaceholderResponse>(response, scene.CancellationToken)).Id.ToString();
+    }
+
+    private static async Task<bool> IsStillThereAsync(ForeignRecordScene scene, string placeholderId)
+    {
+        using var response = await scene.Owner.Client.GetAsync(
+            new Uri($"{_route}/{placeholderId}", UriKind.Relative),
+            scene.CancellationToken);
+
+        return response.StatusCode == HttpStatusCode.OK;
+    }
+#endif
+#if owner && create && update
+
+    private static UpdatePlaceholderRequest AValidUpdate() => new(
+//#each field separator ",\n"
+        %field.Sample%
+//#end ");"
+#endif
 }
