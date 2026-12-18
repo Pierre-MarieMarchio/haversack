@@ -164,7 +164,8 @@ committé : le relecteur lit un commit, s'arrête si l'arbre de travail contient
 
 - il ne lit le dossier du ticket, brief compris, qu'une fois ses propres constats écrits, et ne lance
   `dotnet cleanarch pm gate pr` qu'après ; il lance `dotnet cleanarch check-change` pour laisser de côté ce qu'elle dit déjà ;
-- un essai se fait dans un clone jetable du commit, qui n'écrit rien dans le dépôt relu, jamais dans l'arbre de travail ;
+- `check-change` et tout essai se font dans un clone jetable du commit, qui reprend l'`origin/develop` du dépôt relu et
+  n'écrit rien dans ce dépôt, jamais dans l'arbre de travail ;
 - une preuve qui est un réglage ou un texte se cite par son fichier et sa ligne, et ce que seule une session prouve est
   dit « non prouvé par le dépôt » ;
 - quand le ticket ne cite aucune page, il lit celles que `AGENTS.md` donne pour ce que le diff change ;
@@ -175,14 +176,15 @@ committé : le relecteur lit un commit, s'arrête si l'arbre de travail contient
   cela, c'est une préférence, et elle est dite comme telle ;
 - « rien trouvé » est une réponse valable ;
 - il passe une fois. Après les corrections, appelé avec `T<n> corrections`, il part de son rapport et des états du
-  brief, vérifie ces corrections, et rien d'autre.
+  brief, vérifie ces corrections, et rien d'autre ; ses constats continuent la numérotation du rapport qu'il vérifie,
+  `7.` après `6.`, pour que chaque ligne `R<n>` du brief reste un seul constat.
 
 Son rapport est gardé tel quel dans le dossier du ticket ; l'agent `reviewer`, qui n'a pas d'outil pour écrire, le rend
 comme sa réponse, et la session qui l'a lancé l'enregistre sous ce nom. Le rapport numérote ses constats `1.`, `2.`… en
 début de ligne, sous `## 3. Constats`. Chaque constat prend une ligne `R<n>` dans le brief, qui nomme le rapport dans
 « Venu de », et finit dans l'un de ces états : `corrigé`, `écarté` avec sa preuve, ou `ticket` avec son numéro.
-`dotnet cleanarch pm gate pr` refuse tant qu'un constat du dernier rapport n'a pas sa ligne, ou qu'une ligne est
-`ouvert`. Il refuse aussi un ticket simple ou risqué sans rapport `relecture-<sha court>.md` nommé d'après un commit de
+`dotnet cleanarch pm gate pr` refuse tant qu'un constat du dernier rapport n'a pas sa ligne, qu'une ligne est
+`ouvert`, que deux lignes portent le même numéro, ou qu'un rapport de corrections renumérote depuis `1.`. Il refuse aussi un ticket simple ou risqué sans rapport `relecture-<sha court>.md` nommé d'après un commit de
 la branche, et dit combien de commits ont suivi celui que la relecture a lu. Il ne sait pas qui a écrit le rapport :
 que la session soit neuve reste une consigne.
 

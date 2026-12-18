@@ -29,13 +29,19 @@ Use nothing else the request may carry: a summary of the change, what its author
 
 ## Run
 
-- `dotnet cleanarch check-change` once the diff is read, so that you know what it already reports and leave it out.
-- Not `dotnet cleanarch pm gate pr` before step 4: it prints the states of the brief. Run it after, to say what it
-  still refuses.
-- A trial goes in a copy of the commit that writes nothing in the repository you review: `git clone --quiet
-  --no-hardlinks <the repository> <a temporary folder>`, then `git -C <that folder> checkout --quiet --detach <the
-  commit>`. Never in the working tree, never with `git stash`, never by `git worktree add`, which writes in the
-  repository's `.git`. Remove the copy afterwards.
+Everything you run, but `pm gate pr`, runs in a throwaway copy of the commit, which writes nothing in the repository
+you review: `check-change` writes under `artifacts/`, and a test run builds. Make it once the diff is read:
+
+1. `git clone --quiet --no-hardlinks <the repository> <a temporary folder>`, then
+   `git -C <that folder> checkout --quiet --detach <the commit>`. Never `git worktree add`, which writes in the
+   repository's `.git`, nor `git stash`.
+2. `git -C <that folder> fetch --quiet <the repository> refs/remotes/origin/develop:refs/remotes/origin/develop`: a
+   clone takes the local `develop` of the repository as its `origin/develop`, and the comparison must start from the
+   same base as the change.
+3. There, `dotnet cleanarch check-change`, so that you know what it already reports and leave it out; and each trial.
+
+Remove the copy afterwards. `dotnet cleanarch pm gate pr` writes nothing: run it in the repository you review, and
+not before step 4, since it prints the states of the brief; it says what it still refuses.
 
 ## Answer two questions, apart
 
@@ -66,6 +72,8 @@ The report holds these sections, in this order:
    defect, design, or preference. With no finding, write `Aucun constat.`
 4. `## 4. Ce que je n'ai pas vérifié`: what you could not check, and why.
 
+A section the request asks for in addition comes after these four, numbered on from `## 5.`.
+
 No finding is a valid report. Give no praise, no summary of the change, and no finding you did not check in the code.
 
 ## One pass
@@ -73,5 +81,10 @@ No finding is a valid report. Give no praise, no summary of the change, and no f
 You review once. When the request is the ticket number followed by `corrections`, verify the corrections and nothing
 else: take the findings from the latest report in `docs/plans/T<n>/` and their states from « Constats » in the brief,
 read the diff since the commit that report is named after, and say for each finding whether it is settled, under
-`## 2. Les critères`. Under `## 3. Constats`, number only what the corrections broke or left unsettled. Write it as a
-new report, named after the commit you read this time.
+`## 2. Les critères`. Under `## 3. Constats`, number only what the corrections broke or left unsettled, going on from
+the last number of the report you check: after its `6.` comes `7.`, so that each finding keeps one row `R<n>` in the
+brief; `dotnet cleanarch pm gate pr` refuses a report that numbers again from `1.`. Write it as a new report, named
+after the commit you read this time.
+
+Read in this order then: the diff since that commit, the report it is named after, your own findings written down,
+and last the brief.

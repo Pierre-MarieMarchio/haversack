@@ -22,7 +22,8 @@ internal static partial class Review
 
     /// <summary>
     /// Past a small fix, the pull request waits for a report named after a commit of the branch, and for a row of the
-    /// brief that answers each finding of the latest one.
+    /// brief that answers each finding of the latest one. A report of corrections goes on with the numbers of the
+    /// reports before it, so that each row <c>R&lt;n&gt;</c> of the brief is one finding.
     /// </summary>
     /// <param name="answered">The rows of the brief's « Constats »: their number, then where each came from.</param>
     public static IReadOnlyList<string> Problems(Route? route, IReadOnlyList<Report> reports, IReadOnlyList<string> commits, IReadOnlyList<(string Number, string Source)> answered)
@@ -32,27 +33,42 @@ internal static partial class Review
             return [];
         }
 
-        if (Latest(reports, commits) is not { } latest)
+        var read = Read([.. reports.Select(report => report.Name)], commits);
+        if (read.Count == 0)
         {
             return ["no report of a review is named relecture-<short sha>.md after a commit of this branch: the skill review-ticket writes it, in a session that wrote none of the change"];
         }
 
-        if (FindingsPart().Match(latest.Text.ReplaceLineEndings("\n")) is not { Success: true } part)
+        var latest = Named(reports, read[0]);
+        if (Findings(latest) is not { } findings)
         {
             return [$"the report {latest.Name}.md has no section « Constats »: the skill review-ticket gives its form"];
         }
 
-        return [.. Finding().Matches(part.Groups[1].Value)
-            .Select(finding => finding.Groups[1].Value)
-            .Distinct(StringComparer.Ordinal)
+        List<string> problems = [.. answered
+            .GroupBy(row => row.Number, StringComparer.Ordinal)
+            .Where(rows => rows.Count() > 1)
+            .Select(rows => $"{rows.Count()} rows of « Constats » are numbered {rows.Key}: number each finding once")];
+
+        var earlier = read.Skip(1).Select(commit => Named(reports, commit)).Select(report => (report.Name, Last: Findings(report)?.DefaultIfEmpty().Max() ?? 0)).OrderByDescending(report => report.Last).FirstOrDefault();
+        if (earlier.Name is not null && findings.Count > 0 && earlier.Last >= findings.Min())
+        {
+            problems.Add($"the report {latest.Name}.md numbers a finding {findings.Min()}, which {earlier.Name}.md already numbers: a report of corrections goes on from {earlier.Last + 1}");
+        }
+
+        problems.AddRange(findings
             .Where(n => !answered.Any(row => row.Number == $"R{n}" && row.Source.Contains(latest.Name, StringComparison.Ordinal)))
-            .Select(n => $"the finding {n} of {latest.Name}.md has no row in « Constats »: add R{n}, from {latest.Name}, with its state")];
+            .Select(n => $"the finding {n} of {latest.Name}.md has no row in « Constats »: add R{n}, from {latest.Name}, with its state"));
+        return problems;
     }
 
-    /// <summary>The report named after the newest commit a report reads.</summary>
-    private static Report? Latest(IReadOnlyList<Report> reports, IReadOnlyList<string> commits) =>
-        Read([.. reports.Select(report => report.Name)], commits) is [var newest, ..]
-            ? reports.First(report => ReportName().Match(report.Name) is { Success: true } name && newest.StartsWith(name.Groups[1].Value, StringComparison.Ordinal))
+    private static Report Named(IReadOnlyList<Report> reports, string commit) =>
+        reports.First(report => ReportName().Match(report.Name) is { Success: true } name && commit.StartsWith(name.Groups[1].Value, StringComparison.Ordinal));
+
+    /// <summary>The numbers of the findings of a report, or nothing when it has no section « Constats ».</summary>
+    private static List<int>? Findings(Report report) =>
+        FindingsPart().Match(report.Text.ReplaceLineEndings("\n")) is { Success: true } part
+            ? [.. Finding().Matches(part.Groups[1].Value).Select(finding => int.Parse(finding.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture)).Distinct()]
             : null;
 
     [GeneratedRegex(@"^relecture-([0-9a-f]{7,40})\z")]
@@ -61,6 +77,6 @@ internal static partial class Review
     [GeneratedRegex(@"^## (?:\d+\. )?Constats[ \t]*\n(.*?)(?=^## |\z)", RegexOptions.Multiline | RegexOptions.Singleline)]
     private static partial Regex FindingsPart();
 
-    [GeneratedRegex(@"^(\d+)\. ", RegexOptions.Multiline)]
+    [GeneratedRegex(@"^([1-9][0-9]{0,3})\. ", RegexOptions.Multiline)]
     private static partial Regex Finding();
 }

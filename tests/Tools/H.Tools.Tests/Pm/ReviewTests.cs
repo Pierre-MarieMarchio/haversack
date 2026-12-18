@@ -68,6 +68,32 @@ public sealed class ReviewTests
             .ShouldBeEmpty();
 
     [Fact]
+    public void AReportOfCorrections_GoesOnWithTheNumbersOfTheReportBefore() =>
+        Review.Problems(
+                Route.Risky,
+                [new("relecture-8e224ca", "## 3. Constats\n\n1. a\n2. b\n"), new("relecture-4ff7f95", "## 3. Constats\n\n3. c\n\n## 5. More\n\n1. not a finding\n")],
+                _commits,
+                [("R1", "relecture-8e224ca"), ("R2", "relecture-8e224ca"), ("R3", "relecture-4ff7f95")])
+            .ShouldBeEmpty();
+
+    [Fact]
+    public void AReportOfCorrectionsThatNumbersAgainFromOne_StopsThePullRequest() =>
+        Review.Problems(
+                Route.Risky,
+                [new("relecture-8e224ca", "## 3. Constats\n\n1. a\n2. b\n"), new("relecture-4ff7f95", "## 3. Constats\n\n1. c\n")],
+                _commits,
+                [("R1", "relecture-8e224ca"), ("R2", "relecture-8e224ca"), ("R1", "relecture-4ff7f95")])
+            .ShouldBe([
+                "2 rows of « Constats » are numbered R1: number each finding once",
+                "the report relecture-4ff7f95.md numbers a finding 1, which relecture-8e224ca.md already numbers: a report of corrections goes on from 3",
+            ]);
+
+    [Fact]
+    public void TwoRowsOfTheBriefWithOneNumber_StopThePullRequest() =>
+        Review.Problems(Route.Risky, [new("relecture-4ff7f95", _nothingFound)], _commits, [("3", ""), ("R1", "a"), ("3", "")])
+            .ShouldBe(["2 rows of « Constats » are numbered 3: number each finding once"]);
+
+    [Fact]
     public void AReportWithoutItsFindingsSection_StopsThePullRequest() =>
         Review.Problems(Route.Risky, [new("relecture-4ff7f95", "1. x\n")], _commits, [])
             .ShouldBe(["the report relecture-4ff7f95.md has no section « Constats »: the skill review-ticket gives its form"]);
