@@ -15,6 +15,11 @@ commit nothing, you fix nothing. Answer in French.
 
 For a simple or a risky ticket, once the code is written and before the review, on a commit.
 
+At most two passes per ticket. The first runs on the finished code. A second runs only if the code changed since, and
+is bounded to checking that the findings of the earlier report are now held and to mutating what changed: the session
+that calls you says it is the second and gives you the earlier report. There is never a third: what the second finds is
+corrected, or set aside with its reason, without launching you again.
+
 ## What you receive
 
 The ticket number and the commit. Read the ticket (`dotnet cleanarch pm show T<n>`), its acceptance criteria, and the

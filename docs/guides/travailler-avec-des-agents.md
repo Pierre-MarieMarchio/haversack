@@ -102,7 +102,7 @@ la table le recopie : `AgentInstructionTests` refuse qu'elles divergent. Qui lan
 | `mesureur` | 3 | ticket risqué, une fois les faits des chercheurs écrits, avant l'accord | le numéro du ticket et le commit | `mesures.md`, dont ce qui change le plan entre dans « Faits vérifiés » ; `pm gate code` le demande | `sonnet` | `high` | seul, pendant que l'orchestrateur conçoit |
 | `second-regard` | 3 | ticket risqué, une fois le brief écrit, avant l'accord | le numéro du ticket | `second-regard.md`, un point en ligne `S<n>` de « Constats » ; `pm gate code` le demande | `sonnet` | `high` | seul |
 | `codeur` | 4 | chaque tranche, après le cadrage approuvé | la tranche, ses fichiers, les tests à voir rouges et le brief | un rapport court, lu par l'orchestrateur, qui en tire le journal ; aucune barrière | `sonnet` | `high` | jamais deux, seul |
-| `garanties` | 5 | ticket simple ou risqué, le code fini et committé, avant la relecture | le numéro du ticket et le commit | `garanties-<sha court>.md`, une mutation qui survit ou un test manquant en ligne `G<n>` ; `pm gate pr` le demande | `sonnet` | `high` | seul |
+| `garanties` | 5 | ticket simple ou risqué, le code fini et committé, avant la relecture ; au plus deux passes, la seconde seulement si le code a changé | le numéro du ticket et le commit | `garanties-<sha court>.md`, une mutation qui survit ou un test manquant en ligne `G<n>` ; `pm gate pr` le demande | `sonnet` | `high` | seul |
 | `reviewer` | 6 | ticket simple ou risqué, après les garanties et leurs corrections | le numéro du ticket | `relecture-<sha court>.md`, un constat en ligne `R<n>` ; `pm gate pr` le demande | `sonnet` | `high` | seul |
 | `relecteur-corrections` | 6 | après les corrections de la relecture | `T<n> corrections` | `relecture-<sha court>.md`, d'après le commit relu, qui continue la numérotation du rapport vérifié | `opus` | `medium` | seul |
 
@@ -254,7 +254,10 @@ une réponse valable. L'orchestrateur vérifie que chaque critère a sa preuve d
 **Les garanties ensuite**, pour un ticket simple ou risqué, sur un commit : l'agent `garanties` casse le code de
 production dans une copie jetable, une garantie à la fois, et voit si un test passe au rouge. Une mutation qui survit,
 ou un test manquant, devient une ligne `G<n>` ; le codeur corrige, l'orchestrateur committe. La mutation ne voit que
-le code qui existe : un comportement oublié reste au relecteur.
+le code qui existe : un comportement oublié reste au relecteur. Il y a au plus deux passes par ticket : une sur le code
+fini, une seconde seulement si le code a changé depuis, bornée à vérifier que les constats précédents sont tenus et à
+muter ce qui a changé. Jamais une troisième : ce que la seconde trouve est corrigé, ou écarté avec sa raison, sans
+relancer l'agent.
 
 **Un agent neuf enfin**, pour un ticket simple ou risqué, avec le skill `review-ticket`. Le changement est d'abord
 committé : le relecteur lit un commit, s'arrête si l'arbre de travail contient autre chose, et nomme son rapport
@@ -343,6 +346,7 @@ Une autre session, ou un autre outil, reprend ainsi :
 | La table des agents dit ce que les fichiers déclarent | `AgentInstructionTests` |
 | La forme des commits, sans signature d'outil | `dotnet cleanarch pm gate pr` ; le réglage `attribution` dans Claude Code |
 | L'architecture, les noms, les listes fermées, la complexité | le compilateur, le lint et `tests/Architecture`, par `check-change`, `verify` et la CI |
+| Les garanties se lancent au plus deux fois par ticket | la consigne : aucune barrière ne la tient |
 | La conception et l'écriture que nul contrôle ne voit | la section « Conception » approuvée, la relecture du codeur, les garanties, puis celle d'un agent neuf |
 | Rien ne sort de la machine et rien ne s'efface sans un oui | la consigne, partout. Dans Claude Code, `.claude/settings.json` fait demander en plus, et seulement, avant : `git push` ; `gh pr create`, `gh pr edit`, `gh pr comment`, `gh pr close`, `gh pr merge`, `gh pr review`, `gh pr ready` et `gh pr reopen` ; `gh issue create`, `gh issue edit`, `gh issue comment`, `gh issue close`, `gh issue delete`, `gh issue reopen` et `gh issue transfer` ; `gh release` ; `gh repo delete` et `gh repo edit` ; `gh project create`, `gh project edit`, `gh project close`, `gh project delete`, `gh project copy`, `gh project link`, `gh project unlink`, `gh project mark-template`, `gh project field-create`, `gh project field-delete`, `gh project item-add`, `gh project item-create`, `gh project item-edit`, `gh project item-archive` et `gh project item-delete` ; `gh api`, toujours, lecture comprise, puisqu'une règle par option laisserait passer `-XPOST` ou `--method=PATCH` ; les écritures de `dotnet cleanarch pm` (`start`, `create`, `set`, `note` et `view`), mais pas leur aperçu écrit `dotnet cleanarch pm --dry-run <commande>` ; et pour effacer, `git reset --hard`, `git clean`, `git branch -D`, `git restore`, `git checkout -- <chemin>`, `git stash drop`, `git stash clear`, `docker compose down` et `dotnet ef database drop`. Il ne demande rien pour une lecture, pour un `rm`, ni pour la même écriture lancée par un autre chemin, comme un script ou `git -C` : là, seule la consigne tient. Le tableau se lit donc par `dotnet cleanarch pm` ou `gh project item-list`, jamais par `gh api`. `AskRulesTests` tient cette liste et le réglage d'accord |
 | Un fichier qu'une commande écrit ne se modifie pas à la main | la consigne de `AGENTS.md` ; dans Claude Code, l'outil refuse en plus de l'éditer, mais pas de l'écrire par le shell |

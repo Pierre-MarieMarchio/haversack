@@ -90,8 +90,9 @@ empty, propose to refine the first candidate.
 ### deliver
 1. For a simple or a risky ticket, launch the agents of the delivery on the committed change, one after the other, and
    save each report as it is in `docs/plans/T<n>/`: the `garanties` first, `garanties-<short sha>.md`, each finding a
-   `G<n>` row; once its findings are corrected and committed, the `reviewer`, `relecture-<short sha>.md`, each finding
-   an `R<n>` row.
+   `G<n>` row, in at most two passes (a second only if the code changed since, bounded to the earlier findings and to
+   what changed, never a third: what it finds is corrected or set aside with its reason); once its findings are
+   corrected and committed, the `reviewer`, `relecture-<short sha>.md`, each finding an `R<n>` row.
 2. Run `pm gate pr`, or `pm gate pr --small-fix` for a small fix, which has no brief. Settle what it names: it never
    passes by editing a state that is not true, nor by a review report this session wrote. When it says that more than
    the corrections came after the commit the review read, launch the agent `relecteur-corrections` with `T<n> corrections`.
