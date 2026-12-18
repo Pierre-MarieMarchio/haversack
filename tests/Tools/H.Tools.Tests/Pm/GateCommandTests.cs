@@ -17,6 +17,8 @@ public sealed class GateCommandTests : IDisposable
     private const string _after = "8e224ca00112233445566778899aabbccddeeff0";
     private const string _brief = "docs/plans/T3/brief.md";
 
+    private const string _noFinding = RequiredReportsTests.Model + "## Constats\n\nAucun constat.\n";
+
     private readonly Workspace _pm = new();
 
     public GateCommandTests() => _pm.Shell
@@ -26,10 +28,24 @@ public sealed class GateCommandTests : IDisposable
 
     public void Dispose() => _pm.Dispose();
 
+    private void WriteFramed(string brief)
+    {
+        _pm.Write(_brief, brief);
+        _pm.Write("docs/plans/T3/second-regard.md", _noFinding);
+        _pm.Write("docs/plans/T3/mesures.md", _noFinding);
+    }
+
+    private void WriteDelivered(string brief, string commit)
+    {
+        _pm.Write(_brief, brief);
+        _pm.Write($"docs/plans/T3/garanties-{commit[..7]}.md", _noFinding);
+        _pm.Write($"docs/plans/T3/relecture-{commit[..7]}.md", _noFinding);
+    }
+
     [Fact]
     public void AnApprovedFraming_PassesTheCodeGate_OfTheTicketItsBranchNames()
     {
-        _pm.Write(_brief, BriefTests.Framed());
+        WriteFramed(BriefTests.Framed());
 
         _pm.Run("gate", "code").ShouldBe(new Answer(Exit.Done, "T3: nothing stands before the code gate.\n", ""));
         _pm.Shell.Calls.ShouldBe([_branch, Workspace.CommonDir]);
@@ -45,6 +61,8 @@ public sealed class GateCommandTests : IDisposable
             worktree.Write(_brief, "A copy left in the worktree.");
             Directory.CreateDirectory(Path.Combine(main, "docs", "plans", "T3"));
             File.WriteAllText(Path.Combine(main, _brief), BriefTests.Framed());
+            File.WriteAllText(Path.Combine(main, "docs/plans/T3/second-regard.md"), _noFinding);
+            File.WriteAllText(Path.Combine(main, "docs/plans/T3/mesures.md"), _noFinding);
 
             worktree.Run("gate", "code").ShouldBe(new Answer(Exit.Done, "T3: nothing stands before the code gate.\n", ""));
         }
@@ -57,7 +75,7 @@ public sealed class GateCommandTests : IDisposable
     [Fact]
     public void AnOpenQuestion_IsRefusedAtTheCodeGate()
     {
-        _pm.Write(_brief, BriefTests.Framed().Replace("confirmée : regles.md", "ouverte", StringComparison.Ordinal));
+        WriteFramed(BriefTests.Framed().Replace("confirmée : regles.md", "ouverte", StringComparison.Ordinal));
 
         _pm.Run("gate", "code", "T3").ShouldBe(new Answer(Exit.Problems, "- the assumption or question « 1 » is ouverte: it needs confirmée or décidée\n", ""));
         _pm.Shell.Calls.ShouldBe([Workspace.CommonDir]);
@@ -66,7 +84,7 @@ public sealed class GateCommandTests : IDisposable
     [Fact]
     public void ADesignStillToWrite_IsRefusedAtTheCodeGate()
     {
-        _pm.Write(_brief, BriefTests.Framed().Replace("## Conception\n\nÉcrit.", "## Conception\n\nÀ écrire.", StringComparison.Ordinal));
+        WriteFramed(BriefTests.Framed().Replace("## Conception\n\nÉcrit.", "## Conception\n\nÀ écrire.", StringComparison.Ordinal));
 
         _pm.Run("gate", "code", "T3").Out.ShouldBe("- the section « Conception » is still to write\n");
     }
@@ -74,7 +92,7 @@ public sealed class GateCommandTests : IDisposable
     [Fact]
     public void AFramingWithoutApproval_IsRefusedAtTheCodeGate()
     {
-        _pm.Write(_brief, BriefTests.Framed().Replace("2026-12-18", "en attente", StringComparison.Ordinal));
+        WriteFramed(BriefTests.Framed().Replace("2026-12-18", "en attente", StringComparison.Ordinal));
 
         var answer = _pm.Run("gate", "code", "T3");
 
@@ -96,8 +114,7 @@ public sealed class GateCommandTests : IDisposable
     [Fact]
     public void AnUnansweredReviewRemark_IsRefusedAtThePullRequestGate()
     {
-        _pm.Write(_brief, BriefTests.Delivered());
-        _pm.Write($"docs/plans/T3/relecture-{_read[..7]}.md", "## Constats\n\nAucun constat.\n");
+        WriteDelivered(BriefTests.Delivered(), _read);
 
         _pm.Run("gate", "pr").ShouldBe(new Answer(
             Exit.Problems,
@@ -109,8 +126,7 @@ public sealed class GateCommandTests : IDisposable
     [Fact]
     public void ADeliveredBrief_WithItsReview_PassesThePullRequestGate()
     {
-        _pm.Write(_brief, BriefTests.Delivered().Replace("| ouvert |", "| corrigé |", StringComparison.Ordinal));
-        _pm.Write($"docs/plans/T3/relecture-{_after[..7]}.md", "## Constats\n\nAucun constat.\n");
+        WriteDelivered(BriefTests.Delivered().Replace("| ouvert |", "| corrigé |", StringComparison.Ordinal), _after);
 
         _pm.Run("gate", "pr", "T3").ShouldBe(new Answer(
             Exit.Done,
@@ -122,7 +138,8 @@ public sealed class GateCommandTests : IDisposable
     public void AFindingOfTheReviewNeverCopiedIntoTheBrief_IsRefusedAtThePullRequestGate()
     {
         _pm.Write(_brief, BriefTests.Delivered().Replace("| ouvert |", "| corrigé |", StringComparison.Ordinal));
-        _pm.Write($"docs/plans/T3/relecture-{_after[..7]}.md", "## 3. Constats\n\n1. `A.cs:3`, wrong.\n");
+        _pm.Write($"docs/plans/T3/garanties-{_after[..7]}.md", _noFinding);
+        _pm.Write($"docs/plans/T3/relecture-{_after[..7]}.md", RequiredReportsTests.Model + "## 3. Constats\n\n1. `A.cs:3`, wrong.\n");
 
         _pm.Run("gate", "pr", "T3").Out.ShouldBe(
             "The review read 8e224ca: 0 commit(s) of this branch came after it.\n"
@@ -133,8 +150,99 @@ public sealed class GateCommandTests : IDisposable
     public void ATicketWithoutReview_IsRefusedAtThePullRequestGate()
     {
         _pm.Write(_brief, BriefTests.Delivered().Replace("| ouvert |", "| corrigé |", StringComparison.Ordinal));
+        _pm.Write($"docs/plans/T3/garanties-{_after[..7]}.md", _noFinding);
 
-        _pm.Run("gate", "pr", "T3").Out.ShouldStartWith("- no report of a review is named relecture-<short sha>.md after a commit of this branch");
+        _pm.Run("gate", "pr", "T3").Out.ShouldBe(
+            "- no report is named relecture-<short sha>.md after a commit of this branch: the agent `reviewer` writes it, through the skill `review-ticket`\n");
+    }
+
+    [Fact]
+    public void ATicketWithoutGuarantees_IsRefusedAtThePullRequestGate()
+    {
+        _pm.Write(_brief, BriefTests.Delivered().Replace("| ouvert |", "| corrigé |", StringComparison.Ordinal));
+        _pm.Write($"docs/plans/T3/relecture-{_after[..7]}.md", _noFinding);
+
+        _pm.Run("gate", "pr", "T3").Out.ShouldContain(
+            "- no report is named garanties-<short sha>.md after a commit of this branch: the agent `garanties` writes it, through the skill `check-guarantees`\n");
+    }
+
+    [Fact]
+    public void AMutationOfTheGuaranteesNeverCopiedIntoTheBrief_IsRefusedAtThePullRequestGate()
+    {
+        WriteDelivered(BriefTests.Delivered().Replace("| ouvert |", "| corrigé |", StringComparison.Ordinal), _after);
+        _pm.Write($"docs/plans/T3/garanties-{_after[..7]}.md", RequiredReportsTests.Model + "## Constats\n\n1. `A.cs:3`, survives.\n");
+
+        _pm.Run("gate", "pr", "T3").Out.ShouldContain(
+            "- the finding 1 of garanties-8e224ca.md has no row in « Constats »: add G1, from garanties-8e224ca, with its state\n");
+    }
+
+    [Fact]
+    public void AReportWithoutItsModelLine_IsRefusedAtThePullRequestGate()
+    {
+        WriteDelivered(BriefTests.Delivered().Replace("| ouvert |", "| corrigé |", StringComparison.Ordinal), _after);
+        _pm.Write($"docs/plans/T3/relecture-{_after[..7]}.md", "## Constats\n\nAucun constat.\n");
+
+        _pm.Run("gate", "pr", "T3").Out.ShouldContain("- the report relecture-8e224ca.md does not start with « Modèle, effort : <model>, <effort> »");
+    }
+
+    [Fact]
+    public void ARiskyTicketWithoutItsSecondLook_IsRefusedAtTheCodeGate()
+    {
+        _pm.Write(_brief, BriefTests.Framed());
+        _pm.Write("docs/plans/T3/mesures.md", _noFinding);
+
+        _pm.Run("gate", "code", "T3").ShouldBe(new Answer(
+            Exit.Problems,
+            "- no report is named second-regard.md: the agent `second-regard` writes it, through the skill `second-look`\n",
+            ""));
+    }
+
+    [Fact]
+    public void ARiskyTicketWithoutItsMeasures_IsRefusedAtTheCodeGate()
+    {
+        _pm.Write(_brief, BriefTests.Framed());
+        _pm.Write("docs/plans/T3/second-regard.md", _noFinding);
+
+        _pm.Run("gate", "code", "T3").Out.ShouldBe(
+            "- no report is named mesures.md: the agent `mesureur` writes it, through the skill `measure-facts`\n");
+    }
+
+    [Fact]
+    public void APointOfTheSecondLookNeverCopiedIntoTheBrief_IsRefusedAtTheCodeGate()
+    {
+        WriteFramed(BriefTests.Framed());
+        _pm.Write("docs/plans/T3/second-regard.md", RequiredReportsTests.Model + "## Constats\n\n1. `brief.md`, no test planned.\n");
+
+        _pm.Run("gate", "code", "T3").Out.ShouldBe(
+            "- the finding 1 of second-regard.md has no row in « Constats »: add S1, from second-regard, with its state\n");
+
+        WriteFramed(BriefTests.Framed().Replace("| 1 | Une requête par espace | relecture | ouvert |", "| S1 | Aucun test | second-regard | entré |", StringComparison.Ordinal));
+        _pm.Write("docs/plans/T3/second-regard.md", RequiredReportsTests.Model + "## Constats\n\n1. `brief.md`, no test planned.\n");
+
+        _pm.Run("gate", "code", "T3").Out.ShouldBe("T3: nothing stands before the code gate.\n");
+    }
+
+    [Fact]
+    public void AReportWithoutItsModelLine_IsRefusedAtTheCodeGate()
+    {
+        WriteFramed(BriefTests.Framed());
+        _pm.Write("docs/plans/T3/mesures.md", "Aucun fait ne change le plan.\n");
+
+        _pm.Run("gate", "code", "T3").Out.ShouldBe(
+            "- the report mesures.md does not start with « Modèle, effort : <model>, <effort> »: the skill `measure-facts` gives its first line\n");
+    }
+
+    [Theory]
+    [InlineData(GateCommand.Code)]
+    [InlineData(GateCommand.PullRequest)]
+    public void ASmallFixRoute_OwesNoReport_AtEitherGate(string step)
+    {
+        _pm.Write(_brief, BriefTests.Delivered().Replace("ticket risqué : accès", "petit correctif : cause connue", StringComparison.Ordinal).Replace("| ouvert |", "| corrigé |", StringComparison.Ordinal));
+
+        _pm.Run("gate", step, "T3").Out.ShouldBe(
+            step == GateCommand.Code
+                ? "T3: nothing stands before the code gate.\n"
+                : "T3: nothing stands before the pr gate.\n");
     }
 
     [Fact]

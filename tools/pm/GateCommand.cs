@@ -36,15 +36,11 @@ internal sealed class GateCommand : ICommand
                 problems.Add($"{Brief.RelativePath(t)} does not exist: `dotnet cleanarch pm brief T{t}` writes its skeleton. Only a small fix has none, and its pull request is gated with `dotnet cleanarch pm gate pr --small-fix`");
             }
         }
-        else if (step == Code)
-        {
-            problems.AddRange(new Brief(File.ReadAllText(file)).FramingProblems());
-        }
         else
         {
             var brief = new Brief(File.ReadAllText(file));
-            problems.AddRange(brief.DeliveryProblems());
-            problems.AddRange(ReviewProblems(call, file, brief));
+            problems.AddRange(step == Code ? brief.FramingProblems() : brief.DeliveryProblems());
+            problems.AddRange(ReportProblems(call, step, file, brief));
         }
 
         if (step == PullRequest)
@@ -73,18 +69,20 @@ internal sealed class GateCommand : ICommand
             : Brief.TicketOf(call.Shell.Run("git", ["branch", "--show-current"]))
                 ?? throw new RefusalException("no ticket: name it, as in `dotnet cleanarch pm gate code T12`, or stand on its branch.");
 
-    /// <summary>Says which commit the review read, since the commits made after it were not read.</summary>
-    private static IReadOnlyList<string> ReviewProblems(Call call, string file, Brief brief)
+    /// <summary>The reports the route owes this gate; at the pull request, it says which commit the review read, since the commits made after it were not read.</summary>
+    private static IReadOnlyList<string> ReportProblems(Call call, string step, string file, Brief brief)
     {
         List<Report> reports = [.. Directory.EnumerateFiles(Path.GetDirectoryName(file)!, "*.md")
             .Where(report => report != file)
             .Select(report => new Report(Path.GetFileNameWithoutExtension(report), File.ReadAllText(report)))];
-        var commits = call.Shell.Run("git", ["rev-list", "origin/develop..HEAD"]).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (Review.Read([.. reports.Select(report => report.Name)], commits) is [var read, ..])
+        var commits = step == PullRequest
+            ? call.Shell.Run("git", ["rev-list", "origin/develop..HEAD"]).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            : [];
+        if (RequiredReports.Read(Requirement.Review, [.. reports.Select(report => report.Name)], commits) is [var read, ..])
         {
             call.Out.WriteLine($"The review read {read[..7]}: {Array.IndexOf(commits, read)} commit(s) of this branch came after it.");
         }
 
-        return Review.Problems(brief.ChosenRoute, reports, commits, brief.Findings());
+        return RequiredReports.Problems(step, brief.ChosenRoute, reports, commits, brief.Findings());
     }
 }
