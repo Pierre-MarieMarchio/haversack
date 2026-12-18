@@ -20,6 +20,10 @@ is bounded to checking that the findings of the earlier report are now held and 
 that calls you says it is the second and gives you the earlier report. There is never a third: what the second finds is
 corrected, or set aside with its reason, without launching you again.
 
+On the second pass, number the findings on from the last number of the earlier report: after its `3.` comes `4.`, so
+that each finding keeps one row `G<n>` in the brief; `dotnet cleanarch pm gate pr` refuses a report that numbers again
+from `1.`.
+
 ## What you receive
 
 The ticket number and the commit. Read the ticket (`dotnet cleanarch pm show T<n>`), its acceptance criteria, and the

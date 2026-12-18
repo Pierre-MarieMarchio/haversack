@@ -207,7 +207,34 @@ public sealed class RequiredReportsTests
                 [("R1", "relecture-8e224ca"), ("R2", "relecture-8e224ca"), ("R1", "relecture-4ff7f95")])
             .ShouldBe([
                 "2 rows of « Constats » are numbered R1: number each finding once",
-                "the report relecture-4ff7f95.md numbers a finding 1, which relecture-8e224ca.md already numbers: a report of corrections goes on from 3",
+                "the report relecture-4ff7f95.md numbers a finding 1, which relecture-8e224ca.md already numbers: a later pass goes on from 3",
+            ]);
+
+    [Fact]
+    public void ASecondPassOfGuarantees_GoesOnWithTheNumbersOfThePassBefore() =>
+        AtPullRequest(
+                Route.Risky,
+                [
+                    new("garanties-8e224ca", Model + "## Constats\n\n1. a\n2. b\n"),
+                    new("garanties-4ff7f95", Model + "## Constats\n\n3. c\n"),
+                    new("relecture-4ff7f95", _nothingFound),
+                ],
+                [("G1", "garanties-8e224ca"), ("G2", "garanties-8e224ca"), ("G3", "garanties-4ff7f95")])
+            .ShouldBeEmpty();
+
+    [Fact]
+    public void ASecondPassOfGuaranteesThatNumbersAgainFromOne_StopsThePullRequest() =>
+        AtPullRequest(
+                Route.Risky,
+                [
+                    new("garanties-8e224ca", Model + "## Constats\n\n1. a\n2. b\n"),
+                    new("garanties-4ff7f95", Model + "## Constats\n\n1. c\n"),
+                    new("relecture-4ff7f95", _nothingFound),
+                ],
+                [("G1", "garanties-8e224ca"), ("G2", "garanties-8e224ca"), ("G1", "garanties-4ff7f95")])
+            .ShouldBe([
+                "2 rows of « Constats » are numbered G1: number each finding once",
+                "the report garanties-4ff7f95.md numbers a finding 1, which garanties-8e224ca.md already numbers: a later pass goes on from 3",
             ]);
 
     [Fact]
@@ -222,7 +249,7 @@ public sealed class RequiredReportsTests
                 [("R1", "relecture-8e224ca"), ("R2", "relecture-8e224ca"), ("R2", "relecture-4ff7f95")])
             .ShouldBe([
                 "2 rows of « Constats » are numbered R2: number each finding once",
-                "the report relecture-4ff7f95.md numbers a finding 2, which relecture-8e224ca.md already numbers: a report of corrections goes on from 3",
+                "the report relecture-4ff7f95.md numbers a finding 2, which relecture-8e224ca.md already numbers: a later pass goes on from 3",
             ]);
 
     [Fact]
@@ -237,7 +264,7 @@ public sealed class RequiredReportsTests
                 [("R1", "relecture-8e224ca"), ("R2", "relecture-8e224ca"), ("R1", "relecture-4ff7f95"), ("R5", "relecture-4ff7f95")])
             .ShouldBe([
                 "2 rows of « Constats » are numbered R1: number each finding once",
-                "the report relecture-4ff7f95.md numbers a finding 1, which relecture-8e224ca.md already numbers: a report of corrections goes on from 3",
+                "the report relecture-4ff7f95.md numbers a finding 1, which relecture-8e224ca.md already numbers: a later pass goes on from 3",
             ]);
 
     [Fact]
@@ -255,7 +282,7 @@ public sealed class RequiredReportsTests
         RequiredReports.Problems(GateCommand.PullRequest, Route.Risky, reports, commits, [("R3", "relecture-bbbbbbb"), ("R3", "relecture-ccccccc")])
             .ShouldBe([
                 "2 rows of « Constats » are numbered R3: number each finding once",
-                "the report relecture-ccccccc.md numbers a finding 3, which relecture-bbbbbbb.md already numbers: a report of corrections goes on from 5",
+                "the report relecture-ccccccc.md numbers a finding 3, which relecture-bbbbbbb.md already numbers: a later pass goes on from 5",
             ]);
     }
 

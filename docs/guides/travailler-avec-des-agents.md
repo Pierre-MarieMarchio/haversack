@@ -256,8 +256,9 @@ production dans une copie jetable, une garantie à la fois, et voit si un test p
 ou un test manquant, devient une ligne `G<n>` ; le codeur corrige, l'orchestrateur committe. La mutation ne voit que
 le code qui existe : un comportement oublié reste au relecteur. Il y a au plus deux passes par ticket : une sur le code
 fini, une seconde seulement si le code a changé depuis, bornée à vérifier que les constats précédents sont tenus et à
-muter ce qui a changé. Jamais une troisième : ce que la seconde trouve est corrigé, ou écarté avec sa raison, sans
-relancer l'agent.
+muter ce qui a changé ; ses constats continuent la numérotation de la première passe, `4.` après `3.`, pour que chaque
+ligne `G<n>` du brief reste un seul constat. Jamais une troisième : ce que la seconde trouve est corrigé, ou écarté avec
+sa raison, sans relancer l'agent.
 
 **Un agent neuf enfin**, pour un ticket simple ou risqué, avec le skill `review-ticket`. Le changement est d'abord
 committé : le relecteur lit un commit, s'arrête si l'arbre de travail contient autre chose, et nomme son rapport

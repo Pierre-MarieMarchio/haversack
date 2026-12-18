@@ -16,7 +16,7 @@ internal sealed record Report(string Name, string Text);
 /// <param name="Name">The file name without <c>.md</c>; a report named after a commit adds <c>-&lt;short sha&gt;</c> to it.</param>
 /// <param name="AfterCommit">Whether the report is named after the commit it read, so that the commits made later are known.</param>
 /// <param name="Row">The letter of the brief's rows for its findings, or nothing when the brief has no row for them.</param>
-/// <param name="Cumulative">Whether a pass of corrections goes on with the numbers of the pass before, so that a row is one finding.</param>
+/// <param name="Cumulative">Whether a later pass goes on with the numbers of the pass before, so that a row is one finding.</param>
 /// <param name="Agent">The agent that writes it.</param>
 /// <param name="Skill">The skill that gives its form.</param>
 internal sealed record Requirement(string Step, IReadOnlyList<Route> Routes, string Name, bool AfterCommit, string? Row, bool Cumulative, string Agent, string Skill)
@@ -25,7 +25,7 @@ internal sealed record Requirement(string Step, IReadOnlyList<Route> Routes, str
 
     public static readonly Requirement Measures = new(GateCommand.Code, [Route.Risky], "mesures", false, null, false, "mesureur", "measure-facts");
 
-    public static readonly Requirement Guarantees = new(GateCommand.PullRequest, [Route.Simple, Route.Risky], "garanties", true, "G", false, "garanties", "check-guarantees");
+    public static readonly Requirement Guarantees = new(GateCommand.PullRequest, [Route.Simple, Route.Risky], "garanties", true, "G", true, "garanties", "check-guarantees");
 
     public static readonly Requirement Review = new(GateCommand.PullRequest, [Route.Simple, Route.Risky], "relecture", true, "R", true, "reviewer", "review-ticket");
 
@@ -47,12 +47,14 @@ internal static partial class RequiredReports
     /// <summary>
     /// What a gate waits for, past a small fix, which owes none: each report its route owes, with its first line, and a row
     /// of the brief for each finding of the latest. A ticket whose route is not chosen owes what a simple ticket owes.
+    /// A row number taken twice is named once, though each report that numbers its findings on finds it.
     /// </summary>
     /// <param name="answered">The rows of the brief's « Constats »: their number, then where each came from.</param>
     public static IReadOnlyList<string> Problems(string step, Route? route, IReadOnlyList<Report> reports, IReadOnlyList<string> commits, IReadOnlyList<(string Number, string Source)> answered) =>
         [.. Requirement.All
             .Where(required => required.Step == step && required.Routes.Contains(route ?? Route.Simple))
-            .SelectMany(required => Problems(required, reports, commits, answered))];
+            .SelectMany(required => Problems(required, reports, commits, answered))
+            .Distinct()];
 
     private static List<string> Problems(Requirement required, IReadOnlyList<Report> reports, IReadOnlyList<string> commits, IReadOnlyList<(string Number, string Source)> answered)
     {
@@ -106,7 +108,7 @@ internal static partial class RequiredReports
         var earlier = earlierPasses.Select(report => (report.Name, Last: Findings(report)?.DefaultIfEmpty().Max() ?? 0)).OrderByDescending(report => report.Last).FirstOrDefault();
         if (earlier.Name is not null && findings.Count > 0 && earlier.Last >= findings.Min())
         {
-            problems.Add($"the report {latest.Name}.md numbers a finding {findings.Min()}, which {earlier.Name}.md already numbers: a report of corrections goes on from {earlier.Last + 1}");
+            problems.Add($"the report {latest.Name}.md numbers a finding {findings.Min()}, which {earlier.Name}.md already numbers: a later pass goes on from {earlier.Last + 1}");
         }
 
         return problems;
