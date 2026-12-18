@@ -31,7 +31,7 @@ public sealed class BriefAndShowCommandTests : IDisposable
             ""));
         File.ReadAllText(Path.Combine(_pm.Root, _brief))
             .ShouldBe(Brief.Skeleton(_ticket, "feat/T1-sign-in", "abc1234", DateOnly.FromDateTime(Workspace.Now.Date)));
-        _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _branch, _head]);
+        _pm.Shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, Workspace.CommonDir, _branch, _head]);
     }
 
     [Fact]

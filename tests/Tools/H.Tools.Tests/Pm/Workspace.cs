@@ -4,8 +4,18 @@ using Microsoft.Extensions.Time.Testing;
 namespace Haversack.Tools.Tests.Pm;
 
 /// <summary>A repository folder of its own, a fake shell and a fixed clock: what a command runs against in a test.</summary>
-internal sealed class Workspace(FakeShell shell) : IDisposable
+internal sealed class Workspace : IDisposable
 {
+    /// <summary>Where git keeps the repository, which names the main working tree; it is <see cref="Root"/> unless a test says otherwise.</summary>
+    public const string CommonDir = "git rev-parse --path-format=absolute --git-common-dir";
+
+    private readonly FakeShell _shell;
+
+    public Workspace(FakeShell shell)
+    {
+        _shell = shell.On(CommonDir, Path.Combine(Root, ".git"));
+    }
+
     public Workspace()
         : this(new FakeShell())
     {
@@ -15,7 +25,7 @@ internal sealed class Workspace(FakeShell shell) : IDisposable
 
     public string Root { get; } = Directory.CreateTempSubdirectory("pm-").FullName;
 
-    public FakeShell Shell => shell;
+    public FakeShell Shell => _shell;
 
     public Answer Run(params string[] arguments)
     {

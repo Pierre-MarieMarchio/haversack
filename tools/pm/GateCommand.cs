@@ -27,7 +27,7 @@ internal sealed class GateCommand : ICommand
         }
 
         var t = TicketNumber(call);
-        var file = Brief.PathOf(call.Root, t);
+        var file = Plans.Brief(call, t);
         var problems = new List<string>();
         if (!File.Exists(file))
         {

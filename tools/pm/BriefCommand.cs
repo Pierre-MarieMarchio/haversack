@@ -13,7 +13,7 @@ internal sealed class BriefCommand : ICommand
     {
         var one = call.Board.Tickets.Find(call.Arguments.Positional(0)!);
         var t = one.T!.Value;
-        var file = Brief.PathOf(call.Root, t);
+        var file = Plans.Brief(call, t);
         if (File.Exists(file))
         {
             throw new RefusalException($"{Brief.RelativePath(t)} exists already: it is the memory of this work, so edit it.");

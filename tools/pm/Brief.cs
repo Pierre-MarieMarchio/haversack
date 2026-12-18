@@ -55,8 +55,6 @@ internal sealed partial class Brief
 
     public static string RelativePath(int t) => $"docs/plans/T{t}/brief.md";
 
-    public static string PathOf(string root, int t) => Path.Combine(root, "docs", "plans", $"T{t}", "brief.md");
-
     /// <summary>The ticket a branch made by <c>pm start</c> names, such as 3 for <c>feat/T3-create-campaign</c>.</summary>
     public static int? TicketOf(string branch) =>
         TicketBranch().Match(branch) is { Success: true } found ? int.Parse(found.Groups[1].Value, CultureInfo.InvariantCulture) : null;

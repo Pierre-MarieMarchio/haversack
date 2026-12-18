@@ -32,7 +32,26 @@ public sealed class GateCommandTests : IDisposable
         _pm.Write(_brief, BriefTests.Framed());
 
         _pm.Run("gate", "code").ShouldBe(new Answer(Exit.Done, "T3: nothing stands before the code gate.\n", ""));
-        _pm.Shell.Calls.ShouldBe([_branch]);
+        _pm.Shell.Calls.ShouldBe([_branch, Workspace.CommonDir]);
+    }
+
+    [Fact]
+    public void FromAWorktree_TheBriefOfTheMainTreeIsRead()
+    {
+        var main = Directory.CreateTempSubdirectory("pm-main-").FullName;
+        try
+        {
+            using var worktree = new Workspace(new FakeShell().On(Workspace.CommonDir, Path.Combine(main, ".git")).On(_branch, "feat/T3-create-campaign"));
+            worktree.Write(_brief, "A copy left in the worktree.");
+            Directory.CreateDirectory(Path.Combine(main, "docs", "plans", "T3"));
+            File.WriteAllText(Path.Combine(main, _brief), BriefTests.Framed());
+
+            worktree.Run("gate", "code").ShouldBe(new Answer(Exit.Done, "T3: nothing stands before the code gate.\n", ""));
+        }
+        finally
+        {
+            Directory.Delete(main, recursive: true);
+        }
     }
 
     [Fact]
@@ -41,7 +60,7 @@ public sealed class GateCommandTests : IDisposable
         _pm.Write(_brief, BriefTests.Framed().Replace("confirmée : regles.md", "ouverte", StringComparison.Ordinal));
 
         _pm.Run("gate", "code", "T3").ShouldBe(new Answer(Exit.Problems, "- the assumption or question « 1 » is ouverte: it needs confirmée or décidée\n", ""));
-        _pm.Shell.Calls.ShouldBeEmpty();
+        _pm.Shell.Calls.ShouldBe([Workspace.CommonDir]);
     }
 
     [Fact]
@@ -84,7 +103,7 @@ public sealed class GateCommandTests : IDisposable
             Exit.Problems,
             "The review read 4ff7f95: 1 commit(s) of this branch came after it.\n- the finding « 1 » is ouvert: it needs corrigé or écarté or ticket\n",
             ""));
-        _pm.Shell.Calls.ShouldBe([_branch, _commits, _log]);
+        _pm.Shell.Calls.ShouldBe([_branch, Workspace.CommonDir, _commits, _log]);
     }
 
     [Fact]
@@ -124,7 +143,7 @@ public sealed class GateCommandTests : IDisposable
     public void ASmallFix_HasNoBriefToGate_ButItsCommitsAreRead()
     {
         _pm.Run("gate", "pr", "T3", "--small-fix").ShouldBe(new Answer(Exit.Done, "T3: nothing stands before the pr gate.\n", ""));
-        _pm.Shell.Calls.ShouldBe([_log]);
+        _pm.Shell.Calls.ShouldBe([Workspace.CommonDir, _log]);
     }
 
     [Fact]
