@@ -19,7 +19,7 @@ public sealed class StopHookTests : IDisposable
 {
     private const string _said = "check-change said this";
 
-    private static readonly string _hook = Path.Combine(LocateRoot(), ".claude", "hooks", "check-change.sh");
+    private static readonly string _hook = Path.Combine(Repository.Root, ".claude", "hooks", "check-change.sh");
 
     private readonly string _fakes;
     private readonly string _project;
@@ -91,18 +91,5 @@ public sealed class StopHookTests : IDisposable
         await Task.WhenAll(output, error);
         await process.WaitForExitAsync(cancellation);
         return (process.ExitCode, await output, await error);
-    }
-
-    private static string LocateRoot()
-    {
-        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
-        {
-            if (File.Exists(Path.Combine(folder.FullName, ".claude", "hooks", "check-change.sh")))
-            {
-                return folder.FullName;
-            }
-        }
-
-        throw new InvalidOperationException("No folder above the tests holds .claude/hooks/check-change.sh.");
     }
 }

@@ -29,7 +29,7 @@ public sealed partial class CheckChangeTests : IAsyncLifetime
     private const string _openapi = "dotnet cleanarch openapi --check";
     private const string _web = "pnpm check";
 
-    private static readonly string _root = LocateRoot();
+    private static readonly string _root = Repository.Root;
 
     private readonly string _above;
     private readonly string _folder;
@@ -222,19 +222,6 @@ public sealed partial class CheckChangeTests : IAsyncLifetime
         await Task.WhenAll(said, error);
         await process.WaitForExitAsync(cancellation);
         return (process.ExitCode, await said);
-    }
-
-    private static string LocateRoot()
-    {
-        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
-        {
-            if (File.Exists(Path.Combine(folder.FullName, "tools", "check-change.cs")))
-            {
-                return folder.FullName;
-            }
-        }
-
-        throw new InvalidOperationException("No folder above the tests holds tools/check-change.cs.");
     }
 
     [GeneratedRegex(@"^(?:ok  |RED ) (.+?) \(", RegexOptions.Multiline)]

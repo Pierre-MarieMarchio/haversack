@@ -11,7 +11,7 @@ namespace Haversack.Tools.Tests.Pm;
 /// </summary>
 public sealed class PmCommandTests
 {
-    private static readonly string _root = LocateRoot();
+    private static readonly string _root = Repository.Root;
 
     [Fact]
     public async Task Help_NamesEachCommand_AndExitsZero()
@@ -54,18 +54,5 @@ public sealed class PmCommandTests
         await Task.WhenAll(said, error);
         await process.WaitForExitAsync(cancellation);
         return (process.ExitCode, await said + await error);
-    }
-
-    private static string LocateRoot()
-    {
-        for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
-        {
-            if (File.Exists(Path.Combine(folder.FullName, "tools", "pm.cs")))
-            {
-                return folder.FullName;
-            }
-        }
-
-        throw new InvalidOperationException("No folder above the tests holds tools/pm.cs.");
     }
 }
