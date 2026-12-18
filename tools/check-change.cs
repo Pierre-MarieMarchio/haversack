@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿#:property PublishAot=false
+using System.Diagnostics;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;

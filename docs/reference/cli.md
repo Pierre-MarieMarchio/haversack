@@ -169,7 +169,8 @@ Une application à fichier unique `tools/<name>.cs` se lance par `dotnet cleanar
 `dotnet run tools/<name>.cs -- <arguments>`, que l'outil affiche et exécute depuis le dossier de
 travail ; l'application reçoit chaque argument placé après son nom et l'outil transmet son code de sortie. Une
 commande peut inclure par `#:include` les fichiers de `tools/<name>/`, qui tiennent sa logique ; son fichier commence
-alors par `#!/usr/bin/env dotnet`, sans quoi `CA2266` refuse de le compiler. Un nom
+alors par `#!/usr/bin/env dotnet`, sans quoi `CA2266` refuse de le compiler. Chaque commande déclare
+`#:property PublishAot=false` parmi ses directives, comme le dit [le build](../guides/build-et-ci.md#chaîne-dapprovisionnement). Un nom
 nouveau ajoute une commande, et un nom intégré remplace la commande intégrée, même une que `cleanarch.json`
 refuse ; `help` dit laquelle est laquelle.
 

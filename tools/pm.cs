@@ -1,4 +1,5 @@
 ﻿#!/usr/bin/env dotnet
+#:property PublishAot=false
 #:include pm/**/*.cs
 using Haversack.Tools.Pm;
 

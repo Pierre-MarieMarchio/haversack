@@ -259,11 +259,16 @@ d'exécution dont la majeure est celle du framework cible, `dotnet-ef`, `CleanAr
 projet reste sur sa ligne .NET, et passer à une autre est une migration, pas la pull request d'un bot. Il ignore
 aussi toute mise à jour de `Microsoft.CodeAnalysis.CSharp`, que `Microsoft.EntityFrameworkCore.Design` épingle
 exactement : seule, elle échoue à la restauration, donc elle se fait à la main avec ce paquet. Le SDK est un
-plancher, et chaque bande de sa version majeure est prise en charge : `global.json` nomme `<major>.0.100` et
-laisse tourner toute bande de fonctionnalités ultérieure, donc une machine qui utilise le paquet de sa
-distribution construit le projet (Ubuntu ne livre que la bande 1xx). Chaque Dockerfile épingle l'image du SDK
-avec laquelle il construit, et l'écosystème `docker` de Dependabot déplace cette épingle. `SdkBandTests` tient
-le plancher. La chaîne d'outils, l'épinglage et Dependabot sont des lignes de
+plancher : `global.json` nomme `<major>.0.300` et laisse tourner toute bande de fonctionnalités ultérieure. La bande
+3xx est la première dont une application à fichier unique connaît `#:include`, par lequel `tools/pm.cs` inclut ses
+fichiers ; avant elle, `dotnet cleanarch pm` ne compile pas. Le paquet d'une distribution qui ne livre que la bande
+1xx, comme Ubuntu, ne suffit donc pas : le SDK s'installe depuis Microsoft. Une telle application active aussi l'AOT
+par défaut, ce qui tire `Microsoft.DotNet.ILCompiler`, dont l'audit des paquets refuse la version qu'apportent les SDK
+du plancher : chaque commande de `tools/` le coupe par `#:property PublishAot=false`, puisqu'elle se lance par
+`dotnet run` et n'est jamais publiée. Chaque Dockerfile épingle l'image du SDK avec laquelle il construit, et
+l'écosystème `docker` de Dependabot déplace cette épingle. `SdkBandTests` tient le plancher, et `ToolCommandTests`
+la directive de chaque commande ; la CI installe le SDK le plus récent, donc aucun de ses jobs ne construit avec le
+plancher. La chaîne d'outils, l'épinglage et Dependabot sont des lignes de
 [la pile technique](../architecture/README.md#la-pile).
 
 | Dépendance | Épinglée dans |

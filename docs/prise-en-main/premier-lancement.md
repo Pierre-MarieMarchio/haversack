@@ -13,7 +13,7 @@ Lancer chaque commande depuis la racine du dépôt.
 
 | Outil | Version | Sert à |
 |---|---|---|
-| SDK .NET | tout SDK .NET 10, à partir de 10.0.100 et dans toutes les séries, paquet de votre distribution compris | compiler, lancer, toutes les commandes |
+| SDK .NET | tout SDK .NET 10 à partir de 10.0.300 ; le paquet d'une distribution qui ne livre que la série 1xx, comme Ubuntu, ne suffit pas ([pourquoi](../guides/build-et-ci.md#chaîne-dapprovisionnement)) | compiler, lancer, toutes les commandes |
 | Docker avec Compose v2 | toute version récente | la pile locale et les tests d'intégration |
 | Node.js | la version de `src/Web/.node-version` | l'espace de travail web |
 | pnpm | la version qu'épingle `src/Web/package.json`, lancée par Corepack | l'espace de travail web |
