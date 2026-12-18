@@ -323,7 +323,7 @@ un proxy la définit ([Derrière un proxy](../guides/deploiement.md#derrière-un
 | Key | Type | Default | Notes |
 |---|---|---|---|
 | `Window` | timespan | `00:01:00` | 1 seconde–1 jour. |
-| `AuthenticationPermitLimit` | int | `10` | Par fenêtre et par adresse cliente, sur les routes de connexion. Par instance. |
+| `AuthenticationPermitLimit` | int | `10` | Par fenêtre et par adresse cliente, sur les routes de connexion. Par instance. La pile Compose le lit dans `RATE_LIMITING_AUTHENTICATION_PERMIT_LIMIT`, que `dotnet cleanarch journeys` relève pour sa seule pile. |
 | `GlobalPermitLimit` | int | `300` | Par fenêtre et par adresse cliente, sur toute requête sauf `/health` et `/health/ready`. Par instance. |
 | `ReadinessPermitLimit` | int | `60` | Par fenêtre et par adresse cliente, sur `/health/ready`, dans un compteur à part que `GlobalPermitLimit` ne compte jamais. Par instance. |
 

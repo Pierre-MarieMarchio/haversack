@@ -54,6 +54,14 @@ Linux that lacks the system libraries:
 pnpm --filter "*browser-smoke" exec playwright install --only-shell chromium
 ```
 
+## The browser journeys
+
+`packages/browser-journeys` plays acceptance criteria in Chromium against the Compose stack. Each
+test that asks for the `account` fixture gets an account of its own, signed up through the App's
+relay, and each screen a journey visits goes through axe in both themes.
+`dotnet cleanarch journeys` starts the stack with the sign-in rate limit raised, runs the
+end-to-end suite and the smoke, then the journeys, and removes the stack.
+
 ## Adding an app or a package
 
 At the project root, `@haversack` being this workspace's scope:

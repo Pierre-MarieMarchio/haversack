@@ -238,7 +238,19 @@ jobs:
         working-directory: src/Web
         run: pnpm --filter '*browser-smoke' exec playwright install --only-shell --with-deps chromium
 
-      - name: Start the stack, run the suite, remove the stack
+      # The journeys need a stack of their own, with the sign-in rate limit raised: `journeys` starts it through `end-to-end`, then runs them.
+      - name: Start the stack, run the suite and the journeys, remove the stack
         run: |
           dotnet tool restore
-          dotnet cleanarch end-to-end
+          dotnet cleanarch journeys
+
+      - name: Keep what explains a failed journey
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-journeys
+          path: |
+            src/Web/packages/browser-journeys/playwright-report/
+            src/Web/packages/browser-journeys/test-results/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -20,6 +20,7 @@ From `src/Web`, after `npm install --global corepack`, then `corepack enable`, o
 | After a change to the API's routes or bodies | `pnpm api` |
 | While you work, and before calling a change done | `pnpm check`: lint, tests and build of the whole workspace, which `dotnet cleanarch check-change` runs with the rest |
 | After a change to an app's page, headers or relay | `dotnet cleanarch end-to-end`, which ends with `pnpm --filter "*browser-smoke" smoke` |
+| After a change a journey plays, or a new journey | `dotnet cleanarch journeys`: the stack, the end-to-end suite, then `packages/browser-journeys` |
 
 `pnpm api` runs `dotnet cleanarch openapi`, which builds the API and writes the OpenAPI reference,
 then writes the schema from it, so it needs the .NET SDK as well as Node; `pnpm api --no-build` reads

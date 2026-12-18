@@ -25,6 +25,7 @@ passe à la main, comme le dit [la chaîne d'approvisionnement](../guides/build-
 | `src/Web/packages/tokens` | les couleurs, tailles et espacements du [système de design](../architecture/systeme-de-design.md), en variables CSS |
 | `src/Web/packages/ui` | les composants Angular partagés, sans lien avec Haversack |
 | `src/Web/packages/browser-smoke` | le test de fumée Playwright qui pilote chaque app dans Chromium contre la pile |
+| `src/Web/packages/browser-journeys` | les [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) Playwright, chacun avec son compte, contrôlés par axe |
 
 Ce projet en a deux, toutes deux en Angular : `App`, l'outil, est une app monopage ; `Landing`, la page de
 présentation, est rendue sur son propre serveur Node. [ADR 1007](../decisions/1007-angular-pour-les-deux-apps.md)

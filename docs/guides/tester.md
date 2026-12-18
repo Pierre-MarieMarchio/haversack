@@ -25,12 +25,13 @@ du code, et Testcontainers pour PostgreSQL. Ces outils sont des lignes de
 | Bout en bout | la pile telle qu'elle est livrée se compose et fonctionne : le fichier Compose, les images, les migrations au démarrage, le trajet des e-mails, le stockage d'objets, le relais web | tout ce qu'un type inférieur peut prouver | `tests/EndToEnd/H.EndToEnd.Tests`, en HTTP contre la pile Compose |
 | Smoke test de charge | rien ne se défait sous la concurrence | une barrière ; il ne fait jamais échouer un build | `tests/Load/smoke.js`, un script k6 contre une pile en marche |
 | Smoke test du navigateur | ce qu'un navigateur bloque ou casse dans chaque application web servie : une violation de la Content-Security-Policy, une erreur de console, une exception non interceptée, un appel au relais qui échoue, un premier chargement au-dessus de son budget, une page de développement livrée par erreur | ce qu'un type inférieur peut prouver ; un parcours ou le contenu d'un écran | `src/Web/packages/browser-smoke`, Playwright dans Chromium contre la pile Compose |
-| Parcours ; prévu, pas encore codé | ce que vit une personne dans un vrai navigateur : le parcours d'un ticket et son refus, au clavier, sans défaut d'accessibilité qu'une machine peut voir | une règle qu'un type inférieur prouve déjà ; un cas de plus par champ | un paquet Playwright à part, dans `src/Web/packages`, contre la pile Compose |
+| Parcours | ce que vit une personne dans un vrai navigateur : le parcours d'un ticket et son refus, au clavier, sans défaut d'accessibilité qu'une machine peut voir | une règle qu'un type inférieur prouve déjà ; un cas de plus par champ | `src/Web/packages/browser-journeys`, Playwright dans Chromium contre la pile Compose |
 
 Les tests unitaires et d'architecture n'ont besoin de rien et durent quelques secondes. Les tests d'intégration
 et de contrat ont besoin de Docker et durent quelques minutes. La suite de bout en bout a besoin de toute la
 pile, construite et démarrée, et se lance à part des deux autres. Le smoke test du navigateur a besoin de la
-pile et de Chromium, et se lance avec la suite de bout en bout. Les parcours feront de même.
+pile et de Chromium, et se lance avec la suite de bout en bout. Les parcours aussi : `dotnet cleanarch journeys` lance
+cette suite, puis eux.
 
 ## Les risques que ce projet tient
 
@@ -65,7 +66,7 @@ lente pour se lancer à chaque changement.
 | La pile telle qu'elle est livrée | bout en bout, un test par parcours | `tests/EndToEnd/H.EndToEnd.Tests` |
 | Ce que le navigateur bloque ou casse dans une application web | smoke test du navigateur, un test par application | `src/Web/packages/browser-smoke` |
 | Des couleurs lisibles, dans les deux thèmes | unitaire, un test par paire de rôles | `src/Web/packages/tokens/test/contrast.test.ts` |
-| Le parcours d'un ticket, au clavier et sans défaut d'accessibilité visible par une machine | parcours, un par critère « testé dans un navigateur » d'un ticket | à coder, avec le socle du front |
+| Le parcours d'un ticket, au clavier et sans défaut d'accessibilité visible par une machine | parcours, un par critère « testé dans un navigateur » d'un ticket | `src/Web/packages/browser-journeys` |
 
 Une feature qui apporte un risque à elle ajoute une ligne ici.
 
@@ -233,15 +234,23 @@ Playwright que résout le lockfile.
 
 ## Les parcours dans un navigateur
 
-**Ce type est décidé, pas encore codé.** Un parcours joue un critère d'acceptation comme le ferait une personne, et non une
-ligne de plus par champ. Il vit dans un paquet à lui, car le smoke test ne prouve ni parcours ni contenu d'écran.
+Un parcours joue un critère d'acceptation comme le ferait une personne, et non une ligne de plus par champ. Il vit dans
+`src/Web/packages/browser-journeys`, car le smoke test ne prouve ni parcours ni contenu d'écran.
+`dotnet cleanarch journeys` démarre la pile par `end-to-end --keep-stack`, lance les parcours contre elle, puis la
+supprime avec ses volumes, même après un échec. La CI lance cette commande dans le job `End-to-end`, et garde le rapport
+et la trace de chaque parcours qui échoue.
 
-- **Un compte par test**, créé par l'API. Deux tests qui partageraient une session feraient tourner le même jeton, ce que
-  l'API lit comme un vol.
-- **La limite de 10 connexions par minute et par adresse** est relevée par configuration, dans la pile des tests
-  seulement.
+- **Un compte par test**, créé par l'API. La fixture `account` de `src/Web/packages/browser-journeys/src/account.ts`
+  inscrit une adresse à elle, lit le code dans mailpit et le confirme en mode cookie à travers le relais de l'App : le
+  navigateur porte la session. Deux tests qui partageraient un compte se gêneraient, ce que tient
+  `src/Web/packages/browser-journeys/journeys/accounts.spec.ts`.
+- **La limite de 10 connexions par minute et par adresse** est relevée pour la seule pile des parcours : la pile Compose
+  la lit dans `RATE_LIMITING_AUTHENTICATION_PERMIT_LIMIT`, 10 sans elle, et `dotnet cleanarch journeys` la pose. Un
+  compte coûte deux appels comptés.
 - **Axe** (`@axe-core/playwright`, licence MPL-2.0, jamais livré) contrôle chaque écran visité, en thème clair puis
-  sombre. Il ne voit qu'une partie des défauts : l'usage au clavier est un parcours à part.
+  sombre : un parcours appelle `expectNoAccessibilityViolations`, de
+  `src/Web/packages/browser-journeys/src/accessibility.ts`, sur chaque écran. Il ne voit qu'une partie des défauts :
+  l'usage au clavier est un parcours à part.
 - **Attendre un état visible**, jamais une durée.
 
 ## Couverture
