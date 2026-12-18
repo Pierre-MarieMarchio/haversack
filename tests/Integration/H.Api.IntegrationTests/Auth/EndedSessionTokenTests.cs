@@ -12,12 +12,12 @@ namespace Haversack.Api.IntegrationTests.Auth;
 
 public sealed class EndedSessionTokenTests(ApiFixture fixture) : IntegrationTestBase(fixture), IDeclaresForeignRecords
 {
+    private const string _sessionEnded = "This token's session has ended.";
+
     public static IEnumerable<ForeignRecord> ForeignRecords =>
     [
         new("DELETE api/v{version:apiVersion}/auth/sessions/{sessionId:guid}", TheOwnersSessionAsync, IsStillListedAsync),
     ];
-
-    private const string _sessionEnded = "This token's session has ended.";
 
     [Fact]
     public async Task AfterLogout_TheSessionsAccessToken_IsRefused_WhileAnotherSessionStillWorks()

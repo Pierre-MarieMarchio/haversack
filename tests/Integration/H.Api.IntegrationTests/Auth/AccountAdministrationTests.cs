@@ -14,6 +14,8 @@ namespace Haversack.Api.IntegrationTests.Auth;
 
 public sealed class AccountAdministrationTests(ApiFixture fixture) : IntegrationTestBase(fixture), IDeclaresForeignRecords
 {
+    private const string _accountsRoute = $"{AuthRoute}/accounts";
+
     private const string _account = "api/v{version:apiVersion}/auth/accounts/{userId:guid}";
 
     /// <summary>An administrator acts on another account by design; who may is what AdministratorPolicyTests holds.</summary>
@@ -27,8 +29,6 @@ public sealed class AccountAdministrationTests(ApiFixture fixture) : Integration
         $"POST {_account}/lockout",
         $"PUT {_account}/roles/{{role}}",
     ];
-
-    private const string _accountsRoute = $"{AuthRoute}/accounts";
 
     [Fact]
     public async Task AnOrdinaryAuthenticatedUser_CannotLockAnotherAccount()
