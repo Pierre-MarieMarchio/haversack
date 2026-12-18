@@ -37,13 +37,13 @@ public sealed class ReadingCommandTests : IDisposable
     }
 
     [Fact]
-    public void Check_ReadsThePagesFolderByFolder()
+    public void Check_ReadsThePagesOfEveryFeature_InTheOrdinalOrderOfTheirPaths()
     {
         WriteFeature("a-b", "### US-02-01 — B\n", _rules);
         WriteFeature("a", _acceptance, "");
         _pm.Shell.Holding(Make(1) with { Body = Body + "R-LOC-01" });
 
-        _pm.Run("check").Out.ShouldBe("- US-01-01 is in no ticket\n- US-02-01 is in no ticket\n");
+        _pm.Run("check").Out.ShouldBe("- US-02-01 is in no ticket\n- US-01-01 is in no ticket\n");
     }
 
     [Theory]

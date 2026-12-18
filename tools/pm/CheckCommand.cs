@@ -37,7 +37,7 @@ internal sealed class CheckCommand : ICommand
     private static List<string> Pages(string folder, string name) =>
         Directory.Exists(folder)
             ? [.. Directory.EnumerateFiles(folder, name, SearchOption.AllDirectories)
-                .Order(PathSegments.Comparer)
+                .Order(StringComparer.Ordinal)
                 .Select(File.ReadAllText)]
             : [];
 }
