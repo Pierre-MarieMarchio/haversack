@@ -61,12 +61,12 @@ brief : ses étapes sont sur cette page-là.
 | Étape | Qui | Avec quoi | Elle finit quand |
 |---|---|---|---|
 | 1. Cadrer le produit | auteur, propriétaire | `/pm refine T<n>` | le propriétaire a confirmé le but, et le ticket tient [prêt à coder](concevoir-une-feature.md#prêt-à-coder) |
-| 2. Démarrer | propriétaire | `/pm start T<n>` | la branche existe, et le brief aussi, avec les sections de [cadrer](#cadrer) |
-| 3. Cadrer la technique et concevoir | auteur, second regard si le ticket est risqué | le brief | aucune hypothèse n'est `ouverte`, la conception est écrite, et le propriétaire a approuvé |
+| 2. Démarrer | propriétaire | `/pm start T<n>` | la branche existe, et le squelette du brief aussi, par `dotnet cleanarch pm brief T<n>` |
+| 3. Cadrer la technique et concevoir | auteur, second regard si le ticket est risqué | le brief | `dotnet cleanarch pm gate code` ne trouve plus rien : aucune hypothèse n'est `ouverte`, la conception est écrite, et le propriétaire a approuvé |
 | 4. Construire | auteur | les générateurs, puis une tranche à la fois | chaque tranche laisse `dotnet cleanarch check-change` vert et sa ligne à jour dans le brief |
 | 5. Se relire | auteur | le diff entier, contre les critères et contre [écrire du code](ecrire-du-code.md) | l'auteur a simplifié ce qui pouvait l'être, ou écrit « rien à simplifier » |
 | 6. Faire relire | relecteur | le skill `review-ticket`, avec le numéro du ticket | chaque constat a un état dans le brief |
-| 7. Livrer | auteur, propriétaire | `dotnet cleanarch verify`, `dotnet cleanarch coverage` | la pull request est ouverte, après un oui pour la poussée et un pour la pull request |
+| 7. Livrer | auteur, propriétaire | `dotnet cleanarch pm gate pr`, `dotnet cleanarch verify`, `dotnet cleanarch coverage` | la pull request est ouverte, après un oui pour la poussée et un pour la pull request |
 | 8. Fusionner | propriétaire | GitHub | le dossier du ticket est supprimé, après un oui |
 
 Aucune ligne de production ne s'écrit avant la fin de l'étape 3. Un petit correctif passe de l'étape 2 à l'étape 4,
@@ -107,8 +107,8 @@ s'écrivent dans le ticket, et une page fausse se corrige dans le premier commit
 - **Le second regard**, pour un ticket risqué, reçoit le numéro du ticket et cette question : que faut-il savoir ou
   décider avant de coder, et qu'est-ce que le ticket suppose sans le dire ? Il répond sans avoir lu le brief. Sa
   réponse est gardée telle quelle dans le dossier du ticket, et chaque point que le brief n'avait pas y entre.
-- **Le propriétaire approuve** le brief entier. L'auteur écrit alors la date après « Cadrage approuvé le », et le
-  code peut commencer.
+- **Le propriétaire approuve** le brief entier. L'auteur écrit alors la date après « Cadrage approuvé le », au
+  format `2026-12-18`, et `dotnet cleanarch pm gate code` passe : le code peut commencer.
 
 ## Concevoir avant de coder
 
@@ -170,14 +170,17 @@ d'après ce commit.
 
 Son rapport est gardé tel quel dans le dossier du ticket. Chaque constat prend une ligne dans le brief et finit dans
 l'un de ces états : `corrigé`, `écarté` avec sa preuve, ou `ticket` avec son numéro. Tant qu'un constat est `ouvert`,
-la pull request attend. Que la session qui écrit le rapport soit neuve reste une consigne : rien ne sait qui l'a écrit.
+`dotnet cleanarch pm gate pr` refuse. Il refuse aussi un ticket simple ou risqué sans rapport nommé d'après un commit de
+la branche, et dit combien de commits ont suivi celui que la relecture a lu. Il ne sait pas qui a écrit le rapport :
+que la session soit neuve reste une consigne.
 
 ## Livrer
 
-1. Le brief est complet : chaque critère est `prouvé`, ou `reporté` vers un ticket avec l'accord du propriétaire ;
-   chaque constat a son état ; un ticket simple ou risqué a le rapport de sa relecture, nommé d'après un commit de la
-   branche ; chaque message de commit suit la forme de `CONTRIBUTING.md`. Un petit correctif n'a pas de brief : sa pull
-   request dit la cause, la correction et la preuve.
+1. `dotnet cleanarch pm gate pr` ne trouve plus rien : chaque critère est `prouvé`, ou `reporté` vers un ticket avec
+   l'accord du propriétaire ; chaque constat a son état ; un ticket simple ou risqué a le rapport de sa relecture, nommé
+   d'après un commit de la branche ; chaque message de commit suit la forme de `CONTRIBUTING.md`. Un petit correctif n'a
+   pas de brief : il se dit `dotnet cleanarch pm gate pr --small-fix`, et sa pull request dit la cause, la correction et
+   la preuve.
 2. `dotnet cleanarch verify`, puis `dotnet cleanarch coverage`. Sans Docker, l'auteur lance ce qui peut l'être et dit
    ce qui n'a pas tourné.
 3. Le texte de la pull request suit son gabarit. Sa section « Design and review » reprend du brief la conception
@@ -188,7 +191,7 @@ la pull request attend. Que la session qui écrit le rapport soit neuve reste un
 
 | Durée | Où | Ce qui s'y trouve | Ce qu'elle devient |
 |---|---|---|---|
-| Le ticket en cours | `docs/plans/T<n>/`, que git ignore : le brief, et les rapports des agents neufs tels quels | faits, hypothèses, conception, preuves, constats, tentatives | supprimée après la fusion, avec un oui |
+| Le ticket en cours | `docs/plans/T<n>/`, que git ignore : le brief, et les rapports des agents neufs tels quels | faits, hypothèses, conception, preuves, constats, tentatives | supprimée après la fusion, avec un oui, une fois que `dotnet cleanarch pm gate pr` est passé |
 | L'epic | le ticket et sa pull request, sur GitHub | les décisions du propriétaire, la conception retenue, les constats et leur état | reste, et se relit à la fin de l'epic |
 | Le projet | un test ou une règle de lint ; sinon la page que le sujet concerne ; un ADR en dernier recours ; `AGENTS.md` pour ce que rien d'autre ne porte | ce qui doit valoir pour tous les tickets | reste, et un test le tient quand c'est possible |
 
@@ -206,9 +209,10 @@ Une autre session, ou un autre outil, reprend ainsi :
 
 1. Lire `AGENTS.md`, puis le nom de la branche, qui donne le ticket.
 2. Lire le brief : son journal dit l'état de chaque tranche et la prochaine commande. S'il manque, parce que le travail
-   a commencé sur une autre machine, le ticket, les commits et la pull request font foi, et le brief se récrit d'après
-   eux.
-3. Lancer `dotnet cleanarch check-change` : il dit où en est le code.
+   a commencé sur une autre machine, le ticket, les commits et la pull request font foi, et
+   `dotnet cleanarch pm brief T<n>` en récrit le squelette.
+3. Lancer `dotnet cleanarch pm gate code`, puis `dotnet cleanarch check-change` : ils disent où en sont le cadrage et le
+   code.
 4. Ne rien refaire de ce que le journal donne comme tenté.
 
 ## Ce qui tient chaque règle
@@ -216,14 +220,14 @@ Une autre session, ou un autre outil, reprend ainsi :
 | Règle | Tenue par |
 |---|---|
 | Un ticket ne commence que prêt, et dans la limite de la colonne In progress | le `start` de `/pm`, qui refuse |
-| Pas de code avant un cadrage complet et approuvé | la consigne |
+| Pas de code avant un cadrage complet et approuvé | `dotnet cleanarch pm gate code` ; la consigne pour le lancer |
 | Le changement est vert à chaque tranche | `dotnet cleanarch check-change` ; à la fin du tour dans Claude Code, sans qu'on le demande |
-| Aucun constat perdu, aucun critère sans preuve | la consigne ; la section « Design and review » de la pull request, que `PullRequestReviewSectionTests` garde dans le gabarit |
-| Un ticket simple ou risqué est relu avant sa pull request | la consigne, y compris pour que la session qui relit soit neuve |
-| La forme des commits, sans signature d'outil | la consigne ; le réglage `attribution` dans Claude Code |
+| Aucun constat perdu, aucun critère sans preuve | `dotnet cleanarch pm gate pr` ; la section « Design and review » de la pull request, que `PullRequestReviewSectionTests` garde dans le gabarit |
+| Un ticket simple ou risqué est relu avant sa pull request | `dotnet cleanarch pm gate pr`, qui demande le rapport ; la consigne, pour que la session qui relit soit neuve |
+| La forme des commits, sans signature d'outil | `dotnet cleanarch pm gate pr` ; le réglage `attribution` dans Claude Code |
 | L'architecture, les noms, les listes fermées, la complexité | le compilateur, le lint et `tests/Architecture`, par `check-change`, `verify` et la CI |
 | La conception et l'écriture que nul contrôle ne voit | la section « Conception » approuvée, la relecture de l'auteur, puis celle d'un agent neuf |
-| Rien ne sort de la machine et rien ne s'efface sans un oui | la consigne, partout. Dans Claude Code, l'outil demande en plus avant `git push`, avant une écriture `gh` sur une pull request, un ticket, une version ou le dépôt, et avant d'effacer par `git reset --hard`, `git clean`, `git branch -D`, `docker compose down` ou `dotnet ef database drop`. Il ne demande rien pour une lecture, pour un `rm`, ni pour la même écriture lancée par un autre chemin, comme un script ou `git -C` : là, seule la consigne tient |
+| Rien ne sort de la machine et rien ne s'efface sans un oui | la consigne, partout. Dans Claude Code, l'outil demande en plus avant `git push`, avant une écriture `gh` sur une pull request, un ticket, une version ou le dépôt, avant les écritures de `dotnet cleanarch pm` (`start`, `create`, `set`, `note` et `view`, mais pas leur aperçu écrit `dotnet cleanarch pm --dry-run <commande>`), et avant d'effacer par `git reset --hard`, `git clean`, `git branch -D`, `docker compose down` ou `dotnet ef database drop`. Il ne demande rien pour une lecture, pour un `rm`, ni pour la même écriture lancée par un autre chemin, comme un script ou `git -C` : là, seule la consigne tient |
 | Un fichier qu'une commande écrit ne se modifie pas à la main | la consigne de `AGENTS.md` ; dans Claude Code, l'outil refuse en plus de l'éditer, mais pas de l'écrire par le shell |
 | Le relecteur ne corrige rien | dans Claude Code, l'agent `reviewer` n'a pas les outils d'édition, seulement la lecture et le shell ; ailleurs, la consigne |
 
@@ -245,8 +249,8 @@ Ce qui change tient en peu de lignes :
 
 ## Vérifier
 
-`dotnet cleanarch check-change` finit par « green », et chaque ligne de « Critères et preuves » et de « Constats » du
-brief a son état.
+`dotnet cleanarch pm gate pr` répond « nothing stands before the pr gate » quand le brief, la relecture et les commits
+sont prêts, et `dotnet cleanarch check-change` finit par « green ».
 
 ## Annuler
 

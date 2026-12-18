@@ -72,7 +72,9 @@ dotnet cleanarch remove feature <Features>   # reports; --apply removes it, once
 - Every change to code has a ticket, and a route chosen by its risk: a small fix, a simple ticket, or a
   risky one. A change to pages alone has neither: it follows
   [changing a feature already written](docs/guides/concevoir-une-feature.md#changer-une-feature-déjà-écrite).
-- Outside a small fix, no production code before the framing is written and the owner has approved it.
+- Outside a small fix, no production code before the framing is written and the owner has approved it:
+  `dotnet cleanarch pm gate code` says what it still lacks, and `dotnet cleanarch pm gate pr` what the pull request
+  waits for.
 - No silent assumption: what would change the model, a contract, a text shown to someone or the scope, if
   it were false, is confirmed by a source or decided by the owner before the code that rests on it.
 - One agent writes. A fresh agent gets facts and a question, never your conclusion. The reviewer, a session that

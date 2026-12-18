@@ -17,7 +17,7 @@ You read and you run. You change no tracked file, you commit nothing, you fix no
 1. `git status --short`. If it lists a file, stop and say so: you review a commit, and what is not committed is not in
    the diff. Then `git diff origin/develop...HEAD --stat`, then the whole diff, file by file. Say which files you did
    not read, if any.
-2. The ticket, its goal and its acceptance criteria.
+2. The ticket, its goal and its acceptance criteria: `dotnet cleanarch pm show T<n>` prints it.
 3. The pages the ticket cites, for the rules the change must hold.
 4. Last, and only once your own findings are written down: the brief, `docs/plans/T<n>/brief.md`,
    if it exists. A departure from its « Conception » that its journal does not explain is a finding.
