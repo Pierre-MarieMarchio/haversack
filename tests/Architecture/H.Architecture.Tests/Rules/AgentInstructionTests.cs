@@ -6,15 +6,25 @@ using Xunit;
 namespace Haversack.Architecture.Tests.Rules;
 
 /// <summary>
-/// What Claude Code alone reads of <c>.claude/</c>: the name of each skill and the hook scripts of its settings. The
-/// paths and the commands the skills and agent definitions cite are read by <c>DocumentationCitationTests</c>, with
-/// every other page.
+/// What Claude Code alone reads of <c>.claude/</c>: the name of each skill, the frontmatter of each agent and the hook
+/// scripts of its settings. The paths and the commands the skills and agent definitions cite are read by
+/// <c>DocumentationCitationTests</c>, with every other page.
 /// </summary>
 public sealed partial class AgentInstructionTests
 {
     private static string Root => ProjectReferenceGraph.RepositoryRoot;
 
     private static string Skills => Path.Combine(Root, ".claude", "skills");
+
+    private static string Agents => Path.Combine(Root, ".claude", "agents");
+
+    private static readonly string[] _declared = ["name", "description", "model", "effort", "tools"];
+
+    private static readonly string[] _editingTools = ["Edit", "Write", "NotebookEdit"];
+
+    private const string _coder = "codeur";
+
+    private const string _reportLine = "Modèle, effort";
 
     [Fact]
     public void EverySkill_IsNamedAfterItsFolder()
@@ -26,6 +36,101 @@ public sealed partial class AgentInstructionTests
             [.. skills.Where(skill => !IsNamed(skill)).Select(skill => $"{skill}: its SKILL.md does not start with `name: {skill}`")];
 
         broken.ShouldBeEmpty("Claude Code finds a skill by the name its SKILL.md gives, and another tool by its folder: the two must agree.");
+    }
+
+    [Fact]
+    public void EveryAgent_DeclaresWhatClaudeCodeReads_UnderItsFileName()
+    {
+        Agent[] agents = ReadAgents();
+
+        string[] broken =
+            [.. agents.SelectMany(agent => _declared
+                    .Where(key => !agent.Frontmatter.TryGetValue(key, out string? value) || value.Length == 0)
+                    .Select(key => $"{agent.Name}: declares no `{key}`")
+                .Concat(agent.Frontmatter.GetValueOrDefault("name") is { } name && name != agent.Name
+                    ? [$"{agent.Name}: its `name` is `{name}`"]
+                    : []))];
+
+        broken.ShouldBeEmpty("Claude Code runs an agent on the model and effort it declares, and finds it by its name: the file must give both.");
+    }
+
+    [Fact]
+    public void OnlyTheCoder_HasAToolThatEdits()
+    {
+        Agent[] agents = ReadAgents();
+        agents.ShouldContain(agent => agent.Name == _coder, "the coder is the one agent that writes; a scan without it is broken.");
+
+        string[] writers =
+            [.. agents.Where(agent => agent.Name != _coder && Tools(agent).Intersect(_editingTools).Any()).Select(agent => agent.Name)];
+
+        writers.ShouldBeEmpty("One agent writes in a ticket, the coder: any other agent that can edit a file can contradict it.");
+    }
+
+    [Fact]
+    public void EveryAgentAndSkill_ThatAnInstructionNames_Exists()
+    {
+        Agent[] agents = ReadAgents();
+        string[] skills = [.. Directory.EnumerateDirectories(Skills).Select(folder => Path.GetFileName(folder))];
+        (string Source, string Text)[] instructions =
+            [.. agents.Select(agent => (agent.Name, agent.Text)),
+                .. skills.Select(skill => (skill, File.ReadAllText(Path.Combine(Skills, skill, "SKILL.md"))))];
+
+        string[] missing =
+            [.. instructions.SelectMany(instruction => Named(AgentNamed(), instruction.Text)
+                    .Where(name => !agents.Any(agent => agent.Name == name))
+                    .Select(name => $"{instruction.Source}: agent `{name}` has no file in .claude/agents")
+                .Concat(Named(SkillNamed(), instruction.Text)
+                    .Where(name => !skills.Contains(name))
+                    .Select(name => $"{instruction.Source}: skill `{name}` has no folder in .claude/skills")))];
+
+        instructions.ShouldContain(instruction => Named(AgentNamed(), instruction.Text).Any(), "an instruction names an agent; a scan that finds none is broken.");
+        instructions.ShouldContain(instruction => Named(SkillNamed(), instruction.Text).Any(), "an instruction names a skill; a scan that finds none is broken.");
+        missing.ShouldBeEmpty("An instruction hands work to an agent or a skill that does not exist: the work is not done.");
+    }
+
+    [Fact]
+    public void EveryReportForm_AsksForTheModelAndEffortOnItsFirstLine()
+    {
+        (string Source, string Text)[] instructions =
+            [.. ReadAgents().Select(agent => (agent.Name, agent.Text)),
+                .. Directory.EnumerateDirectories(Skills).Select(folder => (Path.GetFileName(folder), File.ReadAllText(Path.Combine(folder, "SKILL.md"))))];
+
+        instructions.ShouldContain(instruction => ReportSection().IsMatch(instruction.Text), "an instruction gives a report form; a scan that finds none is broken.");
+
+        string[] without =
+            [.. instructions
+                .Where(instruction => ReportSection().Match(instruction.Text) is { Success: true } form
+                    && !form.Groups["form"].Value.Contains(_reportLine, StringComparison.Ordinal))
+                .Select(instruction => instruction.Source)];
+
+        without.ShouldBeEmpty($"The gate reads the first line `{_reportLine} : <model>, <effort>` of a report, to know what produced it: its form must ask for it.");
+    }
+
+    [Fact]
+    public void EveryAgent_StatesTheModelAndEffortItDeclares()
+    {
+        string[] wrong =
+            [.. ReadAgents().Select(agent => (agent, Stated: StatedLine().Match(agent.Text)))
+                .Where(pair => !pair.Stated.Success
+                    || pair.Stated.Groups["model"].Value != pair.agent.Frontmatter.GetValueOrDefault("model")
+                    || pair.Stated.Groups["effort"].Value != pair.agent.Frontmatter.GetValueOrDefault("effort"))
+                .Select(pair => pair.agent.Name)];
+
+        wrong.ShouldBeEmpty("An agent cannot see its own settings: its file gives the first line of its report, and it must say what the file declares.");
+    }
+
+    [Fact]
+    public void TheAgentMatchers_AreSensitive()
+    {
+        Named(AgentNamed(), "as the agent `reviewer`, and .claude/agents/codeur.md").ShouldBe(["reviewer", "codeur"]);
+        Named(SkillNamed(), "the skill `pm`, and .claude/skills/review-ticket/SKILL.md").ShouldBe(["pm", "review-ticket"]);
+        Named(AgentNamed(), "an agent definition, and `reviewer`").ShouldBeEmpty();
+
+        ReportSection().Match("## Report\n\nAnswer.\n\n## Other\n\nModèle, effort").Groups["form"].Value.ShouldNotContain(_reportLine);
+        ReportSection().Match("# T\n\n## Report\n\nModèle, effort\n").Groups["form"].Value.ShouldContain(_reportLine);
+        ReportSection().IsMatch("# T\n\nModèle, effort\n").ShouldBeFalse();
+
+        StatedLine().Match("first line is `Modèle, effort : haiku, low`.").Groups["model"].Value.ShouldBe("haiku");
     }
 
     [Fact]
@@ -43,6 +148,20 @@ public sealed partial class AgentInstructionTests
         HookScript().Match("\"command\": \"\\\"$CLAUDE_PROJECT_DIR\\\"/.claude/hooks/check-change.sh\"").Value
             .ShouldBe(".claude/hooks/check-change.sh");
 
+    private static Agent[] ReadAgents()
+    {
+        Agent[] agents = [.. Directory.EnumerateFiles(Agents, "*.md").Order(StringComparer.Ordinal).Select(file => new Agent(Path.GetFileNameWithoutExtension(file), File.ReadAllText(file)))];
+        agents.ShouldNotBeEmpty();
+
+        return agents;
+    }
+
+    private static string[] Tools(Agent agent) =>
+        [.. agent.Frontmatter.GetValueOrDefault("tools", string.Empty).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)];
+
+    private static IEnumerable<string> Named(Regex pattern, string text) =>
+        pattern.Matches(text).Select(match => match.Groups["name"].Value).Distinct(StringComparer.Ordinal);
+
     private static bool IsNamed(string skill)
     {
         string file = Path.Combine(Skills, skill, "SKILL.md");
@@ -52,4 +171,34 @@ public sealed partial class AgentInstructionTests
 
     [GeneratedRegex(@"\.claude/hooks/[\w.\-]+")]
     private static partial Regex HookScript();
+
+    [GeneratedRegex(@"\.claude/agents/(?<name>[\w\-]+)\.md|\bagents?\s+`(?<name>[\w\-]+)`")]
+    private static partial Regex AgentNamed();
+
+    [GeneratedRegex(@"\.claude/skills/(?<name>[\w\-]+)/SKILL\.md|\bskills?\s+`(?<name>[\w\-]+)`")]
+    private static partial Regex SkillNamed();
+
+    [GeneratedRegex(@"^## Report[ \t]*\r?\n(?<form>.*?)(?=^## |\z)", RegexOptions.Multiline | RegexOptions.Singleline)]
+    private static partial Regex ReportSection();
+
+    [GeneratedRegex(@"`Modèle, effort : (?<model>\w+), (?<effort>\w+)`")]
+    private static partial Regex StatedLine();
+
+    private sealed record Agent(string Name, string Text)
+    {
+        public Dictionary<string, string> Frontmatter { get; } = ReadFrontmatter(Text);
+
+        private static Dictionary<string, string> ReadFrontmatter(string text)
+        {
+            string[] lines = text.ReplaceLineEndings("\n").Split('\n');
+            Dictionary<string, string> declared = [];
+
+            foreach (string[] parts in lines.Skip(1).TakeWhile(line => line != "---").Select(line => line.Split(':', 2)).Where(parts => parts.Length == 2))
+            {
+                declared[parts[0].Trim()] = parts[1].Trim();
+            }
+
+            return lines[0] == "---" ? declared : [];
+        }
+    }
 }

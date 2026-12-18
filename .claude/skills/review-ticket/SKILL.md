@@ -59,9 +59,13 @@ says which coming change it would make harder, and proposes something simpler; w
 ## Report
 
 Its name is `relecture-<short sha>.md`, after the commit you read, such as relecture-4ff7f95.md, in the ticket's
-folder. When you have no tool to write a file, as the agent `reviewer`, give the report as your answer only: the
-session that called you saves it, as it is, under that name. Otherwise write the file, and give the same text as your
-answer. `dotnet cleanarch pm gate pr` reads the name and the section « Constats »: keep both as below.
+folder. When you have no tool to write a file, as the agent `reviewer` or the agent `relecteur-corrections`, give the
+report as your answer only: the session that called you saves it, as it is, under that name. Otherwise write the file,
+and give the same text as your answer. `dotnet cleanarch pm gate pr` reads the name and the section « Constats »: keep
+both as below.
+
+The first line is `Modèle, effort : <model>, <effort>`, the model and the effort you run with: the agent definition
+that called this skill states them. It holds for a review and for a pass of corrections.
 
 The report holds these sections, in this order:
 
