@@ -1,7 +1,5 @@
-﻿using System.Buffers.Text;
-using System.Net;
+﻿using System.Net;
 using System.Reflection;
-using System.Security.Cryptography;
 using Haversack.Api.IntegrationTests.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Routing;
@@ -49,7 +47,7 @@ public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase
             var scene = new ForeignRecordScene(Fixture, await SignInAsync("owner"), await SignInAsync("intruder"), TestToken);
 
             string id = await record.SeedAsync(scene);
-            string absent = AbsentLike(id);
+            string absent = record.AbsentId();
 
             var (foreignStatus, foreignBody) = await CallAsync(record, scene, id);
             var (absentStatus, absentBody) = await CallAsync(record, scene, absent);
@@ -122,9 +120,4 @@ public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase
 
         return (response.StatusCode, ApiJson.WithoutTraceId(await response.Content.ReadAsStringAsync(scene.CancellationToken)));
     }
-
-    private static string AbsentLike(string id) =>
-        Guid.TryParse(id, out _)
-            ? Guid.CreateVersion7().ToString()
-            : Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(Base64Url.DecodeFromChars(id).Length));
 }

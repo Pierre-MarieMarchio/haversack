@@ -11,4 +11,7 @@ public sealed record ForeignRecord(
 {
     /// <summary>A valid body for the intruder's call, so that validation never answers before the lookup does.</summary>
     public Func<ForeignRecordScene, HttpContent?> Body { get; init; } = _ => null;
+
+    /// <summary>An id of the same form that names no record, as the route spells it.</summary>
+    public Func<string> AbsentId { get; init; } = () => Guid.CreateVersion7().ToString();
 }

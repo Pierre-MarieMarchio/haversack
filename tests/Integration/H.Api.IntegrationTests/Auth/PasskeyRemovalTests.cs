@@ -15,6 +15,7 @@ public sealed class PasskeyRemovalTests(ApiFixture fixture) : IntegrationTestBas
         new("POST api/v{version:apiVersion}/auth/passkeys/{credentialId}/remove", GiveTheOwnerAPasskeyAsync, IsStillListedAsync)
         {
             Body = scene => JsonContent.Create(new RemovePasskeyRequest(scene.Intruder.User.Password, TwoFactorCode: null)),
+            AbsentId = () => Base64Url.EncodeToString(Guid.CreateVersion7().ToByteArray()),
         },
     ];
 
