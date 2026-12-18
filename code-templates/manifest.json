@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "templates": [
+    {
+      "path": "code-templates/add-feature/tests/Integration/AT.Api.IntegrationTests/Features/Placeholders/PlaceholderFieldTests.cs.txt",
+      "version": "10.2.0",
+      "sha256": "11534f990e2c18690f1d187c131340151ab1757eb4874827aa73049a94bb2214"
+    }
+  ]
+}
