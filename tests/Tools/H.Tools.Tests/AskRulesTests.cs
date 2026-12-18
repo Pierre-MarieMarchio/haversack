@@ -40,6 +40,7 @@ public sealed partial class AskRulesTests
     public void TheReadersOfTheRow_AreSensitive()
     {
         Words("Bash(gh api *-X *)").ShouldBe(["gh", "api", "-X"]);
+        Names("gh api", "Bash(gh api *)").ShouldBeTrue();
         Names("git checkout -- <chemin>", "Bash(git checkout * -- *)").ShouldBeTrue();
         Names("-X", "Bash(gh api *-X *)").ShouldBeTrue();
         Names("gh pr edit", "Bash(gh pr create *)").ShouldBeFalse();

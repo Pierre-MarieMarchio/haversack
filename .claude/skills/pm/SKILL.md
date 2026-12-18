@@ -17,6 +17,10 @@ Tickets live on GitHub only. The rules have one home each; read the one you need
 Answer in French, short and plain. The command is `dotnet cleanarch pm`, called `pm` below; `pm --help` lists what it does, and
 `pm show T<n>` prints a ticket.
 
+Read the board and the tickets through `pm` first (`pm next`, `pm status`, `pm show T<n>`), else with
+`gh project item-list` and `gh project view`, `gh issue view` and `gh pr view`. Never with `gh api`: Claude Code asks
+before each `gh api`, a read included.
+
 ## What needs an agreement
 
 | Alone | Show it, then wait for a yes | Never |

@@ -163,7 +163,7 @@ Written by this project's team: what no page above holds.
   [the glossary](docs/reference/glossaire.md) before naming anything.
 - Systems it talks to: none yet outside the local stack. Planned: Google sign-in, an e-mail relay to choose, and
   OVH as the host ([the deployment view](docs/reference/dossier-projet/dossier-d-architecture.md#déploiement)).
-- Tickets: on GitHub only, read with `gh`; [the board](https://github.com/users/Pierre-MarieMarchio/projects/7) says
+- Tickets: on GitHub only, read with `dotnet cleanarch pm` or `gh`, never `gh api`, which always asks; [the board](https://github.com/users/Pierre-MarieMarchio/projects/7) says
   what is next. A page never copies a ticket.
 - Leave alone: `conception/ux/maquettes/support.js`, which is generated and shared by every mockup; and the meaning of
   an identifier (`T`, `UC-`, `US-`, `RB-`, `R-`, `NFR-`), since pages and tests cite it. A retired number is never reused.
