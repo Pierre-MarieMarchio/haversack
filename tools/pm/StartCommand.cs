@@ -82,7 +82,7 @@ internal sealed partial class StartCommand : ICommand
 
         return listed[0] is '*' or '+'
             ? new Step($"the branch {branch}", $"- branch: {branch}, already done", Done: true, () => { })
-            : new Step($"the branch {branch}", $"- branch: {branch}, already made: switched to", Done: false, () => call.Shell.Run("git", ["switch", branch]));
+            : new Step($"the branch {branch}", $"- branch: {branch}, already made: switch to it", Done: false, () => call.Shell.Run("git", ["switch", branch]));
     }
 
     /// <summary>Any assignee counts, as for the board's rules.</summary>

@@ -154,7 +154,7 @@ public sealed class StartCommandTests : IDisposable
             .Holding(Ready(1));
         using var pm = new Workspace(shell);
 
-        pm.Run("start", "T1", "sign-in").Out.ShouldStartWith("T1 — Faire (#9)\n- branch: feat/T1-sign-in, already made: switched to\n- assigned to: you\n");
+        pm.Run("start", "T1", "sign-in").Out.ShouldStartWith("T1 — Faire (#9)\n- branch: feat/T1-sign-in, already made: switch to it\n- assigned to: you\n");
         shell.Calls.ShouldBe([BoardFixture.Items, BoardFixture.Issues, _status, _branches, _switchTo, _assign, _setField]);
     }
 
