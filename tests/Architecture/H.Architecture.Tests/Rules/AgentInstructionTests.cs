@@ -24,7 +24,13 @@ public sealed partial class AgentInstructionTests
 
     private const string _coder = "codeur";
 
+    // The orchestrator launches the coder at the build, as the method page says: the skill `pm` frames and delivers, and
+    // launches no coder.
+    private static readonly string[] _notLaunchedByPm = [_coder];
+
     private const string _reportLine = "Modèle, effort";
+
+    private const string _noSkill = "qui n'a pas de skill";
 
     private const string _methodPage = "docs/guides/travailler-avec-des-agents.md";
 
@@ -88,6 +94,51 @@ public sealed partial class AgentInstructionTests
         instructions.ShouldContain(instruction => Named(AgentNamed(), instruction.Text).Any(), "an instruction names an agent; a scan that finds none is broken.");
         instructions.ShouldContain(instruction => Named(SkillNamed(), instruction.Text).Any(), "an instruction names a skill; a scan that finds none is broken.");
         missing.ShouldBeEmpty("An instruction hands work to an agent or a skill that does not exist: the work is not done.");
+    }
+
+    [Fact]
+    public void EveryAgent_IsLaunchedBySkillPm_UnlessItIsOneTheOrchestratorLaunchesAlone()
+    {
+        string pm = File.ReadAllText(Path.Combine(Skills, "pm", "SKILL.md"));
+
+        string[] unlaunched =
+            [.. ReadAgents().Select(agent => agent.Name).Except(_notLaunchedByPm)
+                .Where(name => !pm.Contains($"`{name}`", StringComparison.Ordinal) && !pm.Contains($".claude/agents/{name}.md", StringComparison.Ordinal))];
+
+        unlaunched.ShouldBeEmpty("The skills of the method launch each agent at its step: an agent that no step names is never run.");
+    }
+
+    [Fact]
+    public void EveryAgent_HasItsRowInTheTableOfTheTool_NamingTheSkillItsFileCites()
+    {
+        Dictionary<string, string> followed = ReadFollowedTable(File.ReadAllText(Path.Combine(Root, _methodPage)));
+
+        string[] divergent =
+            [.. ReadAgents().Select(agent => (agent.Name, Cited: Named(SkillNamed(), agent.Text).ToArray(), Row: followed.GetValueOrDefault(agent.Name)))
+                .Select(agent => agent switch
+                {
+                    { Row: null } => $"{agent.Name}: has no row in the table `Ce que la session suit` of {_methodPage}",
+                    { Cited: [] } when !agent.Row.Contains(_noSkill, StringComparison.Ordinal) => $"{agent.Name}: cites no skill, and its row does not say `{_noSkill}`",
+                    { Cited: [] } => string.Empty,
+                    _ => Named(SkillNamed(), agent.Row).Order(StringComparer.Ordinal).SequenceEqual(agent.Cited.Order(StringComparer.Ordinal))
+                        ? string.Empty
+                        : $"{agent.Name}: its file cites {string.Join(", ", agent.Cited)}, its row names {string.Join(", ", Named(SkillNamed(), agent.Row))}",
+                })
+                .Where(problem => problem.Length > 0)];
+
+        divergent.ShouldBeEmpty("A session of another tool follows the row of its agent in the table: it must name the skill the file of the agent follows.");
+    }
+
+    [Fact]
+    public void TheFollowedTableReader_IsSensitive()
+    {
+        Dictionary<string, string> table = ReadFollowedTable(
+            "| Agent | Quand | Modèle | Effort |\n|---|---|---|---|\n| `chercheur` | always | `haiku` | `low` |\n\n"
+            + "| Agent | Ce que la session suit |\n|---|---|\n| `chercheur` | `.claude/agents/chercheur.md`, qui n'a pas de skill |\n| `reviewer` | `.claude/skills/review-ticket/SKILL.md` |\n\ntext\n");
+
+        table.Keys.ShouldBe(["chercheur", "reviewer"]);
+        table["chercheur"].ShouldContain(_noSkill);
+        Named(SkillNamed(), table["reviewer"]).ShouldBe(["review-ticket"]);
     }
 
     [Fact]
@@ -199,6 +250,15 @@ public sealed partial class AgentInstructionTests
 
         return lines.Skip(header + 2).TakeWhile(line => line.StartsWith('|')).Select(Cells)
             .ToDictionary(cells => Unquoted(cells[0]), cells => new Setting(Unquoted(cells[model]), Unquoted(cells[effort])));
+    }
+
+    private static Dictionary<string, string> ReadFollowedTable(string page)
+    {
+        string[] lines = [.. page.ReplaceLineEndings("\n").Split('\n')];
+        int header = Array.FindIndex(lines, line => line.StartsWith('|') && Cells(line) is ["Agent", "Ce que la session suit"]);
+        header.ShouldBeGreaterThanOrEqualTo(0, $"{_methodPage} has no table of what a session follows, with the columns Agent and Ce que la session suit.");
+
+        return lines.Skip(header + 2).TakeWhile(line => line.StartsWith('|')).Select(Cells).ToDictionary(cells => Unquoted(cells[0]), cells => cells[1]);
     }
 
     private static string[] Cells(string row) => [.. row.Trim().Trim('|').Split('|').Select(cell => cell.Trim())];

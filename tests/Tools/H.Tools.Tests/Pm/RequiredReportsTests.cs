@@ -49,6 +49,7 @@ public sealed class RequiredReportsTests
     [InlineData("relecture-4ff7f95-corrections")]
     [InlineData("relecture-0123abc")]
     [InlineData("relecture-4ff")]
+    [InlineData("relecture-4ff7f9")]
     [InlineData("")]
     public void AReviewNamedOtherwise_DoesNotCount(string report) =>
         AtPullRequest(Route.Risky, [new(report, _nothingFound), new("garanties-4ff7f95", _nothingFound)], [])
@@ -57,6 +58,7 @@ public sealed class RequiredReportsTests
     [Theory]
     [InlineData("garanties-0123abc")]
     [InlineData("garanties-4ff7f95-again")]
+    [InlineData("garanties-4ff7f9")]
     [InlineData("relecture-4ff7f95")]
     public void GuaranteesNamedOtherwise_DoNotCount(string report) =>
         AtPullRequest(Route.Risky, [new(report, _nothingFound), new("relecture-4ff7f95", _nothingFound)], [])
@@ -126,6 +128,7 @@ public sealed class RequiredReportsTests
     [InlineData("")]
     [InlineData("Modèle, effort :")]
     [InlineData("Modèle, effort : ")]
+    [InlineData("Modèle, effort :  ")]
     [InlineData("Modèle : sonnet\n")]
     [InlineData("\nModèle, effort : sonnet, high")]
     public void AReportWithoutItsModelLine_StopsTheGate(string first)
@@ -206,6 +209,90 @@ public sealed class RequiredReportsTests
                 "2 rows of « Constats » are numbered R1: number each finding once",
                 "the report relecture-4ff7f95.md numbers a finding 1, which relecture-8e224ca.md already numbers: a report of corrections goes on from 3",
             ]);
+
+    [Fact]
+    public void AReportOfCorrectionsThatRepeatsTheLastNumberOfTheReportBefore_StopsThePullRequest() =>
+        AtPullRequest(
+                Route.Risky,
+                [
+                    new("relecture-8e224ca", Model + "## 3. Constats\n\n1. a\n2. b\n"),
+                    new("relecture-4ff7f95", Model + "## 3. Constats\n\n2. c\n"),
+                    new("garanties-4ff7f95", _nothingFound),
+                ],
+                [("R1", "relecture-8e224ca"), ("R2", "relecture-8e224ca"), ("R2", "relecture-4ff7f95")])
+            .ShouldBe([
+                "2 rows of « Constats » are numbered R2: number each finding once",
+                "the report relecture-4ff7f95.md numbers a finding 2, which relecture-8e224ca.md already numbers: a report of corrections goes on from 3",
+            ]);
+
+    [Fact]
+    public void AReportOfCorrectionsWhoseSmallestNumberIsTaken_StopsThePullRequest_WhateverItsLargest() =>
+        AtPullRequest(
+                Route.Risky,
+                [
+                    new("relecture-8e224ca", Model + "## 3. Constats\n\n1. a\n2. b\n"),
+                    new("relecture-4ff7f95", Model + "## 3. Constats\n\n1. c\n5. d\n"),
+                    new("garanties-4ff7f95", _nothingFound),
+                ],
+                [("R1", "relecture-8e224ca"), ("R2", "relecture-8e224ca"), ("R1", "relecture-4ff7f95"), ("R5", "relecture-4ff7f95")])
+            .ShouldBe([
+                "2 rows of « Constats » are numbered R1: number each finding once",
+                "the report relecture-4ff7f95.md numbers a finding 1, which relecture-8e224ca.md already numbers: a report of corrections goes on from 3",
+            ]);
+
+    [Fact]
+    public void AReportOfCorrections_GoesOnFromTheHighestNumberOfAllThePassesBefore()
+    {
+        string[] commits = ["cccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "bbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"];
+        Report[] reports =
+        [
+            new("relecture-aaaaaaa", Model + "## 3. Constats\n\n1. a\n2. b\n"),
+            new("relecture-bbbbbbb", Model + "## 3. Constats\n\n3. c\n4. d\n"),
+            new("relecture-ccccccc", Model + "## 3. Constats\n\n3. e\n"),
+            new("garanties-ccccccc", _nothingFound),
+        ];
+
+        RequiredReports.Problems(GateCommand.PullRequest, Route.Risky, reports, commits, [("R3", "relecture-bbbbbbb"), ("R3", "relecture-ccccccc")])
+            .ShouldBe([
+                "2 rows of « Constats » are numbered R3: number each finding once",
+                "the report relecture-ccccccc.md numbers a finding 3, which relecture-bbbbbbb.md already numbers: a report of corrections goes on from 5",
+            ]);
+    }
+
+    [Fact]
+    public void ANestedItem_IsNoFinding_WhateverItsNumber() =>
+        AtPullRequest(
+                Route.Risky,
+                [new("relecture-4ff7f95", Model + "## 3. Constats\n\n1. a\n   7. a nested item\n"), new("garanties-4ff7f95", _nothingFound)],
+                [("R1", "relecture-4ff7f95")])
+            .ShouldBeEmpty();
+
+    [Fact]
+    public void AFindingNumberedTwice_IsNamedOnce() =>
+        AtPullRequest(
+                Route.Risky,
+                [new("relecture-4ff7f95", Model + "## 3. Constats\n\n1. a\n2. b\n1. again\n"), new("garanties-4ff7f95", _nothingFound)],
+                [])
+            .ShouldBe([
+                "the finding 1 of relecture-4ff7f95.md has no row in « Constats »: add R1, from relecture-4ff7f95, with its state",
+                "the finding 2 of relecture-4ff7f95.md has no row in « Constats »: add R2, from relecture-4ff7f95, with its state",
+            ]);
+
+    [Fact]
+    public void AnItemNumberedZero_IsNoFinding() =>
+        AtPullRequest(
+                Route.Risky,
+                [new("relecture-4ff7f95", Model + "## 3. Constats\n\n0. x\n1. a\n"), new("garanties-4ff7f95", _nothingFound)],
+                [("R1", "relecture-4ff7f95")])
+            .ShouldBeEmpty();
+
+    [Fact]
+    public void AReportWithWindowsLineEndings_IsReadLikeAnyOther() =>
+        AtPullRequest(
+                Route.Risky,
+                [new("relecture-4ff7f95", Model.Replace("\n", "\r\n", StringComparison.Ordinal) + "## 3. Constats\r\n\r\n1. a\r\n2. b\r\n"), new("garanties-4ff7f95", _nothingFound)],
+                [("R1", "relecture-4ff7f95"), ("R2", "relecture-4ff7f95")])
+            .ShouldBeEmpty();
 
     [Fact]
     public void TwoRowsOfTheBriefWithOneNumber_StopThePullRequest() =>
