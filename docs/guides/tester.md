@@ -151,10 +151,10 @@ vérifie que celle de chaque host tourne sous un autre utilisateur que root et n
 la pile sous un nom de projet à elle, et attend que chaque host qui sert du HTTP réponde à `/health` depuis
 l'extérieur, puisqu'aucun host .NET ne déclare de healthcheck. La commande lance ensuite la suite, affiche les
 journaux de la pile en cas d'échec, et supprime la pile avec ses volumes. `--keep-stack` la laisse tourner, et
-`--wait-timeout` borne chaque attente, à 300 secondes par défaut. La pile de développement garde ses données,
-mais elle occupe les mêmes ports : l'arrêter d'abord. Un host qui ne sert pas de HTTP, comme un worker, est vu
-en marche une fois la pile démarrée, et rien de plus : qu'il termine ou non une passe se voit dans ses journaux, pas
-dans cette vérification.
+`--wait-timeout` borne chaque attente, à 300 secondes par défaut. Elle publie les mêmes ports que la pile de
+développement : à côté de celle-ci, lancer `dotnet cleanarch journeys`, qui fait tourner toute la suite sur une pile
+déplacée. Un host qui ne sert pas de HTTP, comme un worker, est vu en marche une fois la pile démarrée, et rien de
+plus : qu'il termine ou non une passe se voit dans ses journaux, pas dans cette vérification.
 
 La suite lit les ports dans l'environnement, puis dans `.env.example`, comme le fait Compose : une variable
 définie avant la commande déplace donc la pile et la suite ensemble. Elle trouve chaque application web par sa
@@ -241,6 +241,18 @@ supprime avec ses volumes, même après un échec, et affiche ses journaux quand
 commande dans le job `End-to-end`, et garde le rapport et la trace de chaque parcours qui échoue. La suite de bout en bout
 et le smoke y partagent la pile des parcours, limite de connexions relevée : un test de la limite elle-même n'y a pas sa
 place.
+
+Cette pile tourne à côté de la pile de développement, sans l'arrêter ni toucher à ses données : son nom de projet lui
+donne ses volumes, et `tools/journeys/SuiteStack.cs` lui donne le reste, à partir de `docker-compose.yml`, des fichiers
+qu'il inclut ou étend, et de `.env.example`. Chaque port publié y est décalé de 10000 (8080 devient 18080), chaque
+valeur qui nomme ce port sur `localhost` le suit, comme `STORAGE_PUBLIC_ENDPOINT`, et chaque sous-réseau fixe passe au
+bloc suivant de sa taille, Docker refusant deux réseaux qui se chevauchent. Une variable définie avant la commande n'est
+pas déplacée : la pile de la suite la prend telle quelle. Un port ajouté à un fichier Compose est déplacé sans être nommé
+ailleurs, s'il est écrit `${<NOM>_PORT:-<port>}` : `SuiteStackTests` refuse un port publié écrit autrement, hors celui
+de SonarQube, que la suite ne démarre pas, et une valeur de `.env.example` qui nommerait un port publié sans le suivre ;
+`JourneysPlanTests` vérifie que chaque étape de la commande reçoit ces variables. Les deux piles construisent les mêmes
+étiquettes d'image : après la suite, relancer la pile de développement avec `--build` pour qu'elle reprenne les images
+de sa branche.
 
 - **Un compte par test**, créé par l'API. La fixture `account` de `src/Web/packages/browser-journeys/src/account.ts`
   inscrit une adresse à elle, lit le code dans mailpit et le confirme en mode cookie à travers le relais de l'App : le

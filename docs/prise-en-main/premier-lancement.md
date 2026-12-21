@@ -176,8 +176,9 @@ dotnet cleanarch end-to-end              # la suite de bout en bout, contre une 
 ```
 
 Les suites d'intégration démarrent leur propre PostgreSQL dans un conteneur.
-La suite de bout en bout démarre une
-pile entière à elle sur les mêmes ports : arrêter donc d'abord la vôtre avec `docker compose down`.
+La suite de bout en bout démarre une pile entière à elle sur les mêmes ports : arrêter donc d'abord la vôtre avec
+`docker compose down`, ou lancer à la place `dotnet cleanarch journeys`, qui fait tourner toute la suite, parcours
+compris, sur une pile déplacée à côté de la vôtre.
 Elle pilote ensuite chaque application web dans Chromium ; [les tests](../guides/tester.md#le-smoke-test-du-navigateur)
 montrent comment l'installer.
 [Les tests](../guides/tester.md) disent ce que prouve chaque suite.
