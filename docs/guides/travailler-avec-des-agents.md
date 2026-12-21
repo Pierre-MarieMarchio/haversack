@@ -168,6 +168,10 @@ cas que personne n'a écrit, un texte d'écran qui manque. Ne rien trouver est u
 une seule fois, chaque question avec ses options, ce que chacune entraîne et celle qu'il recommande. Les réponses
 s'écrivent dans le ticket, et une page fausse se corrige dans le premier commit de la branche.
 
+Le worktree d'un ticket vit à côté du dossier principal, `../<dépôt>-T<n>`, sur la branche que nomme `pm start`, créée
+depuis `origin/develop` : l'IDE l'ouvre comme un dossier, et la personne voit le travail du codeur. Un dossier temporaire
+le cache. `pm start`, lancé depuis ce worktree, trouve la branche déjà faite.
+
 **La technique ensuite**, dans le brief, `docs/plans/T<n>/brief.md`, que git ignore. Ce dossier est celui de l'arbre de
 travail principal, même quand le ticket avance dans un worktree : `dotnet cleanarch pm brief` et `gate` le retrouvent
 de là, et les rapports s'y écrivent aussi.
