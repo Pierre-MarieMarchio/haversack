@@ -181,6 +181,9 @@ public sealed class SuiteStackTests
               mail:
                 ports:
                   - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:${MAIL_SMTP_PORT:-1025}:1025"
+              objectstore:
+                ports:
+                  - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:${OBJECT_STORE_HOST_PORT:-9000}:9000"
             """,
         ]);
 
@@ -188,8 +191,108 @@ public sealed class SuiteStackTests
         {
             ["API_HOST_PORT"] = "18080",
             ["MAIL_SMTP_PORT"] = "11025",
+            ["OBJECT_STORE_HOST_PORT"] = "19000",
             ["RESET_PASSWORD_URL"] = "http://localhost:18080/reset-password",
         });
+    }
+
+    [Fact]
+    public void AValueNamingTwoPublishedPorts_FollowsBoth() =>
+        SuiteStack.Environment(
+        [
+            """
+            x-host-environment:
+              Next: ${NEXT_URL:-http://localhost:8080/a?next=http://localhost:4200}
+            services:
+              api:
+                ports:
+                  - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:${API_HOST_PORT:-8080}:8080"
+              app:
+                ports:
+                  - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:${WEB_APP_HOST_PORT:-4200}:8080"
+            """,
+        ])["NEXT_URL"].ShouldBe("http://localhost:18080/a?next=http://localhost:14200");
+
+    [Fact]
+    public void APortTheEnvironmentDefines_IsKept_AndTheValuesNamingItFollowIt()
+    {
+        var moved = SuiteStack.Environment(
+            [
+                """
+                x-host-environment:
+                  ResetUrl: ${RESET_PASSWORD_URL:-http://localhost:8080/reset-password}
+                services:
+                  api:
+                    ports:
+                      - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:${API_HOST_PORT:-8080}:8080"
+                networks:
+                  backend:
+                    ipam:
+                      config:
+                        - subnet: ${STACK_BACKEND_SUBNET:-172.30.0.0/24}
+                """,
+            ],
+            defined: new Dictionary<string, string> { ["API_HOST_PORT"] = "7000", ["STACK_BACKEND_SUBNET"] = "10.99.0.0/24" });
+
+        moved.ShouldBe(new Dictionary<string, string> { ["RESET_PASSWORD_URL"] = "http://localhost:7000/reset-password" });
+    }
+
+    [Fact]
+    public void APortWithNoRoomForTheOffset_IsRefused() =>
+        Should.Throw<InvalidOperationException>(() => SuiteStack.Environment(
+        [
+            """
+                  - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:${RADAR_HOST_PORT:-60000}:8080"
+            """,
+        ])).Message.ShouldContain("RADAR_HOST_PORT");
+
+    [Fact]
+    public void TheRepositorysInternalAddresses_StayInternal()
+    {
+        var moved = SuiteStack.Environment(Repository.Root);
+
+        moved.ShouldNotContainKey("STORAGE_ENDPOINT");
+        moved.ShouldNotContainKey("EMAIL_PORT");
+    }
+
+    [Fact]
+    public void TheExample_IsReadAsComposeReadsIt()
+    {
+        string folder = Directory.CreateTempSubdirectory("suite-stack-").FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "docker-compose.yml"), """
+                x-host-environment:
+                  ResetUrl: ${RESET_PASSWORD_URL:-http://localhost:8080/reset-password}
+                services:
+                  api:
+                    ports:
+                      - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:${API_HOST_PORT:-8080}:8080"
+                networks:
+                  backend:
+                    ipam:
+                      config:
+                        - subnet: ${STACK_BACKEND_SUBNET:-172.30.0.0/24}
+                """);
+            File.WriteAllLines(Path.Combine(folder, ".env.example"),
+            [
+                "# API_HOST_PORT=9999",
+                "API_HOST_PORT=8081",
+                "RESET_PASSWORD_URL=http://localhost:8081/r?a=b ",
+                "STACK_BACKEND_SUBNET=10.0.0.0/16",
+            ]);
+
+            SuiteStack.Environment(folder).ShouldBe(new Dictionary<string, string>
+            {
+                ["API_HOST_PORT"] = "18081",
+                ["RESET_PASSWORD_URL"] = "http://localhost:18081/r?a=b",
+                ["STACK_BACKEND_SUBNET"] = "10.1.0.0/16",
+            });
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     private static Dictionary<string, string> PublishedPorts() =>

@@ -7,8 +7,8 @@ internal sealed record Step(string Program, IReadOnlyList<string> Arguments, str
 }
 
 /// <summary>
-/// The steps of <c>dotnet cleanarch journeys</c>, each on the journeys' stack: <see cref="SuiteStack"/> moves it off
-/// the development stack, but for a variable the environment already defines, which the caller chose.
+/// The steps of <c>dotnet cleanarch journeys</c> and their order, each on the journeys' stack, which
+/// <see cref="SuiteStack"/> moves off the development stack.
 /// </summary>
 internal sealed class JourneysPlan
 {
@@ -17,32 +17,57 @@ internal sealed class JourneysPlan
     public const string StackFile = ".env.example";
     public const string RaisedSignInLimit = "1000";
 
-    private readonly Dictionary<string, string> _stack;
-    private readonly IReadOnlyList<string> _options;
-
-    public JourneysPlan(string root, IReadOnlySet<string> defined, IReadOnlyList<string> options)
+    public JourneysPlan(string root, IReadOnlyDictionary<string, string> defined, IReadOnlyList<string> options)
     {
-        _stack = SuiteStack.Environment(root)
-            .Where(variable => !defined.Contains(variable.Key))
-            .ToDictionary(StringComparer.Ordinal);
-        _stack["RATE_LIMITING_AUTHENTICATION_PERMIT_LIMIT"] = RaisedSignInLimit;
-        _options = options;
+        var stack = new Dictionary<string, string>(SuiteStack.Environment(root, defined), StringComparer.Ordinal)
+        {
+            ["RATE_LIMITING_AUTHENTICATION_PERMIT_LIMIT"] = RaisedSignInLimit,
+        };
+
+        Start = new("dotnet", ["cleanarch", "end-to-end", "--keep-stack", .. options], ".", stack);
+        Play = new(
+            "pnpm",
+            ["--filter", "*browser-journeys", "journeys"],
+            "src/Web",
+            new Dictionary<string, string>(stack, StringComparer.Ordinal) { ["SMOKE_ENV_FILE"] = StackFile });
+        Logs = Compose(stack, "logs", "--no-color", "--tail", "200");
+        Remove = Compose(stack, "down", "--volumes");
     }
 
-    public Step Start => new("dotnet", ["cleanarch", "end-to-end", "--keep-stack", .. _options], ".", _stack);
+    public Step Start { get; }
 
-    public Step Play => new(
-        "pnpm",
-        ["--filter", "*browser-journeys", "journeys"],
-        "src/Web",
-        new Dictionary<string, string>(_stack, StringComparer.Ordinal) { ["SMOKE_ENV_FILE"] = StackFile });
+    public Step Play { get; }
 
-    public Step Logs => Compose("logs", "--no-color", "--tail", "200");
+    public Step Logs { get; }
 
-    public Step Remove => Compose("down", "--volumes");
+    public Step Remove { get; }
 
-    public IEnumerable<Step> Steps => [Start, Play, Logs, Remove];
+    /// <summary>Runs each step with <paramref name="run"/>, and answers the code of the first that failed.</summary>
+    public int Run(Func<Step, int> run)
+    {
+        try
+        {
+            int started = run(Start);
+            if (started != 0)
+            {
+                return started;
+            }
 
-    private Step Compose(params string[] command) =>
-        new("docker", ["compose", "--project-name", StackProject, "--env-file", StackFile, .. command], ".", _stack);
+            int played = run(Play);
+            if (played != 0)
+            {
+                // `end-to-end` prints the stack's logs on its own failures only; a journey's trace shows an answer, not why.
+                run(Logs);
+            }
+
+            return played;
+        }
+        finally
+        {
+            run(Remove);
+        }
+    }
+
+    private static Step Compose(IReadOnlyDictionary<string, string> stack, params string[] command) =>
+        new("docker", ["compose", "--project-name", StackProject, "--env-file", StackFile, .. command], ".", stack);
 }

@@ -6,14 +6,27 @@ namespace Haversack.Tools.Tests.Journeys;
 
 public sealed class JourneysPlanTests
 {
+    private const int _failed = 3;
+
     private static readonly IReadOnlyDictionary<string, string> _suiteStack = SuiteStack.Environment(Repository.Root);
 
-    [Fact]
-    public void EveryStep_ReachesTheSuitesStack()
-    {
-        var plan = new JourneysPlan(Repository.Root, new HashSet<string>(), ["--wait-timeout", "600"]);
+    private static JourneysPlan APlan(IReadOnlyDictionary<string, string>? defined = null, params string[] options) =>
+        new(Repository.Root, defined ?? new Dictionary<string, string>(), options);
 
-        foreach (var step in plan.Steps)
+    [Fact]
+    public void EveryStepRun_ReachesTheSuitesStack()
+    {
+        var plan = APlan();
+        List<Step> run = [];
+
+        plan.Run(step =>
+        {
+            run.Add(step);
+            return step == plan.Play ? _failed : 0;
+        });
+
+        run.Count.ShouldBe(4, "a failed journey runs every step: start, play, logs, remove.");
+        foreach (var step in run)
         {
             _suiteStack.Where(variable => !step.Environment.TryGetValue(variable.Key, out string? value) || value != variable.Value)
                 .Select(variable => variable.Key)
@@ -22,30 +35,99 @@ public sealed class JourneysPlanTests
     }
 
     [Fact]
-    public void TheStepsThatNameAStack_NameTheSuitesProject_NotTheDevelopmentStacks()
+    public void AGreenRun_StartsPlaysAndRemoves()
     {
-        var plan = new JourneysPlan(Repository.Root, new HashSet<string>(), []);
+        var plan = APlan();
+        List<Step> run = [];
 
-        plan.Logs.Arguments.ShouldContain(JourneysPlan.StackProject);
-        plan.Remove.Arguments.ShouldContain(JourneysPlan.StackProject);
+        plan.Run(step => { run.Add(step); return 0; }).ShouldBe(0);
+
+        run.ShouldBe([plan.Start, plan.Play, plan.Remove]);
+    }
+
+    [Fact]
+    public void AFailedJourney_PrintsTheStacksLogs_ThenRemovesIt_AndAnswersItsCode()
+    {
+        var plan = APlan();
+        List<Step> run = [];
+
+        plan.Run(step => { run.Add(step); return step == plan.Play ? _failed : 0; }).ShouldBe(_failed);
+
+        run.ShouldBe([plan.Start, plan.Play, plan.Logs, plan.Remove]);
+    }
+
+    [Fact]
+    public void AStackThatDoesNotStart_IsRemoved_AndNoJourneyPlays()
+    {
+        var plan = APlan();
+        List<Step> run = [];
+
+        plan.Run(step => { run.Add(step); return step == plan.Start ? _failed : 0; }).ShouldBe(_failed);
+
+        run.ShouldBe([plan.Start, plan.Remove]);
+    }
+
+    [Fact]
+    public void AStepThatThrows_StillRemovesTheStack()
+    {
+        var plan = APlan();
+        List<Step> run = [];
+
+        Should.Throw<InvalidOperationException>(() => plan.Run(step =>
+        {
+            run.Add(step);
+            return step == plan.Play ? throw new InvalidOperationException("pnpm did not start.") : 0;
+        }));
+
+        run.ShouldBe([plan.Start, plan.Play, plan.Remove]);
+    }
+
+    [Fact]
+    public void TheStepsThatNameAStack_NameTheSuitesProjectAndFile_NotTheDevelopmentStacks()
+    {
+        var plan = APlan();
+
+        foreach (var step in new[] { plan.Logs, plan.Remove })
+        {
+            step.Arguments.ShouldContain(JourneysPlan.StackProject);
+            string.Join(' ', step.Arguments).ShouldContain($"--env-file {JourneysPlan.StackFile}");
+        }
+
         plan.Remove.Arguments.ShouldContain("--volumes");
         JourneysPlan.StackProject.ShouldNotBe("haversack", "removing the stack with its volumes would remove the development stack's data.");
     }
 
     [Fact]
+    public void TheJourneys_ReadTheStacksFile_FromTheWebWorkspace()
+    {
+        var plan = APlan();
+
+        plan.Play.Folder.ShouldBe("src/Web");
+        plan.Play.Environment["SMOKE_ENV_FILE"].ShouldBe(JourneysPlan.StackFile);
+    }
+
+    [Fact]
+    public void TheStackAndTheJourneys_HaveTheSignInLimitRaised()
+    {
+        var plan = APlan();
+
+        plan.Start.Environment["RATE_LIMITING_AUTHENTICATION_PERMIT_LIMIT"].ShouldBe(JourneysPlan.RaisedSignInLimit);
+        plan.Play.Environment["RATE_LIMITING_AUTHENTICATION_PERMIT_LIMIT"].ShouldBe(JourneysPlan.RaisedSignInLimit);
+        int.Parse(JourneysPlan.RaisedSignInLimit, System.Globalization.CultureInfo.InvariantCulture)
+            .ShouldBeGreaterThan(10, "the stack's own limit is ten sign-ins a minute, which a handful of journeys exhausts.");
+    }
+
+    [Fact]
     public void AVariableTheEnvironmentAlreadyDefines_IsLeftToIt()
     {
-        var plan = new JourneysPlan(Repository.Root, new HashSet<string> { "STACK_BACKEND_SUBNET" }, []);
+        var plan = APlan(new Dictionary<string, string> { ["STACK_BACKEND_SUBNET"] = "10.99.0.0/24" });
 
-        plan.Steps.ShouldAllBe(step => !step.Environment.ContainsKey("STACK_BACKEND_SUBNET"));
+        plan.Start.Environment.ShouldNotContainKey("STACK_BACKEND_SUBNET");
         plan.Start.Environment.ShouldContainKey("API_HOST_PORT");
     }
 
     [Fact]
-    public void TheOptionsGiven_GoToEndToEnd()
-    {
-        var plan = new JourneysPlan(Repository.Root, new HashSet<string>(), ["--wait-timeout", "600"]);
-
-        plan.Start.Arguments.ShouldBe(["cleanarch", "end-to-end", "--keep-stack", "--wait-timeout", "600"]);
-    }
+    public void TheOptionsGiven_GoToEndToEnd() =>
+        APlan(null, "--wait-timeout", "600").Start.Arguments
+            .ShouldBe(["cleanarch", "end-to-end", "--keep-stack", "--wait-timeout", "600"]);
 }

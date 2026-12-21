@@ -9,7 +9,8 @@ namespace Haversack.Tools.Journeys;
 /// The variables that put the journeys' stack beside a development stack: each port the Compose files publish, moved
 /// by <see cref="Offset"/>, each value that names one of those ports on localhost, moved with it, and each fixed
 /// subnet, moved to the next block of its size, since Docker refuses two networks that overlap. Each starts from its
-/// value in <c>.env.example</c>, which the stack is started with, or else from its default in Compose. Compose and
+/// value in <c>.env.example</c>, which the stack is started with, or else from its default in Compose. A variable the
+/// environment already defines is left to it, and the values naming its port follow that port. Compose and
 /// the suite read the environment before <c>.env.example</c>, so these variables move the stack and its clients
 /// together; its project name already gives it a network and volumes of its own.
 /// </summary>
@@ -38,11 +39,15 @@ internal static partial class SuiteStack
         return referenced.Prepend(main).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
     }
 
-    public static IReadOnlyDictionary<string, string> Environment(string root) =>
-        Environment(ComposeFiles(root).Select(File.ReadAllText), Example(Path.Combine(root, ".env.example")));
+    public static IReadOnlyDictionary<string, string> Environment(string root, IReadOnlyDictionary<string, string>? defined = null) =>
+        Environment(ComposeFiles(root).Select(File.ReadAllText), Example(Path.Combine(root, ".env.example")), defined);
 
-    public static IReadOnlyDictionary<string, string> Environment(IEnumerable<string> composeTexts, IReadOnlyDictionary<string, string>? example = null)
+    public static IReadOnlyDictionary<string, string> Environment(
+        IEnumerable<string> composeTexts,
+        IReadOnlyDictionary<string, string>? example = null,
+        IReadOnlyDictionary<string, string>? defined = null)
     {
+        defined ??= new Dictionary<string, string>();
         string[] texts = [.. composeTexts];
 
         var values = texts
@@ -57,14 +62,18 @@ internal static partial class SuiteStack
         var published = Variables(texts, PublishedPort())
             .ToDictionary(variable => variable, variable => int.Parse(values[variable], CultureInfo.InvariantCulture), StringComparer.Ordinal);
 
-        var moved = published.ToDictionary(port => port.Key, port => Moved(port.Value), StringComparer.Ordinal);
+        var suitePorts = published.ToDictionary(
+            port => port.Value,
+            port => defined.TryGetValue(port.Key, out string? kept) ? kept : Moved(port.Key, port.Value));
+
+        var moved = published.ToDictionary(port => port.Key, port => suitePorts[port.Value], StringComparer.Ordinal);
 
         foreach (var (name, value) in values.Where(value => !published.ContainsKey(value.Key)))
         {
             var naming = published.Values.Where(port => value.Contains($"localhost:{port}", StringComparison.Ordinal)).ToList();
             if (naming.Count > 0)
             {
-                moved[name] = naming.Aggregate(value, (url, port) => url.Replace($"localhost:{port}", $"localhost:{Moved(port)}", StringComparison.Ordinal));
+                moved[name] = naming.Aggregate(value, (url, port) => url.Replace($"localhost:{port}", $"localhost:{suitePorts[port]}", StringComparison.Ordinal));
             }
         }
 
@@ -73,7 +82,7 @@ internal static partial class SuiteStack
             moved[subnet] = NextSubnet(values[subnet]);
         }
 
-        return moved;
+        return moved.Where(variable => !defined.ContainsKey(variable.Key)).ToDictionary(StringComparer.Ordinal);
     }
 
     private static IEnumerable<string> Variables(IEnumerable<string> texts, Regex pattern) =>
@@ -81,7 +90,7 @@ internal static partial class SuiteStack
 
     private static Dictionary<string, string> Example(string file) =>
         File.ReadLines(file)
-            .Where(line => !line.TrimStart().StartsWith('#') && line.Contains('=', StringComparison.Ordinal))
+            .Where(line => line.Contains('=', StringComparison.Ordinal))
             .Select(line => line.Split('=', 2))
             .ToDictionary(pair => pair[0].Trim(), pair => pair[1].Trim(), StringComparer.Ordinal);
 
@@ -101,5 +110,8 @@ internal static partial class SuiteStack
         return $"{new IPAddress(next)}/{prefix}";
     }
 
-    private static string Moved(int port) => (port + Offset).ToString(CultureInfo.InvariantCulture);
+    private static string Moved(string variable, int port) =>
+        port + Offset <= ushort.MaxValue
+            ? (port + Offset).ToString(CultureInfo.InvariantCulture)
+            : throw new InvalidOperationException($"{variable} publishes {port}, which leaves no room to move by {Offset}: publish it below {ushort.MaxValue - Offset + 1}.");
 }

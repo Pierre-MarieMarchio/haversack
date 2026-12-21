@@ -32,30 +32,10 @@ if (args.Any(argument => argument is "--help" or "-h"))
     return 0;
 }
 
-var defined = System.Environment.GetEnvironmentVariables().Keys.Cast<string>().ToHashSet(StringComparer.Ordinal);
-var plan = new JourneysPlan(Directory.GetCurrentDirectory(), defined, args);
+var defined = System.Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>()
+    .ToDictionary(variable => (string)variable.Key, variable => (string)variable.Value!, StringComparer.Ordinal);
 
-try
-{
-    var started = Run(plan.Start);
-    if (started != 0)
-    {
-        return started;
-    }
-
-    var played = Run(plan.Play);
-    if (played != 0)
-    {
-        // `end-to-end` prints the stack's logs on its own failures only; a journey's trace shows an answer, not why.
-        Run(plan.Logs);
-    }
-
-    return played;
-}
-finally
-{
-    Run(plan.Remove);
-}
+return new JourneysPlan(Directory.GetCurrentDirectory(), defined, args).Run(Run);
 
 static int Run(Step step)
 {
