@@ -3,8 +3,8 @@ import { Button } from '@haversack/ui';
 
 @Component({
   imports: [Button],
-  selector: 'app-home',
-  styleUrl: './home.css',
-  templateUrl: './home.html',
+  selector: 'app-welcome',
+  styleUrl: './welcome.css',
+  templateUrl: './welcome.html',
 })
-export class Home {}
+export class Welcome {}

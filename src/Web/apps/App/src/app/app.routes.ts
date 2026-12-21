@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
 import { developmentRoutes } from './development.routes';
-import { Home } from './pages/home/home';
+import { Welcome } from './pages/welcome/welcome';
 
-export const routes: Routes = [{ path: '', pathMatch: 'full', component: Home }, ...developmentRoutes];
+export const routes: Routes = [{ path: '', pathMatch: 'full', component: Welcome }, ...developmentRoutes];
