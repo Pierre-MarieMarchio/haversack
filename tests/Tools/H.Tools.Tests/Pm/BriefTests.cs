@@ -66,7 +66,7 @@ public sealed class BriefTests
     [InlineData("")]
     public void AnOpenQuestion_OrOneWithoutAState_StopsTheCode(string state) =>
         new Brief(Framed().Replace("confirmée : regles.md", state, StringComparison.Ordinal)).FramingProblems()
-            .ShouldBe([$"the assumption or question « 1 » is {(state.Length > 0 ? state : "without a state")}: it needs confirmée or décidée"]);
+            .ShouldBe([$"the assumption or question « 1 » is {(state.Length > 0 ? state : "without a state")}: it needs confirmée or décidée or démentie"]);
 
     [Fact]
     public void AnUnwrittenDesign_StopsTheCode() =>
@@ -82,6 +82,10 @@ public sealed class BriefTests
     public void AFramingTheOwnerHasNotApproved_StopsTheCode() =>
         new Brief(Framed().Replace("Cadrage approuvé le : 2026-12-18", "Cadrage approuvé le : en attente", StringComparison.Ordinal)).FramingProblems()
             .ShouldBe(["the owner has not approved the framing: no date, as 2026-12-18, after « Cadrage approuvé le »"]);
+
+    [Fact]
+    public void ARefutedAssumption_WithItsSource_Passes() =>
+        new Brief(Framed().Replace("confirmée : regles.md", "démentie : regles.md", StringComparison.Ordinal)).FramingProblems().ShouldBeEmpty();
 
     [Fact]
     public void ADecidedQuestion_Passes_AndNoRowIsAskedForATableLeftEmpty()
@@ -113,10 +117,11 @@ public sealed class BriefTests
 
     [Theory]
     [InlineData("confirmée", "it lacks the source that confirms it")]
+    [InlineData("démentie", "it lacks the source that refutes it")]
     [InlineData("décidée", "it lacks the date the owner decided it")]
     [InlineData("décidée le 18 décembre", "it lacks the date the owner decided it")]
-    [InlineData("confirmée ?", "it needs confirmée or décidée")]
-    [InlineData("tranchée", "it needs confirmée or décidée")]
+    [InlineData("confirmée ?", "it needs confirmée or décidée or démentie")]
+    [InlineData("tranchée", "it needs confirmée or décidée or démentie")]
     public void ASettledAssumption_NamesItsSource_OrItsDate(string state, string lack) =>
         new Brief(Framed().Replace("confirmée : regles.md", state, StringComparison.Ordinal)).FramingProblems()
             .ShouldHaveSingleItem().ShouldEndWith(lack);

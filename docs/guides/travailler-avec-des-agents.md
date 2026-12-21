@@ -187,8 +187,8 @@ de là, et les rapports s'y écrivent aussi.
   jetable du commit, avec ce que le brief a lu sans l'essayer, et ce que la copie révèle entre dans les faits. Une
   lecture large du dépôt part au `chercheur`, avec une question et le commit.
 - **Une hypothèse compte dès que sa fausseté changerait** le modèle, un contrat, un texte montré à quelqu'un ou ce
-  que le ticket livre. Elle est alors `confirmée` par une source, ou `décidée` par le propriétaire, avec la date ;
-  tant qu'elle est `ouverte`, le code ne commence pas. Un point « à trancher » du ticket en est une.
+  que le ticket livre. Elle est alors `confirmée` ou `démentie` par une source, ou `décidée` par le propriétaire, avec la
+  date ; tant qu'elle est `ouverte`, le code ne commence pas. Un point « à trancher » du ticket en est une.
 - **Le reste est un choix de l'orchestrateur**, qu'il note dans la conception pour que le propriétaire le voie. « Aucune
   hypothèse » est une réponse valable, et un tableau vide aussi.
 - **Le second regard**, pour un ticket risqué, reçoit le numéro du ticket et lit le ticket, les pages qu'il cite et le

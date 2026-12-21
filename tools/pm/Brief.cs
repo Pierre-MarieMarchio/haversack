@@ -40,7 +40,7 @@ internal sealed partial class Brief
     private const string _date = @"\W.*\d{4}-\d{2}-\d{2}.*";
 
     private static readonly IReadOnlyList<State> _assumptionStates =
-        [new("confirmée", _reason, "the source that confirms it"), new("décidée", _date, "the date the owner decided it")];
+        [new("confirmée", _reason, "the source that confirms it"), new("décidée", _date, "the date the owner decided it"), new("démentie", _reason, "the source that refutes it")];
 
     private static readonly IReadOnlyList<State> _criterionStates =
         [new("prouvé", _plain, ""), new("reporté", _ticket, "the number of the ticket it is deferred to")];

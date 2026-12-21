@@ -77,7 +77,7 @@ public sealed class GateCommandTests : IDisposable
     {
         WriteFramed(BriefTests.Framed().Replace("confirmée : regles.md", "ouverte", StringComparison.Ordinal));
 
-        _pm.Run("gate", "code", "T3").ShouldBe(new Answer(Exit.Problems, "- the assumption or question « 1 » is ouverte: it needs confirmée or décidée\n", ""));
+        _pm.Run("gate", "code", "T3").ShouldBe(new Answer(Exit.Problems, "- the assumption or question « 1 » is ouverte: it needs confirmée or décidée or démentie\n", ""));
         _pm.Shell.Calls.ShouldBe([Workspace.CommonDir]);
     }
 
