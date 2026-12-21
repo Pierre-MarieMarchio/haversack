@@ -1,9 +1,28 @@
-﻿namespace Haversack.Tools.Journeys;
+﻿using System.Collections;
+using System.Diagnostics;
+
+namespace Haversack.Tools.Journeys;
 
 /// <summary>A process the command starts: the variables it adds to the environment it inherits.</summary>
 internal sealed record Step(string Program, IReadOnlyList<string> Arguments, string Folder, IReadOnlyDictionary<string, string> Environment)
 {
     public override string ToString() => $"{Program} {string.Join(' ', Arguments)}";
+
+    public ProcessStartInfo ToStartInfo()
+    {
+        var start = new ProcessStartInfo(Program) { WorkingDirectory = Folder };
+        foreach (string argument in Arguments)
+        {
+            start.ArgumentList.Add(argument);
+        }
+
+        foreach (var (name, value) in Environment)
+        {
+            start.Environment[name] = value;
+        }
+
+        return start;
+    }
 }
 
 /// <summary>
@@ -67,6 +86,10 @@ internal sealed class JourneysPlan
             run(Remove);
         }
     }
+
+    /// <summary>The variables <paramref name="environment"/> defines, as <see cref="System.Environment.GetEnvironmentVariables()"/> gives them.</summary>
+    public static Dictionary<string, string> Defined(IDictionary environment) =>
+        environment.Cast<DictionaryEntry>().ToDictionary(variable => (string)variable.Key, variable => variable.Value as string ?? "", StringComparer.Ordinal);
 
     private static Step Compose(IReadOnlyDictionary<string, string> stack, params string[] command) =>
         new("docker", ["compose", "--project-name", StackProject, "--env-file", StackFile, .. command], ".", stack);

@@ -32,26 +32,12 @@ if (args.Any(argument => argument is "--help" or "-h"))
     return 0;
 }
 
-var defined = System.Environment.GetEnvironmentVariables().Cast<System.Collections.DictionaryEntry>()
-    .ToDictionary(variable => (string)variable.Key, variable => (string)variable.Value!, StringComparer.Ordinal);
-
-return new JourneysPlan(Directory.GetCurrentDirectory(), defined, args).Run(Run);
+return new JourneysPlan(Directory.GetCurrentDirectory(), JourneysPlan.Defined(Environment.GetEnvironmentVariables()), args).Run(Run);
 
 static int Run(Step step)
 {
-    var start = new ProcessStartInfo(step.Program) { WorkingDirectory = step.Folder };
-    foreach (var argument in step.Arguments)
-    {
-        start.ArgumentList.Add(argument);
-    }
-
-    foreach (var (name, value) in step.Environment)
-    {
-        start.Environment[name] = value;
-    }
-
     Console.WriteLine($"journeys: {step}");
-    using var process = Process.Start(start) ?? throw new InvalidOperationException($"{step.Program} did not start.");
+    using var process = Process.Start(step.ToStartInfo()) ?? throw new InvalidOperationException($"{step.Program} did not start.");
     process.WaitForExit();
     return process.ExitCode;
 }

@@ -7,7 +7,7 @@ namespace Haversack.Tools.Journeys;
 
 /// <summary>
 /// The variables that put the journeys' stack beside a development stack: each port the Compose files publish, moved
-/// by <see cref="Offset"/>, each value that names one of those ports on localhost, moved with it, and each fixed
+/// by <see cref="Offset"/>, each value that names one of those ports on the loopback, moved with it, and each fixed
 /// subnet, moved to the next block of its size, since Docker refuses two networks that overlap. Each starts from its
 /// value in <c>.env.example</c>, which the stack is started with, or else from its default in Compose. A variable the
 /// environment already defines is left to it, and the values naming its port follow that port. Compose and
@@ -26,6 +26,9 @@ internal static partial class SuiteStack
 
     [GeneratedRegex(@"\$\{(?<variable>[A-Z0-9_]+):-(?<value>[^}]*)\}", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex Default();
+
+    [GeneratedRegex(@"\b(?<host>localhost|127\.0\.0\.1):(?<port>\d+)(?!\d)", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex Loopback();
 
     [GeneratedRegex(@"^\s*(?:- path|file):\s*(?<file>\S+\.ya?ml)\s*$", RegexOptions.CultureInvariant | RegexOptions.Multiline, matchTimeoutMilliseconds: 1000)]
     private static partial Regex Reference();
@@ -70,10 +73,14 @@ internal static partial class SuiteStack
 
         foreach (var (name, value) in values.Where(value => !published.ContainsKey(value.Key)))
         {
-            var naming = published.Values.Where(port => value.Contains($"localhost:{port}", StringComparison.Ordinal)).ToList();
-            if (naming.Count > 0)
+            string suite = Loopback().Replace(
+                value,
+                address => suitePorts.TryGetValue(int.Parse(address.Groups["port"].Value, CultureInfo.InvariantCulture), out string? port)
+                    ? $"{address.Groups["host"].Value}:{port}"
+                    : address.Value);
+            if (suite != value)
             {
-                moved[name] = naming.Aggregate(value, (url, port) => url.Replace($"localhost:{port}", $"localhost:{suitePorts[port]}", StringComparison.Ordinal));
+                moved[name] = suite;
             }
         }
 
@@ -92,7 +99,7 @@ internal static partial class SuiteStack
         File.ReadLines(file)
             .Where(line => line.Contains('=', StringComparison.Ordinal))
             .Select(line => line.Split('=', 2))
-            .ToDictionary(pair => pair[0].Trim(), pair => pair[1].Trim(), StringComparer.Ordinal);
+            .ToDictionary(pair => pair[0], pair => pair[1].Trim(), StringComparer.Ordinal);
 
     private static string NextSubnet(string subnet)
     {

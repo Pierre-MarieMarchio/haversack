@@ -87,6 +87,8 @@ public sealed class JourneysPlanTests
     {
         var plan = APlan();
 
+        plan.Logs.Arguments.ShouldContain("logs");
+        plan.Remove.Arguments.ShouldContain("down");
         foreach (var step in new[] { plan.Logs, plan.Remove })
         {
             step.Arguments.ShouldContain(JourneysPlan.StackProject);
@@ -95,6 +97,35 @@ public sealed class JourneysPlanTests
 
         plan.Remove.Arguments.ShouldContain("--volumes");
         JourneysPlan.StackProject.ShouldNotBe("haversack", "removing the stack with its volumes would remove the development stack's data.");
+    }
+
+    [Fact]
+    public void TheStacksFile_IsTheExampleEndToEndStartsItsStackFrom()
+    {
+        JourneysPlan.StackFile.ShouldBe(".env.example", "`end-to-end` starts its stack from .env.example, and the moved values start from it too.");
+        File.Exists(Path.Combine(Repository.Root, JourneysPlan.StackFile)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void AStep_StartsItsProcessInItsFolder_WithItsVariablesOverTheInheritedOnes()
+    {
+        var step = new Step("pnpm", ["--filter", "*browser-journeys", "journeys"], "src/Web", new Dictionary<string, string> { ["PATH"] = "/suite" });
+
+        var start = step.ToStartInfo();
+
+        start.FileName.ShouldBe("pnpm");
+        start.ArgumentList.ShouldBe(["--filter", "*browser-journeys", "journeys"]);
+        start.WorkingDirectory.ShouldBe("src/Web");
+        start.Environment["PATH"].ShouldBe("/suite");
+    }
+
+    [Fact]
+    public void TheVariablesTheEnvironmentDefines_AreReadByName()
+    {
+        var environment = new System.Collections.Hashtable { ["API_HOST_PORT"] = "7000", ["EMPTY"] = null };
+
+        JourneysPlan.Defined(environment).OrderBy(variable => variable.Key, StringComparer.Ordinal)
+            .ShouldBe([new("API_HOST_PORT", "7000"), new("EMPTY", "")]);
     }
 
     [Fact]

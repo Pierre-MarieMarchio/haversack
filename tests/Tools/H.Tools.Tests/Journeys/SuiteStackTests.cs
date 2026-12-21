@@ -54,7 +54,7 @@ public sealed class SuiteStackTests
     }
 
     [Fact]
-    public void EveryExampleValueNamingAPublishedPortOnLocalhost_Follows()
+    public void EveryExampleValueNamingAPublishedPortOnTheLoopback_Follows()
     {
         var published = PublishedPorts();
         var moved = SuiteStack.Environment(Repository.Root);
@@ -62,7 +62,7 @@ public sealed class SuiteStackTests
         var naming = File.ReadLines(Path.Combine(Repository.Root, ".env.example"))
             .Where(line => !line.StartsWith('#') && line.Contains('='))
             .Select(line => line.Split('=', 2))
-            .Where(pair => published.Values.Any(port => pair[1].Contains($"localhost:{port}", StringComparison.Ordinal)))
+            .Where(pair => published.Values.Any(port => pair[1].Contains($"localhost:{port}", StringComparison.Ordinal) || pair[1].Contains($"127.0.0.1:{port}", StringComparison.Ordinal)))
             .ToDictionary(pair => pair[0], pair => pair[1]);
 
         naming.ShouldContainKey("RESET_PASSWORD_URL", "the example names the API's port in its mail links; a read that misses it is broken.");
@@ -238,13 +238,56 @@ public sealed class SuiteStackTests
     }
 
     [Fact]
-    public void APortWithNoRoomForTheOffset_IsRefused() =>
-        Should.Throw<InvalidOperationException>(() => SuiteStack.Environment(
+    public void APortWithNoRoomForTheOffset_IsRefused()
+    {
+        SuiteStack.Environment([APublishedPort(55535)])["RADAR_HOST_PORT"].ShouldBe("65535");
+
+        var refusal = Should.Throw<InvalidOperationException>(() => SuiteStack.Environment([APublishedPort(55536)]));
+        refusal.Message.ShouldContain("RADAR_HOST_PORT");
+        refusal.Message.ShouldContain("below 55536");
+    }
+
+    [Fact]
+    public void APortThatStartsAnother_LeavesTheOtherWhole() =>
+        SuiteStack.Environment(
         [
             """
-                  - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:${RADAR_HOST_PORT:-60000}:8080"
+            x-host-environment:
+              Url: ${A_URL:-http://localhost:8080/x}
+            services:
+              landing:
+                ports:
+                  - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:${WEB_PORT:-80}:8080"
+              api:
+                ports:
+                  - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:${API_HOST_PORT:-8080}:8080"
             """,
-        ])).Message.ShouldContain("RADAR_HOST_PORT");
+        ])["A_URL"].ShouldBe("http://localhost:18080/x");
+
+    [Fact]
+    public void AValueNamingAPublishedPortOnTheLoopbackAddress_Follows_AndAnInternalHostInItStays() =>
+        SuiteStack.Environment(
+        [
+            """
+            x-host-environment:
+              Url: ${B_URL:-http://127.0.0.1:8080/a?b=http://objectstore:8080}
+            services:
+              api:
+                ports:
+                  - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:${API_HOST_PORT:-8080}:8080"
+            """,
+        ])["B_URL"].ShouldBe("http://127.0.0.1:18080/a?b=http://objectstore:8080");
+
+    [Fact]
+    public void EverySubnetTheRepositorysStackFixes_IsNamedByAVariableWithADefault() =>
+        SuiteStack.ComposeFiles(Repository.Root)
+            .SelectMany(File.ReadLines)
+            .Where(line => line.TrimStart().StartsWith("- subnet:", StringComparison.Ordinal))
+            .Where(line => !line.Split("subnet:")[1].Trim().StartsWith("${", StringComparison.Ordinal))
+            .Select(line => line.Trim())
+            .ShouldBeEmpty(
+                "The journeys' stack moves a fixed subnet through its variable's default, \"${<NAME>:-<subnet>}\": a subnet " +
+                "written another way stays on the development stack's, and Docker refuses the second stack.");
 
     [Fact]
     public void TheRepositorysInternalAddresses_StayInternal()
@@ -256,7 +299,7 @@ public sealed class SuiteStackTests
     }
 
     [Fact]
-    public void TheExample_IsReadAsComposeReadsIt()
+    public void TheExamplesValues_AreTheOnesMoved()
     {
         string folder = Directory.CreateTempSubdirectory("suite-stack-").FullName;
         try
@@ -301,6 +344,9 @@ public sealed class SuiteStackTests
             .Where(line => line.Contains(_publishedPrefix, StringComparison.Ordinal))
             .Select(line => line[(line.IndexOf(_publishedPrefix, StringComparison.Ordinal) + _publishedPrefix.Length)..].Split('}')[0].Split(":-"))
             .ToDictionary(variable => variable[0], variable => variable[1]);
+
+    private static string APublishedPort(int port) =>
+        $"      - \"${{STACK_PUBLISH_ADDRESS:-127.0.0.1}}:${{RADAR_HOST_PORT:-{port}}}:8080\"";
 
     private static string ASubnet(string subnet) => $"        - subnet: ${{STACK_BACKEND_SUBNET:-{subnet}}}";
 }
