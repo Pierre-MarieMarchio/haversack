@@ -42,6 +42,28 @@ function variablesNobodyReads(appStylesheets, componentStylesheets) {
   return [...new Set(set)].filter((variable) => !readBy.has(variable));
 }
 
+const states = ['hover', 'disabled', 'invalid', 'focus'];
+
+/** The name a component's variables start with: its selector's, without `ui`, or null when it cannot be read. */
+function componentName(source) {
+  const selector = /selector:\s*'([^']+)'/.exec(source)?.[1].split(',')[0];
+  const name = /\[ui(\w+)\]/.exec(selector ?? '')?.[1] ?? /(?:^|\s)ui-([\w-]+)$/.exec(selector ?? '')?.[1];
+  return name?.replaceAll(/(?<!^)[A-Z]/g, (letter) => `-${letter}`).toLowerCase() ?? null;
+}
+
+/** The `--ui-*` variables a component reads that break `--ui-<name>-[<state>-]<property>`, or a name it cannot read. */
+function misnamedVariables(source, css) {
+  const name = componentName(source);
+  if (!name) {
+    return ['the name of the component cannot be read from its selector'];
+  }
+  const read = [...withoutComments(css).matchAll(/var\(\s*(--ui-[\w-]+)/g)].map((match) => match[1]);
+  return [...new Set(read)].filter((variable) => {
+    const rest = variable.startsWith(`--ui-${name}-`) ? variable.slice(`--ui-${name}-`.length).split('-') : null;
+    return !rest || rest.slice(1).some((word) => states.includes(word));
+  });
+}
+
 describe('the variants of a component', () => {
   const button = `
     export type ButtonVariant = 'primary' | 'secondary' | 'danger';
@@ -90,6 +112,45 @@ describe('the variables of ui an app sets', () => {
   });
 });
 
+describe('the variables of a component', () => {
+  const button = "@Component({ selector: 'button[uiButton], a[uiButton]' }) class Button {}";
+
+  it.each([
+    ['an element', "selector: 'ui-empty-state'", '.a { color: var(--ui-empty-state-heading-color); }'],
+    ['an attribute', "selector: '[uiCard]'", '.a { color: var(--ui-card-color); }'],
+    ['a camel-cased attribute', "selector: 'input[uiFieldControl]'", '.a { color: var(--ui-field-control-color); }'],
+    ['a state before the property', button, '.a { color: var(--ui-button-hover-background, red); }'],
+    ['a state first, with a property of two words', button, '.a { color: var(--ui-button-invalid-border-color, red); }'],
+  ])('start with the name of the component, and a state comes right after it: %s', (_, source, css) => {
+    expect(misnamedVariables(source, css)).toEqual([]);
+  });
+
+  it('may not carry the name of another component', () => {
+    expect(misnamedVariables(button, '.a { color: var(--ui-card-color, red); }')).toEqual(['--ui-card-color']);
+  });
+
+  it('may not carry only the start of the name', () => {
+    expect(misnamedVariables(button, '.a { color: var(--ui-buttons-color, red); }')).toEqual(['--ui-buttons-color']);
+  });
+
+  it('may not put a state after the property', () => {
+    expect(misnamedVariables(button, '.a { color: var(--ui-button-background-hover, red); }')).toEqual([
+      '--ui-button-background-hover',
+    ]);
+  });
+
+  it('are not the ones of a comment', () => {
+    expect(misnamedVariables(button, '/* var(--ui-card-color) */ .a {}')).toEqual([]);
+  });
+
+  it.each([
+    ['no selector', '@Component({}) class A {}'],
+    ['a selector with no ui name', "@Component({ selector: 'app-root' }) class A {}"],
+  ])('fail the test when the name cannot be read: %s', (_, source) => {
+    expect(misnamedVariables(source, '')).toEqual(['the name of the component cannot be read from its selector']);
+  });
+});
+
 describe('the components of ui', () => {
   const stylesheets = globSync('packages/ui/src/*/*.css', { cwd: workspace }).toSorted();
 
@@ -100,6 +161,11 @@ describe('the components of ui', () => {
   it.each(stylesheets)('style every value of a variant: %s', (stylesheet) => {
     const source = path.join(workspace, stylesheet.replace(/\.css$/, '.ts'));
     expect(unstyledVariants(readFileSync(source, 'utf8'), read(stylesheet))).toEqual([]);
+  });
+
+  it.each(stylesheets)('name their variables after their selector: %s', (stylesheet) => {
+    const source = path.join(workspace, stylesheet.replace(/\.css$/, '.ts'));
+    expect(misnamedVariables(readFileSync(source, 'utf8'), read(stylesheet))).toEqual([]);
   });
 
   it('read every --ui-* variable an app sets', () => {

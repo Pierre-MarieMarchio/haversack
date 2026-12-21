@@ -36,7 +36,7 @@
   }
 
   :host(:hover) {
-    background-color: var(--ui-button-background-hover, var(--_background-hover));
+    background-color: var(--ui-button-hover-background, var(--_background-hover));
   }
 
   :host(:disabled) {

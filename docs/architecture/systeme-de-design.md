@@ -102,11 +102,14 @@ Du plus large au plus précis, sans toucher à `ui` :
 | Un composant, partout ou dans une zone | donner une valeur à sa variable, sur `:root` ou sur l'élément qui entoure la zone | `--ui-button-radius: 0;` |
 | Un seul élément | lui donner une classe | `<button uiButton class="wide">` |
 
-- Une variable s'appelle `--ui-<composant>-<propriété>` : `background`, `color`, `border-color`, `radius`, `padding`. Le
-  contrôle d'un champ a les siennes sous `--ui-control-…`. Le fichier CSS du composant les montre toutes, et `stylelint`
-  refuse dans `ui` une couleur de fond ou de texte, un arrondi ou un remplissage écrits sans passer par une variable.
-- Une variable vaut pour toutes les variantes du composant, et pour un seul état : le survol du bouton a la sienne,
-  `--ui-button-background-hover`.
+- Une variable s'appelle `--ui-<composant>-[<état>-]<reste>` : le reste dit la propriété (`background`, `color`,
+  `border-color`, `radius`, `padding`), précédée au besoin de la partie du composant, comme `label-color` ou
+  `spinner-color`. Le composant donne son nom sans `ui`, celui de son sélecteur : le contrôle d'un champ (`uiControl`) a
+  donc les siennes sous `--ui-control-…`. Le fichier CSS du composant les montre toutes, et `stylelint` refuse dans `ui`
+  une couleur de fond ou de texte, un arrondi ou un remplissage écrits sans passer par une variable.
+- Une variable vaut pour toutes les variantes du composant, et pour un seul état, qui vient juste après le nom du
+  composant et se prend dans `hover`, `disabled`, `invalid` ou `focus` : le survol du bouton a la sienne,
+  `--ui-button-hover-background`.
 - Les styles de `ui` sont dans la couche CSS `@layer ui`. Une classe de l'app l'emporte donc toujours, sans `!important`.
   Elle n'atteint que l'élément qui la porte : pour l'intérieur d'une fenêtre, prendre les variables. Pour la même raison,
   le style global d'une app ne vise jamais une balise seule, comme `button` ou `h2`.
@@ -162,6 +165,10 @@ Les navigateurs pris en charge sont la liste par défaut d'Angular, qui avance a
 | Règle | Tenue par |
 |---|---|
 | Aucune valeur en dur hors de `tokens` | `src/Web/stylelint.config.js`, prouvé par `src/Web/packages/eslint-config/test/styles.test.js` |
+| Une variable inconnue est refusée | `src/Web/stylelint.config.js`, prouvé par `src/Web/packages/eslint-config/test/styles.test.js` |
+| Une variante a son style | `src/Web/packages/eslint-config/test/components.test.js` |
+| Une `--ui-*` réglée par une app est lue par un composant | `src/Web/packages/eslint-config/test/components.test.js` |
+| Les variables d'un composant portent son nom, et l'état est juste après son nom | `src/Web/packages/eslint-config/test/components.test.js` |
 | Des contrastes suffisants, dans les deux thèmes | `src/Web/packages/tokens/test/contrast.test.ts` |
 | `ui` ne connaît ni store ni API | le lint, prouvé par `src/Web/packages/eslint-config/test/angular.test.js` |
 | Les défauts d'accessibilité qu'une machine peut voir, dans les deux thèmes | axe, dans les [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) |
