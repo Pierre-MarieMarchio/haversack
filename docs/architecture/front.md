@@ -97,14 +97,18 @@ migration probable.
 | Moment | Ce que fait l'App |
 |---|---|
 | Démarrage | Elle n'appelle le serveur que si le témoin de [R-LOC-03](../features/mode-local/regles.md) dit qu'un compte s'est connecté ici |
-| Plusieurs onglets | Un seul rafraîchit à la fois, sous un verrou du navigateur (Web Locks). Le verrou de `createBrowserSession` ne vaut que pour une page |
+| Plusieurs onglets | Un seul rafraîchit à la fois, sous un verrou du navigateur (Web Locks), que `createBrowserSession` prend lui-même |
 | Déconnexion | Tous les onglets se déconnectent et vident leurs stores, puis reviennent à l'accueil |
 | Session finie pendant une saisie | L'écran reste en place, une fenêtre demande de se reconnecter, et la saisie est gardée. Si un autre compte se connecte, elle est effacée |
 | Serveur injoignable | L'App le dit et propose de réessayer. Elle ne déconnecte pas et garde le témoin |
 
-`refresh()` répond aujourd'hui `false` pour un refus comme pour une panne : il devra distinguer les deux. Sans le
-verrou, deux onglets pourraient présenter le même jeton, ce que l'API lit comme un vol et qui ferme toutes les sessions
-du compte.
+`refresh()` rend `signedIn`, `refused` ou `unavailable` : seul un `401` est un refus et efface le jeton ; une panne, un
+`429`, un `5xx` ou une réponse illisible laissent le jeton et rendent `unavailable`. Quand une connexion ou une
+déconnexion survient pendant l'appel, il rend l'état du moment. Sans verrou, deux onglets pourraient présenter le même
+jeton, ce que l'API lit comme un vol et qui ferme toutes les sessions du compte : `createBrowserSession` passe donc le
+rafraîchissement, et la déconnexion avec lui, par `navigator.locks` sous un nom fixe, ou par une file de la page quand le
+navigateur n'a pas de verrou ; l'option `lock` le remplace, dans une spec par exemple. `forget()` oublie le jeton sans
+appel réseau, pour l'onglet qu'un autre a déconnecté.
 
 **Reporté à l'ouverture au public** : une rotation dont la réponse se perd ferme aussi toutes les sessions
 (`SECURITY.md`). L'accepter, ou tolérer un court délai, est un choix de sécurité du serveur. Il ne change rien au code

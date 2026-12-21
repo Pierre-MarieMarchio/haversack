@@ -45,8 +45,11 @@ OpenAPI document, and `pnpm api` in `src/Web` regenerates it when the API change
 
 A browser keeps the access token in memory and leaves the refresh token to an `HttpOnly` cookie the
 API sets in cookie mode. `createBrowserSession` holds the token, `sessionMiddleware` sends it,
-asks for cookie mode on the sign-in paths and refreshes once on a `401`; call `refresh()` at start,
-since a reload loses the token and the cookie brings it back:
+asks for cookie mode on the sign-in paths and refreshes once on a `401`. A reload loses the token and
+the cookie brings it back through `refresh()`, which answers `signedIn`, `refused` (a `401`, the token is
+cleared) or `unavailable` (the server did not answer, or answered `429` or `5xx`, the token is kept).
+[R-LOC-03](../../../../docs/features/mode-local/regles.md) allows that call at start only when its marker says an
+account signed in here: without one, a local-mode app never calls the API.
 
 ```ts
 import { createApiClient, createBrowserSession, sessionMiddleware, unwrap } from '@haversack/api-client';

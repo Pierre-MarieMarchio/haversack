@@ -7,6 +7,7 @@ import {
   serverSessionMiddleware,
   sessionMiddleware,
   type BrowserSession,
+  type SessionLock,
 } from '../src/index.ts';
 
 type Answer = Response | Promise<Response> | Error;
@@ -54,17 +55,35 @@ const refused = () => () => json(401, { code: 'auth.refreshToken.invalid', statu
 const ok = (body: unknown = {}) => () => json(200, body);
 const unauthorized = () => () => json(401, { code: 'auth.unauthorized', status: 401 });
 
-function deferred() {
-  let resolve: (response: Response) => void = () => undefined;
-  const promise = new Promise<Response>((settle) => {
+function deferred<T = Response>() {
+  let resolve: (value: T) => void = () => undefined;
+  const promise = new Promise<T>((settle) => {
     resolve = settle;
   });
   return { promise, resolve };
 }
 
-function session(api: FakeApi): BrowserSession {
-  return createBrowserSession({ baseUrl: 'http://site.test', fetch: api.fetch });
+function session(api: FakeApi, lock?: SessionLock): BrowserSession {
+  return createBrowserSession({ baseUrl: 'http://site.test', fetch: api.fetch, ...(lock === undefined ? {} : { lock }) });
 }
+
+const throughTheLock: SessionLock = (task) => task();
+
+function lockHeldUntilReleased() {
+  const release = deferred<undefined>();
+  const lock: SessionLock = async (task) => {
+    await release.promise;
+    return task();
+  };
+  return {
+    lock,
+    release: () => {
+      release.resolve(undefined);
+    },
+  };
+}
+
+const aMacrotask = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 interface Operation {
   parameters: { query?: never; header?: never; path?: never; cookie?: never };
@@ -116,7 +135,7 @@ describe('the browser session', () => {
     const api = new FakeApi().answer('/api/v1/auth/refresh', refreshed('access-2'));
     const browserSession = session(api);
 
-    await expect(browserSession.refresh()).resolves.toBe(true);
+    await expect(browserSession.refresh()).resolves.toBe('signedIn');
 
     const [request] = api.to('/api/v1/auth/refresh');
     expect(request?.method).toBe('POST');
@@ -131,7 +150,7 @@ describe('the browser session', () => {
     const reloaded = session(api);
 
     expect(reloaded.isSignedIn()).toBe(false);
-    await expect(reloaded.refresh()).resolves.toBe(true);
+    await expect(reloaded.refresh()).resolves.toBe('signedIn');
     expect(reloaded.accessToken()).toBe('access-after-reload');
   });
 
@@ -144,7 +163,7 @@ describe('the browser session', () => {
     const second = browserSession.refresh();
     pending.resolve(json(200, tokens('access-3')));
 
-    await expect(Promise.all([first, second])).resolves.toEqual([true, true]);
+    await expect(Promise.all([first, second])).resolves.toEqual(['signedIn', 'signedIn']);
     expect(api.to('/api/v1/auth/refresh')).toHaveLength(1);
 
     await browserSession.refresh();
@@ -159,21 +178,29 @@ describe('the browser session', () => {
     const changes: boolean[] = [];
     browserSession.onChange((signedIn) => changes.push(signedIn));
 
-    await expect(browserSession.refresh()).resolves.toBe(false);
+    await expect(browserSession.refresh()).resolves.toBe('refused');
 
     expect(browserSession.isSignedIn()).toBe(false);
     expect(browserSession.accessToken()).toBeUndefined();
     expect(changes).toEqual([false]);
   });
 
-  it('keeps the session through a refresh that never reached the API', async () => {
-    const api = new FakeApi().answer('/api/v1/auth/refresh', () => new TypeError('Failed to fetch'));
+  it.each([
+    ['never reached the API', () => new TypeError('Failed to fetch')],
+    ['was throttled', () => json(429, { code: 'rateLimit.exceeded', status: 429 })],
+    ['failed on the server', () => json(500, { code: 'server.error', status: 500 })],
+    ['answered with a body that cannot be read', () => new Response('<html>', { status: 200 })],
+  ])('keeps the session through a refresh that %s, and says it was unavailable', async (_, answer) => {
+    const api = new FakeApi().answer('/api/v1/auth/refresh', answer);
     const browserSession = session(api);
     browserSession.signedIn(tokens('access-1'));
+    const changes: boolean[] = [];
+    browserSession.onChange((signedIn) => changes.push(signedIn));
 
-    await expect(browserSession.refresh()).resolves.toBe(false);
+    await expect(browserSession.refresh()).resolves.toBe('unavailable');
 
     expect(browserSession.accessToken()).toBe('access-1');
+    expect(changes).toEqual([]);
   });
 
   it('keeps a sign-in that lands while an older refresh is being refused', async () => {
@@ -185,8 +212,39 @@ describe('the browser session', () => {
     browserSession.signedIn(tokens('access-signed-in'));
     pending.resolve(json(401, { code: 'auth.refreshToken.invalid' }));
 
-    await expect(refresh).resolves.toBe(true);
+    await expect(refresh).resolves.toBe('signedIn');
     expect(browserSession.accessToken()).toBe('access-signed-in');
+  });
+
+  it('answers the state of the moment, signed out, when the session was forgotten during the refresh', async () => {
+    const pending = deferred();
+    const api = new FakeApi().answer('/api/v1/auth/refresh', () => pending.promise);
+    const browserSession = session(api);
+    browserSession.signedIn(tokens('access-1'));
+
+    const refresh = browserSession.refresh();
+    browserSession.forget();
+    pending.resolve(json(200, tokens('access-2')));
+
+    await expect(refresh).resolves.toBe('refused');
+    expect(browserSession.isSignedIn()).toBe(false);
+  });
+
+  it('answers the state of the moment even when the refresh then fails to reach the API', async () => {
+    let fail: (reason: Error) => void = () => undefined;
+    const api = new FakeApi().answer('/api/v1/auth/refresh', () => new Promise<Response>((_, reject) => {
+      fail = reject;
+    }));
+    const browserSession = session(api);
+
+    const refresh = browserSession.refresh();
+    await vi.waitFor(() => {
+      expect(api.to('/api/v1/auth/refresh')).toHaveLength(1);
+    });
+    browserSession.signedIn(tokens('access-signed-in'));
+    fail(new TypeError('Failed to fetch'));
+
+    await expect(refresh).resolves.toBe('signedIn');
   });
 
   it('signs out through a bodiless logout carrying the mode header', async () => {
@@ -233,6 +291,162 @@ describe('the browser session', () => {
 
     expect(api.seen.map((request) => new URL(request.url).pathname)).toEqual(['/api/v1/auth/refresh', '/api/v1/auth/logout']);
     expect(browserSession.isSignedIn()).toBe(false);
+  });
+
+  describe('the lock between tabs', () => {
+    it('sends no refresh before the lock is granted, and one once it is', async () => {
+      const { lock, release } = lockHeldUntilReleased();
+      const api = new FakeApi().answer('/api/v1/auth/refresh', refreshed('access-2'));
+      const browserSession = session(api, lock);
+
+      const refresh = browserSession.refresh();
+      await aMacrotask();
+      expect(api.seen).toHaveLength(0);
+
+      release();
+      await expect(refresh).resolves.toBe('signedIn');
+      expect(api.to('/api/v1/auth/refresh')).toHaveLength(1);
+    });
+
+    it('stays signed out when the session was forgotten while the refresh waited for the lock', async () => {
+      const { lock, release } = lockHeldUntilReleased();
+      const api = new FakeApi().answer('/api/v1/auth/refresh', refreshed('access-2'));
+      const browserSession = session(api, lock);
+      browserSession.signedIn(tokens('access-1'));
+
+      const refresh = browserSession.refresh();
+      browserSession.forget();
+      release();
+
+      await expect(refresh).resolves.toBe('refused');
+      expect(browserSession.isSignedIn()).toBe(false);
+    });
+
+    it('says the refresh was unavailable, and keeps the token, when the lock itself fails', async () => {
+      const failingLock: SessionLock = () => Promise.reject(new DOMException('Denied', 'SecurityError'));
+      const api = new FakeApi();
+      const browserSession = session(api, failingLock);
+      browserSession.signedIn(tokens('access-1'));
+
+      await expect(browserSession.refresh()).resolves.toBe('unavailable');
+
+      expect(browserSession.accessToken()).toBe('access-1');
+      expect(api.seen).toHaveLength(0);
+    });
+
+    it('asks for the lock once for refreshes of the same page that overlap', async () => {
+      let asked = 0;
+      const countingLock: SessionLock = (task) => {
+        asked++;
+        return task();
+      };
+      const api = new FakeApi().answer('/api/v1/auth/refresh', refreshed('access-2'));
+      const browserSession = session(api, countingLock);
+
+      await Promise.all([browserSession.refresh(), browserSession.refresh()]);
+
+      expect(asked).toBe(1);
+    });
+
+    it('signs out locally at once, and sends the logout only once the lock is granted', async () => {
+      const { lock, release } = lockHeldUntilReleased();
+      const api = new FakeApi().answer('/api/v1/auth/logout', () => new Response(null, { status: 204 }));
+      const browserSession = session(api, lock);
+      browserSession.signedIn(tokens('access-1'));
+
+      const signOut = browserSession.signOut();
+      await aMacrotask();
+
+      expect(browserSession.isSignedIn()).toBe(false);
+      expect(api.seen).toHaveLength(0);
+
+      release();
+      await signOut;
+      expect(api.to('/api/v1/auth/logout')).toHaveLength(1);
+    });
+
+    it('sends the logout without waiting for the answer of a refresh that holds no lock', async () => {
+      const pending = deferred();
+      const api = new FakeApi()
+        .answer('/api/v1/auth/refresh', () => pending.promise)
+        .answer('/api/v1/auth/logout', () => new Response(null, { status: 204 }));
+      const browserSession = session(api, throughTheLock);
+      browserSession.signedIn(tokens('access-1'));
+
+      const refresh = browserSession.refresh();
+      await browserSession.signOut();
+
+      expect(api.to('/api/v1/auth/logout')).toHaveLength(1);
+      pending.resolve(json(200, tokens('access-2')));
+      await expect(refresh).resolves.toBe('refused');
+    });
+
+    describe('by default', () => {
+      afterEach(() => {
+        vi.unstubAllGlobals();
+      });
+
+      it('goes through navigator.locks, under one name for the refresh and the logout', async () => {
+        const names: string[] = [];
+        vi.stubGlobal('navigator', {
+          locks: {
+            request: (name: string, task: () => Promise<unknown>) => {
+              names.push(name);
+              return task();
+            },
+          },
+        });
+        const api = new FakeApi()
+          .answer('/api/v1/auth/refresh', refreshed('access-2'))
+          .answer('/api/v1/auth/logout', () => new Response(null, { status: 204 }));
+        const browserSession = session(api);
+
+        await browserSession.refresh();
+        await browserSession.signOut();
+
+        expect(names).toHaveLength(2);
+        expect(names[0]).not.toBe('');
+        expect(names[1]).toBe(names[0]);
+      });
+
+      it('lets a logout wait for the refresh of its own page when the browser has no locks', async () => {
+        vi.stubGlobal('navigator', {});
+        const pending = deferred();
+        const api = new FakeApi()
+          .answer('/api/v1/auth/refresh', () => pending.promise)
+          .answer('/api/v1/auth/logout', () => new Response(null, { status: 204 }));
+        const browserSession = session(api);
+        browserSession.signedIn(tokens('access-1'));
+
+        const refresh = browserSession.refresh();
+        const signOut = browserSession.signOut();
+        await aMacrotask();
+        expect(api.to('/api/v1/auth/logout')).toHaveLength(0);
+
+        pending.resolve(json(200, tokens('access-2')));
+        await Promise.all([refresh, signOut]);
+
+        expect(api.seen.map((request) => new URL(request.url).pathname)).toEqual(['/api/v1/auth/refresh', '/api/v1/auth/logout']);
+      });
+    });
+  });
+
+  describe('forgetting', () => {
+    it('drops the access token and tells the listeners, without any call to the API', async () => {
+      const api = new FakeApi();
+      const browserSession = session(api);
+      browserSession.signedIn(tokens('access-1'));
+      const changes: boolean[] = [];
+      browserSession.onChange((signedIn) => changes.push(signedIn));
+
+      browserSession.forget();
+      await aMacrotask();
+
+      expect(browserSession.isSignedIn()).toBe(false);
+      expect(browserSession.accessToken()).toBeUndefined();
+      expect(changes).toEqual([false]);
+      expect(api.seen).toHaveLength(0);
+    });
   });
 
   it('stops telling a listener once it unsubscribed', () => {
@@ -365,6 +579,20 @@ describe('the session middleware', () => {
     expect(error).toMatchObject({ code: 'auth.unauthorized' });
     expect(api.to('/api/v1/notes')).toHaveLength(1);
     expect(browserSession.isSignedIn()).toBe(false);
+  });
+
+  it('answers the original 401 and keeps the session when the refresh is unavailable', async () => {
+    const api = new FakeApi()
+      .answer('/api/v1/notes', unauthorized(), ok())
+      .answer('/api/v1/auth/refresh', () => json(500, { code: 'server.error', status: 500 }));
+    const browserSession = session(api);
+    browserSession.signedIn(tokens('access-1'));
+
+    const { response } = await client(api, browserSession).GET('/api/v1/notes');
+
+    expect(response.status).toBe(401);
+    expect(api.to('/api/v1/notes')).toHaveLength(1);
+    expect(browserSession.accessToken()).toBe('access-1');
   });
 
   it('hands back a 401 that asks for a new sign-in without refreshing, since a refresh keeps the sign-in time', async () => {

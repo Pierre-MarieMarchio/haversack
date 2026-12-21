@@ -22,5 +22,7 @@ export {
   sessionMiddleware,
   type BrowserSession,
   type BrowserSessionOptions,
+  type RefreshOutcome,
+  type SessionLock,
   type SignedInTokens,
 } from './session.ts';

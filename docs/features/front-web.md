@@ -165,10 +165,12 @@ if ('challengeToken' in answer) {
 }
 ```
 
-`session.signOut()` termine la session et efface le cookie ; `session.onChange` signale quand l'état connecté bascule.
-Des rafraîchissements simultanés partagent une seule requête, puisque l'API traite une deuxième présentation d'un
-cookie comme un vol ; seul un rafraîchissement refusé déconnecte la page. Ce partage ne vaut que dans une page : le verrou
-entre onglets reste à écrire ([la session](../architecture/front.md#la-session)).
+`session.signOut()` termine la session et efface le cookie ; `session.onChange` signale quand l'état connecté bascule ;
+`session.forget()` oublie le jeton sans appeler l'API. `refresh()` rend `refused` sur un `401`, et `unavailable` quand
+le serveur ne répond pas, répond `429` ou `5xx` : seul le refus déconnecte la page. Des rafraîchissements simultanés
+partagent une seule requête, puisque l'API traite une deuxième présentation d'un cookie comme un vol ; entre onglets,
+`createBrowserSession` les sérialise, et la déconnexion avec eux, par `navigator.locks`
+([la session](../architecture/front.md#la-session)).
 
 ### Une app rendue sur le serveur
 
