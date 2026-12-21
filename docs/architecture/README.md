@@ -111,7 +111,7 @@ retrait est une décision comme une autre.
 | Images des hosts « chiseled », construites depuis un seul `Dockerfile` à la racine, exécutées sans privilèges | Ni shell ni gestionnaire de paquets dans une image en service, et pas de liste de projets à tenir alignée avec la solution | [L'image](../guides/deploiement.md#limage) | — |
 | Un seul workspace pnpm sous `src/Web`, Node et pnpm à version fixée | Les apps et les paquets partagent un seul lockfile ; rien dans le build .NET n'a besoin de Node | [Front web](../features/front-web.md) | — |
 | Angular pour les deux apps, dans leur dernière version stable | Une seule technologie web à connaître | [Architecture du front](front.md) | [ADR 1007](../decisions/1007-angular-pour-les-deux-apps.md) |
-| NgRx SignalStore pour l'état de l'App ; prévu, pas encore codé | Un cadre dès le départ coûte moins qu'une reprise de code en service | [L'état](front.md#létat) | [ADR 1008](../decisions/1008-l-etat-du-front-dans-signalstore.md) |
+| NgRx SignalStore pour l'état de l'App | Un cadre dès le départ coûte moins qu'une reprise de code en service | [L'état](front.md#létat) | [ADR 1008](../decisions/1008-l-etat-du-front-dans-signalstore.md) |
 | Un style en variables CSS dans `tokens`, des composants dans `ui` ; prévu, pas encore codé | Le style change sans toucher aux composants | [Système de design](systeme-de-design.md) | — |
 | xUnit v3, Shouldly, NSubstitute, Testcontainers, NetArchTest | Les tests d'intégration tournent sur un vrai PostgreSQL ; l'architecture est tenue par des tests | [Tester](../guides/tester.md) | — |
 | GitHub Actions | La barrière tourne là où vit le dépôt | [Workflows](../guides/build-et-ci.md#workflows) | — |

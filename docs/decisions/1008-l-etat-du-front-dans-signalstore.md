@@ -22,8 +22,9 @@ régression.
 - Seules les entrées stables du paquet servent. L'entrée `/resource`, expérimentale, est interdite par le lint.
 - Les règles d'usage sont dans [l'architecture du front](../architecture/front.md#létat).
 
-Le lint refuse déjà `/resource`, ce que prouve `src/Web/packages/eslint-config/test/angular.test.js`. Le paquet et les
-autres contrôles arrivent avec le premier store.
+Le paquet est dans `src/Web/apps/App/package.json`, en version exacte, et le premier store est `SessionStore`
+(`src/Web/apps/App/src/app/core/session/session.store.ts`). Le lint refuse `/resource`, ce que prouve
+`src/Web/packages/eslint-config/test/angular.test.js`.
 
 ## Solutions écartées
 

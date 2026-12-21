@@ -133,7 +133,8 @@ erDiagram
 - Deux témoins vivent hors de cette base. « Déjà venu » se pose à l'entrée en mode local et se retire après une
   migration complète (R-LOC-06). « Un compte s'est connecté ici » se pose à la connexion. Il se retire à la
   déconnexion, après la suppression du compte et quand le serveur refuse de renouveler la connexion, jamais sur un
-  échec du réseau (R-LOC-03).
+  échec du réseau (R-LOC-03). Dans l'App, le second est une clé de `localStorage`, `haversack.signedIn`, qui ne porte aucun
+  secret : `SignedInMarker` la lit, la pose et la retire (`src/Web/apps/App/src/app/core/session/signed-in-marker.ts`).
 - `last_game_master_action_at` et `closed_automatically` servent à la fin automatique d'une session (R-SES-32).
 - Les contraintes du schéma sont logiques : IndexedDB n'en vérifie aucune. Supprimer un document retire aussi, dans
   la même transaction IndexedDB, ce qui dépend de lui ou le cite. Sinon l'espace serait refusé à la migration
