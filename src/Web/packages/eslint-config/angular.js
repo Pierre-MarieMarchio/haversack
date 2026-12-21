@@ -9,6 +9,11 @@ const experimentalResource = {
   message: 'This entry is experimental: see docs/architecture/front.md.',
 };
 
+const apiClientOutsideAdapter = {
+  group: ['@haversack/api-client', '@haversack/api-client/*'],
+  message: 'A store passes through a port, and only an online adapter calls the API: see "Les données" in docs/architecture/front.md.',
+};
+
 const translatedTemplates = {
   files: ['src/app/**/*.html'],
   ignores: ['**/*.spec.ts/**'],
@@ -71,13 +76,25 @@ function angularConfig(rootDir, prefix) {
 }
 
 export function appConfig(rootDir) {
-  return defineConfig(angularConfig(rootDir, 'app'), translatedTemplates, {
-    files: ['src/app/**/*.ts'],
-    plugins: { haversack: { rules: { 'folder-boundaries': folderBoundaries } } },
-    rules: {
-      'haversack/folder-boundaries': ['error', { appFolder: path.join(rootDir, 'src', 'app') }],
+  return defineConfig(
+    angularConfig(rootDir, 'app'),
+    translatedTemplates,
+    {
+      files: ['src/app/**/*.ts'],
+      plugins: { haversack: { rules: { 'folder-boundaries': folderBoundaries } } },
+      rules: {
+        'haversack/folder-boundaries': ['error', { appFolder: path.join(rootDir, 'src', 'app') }],
+      },
     },
-  });
+    {
+      files: ['src/app/**/*.ts'],
+      ignores: ['src/app/core/session/online/**'],
+      rules: {
+        // This block replaces the one of angularConfig, so it repeats its pattern.
+        'no-restricted-imports': ['error', { patterns: [experimentalResource, apiClientOutsideAdapter] }],
+      },
+    },
+  );
 }
 
 export function uiConfig(rootDir) {

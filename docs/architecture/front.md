@@ -147,6 +147,7 @@ d'Angular à suivre à chaque version.
 | Règle | Tenue par |
 |---|---|
 | Les frontières des dossiers, `ui` sans store, et `/resource` interdit | le lint, prouvé par `src/Web/packages/eslint-config/test/angular.test.js` |
+| Le client d'API ne s'importe que sous `core/session/online/` d'une app, jamais depuis un store, un garde ni une page | le lint, prouvé par le même test |
 | Un texte de template marqué pour la traduction | le lint, prouvé par le même test |
 | Aucune API d'Angular marquée expérimentale ou en aperçu | le lint, qui lit la marque sur la déclaration appelée, prouvé par le même test |
 | Un `computed` sans valeur, une méthode de cycle de vie `async`, un `switch` qui oublie un cas | le lint, prouvé par le même test |
