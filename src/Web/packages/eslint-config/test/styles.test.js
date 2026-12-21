@@ -27,6 +27,8 @@ describe('a style outside tokens', () => {
     'font-size: 1rem',
     'font: 1rem serif',
     'padding: 8px',
+    'border-radius: 8px',
+    'border-top-left-radius: 0.5rem',
     'margin-block: var(--space-m) 1rem',
     'gap: 0.5rem',
     '--ui-button-radius: 8px',
@@ -41,6 +43,9 @@ describe('a style outside tokens', () => {
     'background-color: transparent',
     'border: 1px solid var(--color-separator-default)',
     'border: none',
+    'border-radius: var(--radius-panel)',
+    'border-radius: 0',
+    'border-radius: 50%',
     'font: inherit',
     'font-size: var(--text-size-body)',
     'margin: 0 auto',
@@ -57,6 +62,24 @@ describe('a style outside tokens', () => {
     expect(await brokenRules('color: #2b2620', 'packages/ui/src/button/button.css')).toEqual(['color-no-hex', 'declaration-property-value-allowed-list']);
     expect(await brokenRules('color: #2b2620', 'apps/Landing/src/styles.css')).toEqual(['color-no-hex', 'declaration-property-value-allowed-list']);
   });
+});
+
+describe('a variable', () => {
+  it.each([['apps/App/src/app/app.css'], ['packages/ui/src/card/card.css']])(
+    'that nothing defines may not be read without a fallback in %s',
+    async (file) => {
+      expect(await brokenRules('width: var(--sise-tick)', file)).toEqual(['no-unknown-custom-properties']);
+    },
+  );
+
+  it.each([['apps/App/src/app/app.css'], ['packages/ui/src/card/card.css']])(
+    "may be a token, an input with a fallback, or the style's own in %s",
+    async (file) => {
+      expect(await brokenRules('width: var(--size-tick)', file)).toEqual([]);
+      expect(await brokenRules('width: var(--ui-card-width, 10rem)', file)).toEqual([]);
+      expect(await brokenRules('--_width: var(--space-s); width: var(--_width)', file)).toEqual([]);
+    },
+  );
 });
 
 describe('a component of ui', () => {

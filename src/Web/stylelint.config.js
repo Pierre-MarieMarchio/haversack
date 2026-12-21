@@ -24,6 +24,7 @@ const sharedValues = {
 const appValues = {
   ...sharedValues,
   '/^((background|border(-.+)?|accent)-)?color$/': [colour],
+  '/^border(-.+)?-radius$/': [list(String.raw`var\(--radius-[\w-]+\)`, '0|50%')],
   '/^padding(-.+)?$/': [space],
 };
 
@@ -40,7 +41,9 @@ const uiValues = {
 export default {
   ignoreFiles: ['**/node_modules/**', '**/dist/**', 'packages/tokens/**'],
   reportNeedlessDisables: true,
+  referenceFiles: ['packages/tokens/src/tokens.css'],
   rules: {
+    'no-unknown-custom-properties': true,
     'color-no-hex': true,
     'color-named': 'never',
     'function-disallowed-list': ['/^(rgb|hsl)a?$/i', '/^(hwb|lab|lch|oklab|oklch|color|color-mix|light-dark)$/i'],
