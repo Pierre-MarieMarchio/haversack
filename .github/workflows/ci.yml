@@ -190,7 +190,7 @@ jobs:
           retention-days: 7
 
 
-  # Blocking: every image Compose builds, each host's checked, then the stack as shipped, started from .env.example, but for the sign-in rate limit `journeys` raises for the journeys that share it; the stack's logs are printed on a failure.
+  # Blocking: every image Compose builds, each host's checked, then the stack started from .env.example, but for what `journeys` changes for its stack alone: the sign-in rate limit, raised for the journeys that share it, and each published port, the localhost URLs naming one and the backend subnet, moved so that it runs beside a development stack; the stack's logs are printed on a failure.
   end-to-end:
     name: End-to-end
     runs-on: ubuntu-latest

@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <IsTestProject>true</IsTestProject>
@@ -11,10 +11,12 @@
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
-  <!-- tools/pm.cs, a single-file app that no project can reference, includes these same files: compiled here, its
-       logic is tested without a process and goes through the analyzers the single-file app leaves out. -->
+  <!-- tools/pm.cs and tools/journeys.cs, single-file apps that no project can reference, include these same files:
+       compiled here, their logic is tested without a process and goes through the analyzers the single-file app
+       leaves out. -->
   <ItemGroup>
     <Compile Include="../../../tools/pm/**/*.cs" Link="tools/pm/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="../../../tools/journeys/**/*.cs" Link="tools/journeys/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>
