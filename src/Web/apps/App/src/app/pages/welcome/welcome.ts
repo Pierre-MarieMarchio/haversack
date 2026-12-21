@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { Button, Message } from '@haversack/ui';
 import { SessionStore } from '../../core/session/session.store';
 import { Frame } from '../../shared/frame/frame';
+import { unavailableMessage } from '../../shared/texts/unavailable-message';
 
 @Component({
   imports: [Button, Frame, Message, RouterLink],
@@ -12,6 +13,7 @@ import { Frame } from '../../shared/frame/frame';
 })
 export class Welcome {
   protected readonly session = inject(SessionStore);
+  protected readonly unavailableMessage = unavailableMessage;
   private readonly router = inject(Router);
 
   protected async retry(): Promise<void> {

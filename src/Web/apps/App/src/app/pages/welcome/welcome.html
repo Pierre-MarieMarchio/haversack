@@ -2,7 +2,7 @@
   <h1 i18n>Haversack</h1>
   @if (session.status() === 'unavailable') {
     <ui-message tone="danger">
-      <span i18n>Haversack ne répond pas pour l'instant. Réessayez dans un instant.</span>
+      <span>{{ unavailableMessage }}</span>
       <button uiButton variant="secondary" (click)="retry()" i18n>Réessayer</button>
     </ui-message>
   }

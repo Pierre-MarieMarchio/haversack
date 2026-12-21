@@ -4,10 +4,12 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import { typescriptConfig } from './index.js';
 import { folderBoundaries } from './rules/folder-boundaries.js';
 
-const experimentalResource = {
-  group: ['@ngrx/signals/resource'],
-  message: 'This entry is experimental: see docs/architecture/front.md.',
-};
+const restrictedImportPatterns = [
+  {
+    group: ['@ngrx/signals/resource'],
+    message: 'This entry is experimental: see docs/architecture/front.md.',
+  },
+];
 
 const apiClientOutsideAdapter = {
   group: ['@haversack/api-client', '@haversack/api-client/*'],
@@ -52,7 +54,7 @@ function angularConfig(rootDir, prefix) {
         '@angular-eslint/prefer-on-push-component-change-detection': 'error',
         // Stylelint reads stylesheets only, so a style written elsewhere would escape it.
         '@angular-eslint/component-max-inline-declarations': ['error', { styles: 0, template: 20, animations: 20 }],
-        'no-restricted-imports': ['error', { patterns: [experimentalResource] }],
+        'no-restricted-imports': ['error', { patterns: restrictedImportPatterns }],
         // docs/architecture/front.md asks for the latest stable Angular, and never an API marked experimental.
         '@angular-eslint/no-experimental': 'error',
         '@angular-eslint/no-developer-preview': 'error',
@@ -90,8 +92,7 @@ export function appConfig(rootDir) {
       files: ['src/app/**/*.ts'],
       ignores: ['src/app/core/session/online/**'],
       rules: {
-        // This block replaces the one of angularConfig, so it repeats its pattern.
-        'no-restricted-imports': ['error', { patterns: [experimentalResource, apiClientOutsideAdapter] }],
+        'no-restricted-imports': ['error', { patterns: [...restrictedImportPatterns, apiClientOutsideAdapter] }],
       },
     },
   );

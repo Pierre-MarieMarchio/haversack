@@ -6,14 +6,13 @@ type SessionStatus = 'unknown' | 'signedOut' | 'signedIn' | 'unavailable';
 
 interface SessionState {
   readonly status: SessionStatus;
-  readonly signInOutcome: SignInOutcome | null;
 }
 
-const emptiedSession: SessionState = { status: 'signedOut', signInOutcome: null };
+const emptiedSession: SessionState = { status: 'signedOut' };
 
 export const SessionStore = signalStore(
   { providedIn: 'root' },
-  withState<SessionState>({ status: 'unknown', signInOutcome: null }),
+  withState<SessionState>({ status: 'unknown' }),
   withMethods((store, port = inject(SESSION_PORT)) => {
     let restoration: Promise<void> | undefined;
 
@@ -22,17 +21,23 @@ export const SessionStore = signalStore(
     }
 
     return {
-      restore(): Promise<void> {
+      async restore(): Promise<void> {
+        if (store.status() !== 'unknown') {
+          return;
+        }
         restoration ??= restoreOnce();
-        return restoration;
+        await restoration;
       },
       retry(): Promise<void> {
         restoration = restoreOnce();
         return restoration;
       },
-      async signIn(email: string, password: string): Promise<void> {
-        const signInOutcome = await port.signIn(email, password);
-        patchState(store, signInOutcome === 'signedIn' ? { status: 'signedIn', signInOutcome } : { signInOutcome });
+      async signIn(email: string, password: string): Promise<SignInOutcome> {
+        const outcome = await port.signIn(email, password);
+        if (outcome === 'signedIn') {
+          patchState(store, { status: 'signedIn' });
+        }
+        return outcome;
       },
       async signOut(): Promise<void> {
         patchState(store, emptiedSession);

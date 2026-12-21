@@ -5,13 +5,14 @@ import { Button, Field, FieldControl, Message } from '@haversack/ui';
 import type { SignInOutcome } from '../../core/session/session-port';
 import { SessionStore } from '../../core/session/session.store';
 import { Frame } from '../../shared/frame/frame';
+import { unavailableMessage } from '../../shared/texts/unavailable-message';
 
 type Failure = Exclude<SignInOutcome, 'signedIn'>;
 
 const failureMessages: Record<Failure, string> = {
   refused: $localize`Adresse ou mot de passe incorrect.`,
   tooManyRequests: $localize`Trop d'essais. Réessayez plus tard.`,
-  unavailable: $localize`Haversack ne répond pas pour l'instant. Réessayez dans un instant.`,
+  unavailable: unavailableMessage,
   twoFactorRequired: $localize`Ce compte demande une double authentification, que Haversack ne propose pas encore.`,
 };
 
@@ -54,9 +55,8 @@ export class SignIn {
 
   private async signIn(): Promise<void> {
     const { email, password } = this.credentials();
-    await this.session.signIn(email, password);
+    const outcome = await this.session.signIn(email, password);
 
-    const outcome = this.session.signInOutcome();
     if (outcome === 'signedIn') {
       await this.router.navigateByUrl('/');
       return;

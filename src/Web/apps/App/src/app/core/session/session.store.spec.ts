@@ -50,7 +50,6 @@ describe('SessionStore', () => {
 
   it('knows nothing of the session until it restores it', () => {
     expect(store.status()).toBe('unknown');
-    expect(store.signInOutcome()).toBeNull();
   });
 
   describe('restore', () => {
@@ -71,6 +70,15 @@ describe('SessionStore', () => {
       expect(port.restores).toBe(1);
     });
 
+    it('asks nothing once a sign-in made the status known', async () => {
+      await store.signIn('ada@example.test', 'a password');
+
+      await store.restore();
+
+      expect(port.restores).toBe(0);
+      expect(store.status()).toBe('signedIn');
+    });
+
     it('asks again when the person retries', async () => {
       port.restoreOutcome = 'unavailable';
       await store.restore();
@@ -84,24 +92,24 @@ describe('SessionStore', () => {
   });
 
   describe('signIn', () => {
-    it('signs in and keeps the outcome', async () => {
-      await store.signIn('ada@example.test', 'a password');
+    it('signs in and returns the outcome', async () => {
+      const outcome = await store.signIn('ada@example.test', 'a password');
 
+      expect(outcome).toBe('signedIn');
       expect(store.status()).toBe('signedIn');
-      expect(store.signInOutcome()).toBe('signedIn');
     });
 
     it.each<SignInOutcome>(['refused', 'tooManyRequests', 'unavailable', 'twoFactorRequired'])(
-      'keeps the person signed out and the outcome %s',
+      'keeps the person signed out and returns the outcome %s',
       async (outcome) => {
         port.restoreOutcome = 'signedOut';
         await store.restore();
         port.signInOutcome = outcome;
 
-        await store.signIn('ada@example.test', 'a password');
+        const returned = await store.signIn('ada@example.test', 'a password');
 
+        expect(returned).toBe(outcome);
         expect(store.status()).toBe('signedOut');
-        expect(store.signInOutcome()).toBe(outcome);
       },
     );
   });
@@ -116,7 +124,6 @@ describe('SessionStore', () => {
 
       expect(port.signOuts).toBe(1);
       expect(store.status()).toBe('signedOut');
-      expect(store.signInOutcome()).toBeNull();
     });
 
     it('before the logout call comes back', async () => {
@@ -137,7 +144,6 @@ describe('SessionStore', () => {
       port.anotherTabSignsOut();
 
       expect(store.status()).toBe('signedOut');
-      expect(store.signInOutcome()).toBeNull();
     });
   });
 
