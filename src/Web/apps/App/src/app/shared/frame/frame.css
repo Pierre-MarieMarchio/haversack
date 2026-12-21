@@ -1,3 +1,11 @@
+header {
+  display: flex;
+  justify-content: flex-end;
+  max-inline-size: 48rem;
+  margin: 0 auto;
+  padding: var(--space-m) var(--space-l) 0;
+}
+
 main {
   display: grid;
   gap: var(--space-l);

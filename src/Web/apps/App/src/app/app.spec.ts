@@ -1,53 +1,127 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
+import { App } from './app';
 import { SESSION_PORT, type RestoreOutcome, type SessionPort } from './core/session/session-port';
+import { SessionStore } from './core/session/session.store';
 import { Home } from './pages/home/home';
 import { SignIn } from './pages/sign-in/sign-in';
+import { Profile } from './pages/profile/profile';
 import { Welcome } from './pages/welcome/welcome';
 
-function open(url: string, ...restores: RestoreOutcome[]) {
+async function open(url: string, ...restores: RestoreOutcome[]) {
   const restore = vi.fn<SessionPort['restore']>();
+  const signOut = vi.fn<SessionPort['signOut']>(() => Promise.resolve());
   for (const outcome of restores) {
     restore.mockResolvedValueOnce(outcome);
   }
+  const signedOutElsewhere = new Set<() => void>();
   const port: SessionPort = {
     restore,
     signIn: () => Promise.resolve('signedIn'),
-    signOut: () => Promise.resolve(),
-    onSignedOutElsewhere: () => () => undefined,
+    signOut,
+    onSignedOutElsewhere: (listener) => {
+      signedOutElsewhere.add(listener);
+      return () => {
+        signedOutElsewhere.delete(listener);
+      };
+    },
   };
   TestBed.configureTestingModule({ providers: [{ provide: SESSION_PORT, useValue: port }, provideRouter(routes)] });
 
-  return RouterTestingHarness.create(url);
+  return {
+    signOut,
+    harness: await RouterTestingHarness.create(url),
+    anotherTabSignsOut: () => {
+      for (const listener of signedOutElsewhere) {
+        listener();
+      }
+    },
+  };
 }
 
 describe('the routes of the app', () => {
   it('open on the main page for a person who is signed in', async () => {
-    const harness = await open('/', 'signedIn');
+    const { harness } = await open('/', 'signedIn');
 
     expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(Home);
   });
 
   it('open on the welcome page for a person who is not', async () => {
-    const harness = await open('/', 'signedOut');
+    const { harness } = await open('/', 'signedOut');
 
     expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(Welcome);
   });
 
   it('open the sign-in page at /sign-in', async () => {
-    const harness = await open('/sign-in', 'signedOut');
+    const { harness } = await open('/sign-in', 'signedOut');
 
     expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(SignIn);
   });
 
   it('open the main page once a retry finds the person signed in', async () => {
-    const harness = await open('/', 'unavailable', 'signedIn');
+    const { harness } = await open('/', 'unavailable', 'signedIn');
 
     harness.routeNativeElement?.querySelector('button')?.click();
     await harness.fixture.whenStable();
 
     expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(Home);
+  });
+
+  it('open the sign-in page for a person who asks for the profile without being signed in', async () => {
+    const { harness } = await open('/profile', 'signedOut');
+
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(SignIn);
+  });
+
+  it('open the profile for a person who is signed in', async () => {
+    const { harness } = await open('/profile', 'signedIn');
+
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(Profile);
+  });
+
+  it('lands on the welcome page when a person signs out from the profile', async () => {
+    const { signOut } = await open('/sign-in', 'signedIn');
+    const root = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl('/profile');
+    await root.whenStable();
+    const screen = root.nativeElement as HTMLElement;
+
+    screen.querySelector<HTMLButtonElement>('main button')?.click();
+    await root.whenStable();
+
+    expect(signOut).toHaveBeenCalledOnce();
+    expect(TestBed.inject(SessionStore).status()).toBe('signedOut');
+    expect(TestBed.inject(Router).url).toBe('/');
+    expect(screen.querySelector('a[href="/sign-in"]')?.textContent).toBe('Se connecter');
+  });
+
+  describe('when another tab signs out', () => {
+    async function show(url: string, restore: RestoreOutcome) {
+      const { anotherTabSignsOut } = await open('/sign-in', restore);
+      const root = TestBed.createComponent(App);
+      await TestBed.inject(Router).navigateByUrl(url);
+      await root.whenStable();
+      return { anotherTabSignsOut, root, screen: root.nativeElement as HTMLElement };
+    }
+
+    it.each(['/', '/profile'])('lands on the welcome page from %s, with nothing of the account on screen', async (url) => {
+      const { anotherTabSignsOut, root, screen } = await show(url, 'signedIn');
+
+      anotherTabSignsOut();
+      await root.whenStable();
+
+      expect(TestBed.inject(Router).url).toBe('/');
+      expect(screen.querySelector('a[href="/sign-in"]')?.textContent).toBe('Se connecter');
+      expect(screen.textContent).not.toContain('Profil');
+    });
+
+    it('leaves a person who was never signed in on the sign-in page they were sent to', async () => {
+      const { screen } = await show('/profile', 'signedOut');
+
+      expect(TestBed.inject(Router).url).toBe('/sign-in');
+      expect(screen.querySelector('h1')?.textContent).toBe('Se connecter');
+    });
   });
 });

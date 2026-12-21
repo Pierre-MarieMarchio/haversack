@@ -1,9 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { SessionStore } from '../../core/session/session.store';
 
 /** What every screen of the app sits in. */
 @Component({
+  imports: [RouterLink],
   selector: 'app-frame',
   styleUrl: './frame.css',
-  template: '<main><ng-content /></main>',
+  templateUrl: './frame.html',
 })
-export class Frame {}
+export class Frame {
+  protected readonly session = inject(SessionStore);
+}
