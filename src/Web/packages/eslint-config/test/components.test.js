@@ -18,11 +18,12 @@ function valuesOfType(source, type) {
 /** What a component leaves unstyled: a variant value with no block in its CSS, or a binding the test cannot read. */
 function unstyledVariants(source, css) {
   const missing = [];
-  for (const [, attribute, name] of source.matchAll(/\[attr\.data-([\w-]+)\]'\s*:\s*'(\w+)\(\)'/g)) {
-    const declaration = new RegExp(String.raw`\b${name}\s*=\s*input(?:\.required)?<([^>]+)>\(([^)]*)\)`).exec(source);
+  for (const [, attribute, , expression] of source.matchAll(/\[attr\.data-([\w-]+)\]['"`]\s*:\s*(['"`])(.*?)\2/g)) {
+    const name = /^(\w+)\(\)$/.exec(expression)?.[1];
+    const declaration = name && new RegExp(String.raw`\b${name}\s*=\s*input(?:\.required)?<([^>]+)>\(([^)]*)\)`).exec(source);
     const values = declaration && valuesOfType(source, declaration[1].trim());
     if (!values) {
-      missing.push(`data-${attribute}: the values of "${name}" cannot be read`);
+      missing.push(`data-${attribute}: the values of "${name ?? expression}" cannot be read`);
       continue;
     }
     const base = declaration[2].trim().replaceAll("'", '');
@@ -57,8 +58,8 @@ function misnamedVariables(source, css) {
   if (!name) {
     return ['the name of the component cannot be read from its selector'];
   }
-  const read = [...withoutComments(css).matchAll(/var\(\s*(--ui-[\w-]+)/g)].map((match) => match[1]);
-  return [...new Set(read)].filter((variable) => {
+  const variablesRead = [...withoutComments(css).matchAll(/var\(\s*(--ui-[\w-]+)/g)].map((match) => match[1]);
+  return [...new Set(variablesRead)].filter((variable) => {
     const rest = variable.startsWith(`--ui-${name}-`) ? variable.slice(`--ui-${name}-`.length).split('-') : null;
     return !rest || rest.some((word, index) => states.includes(word) && (index > 0 || rest.length === 1));
   });
@@ -91,6 +92,22 @@ describe('the variants of a component', () => {
     expect(unstyledVariants(button, ":host([data-variant='secondary']) {} /* :host([data-variant='danger']) {} */")).toEqual([
       "data-variant='danger'",
     ]);
+  });
+
+  it.each([
+    ['an expression that is not a call', "'[attr.data-tone]': 'tone() ?? null'", 'tone() ?? null'],
+    ['a call with an argument', "'[attr.data-tone]': 'tone(1)'", 'tone(1)'],
+    ['a binding written in double quotes', '"[attr.data-tone]": "tone() ?? null"', 'tone() ?? null'],
+  ])('fail the test when a binding is not a call to an input: %s', (_, binding, expression) => {
+    const source = `@Component({ host: { ${binding} } }) class A { tone = input<'info' | 'warning'>('info'); }`;
+    expect(unstyledVariants(source, '')).toEqual([`data-tone: the values of "${expression}" cannot be read`]);
+  });
+
+  it('read every binding of a component', () => {
+    const source = `
+      @Component({ host: { '[attr.data-size]': 'size()', '[attr.data-tone]': 'tone() ?? null' } })
+      class A { size = input<'s' | 'm'>('s'); tone = input<'info' | 'warning'>('info'); }`;
+    expect(unstyledVariants(source, '')).toEqual(["data-size='m'", 'data-tone: the values of "tone() ?? null" cannot be read']);
   });
 
   it.each([
@@ -158,6 +175,16 @@ describe('the variables of a component', () => {
 
   it('are not the ones of a comment', () => {
     expect(misnamedVariables(button, '/* var(--ui-card-color) */ .a {}')).toEqual([]);
+  });
+
+  it('are still read between two comments', () => {
+    expect(misnamedVariables(button, '/* a */ .x { color: var(--ui-card-color); } /* b */')).toEqual(['--ui-card-color']);
+  });
+
+  it('start with the name of the first selector', () => {
+    const source = "selector: 'ui-foo, [uiBar]'";
+    expect(misnamedVariables(source, '.a { color: var(--ui-foo-color); }')).toEqual([]);
+    expect(misnamedVariables(source, '.a { color: var(--ui-bar-color); }')).toEqual(['--ui-bar-color']);
   });
 
   it.each([

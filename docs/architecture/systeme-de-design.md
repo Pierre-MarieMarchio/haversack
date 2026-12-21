@@ -169,7 +169,7 @@ Les navigateurs pris en charge sont la liste par défaut d'Angular, qui avance a
 | Une variable inconnue est refusée | `src/Web/stylelint.config.js`, prouvé par `src/Web/packages/eslint-config/test/styles.test.js` |
 | Une variante a son style | `src/Web/packages/eslint-config/test/components.test.js` |
 | Une `--ui-*` réglée par une app est lue par un composant | `src/Web/packages/eslint-config/test/components.test.js` |
-| Les variables d'un composant portent son nom, et l'état est juste après son nom | `src/Web/packages/eslint-config/test/components.test.js` |
+| Les variables d'un composant portent son nom, et un état (`hover`, `disabled`, `invalid` ou `focus`) est juste après son nom | `src/Web/packages/eslint-config/test/components.test.js` |
 | Des contrastes suffisants, dans les deux thèmes | `src/Web/packages/tokens/test/contrast.test.ts` |
 | `ui` ne connaît ni store ni API | le lint, prouvé par `src/Web/packages/eslint-config/test/angular.test.js` |
 | Les défauts d'accessibilité qu'une machine peut voir, dans les deux thèmes | axe, dans les [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) |
