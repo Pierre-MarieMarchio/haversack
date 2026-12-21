@@ -182,7 +182,7 @@ public sealed class GateCommandTests : IDisposable
         WriteDelivered(BriefTests.Delivered().Replace("| ouvert |", "| corrigé |", StringComparison.Ordinal), _after);
         _pm.Write($"docs/plans/T3/relecture-{_after[..7]}.md", "## Constats\n\nAucun constat.\n");
 
-        _pm.Run("gate", "pr", "T3").Out.ShouldContain("- the report relecture-8e224ca.md does not start with « Modèle, effort : <model>, <effort> »");
+        _pm.Run("gate", "pr", "T3").Out.ShouldContain("- the report relecture-8e224ca.md does not start with « Modèle, effort : <model id> (déclaré : <model>), <effort> »");
     }
 
     [Fact]
@@ -229,7 +229,7 @@ public sealed class GateCommandTests : IDisposable
         _pm.Write("docs/plans/T3/mesures.md", "Aucun fait ne change le plan.\n");
 
         _pm.Run("gate", "code", "T3").Out.ShouldBe(
-            "- the report mesures.md does not start with « Modèle, effort : <model>, <effort> »: the skill `measure-facts` gives its first line\n");
+            "- the report mesures.md does not start with « Modèle, effort : <model id> (déclaré : <model>), <effort> »: the skill `measure-facts` gives its first line\n");
     }
 
     [Theory]

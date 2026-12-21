@@ -29,7 +29,7 @@ the slice, and you do not settle an open point yourself.
 
 ## Report
 
-Answer in French, short. The first line is `Modèle, effort : sonnet, high`. Then:
+Answer in French, short. The first line is `Modèle, effort : <model id> (déclaré : sonnet), high`: put the exact model id your context names in place of `<model id>`. Then:
 
 - the state: done, failed or doubtful;
 - each file you changed, one sentence each;

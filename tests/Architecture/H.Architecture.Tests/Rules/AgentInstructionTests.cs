@@ -32,6 +32,7 @@ public sealed partial class AgentInstructionTests
     private const string _coder = "codeur";
 
     private const string _reportLine = "Modèle, effort";
+    private const string _runningModel = "<model id>";
 
     private const string _noSkill = "qui n'a pas de skill";
 
@@ -182,7 +183,21 @@ public sealed partial class AgentInstructionTests
                     && !form.Groups["form"].Value.Contains(_reportLine, StringComparison.Ordinal))
                 .Select(instruction => instruction.Source)];
 
-        without.ShouldBeEmpty($"The gate reads the first line `{_reportLine} : <model>, <effort>` of a report, to know what produced it: its form must ask for it.");
+        without.ShouldBeEmpty($"The gate reads the first line `{_reportLine} : <model id> (déclaré : <model>), <effort>` of a report, to know what produced it: its form must ask for it.");
+    }
+
+    [Fact]
+    public void EverySkillAskingForTheModelLine_AsksForTheModelThatRuns()
+    {
+        string line = $"`{_reportLine} : {_runningModel} (déclaré : <model>), <effort>`";
+
+        string[] wrong =
+            [.. Directory.EnumerateDirectories(Skills)
+                .Select(folder => (Name: Path.GetFileName(folder), Form: ReportSection().Match(File.ReadAllText(Path.Combine(folder, "SKILL.md"))).Groups["form"].Value))
+                .Where(skill => skill.Form.Contains(_reportLine, StringComparison.Ordinal) && !skill.Form.Contains(line, StringComparison.Ordinal))
+                .Select(skill => skill.Name)];
+
+        wrong.ShouldBeEmpty($"The first line of a report names the model that ran: a skill that asks for the line must give it as {line}.");
     }
 
     [Fact]
@@ -196,6 +211,16 @@ public sealed partial class AgentInstructionTests
                 .Select(pair => pair.agent.Name)];
 
         wrong.ShouldBeEmpty("An agent cannot see its own settings: its file gives the first line of its report, and it must say what the file declares.");
+    }
+
+    [Fact]
+    public void EveryAgent_AsksForTheModelThatRuns()
+    {
+        string[] wrong =
+            [.. ReadAgents().Where(agent => StatedLine().Match(agent.Text).Groups["running"].Value != _runningModel)
+                .Select(agent => agent.Name)];
+
+        wrong.ShouldBeEmpty($"The first line of a report names the model that ran, which the agent reads in its own context: its file must give `{_runningModel}` where that model goes.");
     }
 
     [Fact]
@@ -265,7 +290,11 @@ public sealed partial class AgentInstructionTests
         ReportSection().Match("# T\n\n## Report\n\nModèle, effort\n").Groups["form"].Value.ShouldContain(_reportLine);
         ReportSection().IsMatch("# T\n\nModèle, effort\n").ShouldBeFalse();
 
-        StatedLine().Match("first line is `Modèle, effort : haiku, low`.").Groups["model"].Value.ShouldBe("haiku");
+        Match stated = StatedLine().Match("first line is `Modèle, effort : <model id> (déclaré : haiku), low`.");
+        stated.Groups["running"].Value.ShouldBe("<model id>");
+        stated.Groups["model"].Value.ShouldBe("haiku");
+        stated.Groups["effort"].Value.ShouldBe("low");
+        StatedLine().IsMatch("first line is `Modèle, effort : haiku, low`.").ShouldBeFalse();
     }
 
     [Fact]
@@ -392,7 +421,7 @@ public sealed partial class AgentInstructionTests
     [GeneratedRegex(@"^## Report[ \t]*\r?\n(?<form>.*?)(?=^## |\z)", RegexOptions.Multiline | RegexOptions.Singleline)]
     private static partial Regex ReportSection();
 
-    [GeneratedRegex(@"`Modèle, effort : (?<model>\w+), (?<effort>\w+)`")]
+    [GeneratedRegex(@"`Modèle, effort : (?<running>[^`(]+?) \(déclaré : (?<model>\w+)\), (?<effort>\w+)`")]
     private static partial Regex StatedLine();
 
     private sealed record Setting(string Model, string Effort);

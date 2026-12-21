@@ -55,8 +55,8 @@ yours.
 Its name is `garanties-<short sha>.md`, after the commit you broke, in the ticket's folder. You have no tool to write a
 file in the repository: give the report as your answer only, and the session that called you saves it, as it is.
 
-The first line is `Modèle, effort : <model>, <effort>`, the model and the effort you run with: the agent definition
-that called this skill states them.
+The first line is `Modèle, effort : <model id> (déclaré : <model>), <effort>`: put the exact model id your context names
+in place of `<model id>`, then the model and the effort the agent definition that called this skill declares.
 
 Then a section `## Constats`: each surviving mutation and each missing test starts a line with its number, `1. `,
 `2. `…, never indented: the file and line, what you changed, the test that should have caught it, and the test to

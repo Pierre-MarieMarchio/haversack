@@ -10,7 +10,7 @@ namespace Haversack.Tools.Tests.Pm;
 /// </summary>
 public sealed class RequiredReportsTests
 {
-    internal const string Model = "Modèle, effort : sonnet, high\n\n";
+    internal const string Model = "Modèle, effort : claude-sonnet-5-5 (déclaré : sonnet), high\n\n";
 
     private const string _nothingFound = Model + "## 3. Constats\n\nAucun constat.\n";
 
@@ -130,7 +130,7 @@ public sealed class RequiredReportsTests
     [InlineData("Modèle, effort : ")]
     [InlineData("Modèle, effort :  ")]
     [InlineData("Modèle : sonnet\n")]
-    [InlineData("\nModèle, effort : sonnet, high")]
+    [InlineData("\nModèle, effort : claude-sonnet-5-5 (déclaré : sonnet), high")]
     public void AReportWithoutItsModelLine_StopsTheGate(string first)
     {
         var text = first + "\n## Constats\n\nAucun constat.\n";
@@ -138,14 +138,14 @@ public sealed class RequiredReportsTests
         AtCode(Route.Risky, [new("second-regard", text), new("mesures", text)], [])
             .ShouldBe(
             [
-                "the report second-regard.md does not start with « Modèle, effort : <model>, <effort> »: the skill `second-look` gives its first line",
-                "the report mesures.md does not start with « Modèle, effort : <model>, <effort> »: the skill `measure-facts` gives its first line",
+                "the report second-regard.md does not start with « Modèle, effort : <model id> (déclaré : <model>), <effort> »: the skill `second-look` gives its first line",
+                "the report mesures.md does not start with « Modèle, effort : <model id> (déclaré : <model>), <effort> »: the skill `measure-facts` gives its first line",
             ]);
         AtPullRequest(Route.Simple, [new("garanties-4ff7f95", text), new("relecture-4ff7f95", text)], [])
             .ShouldBe(
             [
-                "the report garanties-4ff7f95.md does not start with « Modèle, effort : <model>, <effort> »: the skill `check-guarantees` gives its first line",
-                "the report relecture-4ff7f95.md does not start with « Modèle, effort : <model>, <effort> »: the skill `review-ticket` gives its first line",
+                "the report garanties-4ff7f95.md does not start with « Modèle, effort : <model id> (déclaré : <model>), <effort> »: the skill `check-guarantees` gives its first line",
+                "the report relecture-4ff7f95.md does not start with « Modèle, effort : <model id> (déclaré : <model>), <effort> »: the skill `review-ticket` gives its first line",
             ]);
     }
 

@@ -40,8 +40,8 @@ marked not measured, read but not tried, or judged.
 Its name is `mesures.md`, in the ticket's folder. You have no tool to write a file: give the report as your answer only,
 and the session that called you saves it, as it is.
 
-The first line is `Modèle, effort : <model>, <effort>`, the model and the effort you run with: the agent definition
-that called this skill states them.
+The first line is `Modèle, effort : <model id> (déclaré : <model>), <effort>`: put the exact model id your context names
+in place of `<model id>`, then the model and the effort the agent definition that called this skill declares.
 
 Then a table, one row per fact, with the columns:
 

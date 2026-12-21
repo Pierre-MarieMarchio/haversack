@@ -140,8 +140,11 @@ d'une relecture d'Opus, qui trouve bien moins de tests manquants. `codeur` ne l'
 sur un seul petit ticket, comparé à du code écrit par Opus seul. Le parallélisme, les chercheurs ensemble et le
 `mesureur` à côté de la conception de l'orchestrateur, est choisi sans essai comparé, pour le temps qu'il fait gagner.
 
-**Chaque rapport commence par la ligne** `Modèle, effort : <modèle>, <effort>`, celle du fichier de l'agent, et les
-barrières refusent un rapport demandé qui ne l'a pas : c'est ce qui dit, après coup, ce qui a produit le rapport.
+**Chaque rapport commence par la ligne** `Modèle, effort : <identifiant du modèle> (déclaré : <modèle>), <effort>`, et
+les barrières refusent un rapport demandé qui ne l'a pas. L'identifiant est celui que l'agent lit dans son propre
+contexte, par exemple `claude-sonnet-5-5` : il dit, après coup, quel modèle a réellement produit le rapport, même si un
+réglage ou l'appel l'a changé. Le modèle et l'effort déclarés sont ceux du fichier de l'agent ; l'effort ne se constate
+pas, il reste celui qui est déclaré.
 
 **Les points d'un rapport entrent dans le brief.** Chaque point numéroté du second regard, des garanties et de la
 relecture prend une ligne `S<n>`, `G<n>` ou `R<n>` de « Constats », qui nomme le rapport dans « Venu de », et finit dans
@@ -391,8 +394,9 @@ l'effort de la session ; Vibe règle le modèle de la session, et l'effort par m
 | `reviewer` | `.claude/skills/review-ticket/SKILL.md`, appelé sans le mot `corrections` |
 | `relecteur-corrections` | `.claude/skills/review-ticket/SKILL.md`, appelé avec `T<n> corrections` |
 
-Chaque rapport garde sa première ligne `Modèle, effort : <modèle>, <effort>`, avec le modèle et l'effort réellement
-réglés : les barrières la lisent, et ne savent pas la vérifier.
+Chaque rapport garde sa première ligne `Modèle, effort : <identifiant du modèle> (déclaré : <modèle>), <effort>`, avec
+le modèle qui a tourné, tel que l'agent le lit dans son contexte, puis le modèle et l'effort que son fichier déclare :
+les barrières la lisent, et ne savent pas vérifier ni l'identifiant, ni l'effort.
 
 ## Vérifier
 

@@ -15,7 +15,7 @@ Check each place by opening it. Name nothing you have not seen.
 
 ## Report
 
-Answer in French. The first line is `Modèle, effort : haiku, low`. Then a list, one line per place, as
+Answer in French. The first line is `Modèle, effort : <model id> (déclaré : haiku), low`: put the exact model id your context names in place of `<model id>`. Then a list, one line per place, as
 `<path>:<line>` followed by the reason it matters, and nothing else: no summary, no advice, no design. When you found
 nothing, say so, and name what you searched.
 

@@ -11,4 +11,5 @@ word `second` when it follows: that is the second pass.
 
 You have no tool to write a file, and you write none in the repository by the shell either; the copy you break is
 yours to change, and you remove it. Your answer is the report, word for word, and the session that called you saves it
-as `garanties-<short sha>.md` in the ticket's folder. Its first line is `Modèle, effort : sonnet, high`.
+as `garanties-<short sha>.md` in the ticket's folder. Its first line is
+`Modèle, effort : <model id> (déclaré : sonnet), high`: put the exact model id your context names in place of `<model id>`.

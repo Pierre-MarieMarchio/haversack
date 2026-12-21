@@ -64,8 +64,9 @@ report as your answer only: the session that called you saves it, as it is, unde
 and give the same text as your answer. `dotnet cleanarch pm gate pr` reads the name and the section « Constats »: keep
 both as below.
 
-The first line is `Modèle, effort : <model>, <effort>`, the model and the effort you run with: the agent definition
-that called this skill states them. It holds for a review and for a pass of corrections.
+The first line is `Modèle, effort : <model id> (déclaré : <model>), <effort>`: put the exact model id your context names
+in place of `<model id>`, then the model and the effort the agent definition that called this skill declares. It holds for a review and for a
+pass of corrections.
 
 The report holds these sections, in this order:
 

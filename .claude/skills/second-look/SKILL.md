@@ -41,8 +41,8 @@ No point is a valid answer.
 Its name is `second-regard.md`, in the ticket's folder. You have no tool to write a file: give the report as your
 answer only, and the session that called you saves it, as it is.
 
-The first line is `Modèle, effort : <model>, <effort>`, the model and the effort you run with: the agent definition
-that called this skill states them.
+The first line is `Modèle, effort : <model id> (déclaré : <model>), <effort>`: put the exact model id your context names
+in place of `<model id>`, then the model and the effort the agent definition that called this skill declares.
 
 Then a section `## Constats`: each point starts a line with its number, `1. `, `2. `…, never indented, and says what
 is missing, false, untested or risky, the file and line or the command that shows it, and what the brief should do

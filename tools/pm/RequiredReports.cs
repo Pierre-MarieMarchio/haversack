@@ -67,7 +67,7 @@ internal static partial class RequiredReports
         List<string> problems = [];
         if (!ModelLine().IsMatch(latest.Text))
         {
-            problems.Add($"the report {latest.Name}.md does not start with « Modèle, effort : <model>, <effort> »: the skill `{required.Skill}` gives its first line");
+            problems.Add($"the report {latest.Name}.md does not start with « Modèle, effort : <model id> (déclaré : <model>), <effort> »: the skill `{required.Skill}` gives its first line");
         }
 
         if (required.Row is not { } row)
