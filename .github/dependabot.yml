@@ -159,6 +159,11 @@ updates:
     commit-message:
       prefix: "build(deps)"
       prefix-development: "build(deps-dev)"
+    # TypeScript's major follows the range Angular and typescript-eslint accept: it moves with them, by hand.
+    ignore:
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
     groups:
       web-lint:
         applies-to: version-updates
