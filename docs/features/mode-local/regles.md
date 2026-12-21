@@ -7,7 +7,8 @@ description: Les règles que tiennent le stockage du navigateur, l'export et la 
 # Mode local : règles
 
 Une règle RB garde l'identifiant de son cas d'utilisation. Une règle sans RB s'appelle `R-LOC-NN`. « À coder,
-App » se tient dans l'app Angular, « à coder, serveur » dans l'import. « Template » : le socle la tient déjà.
+App » se tient dans l'app Angular, « à coder, serveur » dans l'import. « Template » : le socle la tient déjà. « Tenue, App »
+suivi d'un test : l'app la tient, et le test est nommé.
 
 La limite du nombre d'espaces (RB-02-10) et l'espace personnel hors quota (RB-02-19) sont des règles de
 [espaces](../espaces/regles.md).
@@ -28,12 +29,12 @@ La limite du nombre d'espaces (RB-02-10) et l'espace personnel hors quota (RB-02
 |---|---|---|---|
 | RB-01-01 | En mode local, aucune donnée n'est envoyée au serveur. C'est une promesse faite à la personne, pas un détail technique | UC-01, NFR-CONF-02 | À coder, App |
 | RB-01-15 | Le navigateur ne garde aucun jeton, secret ni identifiant de connexion | UC-01 | À coder, App |
-| R-LOC-03 | L'app n'appelle jamais `/api/` en mode local, pas même pour chercher une session au démarrage. Elle ne le fait que si un témoin sans secret dit qu'un compte s'est connecté ici. Ce témoin se retire à la déconnexion, après la suppression du compte, et quand le serveur refuse de renouveler la connexion. Il reste si l'échec vient du réseau | RB-01-01, décision de décembre 2026 | À coder, App |
+| R-LOC-03 | L'app n'appelle jamais `/api/` en mode local, pas même pour chercher une session au démarrage. Elle ne le fait que si un témoin sans secret dit qu'un compte s'est connecté ici. Ce témoin se retire à la déconnexion, après la suppression du compte, et quand le serveur refuse de renouveler la connexion. Il reste si l'échec vient du réseau | RB-01-01, décision de décembre 2026 | Tenue, App, pour ce que l'App fait aujourd'hui : `src/Web/apps/App/src/app/core/session/online/online-session.spec.ts` (aucun appel sans témoin, témoin gardé sur une panne, retiré sur un refus) et le parcours `src/Web/packages/browser-journeys/journeys/session.spec.ts`. Le mode local lui-même reste à coder |
 | R-LOC-04 | Après une première visite, l'app s'ouvre et fonctionne sans réseau | NFR-OFF-01 | À coder, App : il faut un service worker |
 | R-LOC-31 | Les compteurs d'usage ne contiennent aucun contenu et ne partent qu'avec une migration confirmée | NFR-CONF-02 | À coder, App |
 
 La Content-Security-Policy de l'app interdit les envois vers un autre site. Elle n'interdit pas les appels à
-l'API, servie par la même origine : seul un test tient R-LOC-03.
+l'API, servie par la même origine : seul un test tient R-LOC-03, le parcours qui observe les requêtes de l'accueil.
 
 ## Données du navigateur
 

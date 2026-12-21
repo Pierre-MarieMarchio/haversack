@@ -6,8 +6,9 @@ description: Comment le code de l'App est rangé, où vit son état, d'où vienn
 
 # Architecture du front
 
-**Deux parties de cette page sont codées** : le lint (dossiers, entrée `/resource`) et le marquage des textes. `src/Web/apps/App` n'affiche encore qu'un titre et un bouton sans effet. La
-page fixe les règles que son code devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans
+**Cinq parties de cette page sont codées** : le lint (dossiers, entrée `/resource`), le marquage des textes, la session,
+son premier store (`SessionStore`) et les écrans pour se connecter et se déconnecter : l'accueil, la connexion, la page
+principale, encore vide, et le profil. Le reste de la page fixe les règles que le code de l'App devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans
 [Front web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans
 [le système de design](systeme-de-design.md).
 
@@ -71,6 +72,12 @@ versionnée envoie l'`If-Match` de la version lue.
 page publique ne peut donc pas savoir si un travail local existe. Elle porte un seul bouton vers l'App, et c'est
 [l'accueil](../features/mode-local/ecrans.md#accueil), premier écran de l'App, qui propose la suite. L'origine de l'App doit être
 définitive avant son ouverture : en changer ferait perdre l'accès aux données locales.
+
+| Adresse | Écran |
+|---|---|
+| `/` | l'accueil à une personne non connectée, la page principale à une personne connectée |
+| `/sign-in` | la connexion |
+| `/profile` | le profil, réservé à une personne connectée : sinon la connexion s'ouvre |
 
 - Les adresses sont en anglais, comme le code : `/spaces/<spaceId>/documents/<documentId>`.
 - Un espace local et un espace en ligne ont la même forme d'adresse. Le store choisit la source.
@@ -154,8 +161,9 @@ d'Angular à suivre à chaque version.
 | Un signal lu sans être appelé, un `effect` qui ne lit aucun signal | le lint ; le même test tient que ces deux règles sont actives, sans leur donner de code fautif : elles lisent les types d'Angular, que le paquet du lint n'a pas |
 | Une erreur de template que le compilateur ne donnait qu'en avertissement | le build, où `extendedDiagnostics` en fait une erreur ; `FrontDiagnosticTests` tient l'option dans chaque projet Angular |
 | Aucun diagnostic du front réduit au silence, aucun test sauté | `FrontDiagnosticTests` |
-| Les stores globaux se vident à la déconnexion | un test unitaire par store |
-| Deux onglets ne ferment pas la session | un [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) |
-| Aucun appel à l'API en mode local | un parcours |
+| Les stores globaux se vident à la déconnexion | un test unitaire par store : pour `SessionStore`, `src/Web/apps/App/src/app/core/session/session.store.spec.ts` |
+| Deux onglets ne ferment pas la session | `src/Web/packages/api-client/test/session.test.ts` pour le verrou, et le [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) `src/Web/packages/browser-journeys/journeys/session.spec.ts`, qui recharge deux onglets en même temps |
+| Aucun appel à l'API sans le témoin d'un compte connecté ici | le parcours `src/Web/packages/browser-journeys/journeys/session.spec.ts`, qui observe les requêtes de l'accueil, et `src/Web/apps/App/src/app/core/session/online/online-session.spec.ts` |
+| Se connecter, un refus qui ne dit jamais pourquoi, se déconnecter de tous les onglets | les parcours `sign-in.spec.ts`, `sign-in-refusal.spec.ts` et `sign-out.spec.ts` de `src/Web/packages/browser-journeys/journeys`, au clavier seul et sans défaut qu'axe voie |
 
 Chacun s'écrit avec le code qu'il tient, et se voit échouer une fois.

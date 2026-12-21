@@ -6,6 +6,7 @@ import { app } from './apps.ts';
 /** An account of one test alone: two tests sharing a session would turn the same token, which the API reads as theft. */
 export interface Account {
   readonly email: string;
+  readonly password: string;
   readonly accessToken: string;
 }
 
@@ -50,7 +51,7 @@ export const test = base.extend<{ account: Account }>({
     expect(verified.status(), await verified.text()).toBe(200);
     const { tokens } = (await verified.json()) as { tokens: { accessToken: string } };
 
-    await use({ email, accessToken: tokens.accessToken });
+    await use({ email, password, accessToken: tokens.accessToken });
   },
 });
 

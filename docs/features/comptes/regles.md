@@ -6,8 +6,8 @@ description: Les règles propres à Haversack sur le compte, le nom d'affichage 
 
 # Comptes : règles
 
-« Tenue par le template » veut dire que le code et ses tests existent. « À coder » veut dire que rien
-n'existe.
+« Tenue par le template » veut dire que le code et ses tests existent. « Tenue par » suivi d'un test dit la même
+chose du code de ce projet, et nomme le test. « À coder » veut dire que rien n'existe.
 
 ## Inscription et connexion
 
@@ -19,11 +19,11 @@ n'existe.
 | R-ACC-15 | Avec Google, la même attestation est demandée sur l'écran du choix du nom : le nom n'est pas enregistré sans elle. Dans les deux cas, aucune autre trace n'est gardée. | Décision de décembre 2026 | à coder |
 | R-ACC-04 | Google est le seul fournisseur proposé. Son ajout est un réglage, sans code serveur. | UC-10 | à régler ([`ExternalIdentity`](../../reference/configuration.md#externalidentity)) |
 | R-ACC-05 | Après une inscription ou une connexion, la personne arrive là où UC-10 le dit, sans écran de bienvenue. Venue d'un lien d'espace, elle arrive dans cet espace, même avec un compte existant. Venue d'un lien de session ou de la vue joueur, elle revient à cette session ; seul « Créer un compte » depuis la vue joueur envoie une demande au MJ (R-SPA-53, [arrivées](besoin.md#où-lon-arrive)). | UC-10, décision de décembre 2026 | à coder |
-| R-ACC-16 | On se déconnecte depuis le profil, puis on revient à l'accueil. | Décision de décembre 2026 | à coder |
+| R-ACC-16 | On se déconnecte depuis le profil, puis on revient à l'accueil. | Décision de décembre 2026 | tenue par `src/Web/apps/App/src/app/pages/profile/profile.spec.ts` et par le parcours `src/Web/packages/browser-journeys/journeys/sign-out.spec.ts` |
 | R-ACC-18 | Si une saisie n'est pas encore envoyée, l'écran prévient avant de déconnecter. La personne reste, ou part et perd cette saisie. Après son départ, rien de cette saisie ne reste sur l'appareil. | Décision de décembre 2026 | à coder |
 | R-ACC-19 | Une connexion dure 30 jours au plus, même utilisée. Inutilisée, elle finit après 14 jours. Ensuite, la personne se connecte de nouveau. | Décision de décembre 2026 | à régler : le template sait borner une connexion, mais ne fixe aucune borne, et ferme une connexion inutilisée après 7 jours |
 | R-ACC-23 | Si la connexion prend fin pendant une saisie, l'écran reste et demande de se reconnecter. La saisie est gardée pour le même compte, et effacée si un autre se connecte. | Décision de décembre 2026 | à coder |
-| R-ACC-24 | Se déconnecter vaut pour tous les onglets du navigateur. | Décision de décembre 2026 | à coder |
+| R-ACC-24 | Se déconnecter vaut pour tous les onglets du navigateur. | Décision de décembre 2026 | tenue par `src/Web/apps/App/src/app/core/session/signed-in-marker.spec.ts`, `src/Web/apps/App/src/app/core/session/session.store.spec.ts` et par le parcours `src/Web/packages/browser-journeys/journeys/sign-out.spec.ts` |
 | R-ACC-17 | Un compte créé avec Google, resté sans nom ni attestation des 16 ans, est supprimé 7 jours après sa création. | Décision de décembre 2026 | à coder |
 
 RB-10-04 et RB-10-09, sur la confirmation avant migration, sont dans la feature mode local.

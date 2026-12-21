@@ -62,8 +62,8 @@ Ce que l'app générée par le template apporte déjà, et ce qui manque
 |---|---|---|
 | Bloquer un script injecté | La Content-Security-Policy de `src/Web/apps/App/nginx.conf` refuse tout script en ligne ou venu d'ailleurs | Rien |
 | N'envoyer aucune donnée à un tiers | `connect-src 'self'` refuse toute autre origine | Rien |
-| Ne rien envoyer à l'API de Haversack | L'API est relayée sur la même origine : la politique ne la bloque pas | Un test qui échoue au premier appel à `/api/` (R-LOC-03) |
-| Ne pas chercher de session au démarrage | Le template conseille d'appeler `refresh()` au démarrage | Ne le faire que si le témoin de connexion est là (R-LOC-03) |
+| Ne rien envoyer à l'API de Haversack | L'API est relayée sur la même origine : la politique ne la bloque pas, mais un parcours échoue au premier appel à `/api/` d'un accueil sans témoin (R-LOC-03) | Rien |
+| Ne pas chercher de session au démarrage | `refresh()` n'est appelé au démarrage que si le témoin de connexion est là (R-LOC-03) | Rien |
 | S'ouvrir sans réseau | Rien : l'app se charge depuis le serveur | Un service worker (R-LOC-04) |
 | Afficher une image | `img-src 'self' data:` : une image d'un autre site ne s'affiche pas | Rien : [pas d'image en mode local](mode-local/domaine.md#limites-du-mode-local-au-mvp), et en ligne l'image viendra de l'adresse de l'application |
 | Interface en français, prête pour une autre langue | Aucun outil de traduction installé | Un choix commun à toute l'app (NFR-I18N-02) |
