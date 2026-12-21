@@ -245,14 +245,14 @@ place.
 Cette pile tourne à côté de la pile de développement, sans l'arrêter ni toucher à ses données : son nom de projet lui
 donne ses volumes, et `tools/journeys/SuiteStack.cs` lui donne le reste, à partir de `docker-compose.yml`, des fichiers
 qu'il inclut ou étend, et de `.env.example`. Chaque port publié y est décalé de 10000 (8080 devient 18080), chaque
-valeur qui nomme ce port sur `localhost` le suit, comme `STORAGE_PUBLIC_ENDPOINT`, et chaque sous-réseau fixe passe au
-bloc suivant de sa taille, Docker refusant deux réseaux qui se chevauchent. Une variable définie avant la commande n'est
-pas déplacée : la pile de la suite la prend telle quelle, et les valeurs qui nomment son port le suivent. Un port ajouté à un fichier Compose est déplacé sans être nommé
-ailleurs, s'il est écrit `${<NOM>_PORT:-<port>}` : `SuiteStackTests` refuse un port publié écrit autrement, hors celui
-de SonarQube, que la suite ne démarre pas, et une valeur de `.env.example` qui nommerait un port publié sans le suivre ;
-`JourneysPlanTests` vérifie que chaque étape de la commande reçoit ces variables. Les deux piles construisent les mêmes
-étiquettes d'image : après la suite, relancer la pile de développement avec `--build` pour qu'elle reprenne les images
-de sa branche.
+valeur qui nomme ce port sur la boucle locale (`localhost` ou `127.0.0.1`) le suit, comme `STORAGE_PUBLIC_ENDPOINT`, et
+chaque sous-réseau fixe passe au bloc suivant de sa taille, Docker refusant deux réseaux qui se chevauchent. Une
+variable définie avant la commande n'est pas déplacée : la pile de la suite la prend telle quelle, et les valeurs qui
+nomment son port le suivent. Un port ajouté à un fichier Compose est déplacé sans être nommé ailleurs, s'il est écrit
+`${<NOM>_PORT:-<port>}` : `SuiteStackTests` refuse un port publié écrit autrement, hors celui de SonarQube, que la suite
+ne démarre pas, et une valeur de `.env.example` qui nommerait un port publié sans le suivre ; `JourneysPlanTests`
+vérifie que chaque étape de la commande reçoit ces variables. Les deux piles construisent les mêmes étiquettes d'image :
+après la suite, relancer la pile de développement avec `--build` pour qu'elle reprenne les images de sa branche.
 
 - **Un compte par test**, créé par l'API. La fixture `account` de `src/Web/packages/browser-journeys/src/account.ts`
   inscrit une adresse à elle, lit le code dans mailpit et le confirme en mode cookie à travers le relais de l'App : le

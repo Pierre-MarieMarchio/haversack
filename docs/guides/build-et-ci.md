@@ -260,8 +260,9 @@ projet reste sur sa ligne .NET, et passer à une autre est une migration, pas la
 aussi toute mise à jour de `Microsoft.CodeAnalysis.CSharp`, que `Microsoft.EntityFrameworkCore.Design` épingle
 exactement : seule, elle échoue à la restauration, donc elle se fait à la main avec ce paquet. Le SDK est un
 plancher : `global.json` nomme `10.0.300` et laisse tourner toute bande de fonctionnalités ultérieure. La bande
-3xx est la première de .NET 10 dont une application à fichier unique connaît `#:include`, par lequel `tools/pm.cs` inclut ses
-fichiers ; avant elle, `dotnet cleanarch pm` ne compile pas. Le paquet d'une distribution qui ne livre que la bande
+3xx est la première de .NET 10 dont une application à fichier unique connaît `#:include`, par lequel `tools/pm.cs` et
+`tools/journeys.cs` incluent leurs fichiers ; avant elle, `dotnet cleanarch pm` et `dotnet cleanarch journeys` ne
+compilent pas. Le paquet d'une distribution qui ne livre que la bande
 1xx, comme Ubuntu, ne suffit donc pas : le SDK s'installe depuis Microsoft. Une telle application active aussi l'AOT
 par défaut, ce qui tire `Microsoft.DotNet.ILCompiler`, dont l'audit des paquets refuse la version qu'apportent les SDK
 du plancher : chaque commande de `tools/` le coupe par `#:property PublishAot=false`, puisqu'elle se lance par
