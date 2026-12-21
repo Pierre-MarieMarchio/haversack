@@ -28,6 +28,11 @@ internal sealed class GateCommand : ICommand
 
         var t = TicketNumber(call);
         var file = Plans.Brief(call, t);
+        if (smallFix && File.Exists(file))
+        {
+            throw new RefusalException($"T{t} has a brief, {Brief.RelativePath(t)}, so it is not a small fix: gate its pull request without --small-fix, or remove the brief.");
+        }
+
         var problems = new List<string>();
         if (!File.Exists(file))
         {

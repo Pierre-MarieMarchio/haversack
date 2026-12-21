@@ -299,8 +299,8 @@ l'orchestrateur écrit et que le propriétaire valide.
 1. `dotnet cleanarch pm gate pr` ne trouve plus rien : chaque critère est `prouvé`, ou `reporté` vers un ticket avec
    l'accord du propriétaire ; chaque constat a son état ; un ticket simple ou risqué a le rapport de ses garanties et
    celui de sa relecture, nommés d'après un commit de la branche ; chaque message de commit suit la forme de
-   `CONTRIBUTING.md`. Un petit correctif n'a pas de brief : il se dit `dotnet cleanarch pm gate pr --small-fix`, et sa
-   pull request dit la cause, la correction et la preuve.
+   `CONTRIBUTING.md`. Un petit correctif n'a pas de brief : il se dit `dotnet cleanarch pm gate pr --small-fix`, qui refuse
+   un ticket dont le brief existe, et sa pull request dit la cause, la correction et la preuve.
 2. `dotnet cleanarch verify`, puis `dotnet cleanarch coverage`. Sans Docker, l'orchestrateur lance ce qui peut l'être et
    dit ce qui n'a pas tourné.
 3. Le texte de la pull request suit son gabarit. Sa section « Design and review » reprend du brief la conception

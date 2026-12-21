@@ -266,6 +266,17 @@ public sealed class GateCommandTests : IDisposable
     }
 
     [Fact]
+    public void ASmallFix_WhoseTicketHasABrief_IsRefused_WhateverTheBriefSays()
+    {
+        _pm.Write(_brief, BriefTests.Delivered().Replace("| ouvert |", "| corrigé |", StringComparison.Ordinal));
+
+        _pm.Run("gate", "pr", "T3", "--small-fix").ShouldBe(new Answer(
+            Exit.Refused,
+            "",
+            "pm: T3 has a brief, docs/plans/T3/brief.md, so it is not a small fix: gate its pull request without --small-fix, or remove the brief.\n"));
+    }
+
+    [Fact]
     public void ASmallFix_HasNoCodeGate()
     {
         var answer = _pm.Run("gate", "code", "T3", "--small-fix");
