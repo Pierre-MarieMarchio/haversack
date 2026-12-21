@@ -21,7 +21,7 @@ async function open(url: string, ...restores: RestoreOutcome[]) {
     restore,
     signIn: () => Promise.resolve('signedIn'),
     signOut,
-    onSignedOutElsewhere: (listener) => {
+    onSignedOut: (listener) => {
       signedOutElsewhere.add(listener);
       return () => {
         signedOutElsewhere.delete(listener);

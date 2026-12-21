@@ -11,7 +11,7 @@ function portRestoring(restore: () => Promise<RestoreOutcome>): SessionPort {
     restore,
     signIn: () => Promise.resolve('signedIn'),
     signOut: () => Promise.resolve(),
-    onSignedOutElsewhere: () => () => undefined,
+    onSignedOut: () => () => undefined,
   };
 }
 

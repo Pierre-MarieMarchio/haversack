@@ -20,6 +20,11 @@ export class OnlineSession implements SessionPort {
   constructor(options: BrowserSessionOptions = {}) {
     this.session = createBrowserSession(options);
     this.api = createApiClient({ ...options, middleware: [sessionMiddleware(this.session)] });
+    this.session.onChange((signedIn) => {
+      if (!signedIn) {
+        this.marker.clear();
+      }
+    });
   }
 
   async restore(): Promise<RestoreOutcome> {
@@ -52,11 +57,21 @@ export class OnlineSession implements SessionPort {
     await this.session.signOut();
   }
 
-  onSignedOutElsewhere(listener: () => void): () => void {
-    return this.marker.onCleared(() => {
+  onSignedOut(listener: () => void): () => void {
+    const stopHearingOtherTabs = this.marker.onCleared(() => {
       this.session.forget();
       listener();
     });
+    const stopHearingSession = this.session.onChange((signedIn) => {
+      if (!signedIn) {
+        listener();
+      }
+    });
+
+    return () => {
+      stopHearingOtherTabs();
+      stopHearingSession();
+    };
   }
 
   private signedInBy(answer: LoginResponse | undefined): SignInOutcome {

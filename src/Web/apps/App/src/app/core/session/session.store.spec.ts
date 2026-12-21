@@ -23,7 +23,7 @@ class FakePort implements SessionPort {
     return Promise.resolve();
   }
 
-  onSignedOutElsewhere(listener: () => void): () => void {
+  onSignedOut(listener: () => void): () => void {
     this.listeners.add(listener);
 
     return () => {

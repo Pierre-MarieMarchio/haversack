@@ -18,7 +18,7 @@ async function open() {
     restore: () => Promise.resolve('signedIn'),
     signIn: () => Promise.resolve('signedIn'),
     signOut,
-    onSignedOutElsewhere: () => () => undefined,
+    onSignedOut: () => () => undefined,
   };
   TestBed.configureTestingModule({
     providers: [{ provide: SESSION_PORT, useValue: port }, provideRouter([{ path: 'profile', component: Profile }])],

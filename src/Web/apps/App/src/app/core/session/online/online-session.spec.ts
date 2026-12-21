@@ -193,20 +193,49 @@ describe('OnlineSession', () => {
     });
   });
 
+  describe('when the server refuses to renew a session this tab holds', () => {
+    it('removes the marker before it tells its listener', async () => {
+      api.answer(loginPath, () => json(200, { status: 'authenticated', tokens }));
+      api.answer(refreshPath, () => json(401, { code: 'auth.refreshToken.invalid' }));
+      let markerWhenTold: boolean | undefined;
+      const listener = vi.fn(() => {
+        markerWhenTold = marker.has();
+      });
+      session.onSignedOut(listener);
+      await session.signIn('ada@example.test', 'a password');
+
+      await session.restore();
+
+      expect(listener).toHaveBeenCalledTimes(1);
+      expect(markerWhenTold).toBe(false);
+    });
+  });
+
   describe('when another tab signs out', () => {
-    it('tells its listener', () => {
+    it('tells its listener, even when this tab holds no token', () => {
       const listener = vi.fn();
-      session.onSignedOutElsewhere(listener);
+      session.onSignedOut(listener);
 
       anotherTabSignsOut();
 
-      expect(listener).toHaveBeenCalledTimes(1);
+      expect(listener).toHaveBeenCalled();
+    });
+
+    it('tells its listener when this tab holds a token', async () => {
+      api.answer(loginPath, () => json(200, { status: 'authenticated', tokens }));
+      await session.signIn('ada@example.test', 'a password');
+      const listener = vi.fn();
+      session.onSignedOut(listener);
+
+      anotherTabSignsOut();
+
+      expect(listener).toHaveBeenCalled();
     });
 
     it('forgets its token without a call, so that a renewal in flight does not sign this tab in again', async () => {
       marker.set();
       api.answer(refreshPath, () => json(200, tokens));
-      session.onSignedOutElsewhere(vi.fn());
+      session.onSignedOut(vi.fn());
 
       const restoring = session.restore();
       anotherTabSignsOut();
@@ -215,9 +244,11 @@ describe('OnlineSession', () => {
       expect(api.seen.map((request) => new URL(request.url).pathname)).toEqual([refreshPath]);
     });
 
-    it('stops telling a listener that unsubscribed', () => {
+    it('stops telling a listener that unsubscribed', async () => {
+      api.answer(loginPath, () => json(200, { status: 'authenticated', tokens }));
+      await session.signIn('ada@example.test', 'a password');
       const listener = vi.fn();
-      const stop = session.onSignedOutElsewhere(listener);
+      const stop = session.onSignedOut(listener);
       stop();
 
       anotherTabSignsOut();

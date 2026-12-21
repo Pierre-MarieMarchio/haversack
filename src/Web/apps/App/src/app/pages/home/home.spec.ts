@@ -10,7 +10,7 @@ describe('Home', () => {
       restore: () => Promise.resolve('signedIn'),
       signIn: () => Promise.resolve('signedIn'),
       signOut: () => Promise.resolve(),
-      onSignedOutElsewhere: () => () => undefined,
+      onSignedOut: () => () => undefined,
     };
     TestBed.configureTestingModule({ providers: [{ provide: SESSION_PORT, useValue: port }, provideRouter([])] });
     await TestBed.inject(SessionStore).restore();

@@ -50,7 +50,7 @@ export const SessionStore = signalStore(
 
     return {
       onInit() {
-        stopListening = port.onSignedOutElsewhere(() => {
+        stopListening = port.onSignedOut(() => {
           patchState(store, emptiedSession);
         });
       },

@@ -21,7 +21,7 @@ async function open(outcome: SignInOutcome) {
     restore: () => Promise.resolve('signedOut'),
     signIn,
     signOut: () => Promise.resolve(),
-    onSignedOutElsewhere: () => () => undefined,
+    onSignedOut: () => () => undefined,
   };
   TestBed.configureTestingModule({
     providers: [

@@ -8,7 +8,7 @@ export interface SessionPort {
   restore(): Promise<RestoreOutcome>;
   signIn(email: string, password: string): Promise<SignInOutcome>;
   signOut(): Promise<void>;
-  onSignedOutElsewhere(listener: () => void): () => void;
+  onSignedOut(listener: () => void): () => void;
 }
 
 export const SESSION_PORT = new InjectionToken<SessionPort>('SessionPort');

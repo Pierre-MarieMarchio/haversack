@@ -22,7 +22,7 @@ function portRestoring(outcome: RestoreOutcome): SessionPort {
     restore: () => Promise.resolve(outcome),
     signIn: () => Promise.resolve('signedIn'),
     signOut: () => Promise.resolve(),
-    onSignedOutElsewhere: () => () => undefined,
+    onSignedOut: () => () => undefined,
   };
 }
 
