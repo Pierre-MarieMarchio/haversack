@@ -28,6 +28,7 @@ describe('a style outside tokens', () => {
     'font: 1rem serif',
     'padding: 8px',
     'border-radius: 8px',
+    'border-radius: var(--space-m)',
     'border-top-left-radius: 0.5rem',
     'margin-block: var(--space-m) 1rem',
     'gap: 0.5rem',

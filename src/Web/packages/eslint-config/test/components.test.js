@@ -27,7 +27,7 @@ function unstyledVariants(source, css) {
     }
     const base = declaration[2].trim().replaceAll("'", '');
     for (const value of values.filter((candidate) => candidate !== base)) {
-      if (!new RegExp(String.raw`\[data-${attribute}=['"]${value}['"]\]`).test(css)) {
+      if (!new RegExp(String.raw`\[data-${attribute}=['"]${value}['"]\]`).test(withoutComments(css))) {
         missing.push(`data-${attribute}='${value}'`);
       }
     }
@@ -37,7 +37,7 @@ function unstyledVariants(source, css) {
 
 /** The `--ui-*` variables an app sets that no component of ui reads. */
 function variablesNobodyReads(appStylesheets, componentStylesheets) {
-  const readBy = new Set(componentStylesheets.flatMap((css) => [...css.matchAll(/var\(\s*(--ui-[\w-]+)/g)].map((match) => match[1])));
+  const readBy = new Set(componentStylesheets.flatMap((css) => [...withoutComments(css).matchAll(/var\(\s*(--ui-[\w-]+)/g)].map((match) => match[1])));
   const set = appStylesheets.flatMap((css) => [...withoutComments(css).matchAll(/(?<![\w-])(--ui-[\w-]+)\s*:/g)].map((match) => match[1]));
   return [...new Set(set)].filter((variable) => !readBy.has(variable));
 }
@@ -60,7 +60,7 @@ function misnamedVariables(source, css) {
   const read = [...withoutComments(css).matchAll(/var\(\s*(--ui-[\w-]+)/g)].map((match) => match[1]);
   return [...new Set(read)].filter((variable) => {
     const rest = variable.startsWith(`--ui-${name}-`) ? variable.slice(`--ui-${name}-`.length).split('-') : null;
-    return !rest || rest.slice(1).some((word) => states.includes(word));
+    return !rest || rest.some((word, index) => states.includes(word) && (index > 0 || rest.length === 1));
   });
 }
 
@@ -87,6 +87,12 @@ describe('the variants of a component', () => {
     expect(unstyledVariants(field, ':host {}')).toEqual(["data-layout='inline'"]);
   });
 
+  it('are not the ones of a comment', () => {
+    expect(unstyledVariants(button, ":host([data-variant='secondary']) {} /* :host([data-variant='danger']) {} */")).toEqual([
+      "data-variant='danger'",
+    ]);
+  });
+
   it.each([
     ['a type that is not in the file', "@Component({ host: { '[attr.data-tone]': 'tone()' } }) class A { tone = input<Tone>('info'); }"],
     ['a type that is not a list of words', "type Tone = string; @Component({ host: { '[attr.data-tone]': 'tone()' } }) class A { tone = input<Tone>('info'); }"],
@@ -109,6 +115,14 @@ describe('the variables of ui an app sets', () => {
 
   it('are not the ones of a comment, nor the ones the app does not set', () => {
     expect(variablesNobodyReads(['/* --ui-unknown-color: red; */ p { color: var(--ui-other-color); }'], components)).toEqual([]);
+  });
+
+  it('are not read by a comment of a component', () => {
+    expect(variablesNobodyReads(['p { --ui-ghost-color: red; }'], ['/* var(--ui-ghost-color) */ .a {}'])).toEqual(['--ui-ghost-color']);
+  });
+
+  it('are not the ones of a longer name', () => {
+    expect(variablesNobodyReads(['p { --app--ui-x: red; }'], components)).toEqual([]);
   });
 });
 
@@ -133,10 +147,13 @@ describe('the variables of a component', () => {
     expect(misnamedVariables(button, '.a { color: var(--ui-buttons-color, red); }')).toEqual(['--ui-buttons-color']);
   });
 
-  it('may not put a state after the property', () => {
-    expect(misnamedVariables(button, '.a { color: var(--ui-button-background-hover, red); }')).toEqual([
-      '--ui-button-background-hover',
-    ]);
+  it.each(['hover', 'disabled', 'invalid', 'focus'])('may not put the state "%s" after the property', (state) => {
+    const variable = `--ui-button-border-color-${state}`;
+    expect(misnamedVariables(button, `.a { color: var(${variable}, red); }`)).toEqual([variable]);
+  });
+
+  it('may not carry a state alone', () => {
+    expect(misnamedVariables(button, '.a { color: var(--ui-button-hover, red); }')).toEqual(['--ui-button-hover']);
   });
 
   it('are not the ones of a comment', () => {

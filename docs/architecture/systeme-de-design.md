@@ -109,7 +109,8 @@ Du plus large au plus précis, sans toucher à `ui` :
   une couleur de fond ou de texte, un arrondi ou un remplissage écrits sans passer par une variable.
 - Une variable vaut pour toutes les variantes du composant, et pour un seul état, qui vient juste après le nom du
   composant et se prend dans `hover`, `disabled`, `invalid` ou `focus` : le survol du bouton a la sienne,
-  `--ui-button-hover-background`.
+  `--ui-button-hover-background`. Un nouvel état entre d'abord dans la liste fermée du test
+  (`src/Web/packages/eslint-config/test/components.test.js`), faute de quoi rien ne le garde à sa place.
 - Les styles de `ui` sont dans la couche CSS `@layer ui`. Une classe de l'app l'emporte donc toujours, sans `!important`.
   Elle n'atteint que l'élément qui la porte : pour l'intérieur d'une fenêtre, prendre les variables. Pour la même raison,
   le style global d'une app ne vise jamais une balise seule, comme `button` ou `h2`.
