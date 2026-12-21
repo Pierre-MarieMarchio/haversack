@@ -1,0 +1,13 @@
+h1 {
+  margin: 0;
+  font-size: var(--text-size-heading);
+}
+
+p {
+  margin: 0;
+}
+
+form {
+  display: grid;
+  gap: var(--space-m);
+}

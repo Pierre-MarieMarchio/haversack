@@ -1,0 +1,7 @@
+main {
+  display: grid;
+  gap: var(--space-l);
+  max-inline-size: 48rem;
+  margin: 0 auto;
+  padding: var(--space-l);
+}

@@ -1,0 +1,16 @@
+<app-frame>
+  <h1 i18n>Se connecter</h1>
+  <p i18n>Retrouvez vos espaces</p>
+  <form [formRoot]="signInForm">
+    <ui-field label="Adresse de messagerie" i18n-label [error]="errorOf(signInForm.email)">
+      <input uiControl type="email" autocomplete="username" [formField]="signInForm.email" />
+    </ui-field>
+    <ui-field label="Mot de passe" i18n-label [error]="errorOf(signInForm.password)">
+      <input uiControl type="password" autocomplete="current-password" [formField]="signInForm.password" />
+    </ui-field>
+    <button uiButton type="submit" i18n>Se connecter</button>
+  </form>
+  @if (failureMessage(); as text) {
+    <ui-message tone="danger">{{ text }}</ui-message>
+  }
+</app-frame>
