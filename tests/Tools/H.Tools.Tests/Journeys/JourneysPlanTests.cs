@@ -122,10 +122,13 @@ public sealed class JourneysPlanTests
     [Fact]
     public void TheVariablesTheEnvironmentDefines_AreReadByName()
     {
-        var environment = new System.Collections.Hashtable { ["API_HOST_PORT"] = "7000", ["EMPTY"] = null };
+        var environment = new System.Collections.Hashtable { ["API_HOST_PORT"] = "7000", ["EMPTY"] = null, ["web_app_host_port"] = "4300" };
 
-        JourneysPlan.Defined(environment).OrderBy(variable => variable.Key, StringComparer.Ordinal)
-            .ShouldBe([new("API_HOST_PORT", "7000"), new("EMPTY", "")]);
+        var defined = JourneysPlan.Defined(environment);
+
+        defined.OrderBy(variable => variable.Key, StringComparer.Ordinal)
+            .ShouldBe([new("API_HOST_PORT", "7000"), new("EMPTY", ""), new("web_app_host_port", "4300")]);
+        defined.ContainsKey("WEB_APP_HOST_PORT").ShouldBeFalse("a variable's name keeps its case on Linux, where the stack runs.");
     }
 
     [Fact]

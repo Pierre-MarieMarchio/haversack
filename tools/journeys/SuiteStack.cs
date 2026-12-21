@@ -99,7 +99,7 @@ internal static partial class SuiteStack
         File.ReadLines(file)
             .Where(line => line.Contains('=', StringComparison.Ordinal))
             .Select(line => line.Split('=', 2))
-            .ToDictionary(pair => pair[0], pair => pair[1].Trim(), StringComparer.Ordinal);
+            .ToDictionary(pair => pair[0].Trim(), pair => pair[1].Trim(), StringComparer.Ordinal);
 
     private static string NextSubnet(string subnet)
     {

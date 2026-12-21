@@ -265,6 +265,20 @@ public sealed class SuiteStackTests
         ])["A_URL"].ShouldBe("http://localhost:18080/x");
 
     [Fact]
+    public void AHostThatOnlyEndsInLocalhost_IsNotFollowed() =>
+        SuiteStack.Environment(
+        [
+            """
+            x-host-environment:
+              Url: ${C_URL:-http://notlocalhost:8080/x}
+            services:
+              api:
+                ports:
+                  - "${STACK_PUBLISH_ADDRESS:-127.0.0.1}:${API_HOST_PORT:-8080}:8080"
+            """,
+        ]).ShouldNotContainKey("C_URL");
+
+    [Fact]
     public void AValueNamingAPublishedPortOnTheLoopbackAddress_Follows_AndAnInternalHostInItStays() =>
         SuiteStack.Environment(
         [
@@ -282,7 +296,7 @@ public sealed class SuiteStackTests
     public void EverySubnetTheRepositorysStackFixes_IsNamedByAVariableWithADefault() =>
         SuiteStack.ComposeFiles(Repository.Root)
             .SelectMany(File.ReadLines)
-            .Where(line => line.TrimStart().StartsWith("- subnet:", StringComparison.Ordinal))
+            .Where(line => line.Contains("subnet:", StringComparison.Ordinal))
             .Where(line => !line.Split("subnet:")[1].Trim().StartsWith("${", StringComparison.Ordinal))
             .Select(line => line.Trim())
             .ShouldBeEmpty(
@@ -320,7 +334,7 @@ public sealed class SuiteStackTests
             File.WriteAllLines(Path.Combine(folder, ".env.example"),
             [
                 "# API_HOST_PORT=9999",
-                "API_HOST_PORT=8081",
+                "API_HOST_PORT =8081",
                 "RESET_PASSWORD_URL=http://localhost:8081/r?a=b ",
                 "STACK_BACKEND_SUBNET=10.0.0.0/16",
             ]);
