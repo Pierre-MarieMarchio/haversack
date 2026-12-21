@@ -56,7 +56,7 @@
 
   <!-- AWSSDK.S3 only: the client is built from the module's own validated options. -->
   <ItemGroup Label="Object storage">
-    <PackageVersion Include="AWSSDK.S3" Version="4.1.100" />
+    <PackageVersion Include="AWSSDK.S3" Version="4.1.100.2" />
   </ItemGroup>
 
   <ItemGroup Label="Third-party runtime">
@@ -68,7 +68,7 @@
     <PackageVersion Include="Mediator.Abstractions" Version="3.0.2" />
     <PackageVersion Include="Mediator.SourceGenerator" Version="3.0.2" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
-    <PackageVersion Include="Scalar.AspNetCore" Version="3.5.2" />
+    <PackageVersion Include="Scalar.AspNetCore" Version="3.6.0" />
     <PackageVersion Include="Scrutor" Version="7.0.0" />
   </ItemGroup>
 
