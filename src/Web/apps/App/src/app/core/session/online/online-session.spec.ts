@@ -209,6 +209,41 @@ describe('OnlineSession', () => {
       expect(listener).toHaveBeenCalledTimes(1);
       expect(markerWhenTold).toBe(false);
     });
+
+    it('does not tell its listener of a sign-in', async () => {
+      api.answer(loginPath, () => json(200, { status: 'authenticated', tokens }));
+      const listener = vi.fn();
+      session.onSignedOut(listener);
+
+      await session.signIn('ada@example.test', 'a password');
+
+      expect(listener).not.toHaveBeenCalled();
+    });
+
+    it('tells a listener that subscribed after the sign-in, once', async () => {
+      api.answer(loginPath, () => json(200, { status: 'authenticated', tokens }));
+      api.answer(refreshPath, () => json(401, { code: 'auth.refreshToken.invalid' }));
+      await session.signIn('ada@example.test', 'a password');
+      const listener = vi.fn();
+      session.onSignedOut(listener);
+
+      await session.restore();
+
+      expect(listener).toHaveBeenCalledTimes(1);
+    });
+
+    it('stops telling a listener that unsubscribed', async () => {
+      api.answer(loginPath, () => json(200, { status: 'authenticated', tokens }));
+      api.answer(refreshPath, () => json(401, { code: 'auth.refreshToken.invalid' }));
+      await session.signIn('ada@example.test', 'a password');
+      const listener = vi.fn();
+      const stop = session.onSignedOut(listener);
+      stop();
+
+      await session.restore();
+
+      expect(listener).not.toHaveBeenCalled();
+    });
   });
 
   describe('when another tab signs out', () => {
@@ -218,7 +253,7 @@ describe('OnlineSession', () => {
 
       anotherTabSignsOut();
 
-      expect(listener).toHaveBeenCalled();
+      expect(listener).toHaveBeenCalledTimes(1);
     });
 
     it('tells its listener when this tab holds a token', async () => {
@@ -229,7 +264,7 @@ describe('OnlineSession', () => {
 
       anotherTabSignsOut();
 
-      expect(listener).toHaveBeenCalled();
+      expect(listener).toHaveBeenCalledTimes(1);
     });
 
     it('forgets its token without a call, so that a renewal in flight does not sign this tab in again', async () => {

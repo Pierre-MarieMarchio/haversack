@@ -79,6 +79,16 @@ describe('SessionStore', () => {
       expect(store.status()).toBe('signedIn');
     });
 
+    it('asks nothing once a sign-in and a sign-out made the status known', async () => {
+      await store.signIn('ada@example.test', 'a password');
+      await store.signOut();
+
+      await store.restore();
+
+      expect(port.restores).toBe(0);
+      expect(store.status()).toBe('signedOut');
+    });
+
     it('asks again when the person retries', async () => {
       port.restoreOutcome = 'unavailable';
       await store.restore();

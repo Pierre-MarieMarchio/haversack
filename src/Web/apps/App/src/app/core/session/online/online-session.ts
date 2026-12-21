@@ -59,8 +59,11 @@ export class OnlineSession implements SessionPort {
 
   onSignedOut(listener: () => void): () => void {
     const stopHearingOtherTabs = this.marker.onCleared(() => {
+      const held = this.session.isSignedIn();
       this.session.forget();
-      listener();
+      if (!held) {
+        listener();
+      }
     });
     const stopHearingSession = this.session.onChange((signedIn) => {
       if (!signedIn) {

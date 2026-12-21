@@ -106,8 +106,8 @@ migration probable.
 | Démarrage | Elle n'appelle le serveur que si le témoin de [R-LOC-03](../features/mode-local/regles.md) dit qu'un compte s'est connecté ici |
 | Plusieurs onglets | Un seul rafraîchit à la fois, sous un verrou du navigateur (Web Locks), que `createBrowserSession` prend lui-même |
 | Déconnexion | Tous les onglets se déconnectent et vident leurs stores, puis reviennent à l'accueil |
-| Session finie, quelle qu'en soit la cause | Déconnexion, refus du serveur de renouveler, onglet voisin déconnecté : `OnlineSession` retire le témoin et dit au store, par `onSignedOut` du port, de se vider ; l'onglet revient à l'accueil. Retirer le témoin prévient les autres onglets, qui oublient leur jeton sans appel |
-| Session finie pendant une saisie | L'écran reste en place, une fenêtre demande de se reconnecter, et la saisie est gardée. Si un autre compte se connecte, elle est effacée |
+| Session finie, quelle qu'en soit la cause, hors saisie en cours | Déconnexion, refus du serveur de renouveler, onglet voisin déconnecté : `OnlineSession` retire le témoin et dit au store, par `onSignedOut` du port, de se vider ; l'onglet revient à l'accueil. Retirer le témoin prévient les autres onglets, qui oublient leur jeton sans appel |
+| Session finie pendant une saisie | Reste à coder ([R-ACC-23](../features/comptes/regles.md), ticket #80) : l'écran restera en place, une fenêtre demandera de se reconnecter, et la saisie sera gardée. Si un autre compte se connecte, elle sera effacée. D'ici là, l'onglet revient à l'accueil comme ci-dessus |
 | Serveur injoignable | L'App le dit et propose de réessayer. Elle ne déconnecte pas et garde le témoin |
 
 `refresh()` rend `signedIn`, `refused` ou `unavailable` : seul un `401` est un refus et efface le jeton ; une panne, un
