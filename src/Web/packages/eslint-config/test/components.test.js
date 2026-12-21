@@ -1,0 +1,110 @@
+import { globSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const workspace = path.resolve(import.meta.dirname, '../../..');
+
+const read = (file) => readFileSync(path.join(workspace, file), 'utf8');
+
+const withoutComments = (css) => css.replaceAll(/\/\*[\s\S]*?\*\//g, '');
+
+/** The values of the type an input is declared with, or null when they cannot be read from the source. */
+function valuesOfType(source, type) {
+  const named = /^\w+$/.test(type) ? new RegExp(String.raw`type\s+${type}\s*=\s*([^;]+);`).exec(source)?.[1] : type;
+  const members = named?.split('|').map((member) => member.trim());
+  return members?.every((member) => /^'[^']+'$/.test(member)) ? members.map((member) => member.slice(1, -1)) : null;
+}
+
+/** What a component leaves unstyled: a variant value with no block in its CSS, or a binding the test cannot read. */
+function unstyledVariants(source, css) {
+  const missing = [];
+  for (const [, attribute, name] of source.matchAll(/\[attr\.data-([\w-]+)\]'\s*:\s*'(\w+)\(\)'/g)) {
+    const declaration = new RegExp(String.raw`\b${name}\s*=\s*input(?:\.required)?<([^>]+)>\(([^)]*)\)`).exec(source);
+    const values = declaration && valuesOfType(source, declaration[1].trim());
+    if (!values) {
+      missing.push(`data-${attribute}: the values of "${name}" cannot be read`);
+      continue;
+    }
+    const base = declaration[2].trim().replaceAll("'", '');
+    for (const value of values.filter((candidate) => candidate !== base)) {
+      if (!new RegExp(String.raw`\[data-${attribute}=['"]${value}['"]\]`).test(css)) {
+        missing.push(`data-${attribute}='${value}'`);
+      }
+    }
+  }
+  return missing;
+}
+
+/** The `--ui-*` variables an app sets that no component of ui reads. */
+function variablesNobodyReads(appStylesheets, componentStylesheets) {
+  const readBy = new Set(componentStylesheets.flatMap((css) => [...css.matchAll(/var\(\s*(--ui-[\w-]+)/g)].map((match) => match[1])));
+  const set = appStylesheets.flatMap((css) => [...withoutComments(css).matchAll(/(?<![\w-])(--ui-[\w-]+)\s*:/g)].map((match) => match[1]));
+  return [...new Set(set)].filter((variable) => !readBy.has(variable));
+}
+
+describe('the variants of a component', () => {
+  const button = `
+    export type ButtonVariant = 'primary' | 'secondary' | 'danger';
+    @Component({ host: { '[attr.data-variant]': 'variant()' } })
+    export class Button { readonly variant = input<ButtonVariant>('primary'); }`;
+  const styled = ":host([data-variant='secondary']) {} :host([data-variant='danger']) {}";
+
+  it('have a style each, but the default one', () => {
+    expect(unstyledVariants(button, styled)).toEqual([]);
+  });
+
+  it('may not leave one without', () => {
+    expect(unstyledVariants(button, ":host([data-variant='secondary']) {}")).toEqual(["data-variant='danger'"]);
+  });
+
+  it('may be written in the input', () => {
+    const field = `
+      @Component({ host: { '[attr.data-layout]': 'layout()' } })
+      export class Field { readonly layout = input<'stacked' | 'inline'>('stacked'); }`;
+    expect(unstyledVariants(field, ":host([data-layout='inline']) {}")).toEqual([]);
+    expect(unstyledVariants(field, ':host {}')).toEqual(["data-layout='inline'"]);
+  });
+
+  it.each([
+    ['a type that is not in the file', "@Component({ host: { '[attr.data-tone]': 'tone()' } }) class A { tone = input<Tone>('info'); }"],
+    ['a type that is not a list of words', "type Tone = string; @Component({ host: { '[attr.data-tone]': 'tone()' } }) class A { tone = input<Tone>('info'); }"],
+    ['an input that is not there', "@Component({ host: { '[attr.data-tone]': 'tone()' } }) class A {}"],
+  ])('fail the test when they cannot be read: %s', (_, source) => {
+    expect(unstyledVariants(source, '')).toEqual(['data-tone: the values of "tone" cannot be read']);
+  });
+});
+
+describe('the variables of ui an app sets', () => {
+  const components = ['.a { color: var(--ui-button-background, red); }'];
+
+  it('are read by a component', () => {
+    expect(variablesNobodyReads(['p { --ui-button-background: red; }'], components)).toEqual([]);
+  });
+
+  it('may not be unknown', () => {
+    expect(variablesNobodyReads(['p { --ui-unknown-color: red; }'], components)).toEqual(['--ui-unknown-color']);
+  });
+
+  it('are not the ones of a comment, nor the ones the app does not set', () => {
+    expect(variablesNobodyReads(['/* --ui-unknown-color: red; */ p { color: var(--ui-other-color); }'], components)).toEqual([]);
+  });
+});
+
+describe('the components of ui', () => {
+  const stylesheets = globSync('packages/ui/src/*/*.css', { cwd: workspace }).toSorted();
+
+  it('have stylesheets to check', () => {
+    expect(stylesheets.length).toBeGreaterThan(0);
+  });
+
+  it.each(stylesheets)('style every value of a variant: %s', (stylesheet) => {
+    const source = path.join(workspace, stylesheet.replace(/\.css$/, '.ts'));
+    expect(unstyledVariants(readFileSync(source, 'utf8'), read(stylesheet))).toEqual([]);
+  });
+
+  it('read every --ui-* variable an app sets', () => {
+    const apps = globSync('apps/*/src/**/*.css', { cwd: workspace });
+    expect(apps.length).toBeGreaterThan(0);
+    expect(variablesNobodyReads(apps.map(read), stylesheets.map(read))).toEqual([]);
+  });
+});
