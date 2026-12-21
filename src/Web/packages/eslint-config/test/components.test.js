@@ -18,7 +18,7 @@ function valuesOfType(source, type) {
 /** What a component leaves unstyled: a variant value with no block in its CSS, or a binding the test cannot read. */
 function unstyledVariants(source, css) {
   const missing = [];
-  for (const [, attribute, , expression] of source.matchAll(/\[attr\.data-([\w-]+)\]['"`]\s*:\s*(['"`])(.*?)\2/g)) {
+  for (const [, attribute, , expression] of source.matchAll(/\[attr\.data-([\w-]+)\]['"`]\s*:\s*(['"`])([\s\S]*?)\2/g)) {
     const name = /^(\w+)\(\)$/.exec(expression)?.[1];
     const declaration = name && new RegExp(String.raw`\b${name}\s*=\s*input(?:\.required)?<([^>]+)>\(([^)]*)\)`).exec(source);
     const values = declaration && valuesOfType(source, declaration[1].trim());
@@ -98,6 +98,8 @@ describe('the variants of a component', () => {
     ['an expression that is not a call', "'[attr.data-tone]': 'tone() ?? null'", 'tone() ?? null'],
     ['a call with an argument', "'[attr.data-tone]': 'tone(1)'", 'tone(1)'],
     ['a binding written in double quotes', '"[attr.data-tone]": "tone() ?? null"', 'tone() ?? null'],
+    ['a binding written between backticks', "'[attr.data-tone]': `tone() ?? null`", 'tone() ?? null'],
+    ['a binding written on several lines', "'[attr.data-tone]': `tone()\n ?? null`", 'tone()\n ?? null'],
   ])('fail the test when a binding is not a call to an input: %s', (_, binding, expression) => {
     const source = `@Component({ host: { ${binding} } }) class A { tone = input<'info' | 'warning'>('info'); }`;
     expect(unstyledVariants(source, '')).toEqual([`data-tone: the values of "${expression}" cannot be read`]);
@@ -179,6 +181,10 @@ describe('the variables of a component', () => {
 
   it('are still read between two comments', () => {
     expect(misnamedVariables(button, '/* a */ .x { color: var(--ui-card-color); } /* b */')).toEqual(['--ui-card-color']);
+  });
+
+  it('are not the ones of a second comment', () => {
+    expect(misnamedVariables(button, '/* a */ .x {} /* var(--ui-card-color) */')).toEqual([]);
   });
 
   it('start with the name of the first selector', () => {
