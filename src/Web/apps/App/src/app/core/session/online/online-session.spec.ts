@@ -156,6 +156,15 @@ describe('OnlineSession', () => {
       expect(marker.has()).toBe(true);
     });
 
+    it('is unavailable, and sets no marker, on a 200 whose status it does not know', async () => {
+      api.answer(loginPath, () => json(200, { status: 'unknown' }));
+
+      const outcome = await session.signIn('ada@example.test', 'a password');
+
+      expect(outcome).toBe('unavailable');
+      expect(marker.has()).toBe(false);
+    });
+
     it('sets the marker once signed in, and only then', async () => {
       api.answer(loginPath, () => json(200, { status: 'twoFactorRequired', challengeToken: 'challenge' }));
       await session.signIn('ada@example.test', 'a password');

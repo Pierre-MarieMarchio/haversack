@@ -23,7 +23,14 @@ test('a person with an account signs in from the welcome page with the keyboard 
   await page.keyboard.press('Enter');
 
   await expect(page.getByRole('link', { name: 'Profil' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1, name: 'Haversack' })).toHaveCount(1);
+  const title = page.getByRole('heading', { level: 1, name: 'Haversack' });
+  await expect(title).toHaveCount(1);
+  expect((await title.boundingBox())?.width).toBeLessThanOrEqual(1);
+  const roomOfTheContent = await page.locator('main').evaluate((main) => {
+    const style = getComputedStyle(main);
+    return main.getBoundingClientRect().height - parseFloat(style.paddingBlockStart) - parseFloat(style.paddingBlockEnd);
+  });
+  expect(roomOfTheContent).toBeLessThan(0.5);
   await expect(page.getByRole('link', { name: 'Se connecter' })).toHaveCount(0);
   await expect(page).toHaveURL(`${origin}/`);
   await expectNoAccessibilityViolations(page);

@@ -20,6 +20,7 @@ describe('Home', () => {
 
     const page = fixture.nativeElement as HTMLElement;
     expect(page.querySelector('main h1')?.textContent).toBe('Haversack');
+    expect(page.querySelector('main h1')?.classList.contains('hidden-from-sight')).toBe(true);
     expect(page.querySelector('main')?.textContent.trim()).toBe('Haversack');
     expect([...page.querySelectorAll('a')].map((link) => link.getAttribute('href'))).toEqual(['/profile']);
   });

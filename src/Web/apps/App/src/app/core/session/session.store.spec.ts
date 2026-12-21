@@ -119,6 +119,20 @@ describe('SessionStore', () => {
       expect(store.signInOutcome()).toBeNull();
     });
 
+    it('before the logout call comes back', async () => {
+      let comeBack: () => void = () => undefined;
+      port.signOut = () =>
+        new Promise<void>((resolve) => {
+          comeBack = resolve;
+        });
+
+      const signingOut = store.signOut();
+
+      expect(store.status()).toBe('signedOut');
+      comeBack();
+      await signingOut;
+    });
+
     it('when another tab signs out', () => {
       port.anotherTabSignsOut();
 

@@ -428,6 +428,18 @@ describe('the browser session', () => {
 
         expect(api.seen.map((request) => new URL(request.url).pathname)).toEqual(['/api/v1/auth/refresh', '/api/v1/auth/logout']);
       });
+
+      it('refreshes after a logout that failed, when the browser has no locks', async () => {
+        vi.stubGlobal('navigator', {});
+        const api = new FakeApi()
+          .answer('/api/v1/auth/logout', () => new TypeError('Failed to fetch'))
+          .answer('/api/v1/auth/refresh', refreshed('access-2'));
+        const browserSession = session(api);
+
+        await browserSession.signOut();
+
+        await expect(browserSession.refresh()).resolves.toBe('signedIn');
+      });
     });
   });
 

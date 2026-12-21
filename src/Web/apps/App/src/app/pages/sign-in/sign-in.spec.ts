@@ -80,6 +80,8 @@ describe('SignIn', () => {
     expect(page.textContent).toContain('Retrouvez vos espaces');
     expect(address.element.type).toBe('email');
     expect(password.element.type).toBe('password');
+    expect(address.element.getAttribute('autocomplete')).toBe('username');
+    expect(password.element.getAttribute('autocomplete')).toBe('current-password');
     expect(page.querySelector('button[type="submit"]')?.textContent).toBe('Se connecter');
     expect(page.querySelectorAll('a')).toHaveLength(0);
     expect(page.querySelectorAll('button')).toHaveLength(1);
