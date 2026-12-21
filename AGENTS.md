@@ -39,7 +39,7 @@ and code, then the ADRs in `docs/decisions/`, then the pages, then the tables in
 | After adding a page under `docs/` or changing its frontmatter | `dotnet cleanarch docs-index` |
 | After changing the model | `dotnet cleanarch migrations add <Name>` |
 | After changing a route or a contract | `dotnet cleanarch openapi`: the reference and all it generates |
-| After changing the stack, a mail or a relay | `dotnet cleanarch end-to-end`, with Docker |
+| After changing the stack, a mail or a relay | `dotnet cleanarch end-to-end`, with Docker; with a development stack up, `dotnet cleanarch journeys`, which runs it and the journeys beside it |
 | Before calling a change done | `dotnet cleanarch verify`, then `dotnet cleanarch coverage`, with Docker |
 | Before taking a newer template version | `dotnet cleanarch upgrade-report --keep <folder>`, which writes nothing |
 | To read or move the tickets | `dotnet cleanarch pm next`, `status` or `check`; a command that writes, `--dry-run` first |

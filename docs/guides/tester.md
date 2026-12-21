@@ -247,7 +247,7 @@ donne ses volumes, et `tools/journeys/SuiteStack.cs` lui donne le reste, à part
 qu'il inclut ou étend, et de `.env.example`. Chaque port publié y est décalé de 10000 (8080 devient 18080), chaque
 valeur qui nomme ce port sur `localhost` le suit, comme `STORAGE_PUBLIC_ENDPOINT`, et chaque sous-réseau fixe passe au
 bloc suivant de sa taille, Docker refusant deux réseaux qui se chevauchent. Une variable définie avant la commande n'est
-pas déplacée : la pile de la suite la prend telle quelle. Un port ajouté à un fichier Compose est déplacé sans être nommé
+pas déplacée : la pile de la suite la prend telle quelle, et les valeurs qui nomment son port le suivent. Un port ajouté à un fichier Compose est déplacé sans être nommé
 ailleurs, s'il est écrit `${<NOM>_PORT:-<port>}` : `SuiteStackTests` refuse un port publié écrit autrement, hors celui
 de SonarQube, que la suite ne démarre pas, et une valeur de `.env.example` qui nommerait un port publié sans le suivre ;
 `JourneysPlanTests` vérifie que chaque étape de la commande reçoit ces variables. Les deux piles construisent les mêmes
