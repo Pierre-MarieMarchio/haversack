@@ -187,8 +187,8 @@ de là, et les rapports s'y écrivent aussi.
   jetable du commit, avec ce que le brief a lu sans l'essayer, et ce que la copie révèle entre dans les faits. Une
   lecture large du dépôt part au `chercheur`, avec une question et le commit.
 - **Une hypothèse compte dès que sa fausseté changerait** le modèle, un contrat, un texte montré à quelqu'un ou ce
-  que le ticket livre. Elle est alors `confirmée` par une source, ou `décidée` par le propriétaire, avec la date ;
-  tant qu'elle est `ouverte`, le code ne commence pas. Un point « à trancher » du ticket en est une.
+  que le ticket livre. Elle est alors `confirmée` ou `démentie` par une source, ou `décidée` par le propriétaire, avec la
+  date ; tant qu'elle est `ouverte`, le code ne commence pas. Un point « à trancher » du ticket en est une.
 - **Le reste est un choix de l'orchestrateur**, qu'il note dans la conception pour que le propriétaire le voie. « Aucune
   hypothèse » est une réponse valable, et un tableau vide aussi.
 - **Le second regard**, pour un ticket risqué, reçoit le numéro du ticket et lit le ticket, les pages qu'il cite et le
@@ -299,8 +299,8 @@ l'orchestrateur écrit et que le propriétaire valide.
 1. `dotnet cleanarch pm gate pr` ne trouve plus rien : chaque critère est `prouvé`, ou `reporté` vers un ticket avec
    l'accord du propriétaire ; chaque constat a son état ; un ticket simple ou risqué a le rapport de ses garanties et
    celui de sa relecture, nommés d'après un commit de la branche ; chaque message de commit suit la forme de
-   `CONTRIBUTING.md`. Un petit correctif n'a pas de brief : il se dit `dotnet cleanarch pm gate pr --small-fix`, et sa
-   pull request dit la cause, la correction et la preuve.
+   `CONTRIBUTING.md`. Un petit correctif n'a pas de brief : il se dit `dotnet cleanarch pm gate pr --small-fix`, qui refuse
+   un ticket dont le brief existe, et sa pull request dit la cause, la correction et la preuve.
 2. `dotnet cleanarch verify`, puis `dotnet cleanarch coverage`. Sans Docker, l'orchestrateur lance ce qui peut l'être et
    dit ce qui n'a pas tourné.
 3. Le texte de la pull request suit son gabarit. Sa section « Design and review » reprend du brief la conception

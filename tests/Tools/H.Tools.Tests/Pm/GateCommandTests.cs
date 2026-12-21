@@ -77,7 +77,7 @@ public sealed class GateCommandTests : IDisposable
     {
         WriteFramed(BriefTests.Framed().Replace("confirmée : regles.md", "ouverte", StringComparison.Ordinal));
 
-        _pm.Run("gate", "code", "T3").ShouldBe(new Answer(Exit.Problems, "- the assumption or question « 1 » is ouverte: it needs confirmée or décidée\n", ""));
+        _pm.Run("gate", "code", "T3").ShouldBe(new Answer(Exit.Problems, "- the assumption or question « 1 » is ouverte: it needs confirmée or décidée or démentie\n", ""));
         _pm.Shell.Calls.ShouldBe([Workspace.CommonDir]);
     }
 
@@ -263,6 +263,17 @@ public sealed class GateCommandTests : IDisposable
     {
         _pm.Run("gate", "pr", "T3", "--small-fix").ShouldBe(new Answer(Exit.Done, "T3: nothing stands before the pr gate.\n", ""));
         _pm.Shell.Calls.ShouldBe([Workspace.CommonDir, _log]);
+    }
+
+    [Fact]
+    public void ASmallFix_WhoseTicketHasABrief_IsRefused_WhateverTheBriefSays()
+    {
+        _pm.Write(_brief, BriefTests.Delivered().Replace("| ouvert |", "| corrigé |", StringComparison.Ordinal));
+
+        _pm.Run("gate", "pr", "T3", "--small-fix").ShouldBe(new Answer(
+            Exit.Refused,
+            "",
+            "pm: T3 has a brief, docs/plans/T3/brief.md, so it is not a small fix: gate its pull request without --small-fix, or remove the brief.\n"));
     }
 
     [Fact]
