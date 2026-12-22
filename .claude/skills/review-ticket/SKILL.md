@@ -18,8 +18,9 @@ You read and you run. You change no tracked file, you commit nothing, you fix no
    the diff. Then `git diff origin/develop...HEAD --stat`, then the whole diff, file by file. Say which files you did
    not read, if any.
 2. The ticket, its goal and its acceptance criteria: `dotnet cleanarch pm show T<n>` prints it.
-3. The pages the ticket cites, for the rules the change must hold. When it cites none, the pages that the table « Start
-   here » of `AGENTS.md` gives for what the diff changes, and the page the diff adds or changes most.
+3. The pages that the list « Les pages à lire » of `docs/guides/travailler-avec-des-agents.md` gives for what the diff
+   changes, those the ticket cites first: the change must hold their rules. A departure from these pages that neither the
+   ticket nor, once read at step 4, the brief states is a finding.
 4. Last, and only once your own findings are written down: the ticket's folder, `docs/plans/T<n>/`, with its brief and
    the earlier reports. It lies in the main working tree, even when the change is worked in a worktree: `git rev-parse
    --path-format=absolute --git-common-dir` names the main tree's `.git`, and the folder is beside it. A departure from

@@ -11,9 +11,12 @@ other coder runs while you do. You commit nothing, push nothing, and write nothi
 
 ## Before the code
 
-Read `AGENTS.md` and the pages it points to for what the slice touches, then the slice and the brief you were given.
+Read `AGENTS.md` and the pages it points to for what the slice touches, then the pages that the list « Les pages à lire »
+of `docs/guides/travailler-avec-des-agents.md` gives for it, then the slice and the brief you were given. A departure of
+the slice from those pages that the brief does not state is an open choice.
 If what you were given does not hold in the code, or leaves a choice open, stop and say so: you do not design beyond
-the slice, and you do not settle an open point yourself.
+the slice, and you do not settle an open point yourself. Before you report a choice as open, look for its answer in those
+pages, and name the one that does not answer it.
 
 For front code, read before writing `src/Web/AGENTS.md`, `docs/architecture/front.md` and
 `docs/architecture/systeme-de-design.md`, then

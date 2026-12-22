@@ -157,7 +157,9 @@ sa source.
 `garanties-<sha court>.md` et `relecture-<sha court>.md`, chacun nommé d'après un commit de la branche. Les barrières refusent un
 rapport qui manque, qui ne commence pas par sa ligne « Modèle, effort », ou dont un point n'a pas sa ligne. Pour
 `mesures.md`, `pm gate code` ne vérifie que son existence et sa première ligne « Modèle, effort » : que le `mesureur` ait
-lancé les faits du brief, l'orchestrateur le lit, puis le propriétaire qui approuve.
+lancé les faits du brief, l'orchestrateur le lit, puis le propriétaire qui approuve. Pour « Conception existante »,
+`pm gate code` et `pm gate pr` refusent une section absente, restée « À écrire » ou sans une ligne de texte hors de son
+tableau, et un élément prévu dont l'état n'est pas `suivi`, `reporté` avec un numéro de ticket ou `écart` avec une date.
 
 ## Cadrer
 
@@ -166,10 +168,10 @@ commence.
 
 **Le produit d'abord.** L'orchestrateur redit le but, ce que le ticket livre, ce qu'il ne livre pas et ce qui prouvera
 qu'il est fini, et le propriétaire confirme : un ticket compris de travers coûte plus que tout le reste. Il lit ensuite
-le ticket contre les pages qu'il cite, et y cherche ce qui empêcherait de coder : deux textes qui se contredisent, un
-cas que personne n'a écrit, un texte d'écran qui manque. Ne rien trouver est une réponse valable. Ce qu'il trouve part en
-une seule fois, chaque question avec ses options, ce que chacune entraîne et celle qu'il recommande. Les réponses
-s'écrivent dans le ticket, et une page fausse se corrige dans le premier commit de la branche.
+le ticket contre [les pages à lire](#les-pages-à-lire), et y cherche ce qui empêcherait de coder : deux textes qui se
+contredisent, un cas que personne n'a écrit, un texte d'écran qui manque. Ne rien trouver est une réponse valable. Ce
+qu'il trouve part en une seule fois, chaque question avec ses options, ce que chacune entraîne et celle qu'il recommande.
+Les réponses s'écrivent dans le ticket, et une page fausse se corrige dans le premier commit de la branche.
 
 Le worktree d'un ticket vit à côté du dossier principal, `../<dépôt>-T<n>`, sur la branche que nomme `pm start`, créée
 depuis `origin/develop` : l'IDE l'ouvre comme un dossier, et la personne voit le travail du codeur. Un dossier temporaire
@@ -182,6 +184,7 @@ de là, et les rapports s'y écrivent aussi.
 | Section du brief | Ce qu'elle contient |
 |---|---|
 | But, dedans, dehors | ce que le propriétaire a confirmé |
+| Conception existante | une phrase obligatoire, les pages lues ou ce qui a été cherché sans rien trouver ; puis chaque élément prévu que le ticket touche, avec un état : `suivi` ; `reporté`, avec son numéro de ticket, quand le code livré ne contredit pas la page ; `écart`, avec la date où le propriétaire l'a décidé, dès que le code livré la contredit, même pour un temps |
 | Faits vérifiés | ce qui surprend ou ce dont la conception dépend, chacun avec sa source : un fichier et sa ligne, une commande et sa sortie |
 | Hypothèses et questions | tout ce qui n'est pas un fait, avec ce qui change si c'est faux, et un état |
 | Conception | ce que dit [concevoir avant de coder](#concevoir-avant-de-coder) |
@@ -198,11 +201,38 @@ de là, et les rapports s'y écrivent aussi.
   date ; tant qu'elle est `ouverte`, le code ne commence pas. Un point « à trancher » du ticket en est une.
 - **Le reste est un choix de l'orchestrateur**, qu'il note dans la conception pour que le propriétaire le voie. « Aucune
   hypothèse » est une réponse valable, et un tableau vide aussi.
-- **Le second regard**, pour un ticket risqué, reçoit le numéro du ticket et lit le ticket, les pages qu'il cite et le
-  brief : que manque-t-il, que dit le brief que le dépôt contredit, que prévoit-il sans preuve, et qu'est-ce qui est
-  risqué ? Sa réponse est gardée telle quelle dans le dossier du ticket, et chaque point prend sa ligne `S<n>`.
+- **Le second regard**, pour un ticket risqué, reçoit le numéro du ticket et lit le ticket, [les pages à
+  lire](#les-pages-à-lire) et le brief. Il compare le brief à ces pages, élément par élément : un écart que le brief ne
+  dit pas est un point. Puis : que manque-t-il, que dit le brief que le dépôt contredit, que prévoit-il sans preuve, et
+  qu'est-ce qui est risqué ? Sa réponse est gardée telle quelle dans le dossier du ticket, et chaque point prend sa ligne
+  `S<n>`.
 - **Le propriétaire approuve** le brief entier. L'orchestrateur écrit alors la date après « Cadrage approuvé le », au
   format `2026-12-18`, et `dotnet cleanarch pm gate code` passe : le code peut commencer.
+
+### Les pages à lire
+
+La documentation est la mémoire longue du projet : on la lit avant de poser une question, d'écrire un brief, de le
+critiquer, de coder ou de relire.
+
+| Ce que touche le ticket | Pages |
+|---|---|
+| Une feature | sa page, `docs/features/<feature>.md`, et les cinq de son dossier quand il existe : besoin, règles, acceptation, domaine, écrans |
+| Un nom | [le glossaire](../reference/glossaire.md) |
+| Un choix de produit | [les décisions produit](../../conception/decisions-produit.md), [les exclusions](../../conception/vision/exclusions.md) |
+| Un écran | [la maquette](../../conception/ux/maquettes/README.md), [l'interface](../reference/interface.md), [le système de design](../architecture/systeme-de-design.md) |
+| Un accès, une route, une donnée | [l'accès aux espaces](../architecture/acces-aux-espaces.md), [l'API HTTP](../architecture/api-http.md), [les données](../reference/dossier-projet/donnees.md) |
+| Une donnée personnelle, une durée, un stockage du navigateur | [la conservation et l'effacement](../reference/dossier-projet/rgpd/conservation-et-effacement.md), [le registre des traitements](../reference/dossier-projet/rgpd/registre-des-traitements.md) |
+| Le front | [l'architecture du front](../architecture/front.md), [le front web](../features/front-web.md) |
+| Un autre choix technique | la page du sujet dans [l'architecture](../architecture/README.md), et son [ADR](../decisions/README.md) |
+| La méthode ou un outil | le guide du sujet, [l'outil du projet](../reference/cli.md) |
+
+- **Une page compte même si rien de ce qu'elle décrit n'est codé.**
+- **Les pages que le ticket cite n'en sont qu'une partie.** Pour les features voisines, voir [les effets à
+  vérifier](concevoir-une-feature.md#les-effets-à-vérifier).
+- **Une question posée au propriétaire dit la page qui n'y répond pas.**
+- **Une réponse qui vaut au-delà du ticket s'écrit dans sa page**, dans le même changement. Un écart définitif corrige
+  aussi la page, dans le même changement. Après un écart provisoire, la page dit ce qui n'est pas encore codé, comme ses
+  voisines le disent (« à coder », « prévu »), pour que le ticket suivant ne repose pas la question.
 
 ## Concevoir avant de coder
 
@@ -278,7 +308,8 @@ committé : le relecteur lit un commit, s'arrête si l'arbre de travail contient
   n'écrit rien dans ce dépôt, jamais dans l'arbre de travail ;
 - une preuve qui est un réglage ou un texte se cite par son fichier et sa ligne, et ce que seule une session prouve est
   dit « non prouvé par le dépôt » ;
-- quand le ticket ne cite aucune page, il lit celles que `AGENTS.md` donne pour ce que le diff change ;
+- avant ses constats, il lit [les pages à lire](#les-pages-à-lire) pour ce que le diff change, celles que le ticket
+  cite d'abord ; un écart que ni le ticket ni le brief, lu ensuite, ne dit est un constat ;
 - il ne reçoit que le numéro du ticket, lit le diff avant toute explication, et peut lancer les tests, pas écrire ;
 - il répond à deux questions séparées : le changement fait-il ce que le ticket demande, et est-il bien conçu et bien
   écrit ;
@@ -311,7 +342,8 @@ l'orchestrateur écrit et que le propriétaire valide.
 2. `dotnet cleanarch verify`, puis `dotnet cleanarch coverage`. Sans Docker, l'orchestrateur lance ce qui peut l'être et
    dit ce qui n'a pas tourné.
 3. Le texte de la pull request suit son gabarit. Sa section « Design and review » reprend du brief la conception
-   retenue, ce qui a été écarté, et chaque constat avec son état : c'est ce qui restera.
+   retenue, ce qui a été écarté, chaque `écart` et chaque `reporté` de « Conception existante », avec le ticket qui le
+   referme quand il y en a un, et chaque constat avec son état : c'est ce qui restera.
 4. La poussée et la pull request attendent chacune un oui. L'orchestrateur ne fusionne jamais.
 
 ## La mémoire
@@ -323,7 +355,8 @@ l'orchestrateur écrit et que le propriétaire valide.
 | Le projet | un test ou une règle de lint ; sinon la page que le sujet concerne ; un ADR en dernier recours ; `AGENTS.md` pour ce que rien d'autre ne porte | ce qui doit valoir pour tous les tickets | reste, et un test le tient quand c'est possible |
 
 - **Rien ne se perd à la suppression du dossier** : un constat y est corrigé, écarté avec sa preuve, ou devenu un
-  ticket, et la pull request en garde la liste.
+  ticket, et la pull request en garde la liste, avec les écarts et les reports.
+- **Une réponse durable retourne dans sa page**, où [le ticket suivant la lira](#les-pages-à-lire).
 - **À la fin d'un epic**, `/pm epic` relit les sections « Design and review » de ses pull requests. Une remarque vue
   deux fois devient un contrôle, sinon une ligne de [écrire du code](ecrire-du-code.md) ; une ligne que plus aucun
   constat ne cite se retire.
@@ -348,6 +381,7 @@ Une autre session, ou un autre outil, reprend ainsi :
 |---|---|
 | Un ticket ne commence que prêt, et dans la limite de la colonne In progress | le `start` de `/pm`, qui refuse |
 | Pas de code avant un cadrage complet et approuvé, rapports d'un ticket risqué compris | `dotnet cleanarch pm gate code` ; la consigne pour le lancer |
+| Un ticket part des pages déjà écrites | `dotnet cleanarch pm gate code` et `pr`, pour la section « Conception existante » et ses états ; `AgentInstructionTests`, pour que les consignes qui partent de ces pages renvoient à la liste ; la consigne, pour la lecture ; le second regard et la relecture, pour ce que le brief ne dit pas |
 | Le changement est vert à chaque tranche | `dotnet cleanarch check-change` ; à la fin du tour dans Claude Code, sans qu'on le demande |
 | Aucun constat perdu, aucun critère sans preuve | `dotnet cleanarch pm gate pr` ; la section « Design and review » de la pull request, que `PullRequestReviewSectionTests` garde dans le gabarit |
 | Un ticket simple ou risqué a ses garanties et sa relecture avant sa pull request | `dotnet cleanarch pm gate pr`, qui demande les rapports ; la consigne, pour que l'agent qui relit soit neuf |
