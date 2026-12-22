@@ -131,6 +131,77 @@ public sealed class AggregateTrackerFlushTests
             "a child belongs to one root: moving the others would refuse writes that conflict with nothing.");
     }
 
+    [Fact]
+    public void FlushTo_LeavesTheOtherRootAlone_WhenARootChangesOnlyItsOwnRow()
+    {
+        using var context = new FamilyContext();
+        var (untouched, untouchedRecord) = AttachedFamily(context, "kept");
+        var (renamed, renamedRecord) = AttachedFamily(context, "kept");
+        var tracker = new FamilyTracker((probe, record) =>
+        {
+            if (probe == renamed)
+            {
+                record.Name = "renamed";
+            }
+        });
+
+        tracker.Track(untouched, untouchedRecord);
+        tracker.Track(renamed, renamedRecord);
+        tracker.FlushTo(context);
+
+        context.Entry(untouchedRecord).State.ShouldBe(
+            EntityState.Unchanged,
+            "another root's row is no child of this one.");
+    }
+
+    [Fact]
+    public void FlushTo_LeavesARootAlone_WhenAnEntityThatIsNotItsChildCarriesItsForeignKey()
+    {
+        using var context = new FamilyContext();
+        var (probe, record) = AttachedFamily(context, "kept");
+        var neighbour = new NeighbourRecord { Id = Guid.NewGuid(), ParentId = record.Id };
+        context.Attach(neighbour);
+        var tracker = new FamilyTracker((_, _) => neighbour.Note = "rewritten");
+
+        tracker.Track(probe, record);
+        tracker.FlushTo(context);
+
+        context.Entry(record).State.ShouldBe(
+            EntityState.Unchanged,
+            "a child is told by its type: a property of the same name on another entity makes it none.");
+    }
+
+    [Fact]
+    public void FlushTo_MovesTheVersionOfARoot_ThatLosesAChildWithAKeyOfItsOwn()
+    {
+        using var context = new FamilyContext();
+        var tracker = new FamilyTracker(
+            (_, record) => record.OptionalChildren.Remove(record.OptionalChildren.Single()));
+        var (probe, record) = AttachedFamily(context);
+        context.Attach(new OptionalChildRecord { Id = Guid.NewGuid(), ParentId = record.Id });
+
+        tracker.Track(probe, record);
+        tracker.FlushTo(context);
+
+        ShouldMoveTheVersion(context, record);
+    }
+
+    [Fact]
+    public void FlushTo_MovesTheVersionOfEveryRoot_WhoseChildrenChange()
+    {
+        using var context = new FamilyContext();
+        var tracker = new FamilyTracker((_, record) => record.Children.Add(Child(record.Id, "added")));
+        var (first, firstRecord) = AttachedFamily(context, "kept");
+        var (second, secondRecord) = AttachedFamily(context, "kept");
+
+        tracker.Track(first, firstRecord);
+        tracker.Track(second, secondRecord);
+        tracker.FlushTo(context);
+
+        ShouldMoveTheVersion(context, firstRecord);
+        ShouldMoveTheVersion(context, secondRecord);
+    }
+
     private static void ShouldMoveTheVersion(DbContext context, FamilyRecord record) =>
         context.Entry(record).Property(row => row.LastModifiedAt).IsModified.ShouldBeTrue(
             "the version is the root row's: a save that writes only child rows leaves it where it was, and "
@@ -178,6 +249,13 @@ public sealed class AggregateTrackerFlushTests
                 .HasMany(record => record.Children)
                 .WithOne()
                 .HasForeignKey(child => child.ParentId);
+
+            modelBuilder.Entity<FamilyRecord>()
+                .HasMany(record => record.OptionalChildren)
+                .WithOne()
+                .HasForeignKey(child => child.ParentId);
+
+            modelBuilder.Entity<NeighbourRecord>();
         }
     }
 
@@ -185,7 +263,11 @@ public sealed class AggregateTrackerFlushTests
     {
         public Guid Id { get; set; }
 
+        public string Name { get; set; } = string.Empty;
+
         public ICollection<ChildRecord> Children { get; } = [];
+
+        public ICollection<OptionalChildRecord> OptionalChildren { get; } = [];
 
         public uint Version { get; set; }
 
@@ -215,6 +297,22 @@ public sealed class AggregateTrackerFlushTests
         public Guid ParentId { get; set; }
 
         public string Value { get; set; } = string.Empty;
+
+        public string Note { get; set; } = string.Empty;
+    }
+
+    private sealed class OptionalChildRecord
+    {
+        public Guid Id { get; set; }
+
+        public Guid? ParentId { get; set; }
+    }
+
+    private sealed class NeighbourRecord
+    {
+        public Guid Id { get; set; }
+
+        public Guid ParentId { get; set; }
 
         public string Note { get; set; } = string.Empty;
     }
