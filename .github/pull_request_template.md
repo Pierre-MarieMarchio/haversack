@@ -29,6 +29,7 @@ Closes #<issue>
 <where each rule of the ticket lives, and why there; what was considered and left out; for a small fix, the cause>
 
 - Reviewed by: <a session that wrote none of the change; the author alone for a small fix>
+- Departures from the written design and deferrals, each with the ticket that closes it when there is one: <or none>
 - Findings, each with its state: <fixed, set aside with its proof, or ticket #n; or none>
 
 ## Assistance

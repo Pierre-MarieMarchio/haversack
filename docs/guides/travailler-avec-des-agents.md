@@ -221,6 +221,7 @@ critiquer, de coder ou de relire.
 | Un choix de produit | [les décisions produit](../../conception/decisions-produit.md), [les exclusions](../../conception/vision/exclusions.md) |
 | Un écran | [la maquette](../../conception/ux/maquettes/README.md), [l'interface](../reference/interface.md), [le système de design](../architecture/systeme-de-design.md) |
 | Un accès, une route, une donnée | [l'accès aux espaces](../architecture/acces-aux-espaces.md), [l'API HTTP](../architecture/api-http.md), [les données](../reference/dossier-projet/donnees.md) |
+| Une donnée personnelle, une durée, un stockage du navigateur | [la conservation et l'effacement](../reference/dossier-projet/rgpd/conservation-et-effacement.md), [le registre des traitements](../reference/dossier-projet/rgpd/registre-des-traitements.md) |
 | Le front | [l'architecture du front](../architecture/front.md), [le front web](../features/front-web.md) |
 | Un autre choix technique | la page du sujet dans [l'architecture](../architecture/README.md), et son [ADR](../decisions/README.md) |
 | La méthode ou un outil | le guide du sujet, [l'outil du projet](../reference/cli.md) |
@@ -230,7 +231,8 @@ critiquer, de coder ou de relire.
   vérifier](concevoir-une-feature.md#les-effets-à-vérifier).
 - **Une question posée au propriétaire dit la page qui n'y répond pas.**
 - **Une réponse qui vaut au-delà du ticket s'écrit dans sa page**, dans le même changement. Un écart définitif corrige
-  aussi la page, dans le même changement.
+  aussi la page, dans le même changement. Après un écart provisoire, la page dit ce qui n'est pas encore codé, comme ses
+  voisines le disent (« à coder », « prévu »), pour que le ticket suivant ne repose pas la question.
 
 ## Concevoir avant de coder
 
@@ -340,7 +342,8 @@ l'orchestrateur écrit et que le propriétaire valide.
 2. `dotnet cleanarch verify`, puis `dotnet cleanarch coverage`. Sans Docker, l'orchestrateur lance ce qui peut l'être et
    dit ce qui n'a pas tourné.
 3. Le texte de la pull request suit son gabarit. Sa section « Design and review » reprend du brief la conception
-   retenue, ce qui a été écarté, et chaque constat avec son état : c'est ce qui restera.
+   retenue, ce qui a été écarté, chaque `écart` et chaque `reporté` de « Conception existante », avec le ticket qui le
+   referme quand il y en a un, et chaque constat avec son état : c'est ce qui restera.
 4. La poussée et la pull request attendent chacune un oui. L'orchestrateur ne fusionne jamais.
 
 ## La mémoire
@@ -352,7 +355,7 @@ l'orchestrateur écrit et que le propriétaire valide.
 | Le projet | un test ou une règle de lint ; sinon la page que le sujet concerne ; un ADR en dernier recours ; `AGENTS.md` pour ce que rien d'autre ne porte | ce qui doit valoir pour tous les tickets | reste, et un test le tient quand c'est possible |
 
 - **Rien ne se perd à la suppression du dossier** : un constat y est corrigé, écarté avec sa preuve, ou devenu un
-  ticket, et la pull request en garde la liste.
+  ticket, et la pull request en garde la liste, avec les écarts et les reports.
 - **Une réponse durable retourne dans sa page**, où [le ticket suivant la lira](#les-pages-à-lire).
 - **À la fin d'un epic**, `/pm epic` relit les sections « Design and review » de ses pull requests. Une remarque vue
   deux fois devient un contrôle, sinon une ligne de [écrire du code](ecrire-du-code.md) ; une ligne que plus aucun
