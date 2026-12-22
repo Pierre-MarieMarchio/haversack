@@ -9,6 +9,7 @@ namespace Haversack.Application.Features.Spaces.Services.Consumers;
 internal sealed class DeleteSpaceOnAccountDeletedConsumer(
     ISpaceRepository repository,
     ISpaceQueries queries,
+    IEnumerable<ISpaceContentErasure> contents,
     IUserAccountDirectory accounts,
     IUnitOfWork unitOfWork) : IDomainEventConsumer<UserAccountDeleted>, IUserDataErasurePolicy
 {
@@ -31,6 +32,13 @@ internal sealed class DeleteSpaceOnAccountDeletedConsumer(
         if (owned.Count == 0)
         {
             return false;
+        }
+
+        Guid[] spaceIds = [.. owned.Select(space => space.Id)];
+
+        foreach (var content in contents)
+        {
+            await content.PrepareAsync(spaceIds, cancellationToken);
         }
 
         foreach (var aggregate in owned)

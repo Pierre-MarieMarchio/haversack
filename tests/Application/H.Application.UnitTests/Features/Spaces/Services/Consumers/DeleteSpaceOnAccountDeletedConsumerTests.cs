@@ -19,6 +19,8 @@ public sealed class DeleteSpaceOnAccountDeletedConsumerTests
     private readonly ISpaceRepository _repository = Substitute.For<ISpaceRepository>();
     private readonly IUserAccountDirectory _accounts = Substitute.For<IUserAccountDirectory>();
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
+    private readonly ISpaceContentErasure _folders = Substitute.For<ISpaceContentErasure>();
+    private readonly ISpaceContentErasure _sessions = Substitute.For<ISpaceContentErasure>();
     private readonly Space _space = Space.Create(_ownerId, SpaceType.Campaign, new SpaceContent("Alpha", null, null), DateTimeOffset.UnixEpoch);
 
     private static CancellationToken TestToken => TestContext.Current.CancellationToken;
@@ -37,6 +39,20 @@ public sealed class DeleteSpaceOnAccountDeletedConsumerTests
     }
 
     [Fact]
+    public async Task EveryContentOfItsSpaces_IsPreparedBeforeTheOneSaveThatRemovesThem()
+    {
+        await Consumer().ApplyAsync(_ownerId, TestToken);
+
+        Received.InOrder(() =>
+        {
+            _folders.PrepareAsync(Arg.Is<IReadOnlyList<Guid>>(ids => ids.SequenceEqual(new[] { _space.Id })), TestToken);
+            _sessions.PrepareAsync(Arg.Is<IReadOnlyList<Guid>>(ids => ids.SequenceEqual(new[] { _space.Id })), TestToken);
+            _unitOfWork.SaveChangesAsync(TestToken);
+        });
+        await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task AnAccountThatStillExists_KeepsItsSpaces()
     {
         _accounts.ExistsAsync(_ownerId, Arg.Any<CancellationToken>()).Returns(true);
@@ -44,9 +60,10 @@ public sealed class DeleteSpaceOnAccountDeletedConsumerTests
         await Consumer().ConsumeAsync(new UserAccountDeleted(_ownerId, DateTimeOffset.UtcNow), TestToken);
 
         _repository.ReceivedCalls().ShouldBeEmpty();
+        _folders.ReceivedCalls().ShouldBeEmpty();
         await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
     }
 
     private DeleteSpaceOnAccountDeletedConsumer Consumer() =>
-        new(_repository, Substitute.For<ISpaceQueries>(), _accounts, _unitOfWork);
+        new(_repository, Substitute.For<ISpaceQueries>(), [_folders, _sessions], _accounts, _unitOfWork);
 }

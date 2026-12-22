@@ -177,9 +177,10 @@ La convention n'enregistre un port que là où aucun ne l'est encore, comme le f
 `Add<Module>Module`, et la ligne du module pour ce port est sautée. Les contrats qui prennent toutes les
 implémentations s'ajoutent au contraire : consommateurs d'événements, politiques d'effacement, flushers
 d'agrégats, sources d'événements du domaine et comportements du pipeline, que compte
-`SeveralImplementationsTests`. `PortConventionTests` tient que chaque port qu'un host consomme s'y résout en
-une seule implémentation. Le module d'authentification fait exception pour les ports dont il choisit entre
-deux implémentations à lui : il les fixe par `Replace`, parce que c'est la composition du host qui fait ce
+`SeveralImplementationsTests`. Il compte aussi `ISpaceContentErasure`, qui n'a qu'une implémentation : la
+convention ne l'ajoute pas, et le test rougira à la seconde. `PortConventionTests` tient que chaque port
+qu'un host consomme s'y résout en une seule implémentation. Le module d'authentification fait exception pour les
+ports dont il choisit entre deux implémentations à lui : il les fixe par `Replace`, parce que c'est la composition du host qui fait ce
 choix, pas l'ordre des appels. `AddSessionTokens` fixe `IAccessTokenIssuer` et `IFirstAccessTokenIssuer`
 par-dessus l'émetteur qui refuse, qu'`AddAccountsCore` donne à un host qui n'ouvre aucune session.
 `AddAccountsCore` fixe `IUserAccountDirectory` de la même façon, par-dessus l'annuaire d'identités externes

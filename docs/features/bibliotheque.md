@@ -7,7 +7,7 @@ description: Ce que fera la feature bibliothèque, qui range et protège tous le
 # Bibliothèque
 
 **Seuls les dossiers de départ sont codés** : une campagne ou un one-shot naît avec ses cinq dossiers, une route les
-liste, et deux passages de maintenance les réparent. La feature bibliothèque gardera le contenu durable d'un espace :
+liste, deux passages de maintenance les réparent, et ils partent avec le compte. La feature bibliothèque gardera le contenu durable d'un espace :
 documents, dossiers, types et liens. Le reste de cette page et celles de son dossier décrivent ce que le code devra
 faire ; [le domaine](bibliotheque/domaine.md) dit ce qui existe.
 
@@ -60,6 +60,9 @@ perdu ou un espace disparu a laissé : l'un donne leurs dossiers de départ aux 
 ceux d'avant la bibliothèque compris, l'autre efface les dossiers dont l'espace n'existe plus. Chacun parcourt tout, par
 lots de 500 espaces : ce qui est déjà fait n'est pas refait.
 
+La suppression d'un compte efface les dossiers avec ses espaces, dans le même enregistrement : si l'un échoue, les deux
+restent, et le balayage des données des comptes supprimés recommence.
+
 ## Réglages
 
 Chacun des deux passages a son interrupteur, sous
@@ -71,7 +74,8 @@ Chacun des deux passages a son interrupteur, sous
 `StarterFolderConcurrencyTests` et `StarterFolderServiceTests` tiennent qu'un espace reçoit un seul jeu de dossiers,
 `FolderFieldTests` ce que la route répond et refuse, et `ListFoldersTests` qui peut lire. `FolderRepairPassTests` tient
 ce que les deux passages réparent sur la base, `CreateMissingStarterFoldersTests` et
-`EraseFoldersOfVanishedSpacesTests` leurs lots et leur bail, et `LibraryJobsTests` leurs interrupteurs. Les
+`EraseFoldersOfVanishedSpacesTests` leurs lots et leur bail, et `LibraryJobsTests` leurs interrupteurs.
+`FolderErasureTests` tient que les dossiers partent avec les espaces d'un compte supprimé, ou restent avec eux. Les
 [scénarios d'acceptation](bibliotheque/acceptation.md) deviendront des tests avec leur code, et chaque cas d'accès
 direct par identifiant un test d'intégration.
 

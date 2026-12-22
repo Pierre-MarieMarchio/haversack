@@ -8,9 +8,9 @@ description: Les objets de la feature bibliothèque, leurs états, les événeme
 
 Une part est codée : l'agrégat `Folder` avec `Id`, `SpaceId`, `Name`, `Order`, `Origin` et `CreateInitial()`, la table
 `Folders` avec les colonnes de ces champs, de l'audit et de la version, la réaction à `SpaceCreated`, la liste des
-dossiers d'un espace, et les deux passages qui créent les dossiers manquants et effacent ceux des espaces disparus. Le
-reste n'est pas codé : les noms anglais de cette page fixent le vocabulaire, le code les confirmera. Ce qui est permis
-ou refusé est dans les [règles](regles.md).
+dossiers d'un espace, les deux passages qui créent les dossiers manquants et effacent ceux des espaces disparus, et
+l'effacement des dossiers avec les espaces d'un compte supprimé. Le reste n'est pas codé : les noms anglais de cette
+page fixent le vocabulaire, le code les confirmera. Ce qui est permis ou refusé est dans les [règles](regles.md).
 
 ## Le modèle documentaire
 
@@ -340,7 +340,7 @@ Le navigateur n'envoie jamais une image droit au stockage : `connect-src 'self'`
 | Chercher par titre | recherche | Les documents que ce lecteur voit |
 | Lire tout le contenu d'un espace | espaces, pour l'export (RB-01-16) | Dossiers, documents, blocs et liens, sans les `PLAYER_PRIVATE` d'autrui ni la corbeille. L'export est un ZIP, avec les images jointes (R-LOC-14) |
 | Importer le contenu d'un espace local | espaces, pour la [migration](../mode-local/domaine.md#import-dun-espace) | La correspondance entre les identifiants locaux et les nouveaux, ou toutes les raisons du refus |
-| Effacer le contenu d'un espace | espaces, quand sa corbeille arrive à échéance. Le port est commun à toutes les features qui ont du contenu | Documents, dossiers, liens et fichiers image sont effacés |
+| Effacer le contenu d'espaces | espaces, à la suppression d'un compte et, à coder, quand sa corbeille arrive à échéance. Le port `ISpaceContentErasure` est commun à toutes les features qui ont du contenu | Les dossiers sont effacés ; documents, liens et fichiers image le seront avec leur code |
 | Effacer les données d'un compte | le passage d'effacement du template, par `IUserDataErasurePolicy` | Les documents `PLAYER_PRIVATE` sont effacés, les autres perdent leur auteur |
 
 ## Événements

@@ -188,7 +188,7 @@ n'auront d'effet qu'après le MVP, pour la même raison.
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
 | R-LIB-31 | Dans un espace archivé, les documents et les dossiers se lisent et rien ne s'y écrit : ni suppression, ni partage, ni restauration d'un document. Ce que le propriétaire peut encore faire de l'espace est dans R-SPA-10. L'effacement de la corbeille des documents continue | UC-02 | à coder |
-| R-LIB-32 | Quand un espace est effacé, tous ses documents et dossiers le sont aussi, corbeille et images comprises | UC-02 | à coder |
+| R-LIB-32 | Quand un espace est effacé, tous ses documents et dossiers le sont aussi, corbeille et images comprises | UC-02 | en partie : les dossiers partent avec les espaces d'un compte supprimé (`FolderErasureTests`) ; la corbeille, les documents et les images sont à coder |
 | R-LIB-33 | Quand un compte est supprimé, ses documents `PLAYER_PRIVATE` sont effacés dans tous les espaces, corbeille comprise et quel que soit leur type. Ceux qui se rattachent à un personnage partent aussi ; la fiche du personnage reste | RB-10-18, NFR-CONF-03 | à coder |
 | R-LIB-34 | Ses autres documents, dans l'espace d'une autre personne, restent sans nom d'auteur | RB-10-18, décision de décembre 2026 | à coder |
 | R-LIB-35 | Un document `PLAYER_PRIVATE` n'est jamais rendu anonyme avant d'être effacé : il resterait en base sans que personne puisse le lire ni le supprimer | Domaine | à coder |

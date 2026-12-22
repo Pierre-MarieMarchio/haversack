@@ -2,8 +2,8 @@
 using Haversack.Application.Core.Common.Ports;
 using Haversack.Application.Core.Common.Results;
 using Haversack.Application.Features.Library.Ports.FolderQueries;
+using Haversack.Application.Features.Library.Services;
 using Haversack.Application.Features.Spaces.Ports.SpaceDirectory;
-using Haversack.Domain.Features.Library.Repositories;
 using Mediator;
 
 namespace Haversack.Application.Features.Library.UseCases.Commands.EraseFoldersOfVanishedSpaces;
@@ -13,7 +13,7 @@ public sealed record EraseFoldersOfVanishedSpacesCommand : ICommand<Result<int>>
 public sealed class EraseFoldersOfVanishedSpacesCommandHandler(
     IFolderQueries queries,
     ISpaceDirectory spaces,
-    IFolderRepository repository,
+    IFolderErasureService erasure,
     IUnitOfWork unitOfWork,
     ILeaderLease lease) : ICommandHandler<EraseFoldersOfVanishedSpacesCommand, Result<int>>
 {
@@ -55,16 +55,11 @@ public sealed class EraseFoldersOfVanishedSpacesCommandHandler(
 
     private async Task<int> EraseFoldersOfAsync(IReadOnlyList<Guid> spaceIds, CancellationToken cancellationToken)
     {
-        var folders = await repository.GetForSpacesAsync(spaceIds, cancellationToken);
-
-        foreach (var folder in folders)
-        {
-            repository.Remove(folder);
-        }
+        int erased = await erasure.PrepareAsync(spaceIds, cancellationToken);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return folders.Count;
+        return erased;
     }
 
     private async IAsyncEnumerable<IReadOnlyList<Guid>> PagesOfSpacesNamedByFolders(

@@ -413,7 +413,7 @@ Fonctionnalité: Archivage d'un espace
 
 Ces scénarios viennent des règles ; aucune story ne les porte.
 
-De « Supprimer son compte efface ses espaces », `SpaceErasureTests` couvre l'effacement sans délai de la campagne ;
+De « Supprimer son compte efface ses espaces », `SpaceErasureTests` couvre l'effacement sans délai de la campagne et `FolderErasureTests` celui de ses dossiers ;
 l'espace personnel, les images et les membres attendent leur code.
 
 ```gherkin

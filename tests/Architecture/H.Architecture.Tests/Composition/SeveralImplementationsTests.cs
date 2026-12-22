@@ -17,6 +17,7 @@ public sealed class SeveralImplementationsTests
     private static readonly Type[] _takingSeveral =
     [
         typeof(IUserDataErasurePolicy),
+        typeof(ISpaceContentErasure),
         typeof(IAggregateFlusher),
         typeof(IDomainEventSource),
         typeof(IPipelineBehavior<,>),
