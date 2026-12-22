@@ -30,7 +30,7 @@ li a {
   overflow-wrap: anywhere;
 }
 
-/* The window, not the container: the frame caps the content at 48rem, so a container cannot tell a tablet from a laptop. */
+/* The window, not the container: the frame caps the content, whose width then says nothing more about the screen. */
 @media (width > 48rem) {
   header {
     grid-template-columns: 1fr auto;

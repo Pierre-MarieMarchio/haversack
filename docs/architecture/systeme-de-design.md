@@ -159,8 +159,8 @@ deux au-delà. La borne entre étroite et moyenne attend le premier écran qui e
 
 - Un composant s'adapte à la largeur de son conteneur, pas à celle de l'écran : un panneau étroit peut s'ouvrir sur un
   grand écran.
-- La mise en page d'un écran entier suit la fenêtre : le cadre plafonne le contenu à `48rem`, un conteneur ne distinguerait
-  donc pas la tablette.
+- La mise en page d'un écran entier suit la fenêtre, car le cadre plafonne le contenu : passé cette largeur, celle du
+  contenu ne dit plus rien de l'écran.
 - L'accueil et les écrans de compte et d'erreur marchent dès 320 px : on ouvre souvent un lien reçu par e-mail sur son
   téléphone.
 

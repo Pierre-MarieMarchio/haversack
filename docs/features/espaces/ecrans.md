@@ -42,9 +42,9 @@ les espaces de l'appareil, les espaces où l'on joue, les espaces archivés, la 
 - Sur chaque carte, dans les deux cas : le type sous le nom
 
 Ce qui diffère de la maquette, pour ce qui est codé : le contenu reste au centre, sur 48rem au plus ; le bandeau du haut se
-réduit au lien « Profil » ; le bouton ne porte pas de « + » ; les cartes ont la hauteur de leur contenu, sans hauteur
-minimale ; le texte de l'écran vide n'a pas d'encadré ; et l'écran vide dessiné étroit garde le bouton sur la ligne du
-titre, alors qu'il passe dessous comme dans les autres états.
+réduit au lien « Profil » ; le bouton ne porte pas de « + » ; les cartes n'ont pas de hauteur minimale ; le texte de
+l'écran vide n'a pas d'encadré ; et l'écran vide dessiné étroit garde le bouton sur la ligne du titre, alors qu'il passe
+dessous comme dans les autres états.
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
