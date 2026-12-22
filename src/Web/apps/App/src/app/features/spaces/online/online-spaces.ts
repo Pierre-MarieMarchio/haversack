@@ -1,6 +1,6 @@
-import { isProblemDetails, type ApiClient } from '@haversack/api-client';
-import type { SpaceDraft } from '../models/space.model';
-import type { CreateSpaceOutcome, ReadSpaceOutcome, SpacesPort } from '../ports/spaces.port';
+import { isProblemDetails, type ApiClient, type components } from '@haversack/api-client';
+import type { SpaceDraft, SpaceSummary } from '../models/space.model';
+import type { CreateSpaceOutcome, ListSpacesOutcome, ReadSpaceOutcome, SpacesPort } from '../ports/spaces.port';
 
 const retriesWhileInProgress = 3;
 const retryDelayInMilliseconds = 1000;
@@ -31,11 +31,25 @@ export class OnlineSpaces implements SpacesPort {
       : { status: 'unavailable' };
   }
 
+  async list(): Promise<ListSpacesOutcome> {
+    const answer = await this.api
+      .GET('/api/v1/spaces', { params: { query: { PageSize: 100 } } })
+      .catch(() => undefined);
+
+    return answer?.data === undefined
+      ? { status: 'unavailable' }
+      : { status: 'listed', spaces: answer.data.items.flatMap(toSpaceSummaries) };
+  }
+
   private post(draft: SpaceDraft, idempotencyKey: string) {
     return this.api
       .POST('/api/v1/spaces', { body: draft, headers: { 'Idempotency-Key': idempotencyKey } })
       .catch(() => undefined);
   }
+}
+
+function toSpaceSummaries({ id, name, type }: components['schemas']['SpaceSummaryResponse']): SpaceSummary[] {
+  return type === 'CAMPAIGN' || type === 'ONE_SHOT' ? [{ id, name, type }] : [];
 }
 
 function isInProgress(error: unknown): boolean {

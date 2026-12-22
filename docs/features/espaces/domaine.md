@@ -702,9 +702,9 @@ erDiagram
   template remplit ces dates ([audit](../../architecture/modele-de-persistance.md#le-pipeline-de-sauvegarde)). La
   colonne `LastChangedAt`, que la base calcule et stocke, porte la date du tri, et l'index
   `IX_Spaces_OwnerId_LastChangedAt_Id`, sur `OwnerId`, `LastChangedAt` et `Id`, sert la liste d'un propriétaire.
-- Cette date ne suffira plus avec les membres : un enfant qui change marquera sa racine
+- Cette date ne suffira plus avec les membres et les invitations : un enfant qui change marquera sa racine
   ([concurrence](../../architecture/modele-de-persistance.md#concurrence)), donc `LastModifiedAt` bougera aussi quand un
-  membre changera, ce que R-SPA-46 ne compte pas. Avant le premier membre, le
+  membre ou une invitation changera, ce que R-SPA-46 ne compte pas. Avant le premier des deux, le
   [ticket T57](https://github.com/Pierre-MarieMarchio/haversack/issues/65) donnera à l'espace une date de tri qui lui est
   propre.
 - La version qui protège une écriture est celle du

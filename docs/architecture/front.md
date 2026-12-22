@@ -9,10 +9,11 @@ description: Comment le code de l'App est rangé, où vit son état, d'où vienn
 **Six parties de cette page sont codées** : le rangement des dossiers et ses contrôles, avec l'entrée `/resource`
 interdite, le marquage des textes, la session, son premier store (`SessionStore`), les écrans pour se connecter et se
 déconnecter (l'accueil, la connexion, la page principale et le profil), et la première feature, `spaces` : son port, son
-adaptateur en ligne, ses deux stores, `NewSpaceStore` et `OpenSpaceStore`, la création d'un espace, que la page
-principale ouvre, et la vue d'un espace, réduite à son nom. Le reste de la page fixe les règles que le code de l'App
-devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans [Front web](../features/front-web.md) ; ses
-couleurs, ses composants et ses tailles sont dans [le système de design](systeme-de-design.md).
+adaptateur en ligne, ses trois stores, `NewSpaceStore`, `OpenSpaceStore` et `SpaceListStore`, la création d'un espace,
+que la page principale ouvre, et la vue d'un espace, réduite à son nom. Le reste de la page fixe les règles que le
+code de l'App devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans
+[Front web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans
+[le système de design](systeme-de-design.md).
 
 Une règle vaut partout : prendre la dernière version stable d'Angular et de ses paquets, jamais une API marquée
 expérimentale.
