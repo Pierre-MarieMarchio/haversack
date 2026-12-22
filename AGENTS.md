@@ -75,6 +75,9 @@ dotnet cleanarch remove feature <Features>   # reports; --apply removes it, once
 - Outside a small fix, no production code before the framing is written and the owner has approved it:
   `dotnet cleanarch pm gate code` says what it still lacks, and `dotnet cleanarch pm gate pr` what the pull request
   waits for.
+- The documentation is the project's long-term memory: read
+  [the pages to read](docs/guides/travailler-avec-des-agents.md#les-pages-à-lire) before a question, a brief or an open
+  choice, and write a lasting answer back to its page.
 - No silent assumption: what would change the model, a contract, a text shown to someone or the scope, if
   it were false, is confirmed by a source or decided by the owner before the code that rests on it.
 - The main session orchestrates and writes no production code, test or page: it decides with the owner, frames,

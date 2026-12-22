@@ -13,7 +13,9 @@ other coder runs while you do. You commit nothing, push nothing, and write nothi
 
 Read `AGENTS.md` and the pages it points to for what the slice touches, then the slice and the brief you were given.
 If what you were given does not hold in the code, or leaves a choice open, stop and say so: you do not design beyond
-the slice, and you do not settle an open point yourself.
+the slice, and you do not settle an open point yourself. Before you report a choice as open, look for its answer in the
+pages that the list « Les pages à lire » of `docs/guides/travailler-avec-des-agents.md` gives, and name the page that
+does not answer it.
 
 ## Write
 

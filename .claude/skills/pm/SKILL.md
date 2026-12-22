@@ -48,11 +48,12 @@ empty, propose to refine the first candidate.
 3. Show `pm --dry-run create …`: the command gives the number. After a yes, run it without `--dry-run`.
 
 ### refine
-1. Read the issue, the scenarios and the rules it cites, the screens, and the code it touches.
+1. Read the issue, the scenarios and the rules it cites, the screens, and the code it touches. Read also the pages that
+   the list « Les pages à lire » of `docs/guides/travailler-avec-des-agents.md` gives, not only those the ticket cites.
 2. Say back the goal, what the ticket delivers, what it does not, and what will prove it done; go on once the user has
    confirmed or corrected it.
 3. Frame the product as « Cadrer » says in `docs/guides/travailler-avec-des-agents.md`, and ask everything it finds in
-   one message.
+   one message, each question naming the page that does not answer it.
 4. Write the ticket in the form of the guide, answers included. A ticket that must be cut gives two texts; the first
    keeps its number.
 5. Go through « Prêt à coder », and say what is missing instead of filling it in.
@@ -64,7 +65,8 @@ empty, propose to refine the first candidate.
    refuses, give its reasons and change nothing.
 2. Propose the route, as « Choisir le parcours » says. A small fix goes straight to its test; any other ticket goes on
    here.
-3. Run `pm brief T<n>`, then fill the brief as « Cadrer » and « Concevoir avant de coder » say.
+3. Run `pm brief T<n>`, then fill the brief as « Cadrer » and « Concevoir avant de coder » say, « Conception
+   existante » first.
 4. Launch the agents of the framing, as « Les agents » of the method page says, and save each report as it is in
    `docs/plans/T<n>/`:
    - the `chercheur` first, for a wide reading, up to three at once, its list copied into « Faits vérifiés »;

@@ -16,11 +16,17 @@ For a risky ticket, once its brief is written and before the owner approves it.
 
 ## What you receive
 
-The ticket number. Read the ticket (`dotnet cleanarch pm show T<n>`), the pages it cites, and the brief,
+The ticket number. Read the ticket (`dotnet cleanarch pm show T<n>`), the pages that the list « Les pages à lire » of
+`docs/guides/travailler-avec-des-agents.md` gives for it, not only those it cites, and the brief,
 `docs/plans/T<n>/brief.md`: it lies in the main working tree, even when the change is worked in a worktree, and
 `git rev-parse --path-format=absolute --git-common-dir` names the main tree's `.git`, beside which the folder is.
 
 ## What you do
+
+First compare the brief with those pages, element by element. Take in turn each planned thing in them that the ticket
+touches: an object, a field, a state, an event, a port, a rule, a text, a screen. Check that the brief states it, with
+the right state in « Conception existante ». A departure that the brief does not state is a point, even when the brief
+says it has read the page.
 
 Judge the brief, not the ticket alone. Look for what the brief:
 
