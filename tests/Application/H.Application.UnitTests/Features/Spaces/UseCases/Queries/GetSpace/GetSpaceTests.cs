@@ -1,4 +1,5 @@
 ﻿using Haversack.Application.Core.Common.Concurrency;
+using Haversack.Application.Core.Common.Results;
 using Haversack.Application.Features.Spaces.Model.Dtos;
 using Haversack.Application.Features.Spaces.Ports.SpaceAccess;
 using Haversack.Application.Features.Spaces.Ports.SpaceQueries;
@@ -20,6 +21,18 @@ public sealed class GetSpaceTests
     private readonly ISpaceQueries _queries = Substitute.For<ISpaceQueries>();
 
     private static CancellationToken TestToken => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task AnAnonymousCaller_IsRefused()
+    {
+        var result = await new GetSpaceQueryHandler(_spaceAccess, _queries, StubCurrentUser.Anonymous)
+            .Handle(new GetSpaceQuery(Guid.CreateVersion7()), TestToken);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error!.Type.ShouldBe(ErrorType.Unauthorized);
+        await _spaceAccess.DidNotReceive().FindAsync(Arg.Any<UserId>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>());
+        await _queries.DidNotReceive().GetAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>());
+    }
 
     [Fact]
     public async Task ASpaceTheCallerHasNoAccessTo_IsNotFound_ThoughTheReadWouldReturnIt()

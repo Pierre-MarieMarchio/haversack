@@ -36,6 +36,22 @@ public sealed class FolderRepairPassTests(ApiFixture fixture) : IntegrationTestB
     }
 
     [Fact]
+    public async Task ASpaceThatHasAFolderButNotTheUnsortedOne_GetsTheStarterFoldersBesideIt()
+    {
+        await InsertSpaceAsync(_firstSpace);
+        await Database.ExecuteAsync(
+            $"""
+            INSERT INTO library."Folders" ("Id", "SpaceId", "Name", "CreatedAt")
+            VALUES ('{Guid.CreateVersion7()}', '{_firstSpace}', 'Lieux', now())
+            """,
+            TestToken);
+
+        await RunAsync(new CreateMissingStarterFoldersCommand());
+
+        (await CountFoldersOfAsync(_firstSpace)).ShouldBe(6);
+    }
+
+    [Fact]
     public async Task ASpaceWhoseFoldersCannotBeSaved_IsLogged_AndTheNextOneStillGetsItsOwn()
     {
         await InsertSpaceAsync(_firstSpace);

@@ -35,6 +35,19 @@ public sealed class StarterFolderServiceTests
     }
 
     [Fact]
+    public async Task ASpaceThatHasAFolderButNotTheUnsortedOne_IsGivenTheStarterFolders()
+    {
+        var added = new List<Folder>();
+        _queries.GetForSpaceAsync(_spaceId, Arg.Any<CancellationToken>())
+            .Returns([new FolderDto(Guid.CreateVersion7(), "Lieux", false)]);
+        _repository.Add(Arg.Do<Folder>(added.Add));
+
+        await Service().CreateForSpaceAsync(_spaceId, TestToken);
+
+        added.Select(folder => folder.Name).ShouldBe(["Personnages", "Joueurs", "Scénarios", "Notes", "Non classés"]);
+    }
+
+    [Fact]
     public async Task ASpaceThatHasItsUnsortedFolderButNoLongerNotes_IsGivenNothing()
     {
         _queries.GetForSpaceAsync(_spaceId, Arg.Any<CancellationToken>()).Returns(

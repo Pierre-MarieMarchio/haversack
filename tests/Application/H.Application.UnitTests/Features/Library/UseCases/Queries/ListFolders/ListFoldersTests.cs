@@ -32,6 +32,19 @@ public sealed class ListFoldersTests
     }
 
     [Fact]
+    public async Task AnAnonymousCaller_IsRefused()
+    {
+        var query = ListFoldersQueryValidatorTests.AWellFormedQuery();
+
+        var result = await UseCase(StubCurrentUser.Anonymous).Handle(query, TestToken);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error!.Type.ShouldBe(ErrorType.Unauthorized);
+        await _spaceAccess.DidNotReceive().FindAsync(Arg.Any<UserId>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>());
+        await _queries.DidNotReceive().GetForSpaceAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task TheOwnerOfTheSpace_ReadsItsFolders()
     {
         var query = ListFoldersQueryValidatorTests.AWellFormedQuery();
@@ -73,8 +86,9 @@ public sealed class ListFoldersTests
 
     private static List<FolderDto> SomeFolders() => [new(Guid.CreateVersion7(), "Alpha", false)];
 
-    private ValidatedHandler<ListFoldersQuery, Result<IReadOnlyList<FolderDto>>> UseCase() =>
+    private ValidatedHandler<ListFoldersQuery, Result<IReadOnlyList<FolderDto>>> UseCase(
+        StubCurrentUser? caller = null) =>
         new(
-            new ListFoldersQueryHandler(_spaceAccess, _queries, StubCurrentUser.WithId(_callerId)).Handle,
+            new ListFoldersQueryHandler(_spaceAccess, _queries, caller ?? StubCurrentUser.WithId(_callerId)).Handle,
             new ListFoldersQueryValidator());
 }

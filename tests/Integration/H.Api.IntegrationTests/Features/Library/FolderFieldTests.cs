@@ -58,6 +58,23 @@ public sealed class FolderFieldTests(ApiFixture fixture) : IntegrationTestBase(f
     }
 
     [Fact]
+    public async Task TheFoldersRead_AreThoseOfTheSpaceAskedFor_AndNoOther()
+    {
+        var owner = await SignInAsync("owner");
+        var other = await SignInAsync("other");
+        var spaceId = await CreateSpaceAsync(owner.Client, "CAMPAIGN", TestToken);
+        await CreateSpaceAsync(other.Client, "CAMPAIGN", TestToken);
+
+        var folders = await ReadFoldersAsync(owner.Client, spaceId, TestToken);
+
+        var rows = await Database.QueryAsync(
+            $"""SELECT "Id" FROM library."Folders" WHERE "SpaceId" = '{spaceId}'""",
+            TestToken);
+        rows.Count.ShouldBe(_starterFolders.Length);
+        folders.Select(folder => folder.Id.ToString()).ShouldBe(rows, ignoreOrder: true);
+    }
+
+    [Fact]
     public async Task ACallerWithoutAnAccount_Answers401()
     {
         var (client, _, _) = await SignInAsync();

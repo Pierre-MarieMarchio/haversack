@@ -38,6 +38,27 @@ public sealed class CreateMissingStarterFoldersTests
     }
 
     [Fact]
+    public async Task ACancellationDuringASpace_EndsThePass_BeforeTheNextSpace()
+    {
+        Guid[] page = [Guid.CreateVersion7(), Guid.CreateVersion7()];
+        using var stopping = CancellationTokenSource.CreateLinkedTokenSource(TestToken);
+        _spaces.ListIdsAsync(null, _pageSize, Arg.Any<CancellationToken>()).Returns(page);
+        _folders.FindSpacesWithoutUnsortedAsync(Arg.Any<IReadOnlyList<Guid>>(), Arg.Any<CancellationToken>())
+            .Returns(page);
+        _starterFolders.CreateForSpaceAsync(page[0], Arg.Any<CancellationToken>()).Returns(async _ =>
+        {
+            await stopping.CancelAsync();
+            stopping.Token.ThrowIfCancellationRequested();
+        });
+
+        await Should.ThrowAsync<OperationCanceledException>(() => Handler(new StubLeaderLease())
+            .Handle(new CreateMissingStarterFoldersCommand(), stopping.Token)
+            .AsTask());
+
+        await _starterFolders.DidNotReceive().CreateForSpaceAsync(page[1], Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
     public async Task ALeaseHeldElsewhere_LeavesEverySpaceToItsHolder()
     {
         var repaired = await RunAsync(StubLeaderLease.HeldElsewhere());
@@ -48,17 +69,18 @@ public sealed class CreateMissingStarterFoldersTests
 
     private async Task<int> RunAsync(StubLeaderLease lease)
     {
-        var handler = new CreateMissingStarterFoldersCommandHandler(
+        var run = await Handler(lease).Handle(new CreateMissingStarterFoldersCommand(), TestToken);
+
+        return run.Value;
+    }
+
+    private CreateMissingStarterFoldersCommandHandler Handler(StubLeaderLease lease) =>
+        new(
             _spaces,
             _folders,
             new SameScope(_starterFolders),
             lease,
             new RecordingLogger<CreateMissingStarterFoldersCommandHandler>());
-
-        var run = await handler.Handle(new CreateMissingStarterFoldersCommand(), TestToken);
-
-        return run.Value;
-    }
 
     private sealed class SameScope(IStarterFolderService starterFolders) : IIsolatedRegistrationRunner
     {
