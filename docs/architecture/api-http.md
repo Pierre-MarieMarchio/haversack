@@ -144,8 +144,9 @@ jamais un conflit, puisqu'une nouvelle tentative réappliquerait une décision p
 plus ; [la concurrence](modele-de-persistance.md#concurrence) dit comment la base tranche. `EntityTagMappingTests`
 et `IfMatchPreconditionTests` tiennent le contrat de l'en-tête. À travers la pile, `StoredFilePreconditionTests`
 tient, sur les écritures d'un fichier, le `428` sans l'en-tête, le `412` d'une version dépassée ou inconnue et le
-passage de la version courante comme de `*` ; `ForeignRecordTests` exige le `428` de chaque `PUT`, `PATCH` ou
-`DELETE` qu'une feature déclare avec sa ligne, quand cette ligne publie un `ETag`.
+passage de la version courante comme de `*` ; `ForeignRecordTests` exige le `428` de chaque `POST`, `PUT`, `PATCH` ou
+`DELETE` qu'une feature déclare avec sa ligne, quand cette ligne publie un `ETag`, et refuse une écriture dont le `GET`
+de la ligne ne répond pas `200`. Seules les écritures d'une liste fermée, chacune avec sa raison, y échappent.
 
 ## Idempotency-Key
 

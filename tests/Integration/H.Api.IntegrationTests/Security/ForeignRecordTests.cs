@@ -16,6 +16,12 @@ public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase
     // Precise, so that a versioned write reaches the owner's lookup: without it the answer is 428, and under "*" 412.
     private static readonly EntityTagHeaderValue _aPreciseVersion = new("\"AAAAAQ\"");
 
+    private static readonly Dictionary<string, string> _writesNamingNoVersion = new(StringComparer.Ordinal)
+    {
+        ["DELETE api/v{version:apiVersion}/auth/sessions/{sessionId:guid}"] = "A session is read through the list alone.",
+        ["POST api/v{version:apiVersion}/auth/passkeys/{credentialId}/remove"] = "A passkey is read through the list alone.",
+    };
+
     [Fact]
     public void EveryRouteThatNamesARecord_DeclaresHowToGiveOneToAnotherAccount()
     {
@@ -79,11 +85,10 @@ public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase
     [Fact]
     public async Task EveryWriteToAVersionedRecord_IsRefusedWithoutIfMatch()
     {
-        var offenders = new List<string>();
+        var broken = new Dictionary<string, string>(StringComparer.Ordinal);
         int versioned = 0;
 
-        // A POST is left out: one that creates a record under another names no version of the parent.
-        foreach (var record in Declared().Where(record => record.Route.Split(' ')[0] is "PUT" or "PATCH" or "DELETE"))
+        foreach (var record in Declared().Where(record => record.Route.Split(' ')[0] is "POST" or "PUT" or "PATCH" or "DELETE"))
         {
             var scene = await SetTheSceneAsync();
             string id = await record.SeedAsync(scene);
@@ -93,6 +98,12 @@ public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase
             var written = new Uri(path[..(path.LastIndexOf(id, StringComparison.Ordinal) + id.Length)], UriKind.Relative);
 
             using var read = await scene.Owner.Client.GetAsync(written, TestToken);
+
+            if (read.StatusCode != HttpStatusCode.OK)
+            {
+                broken.Add(record.Route, $"the GET of its record answers {(int)read.StatusCode}");
+                continue;
+            }
 
             if (read.Headers.ETag is null)
             {
@@ -106,19 +117,31 @@ public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase
             if (response.StatusCode != HttpStatusCode.PreconditionRequired
                 || (await ApiJson.ReadProblemAsync(response, TestToken)).Code != "precondition.required")
             {
-                offenders.Add($"{record.Route}: {(int)response.StatusCode} without If-Match");
+                broken.Add(record.Route, $"{(int)response.StatusCode} without If-Match");
             }
             else if (!await record.IsStillThereAsync(scene, id))
             {
-                offenders.Add($"{record.Route}: answered 428, yet acted on the record");
+                broken.Add(record.Route, "answered 428, yet acted on the record");
             }
         }
 
         versioned.ShouldBePositive("No declared write reads as versioned, so nothing below is checked.");
 
+        string[] offenders = [.. broken
+            .Where(entry => !_writesNamingNoVersion.ContainsKey(entry.Key))
+            .Select(entry => $"{entry.Key}: {entry.Value}")];
+        string[] stale = [.. _writesNamingNoVersion.Keys.Except(broken.Keys)];
+
         offenders.ShouldBeEmpty(
             "A write to a record that publishes an ETag names the version it read: its action goes through " +
-            "ReadPrecondition, or a caller overwrites what they never saw.");
+            "ReadPrecondition, or a caller overwrites what they never saw. A GET that does not answer 200 cannot " +
+            "say whether the record has a version: give the record that read. A write with no version to name, " +
+            "such as a POST creating under a versioned parent, goes in _writesNamingNoVersion in this file, " +
+            "with the reason.");
+
+        stale.ShouldBeEmpty(
+            "These entries excuse nothing: the write is no longer declared, or it keeps the rule without its " +
+            "entry. Delete each one from _writesNamingNoVersion in this file.");
     }
 
     private async Task<ForeignRecordScene> SetTheSceneAsync() =>

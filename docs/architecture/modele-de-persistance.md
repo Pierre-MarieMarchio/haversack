@@ -183,8 +183,8 @@ aussi la version : quand un enfant direct est ajouté, modifié, retiré ou dép
 intacte, le flush marque son `LastModifiedAt` modifié. La sauvegarde écrit donc la racine, `xmin` bouge, et un second
 appelant resté à l'ancienne version est refusé. Un déplacement entre deux racines chargées change la version des deux.
 Remplacer les enfants par les mêmes ne change rien. `AggregateTrackerFlushTests` tient la règle, et
-`StoredFilePreconditionTests` la tient contre la base pour les tags d'un fichier. Elle ne couvre que les enfants directs :
-un petit-enfant ne change pas la version de la racine.
+`StoredFilePreconditionTests` la tient contre la base pour les tags d'un fichier. Elle ne couvre que les enfants directs,
+ceux que la racine porte par une navigation : un petit-enfant ne change pas la version de la racine.
 
 Une mise à jour en masse écrit sans passer par le pipeline de sauvegarde : `ExecuteUpdate` ne met aucune version dans
 sa clause `WHERE`, elle écrase donc tout ce dont un autre appelant a fait le commit depuis. `VersionedBulkUpdateTests`
