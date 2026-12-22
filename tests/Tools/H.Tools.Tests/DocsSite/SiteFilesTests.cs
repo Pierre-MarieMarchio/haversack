@@ -39,6 +39,15 @@ public sealed class SiteFilesTests : IDisposable
     }
 
     [Fact]
+    public void AnAddressThatDiffersOnlyByCase_IsNotFound()
+    {
+        var files = new SiteFiles(_site);
+
+        files.At("/INDEX.html").ShouldBeNull();
+        files.At("/index.html").ShouldNotBeNull();
+    }
+
+    [Fact]
     public void AFileAddedToTheSiteAfterConstruction_IsNotFound()
     {
         var files = new SiteFiles(_site);
