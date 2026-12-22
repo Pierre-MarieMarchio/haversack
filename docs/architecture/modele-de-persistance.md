@@ -179,11 +179,12 @@ bien qu'un écrivain qui perd une course entre son chargement et son commit ne t
 justement la mise à jour perdue que la version empêche.
 
 **La version est celle de la racine.** Un changement qui ne touche que des lignes enfants, un tag par exemple, change
-aussi la version : quand une ligne enfant est ajoutée, modifiée ou retirée et que la ligne de la racine est restée intacte,
-le flush marque son `LastModifiedAt` modifié. La sauvegarde écrit donc la racine, `xmin` bouge, et un second appelant resté
-à l'ancienne version est refusé. Remplacer les enfants par les mêmes ne change rien. `AggregateTrackerFlushTests` tient la
-règle, et `StoredFilePreconditionTests` la tient contre la base. Elle ne couvre qu'une collection d'enfants directs : ni un
-petit-enfant, ni un enfant en relation un à un ne change la version de la racine.
+aussi la version : quand un enfant direct est ajouté, modifié, retiré ou déplacé et que la ligne de la racine est restée
+intacte, le flush marque son `LastModifiedAt` modifié. La sauvegarde écrit donc la racine, `xmin` bouge, et un second
+appelant resté à l'ancienne version est refusé. Un déplacement entre deux racines chargées change la version des deux.
+Remplacer les enfants par les mêmes ne change rien. `AggregateTrackerFlushTests` tient la règle, et
+`StoredFilePreconditionTests` la tient contre la base pour les tags d'un fichier. Elle ne couvre que les enfants directs :
+un petit-enfant ne change pas la version de la racine.
 
 Une mise à jour en masse écrit sans passer par le pipeline de sauvegarde : `ExecuteUpdate` ne met aucune version dans
 sa clause `WHERE`, elle écrase donc tout ce dont un autre appelant a fait le commit depuis. `VersionedBulkUpdateTests`

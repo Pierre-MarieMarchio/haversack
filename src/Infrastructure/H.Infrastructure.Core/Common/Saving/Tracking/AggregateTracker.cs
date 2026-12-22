@@ -163,7 +163,7 @@ public abstract class AggregateTracker<TAggregate, TRecord>(
         IEnumerable<EntityEntry<TRecord>> roots)
     {
         var childKeys = (context.Model.FindEntityType(typeof(TRecord))?.GetNavigations() ?? [])
-            .Where(navigation => navigation.IsCollection)
+            .Where(navigation => !navigation.IsOnDependent)
             .Select(navigation => navigation.ForeignKey)
             .ToList();
 
@@ -187,8 +187,16 @@ public abstract class AggregateTracker<TAggregate, TRecord>(
 
     private static bool IsChildOf(EntityEntry child, EntityEntry root, IForeignKey foreignKey) =>
         foreignKey.DeclaringEntityType.IsAssignableFrom(child.Metadata)
-        && foreignKey.Properties.Zip(foreignKey.PrincipalKey.Properties).All(pair =>
-            Equals(child.Property(pair.First).OriginalValue, root.Property(pair.Second).CurrentValue));
+        && (PointsAt(child, root, foreignKey, property => property.OriginalValue)
+            || PointsAt(child, root, foreignKey, property => property.CurrentValue));
+
+    private static bool PointsAt(
+        EntityEntry child,
+        EntityEntry root,
+        IForeignKey foreignKey,
+        Func<PropertyEntry, object?> childValue) =>
+        foreignKey.Properties.Zip(foreignKey.PrincipalKey.Properties).All(pair =>
+            Equals(childValue(child.Property(pair.First)), root.Property(pair.Second).CurrentValue));
 
     protected sealed class TrackedAggregate(TAggregate aggregate, TRecord record)
     {

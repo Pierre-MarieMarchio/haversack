@@ -202,6 +202,67 @@ public sealed class AggregateTrackerFlushTests
         ShouldMoveTheVersion(context, secondRecord);
     }
 
+    [Fact]
+    public void FlushTo_MovesTheVersionOfBothRoots_WhenAChildMovesFromOneToTheOther()
+    {
+        using var context = new FamilyContext();
+        var (source, sourceRecord) = AttachedFamily(context);
+        var (destination, destinationRecord) = AttachedFamily(context);
+        var child = new OptionalChildRecord { Id = Guid.NewGuid(), ParentId = sourceRecord.Id };
+        context.Attach(child);
+        var tracker = new FamilyTracker((_, _) => child.ParentId = destinationRecord.Id);
+
+        tracker.Track(source, sourceRecord);
+        tracker.Track(destination, destinationRecord);
+        tracker.FlushTo(context);
+
+        ShouldMoveTheVersion(context, sourceRecord);
+        ShouldMoveTheVersion(context, destinationRecord);
+    }
+
+    [Fact]
+    public void FlushTo_MovesTheVersionOfARoot_WhoseOneToOneChildIsModified()
+    {
+        using var context = new FamilyContext();
+        var tracker = new FamilyTracker((_, record) => record.OnlyChild!.Note = "rewritten");
+        var (probe, record) = AttachedFamily(context);
+        context.Attach(new OnlyChildRecord { Id = Guid.NewGuid(), ParentId = record.Id });
+
+        tracker.Track(probe, record);
+        tracker.FlushTo(context);
+
+        ShouldMoveTheVersion(context, record);
+    }
+
+    [Fact]
+    public void FlushTo_LeavesARootAlone_WhenTheRecordItReferencesChanges()
+    {
+        using var context = new FamilyContext();
+        var probe = Probe.Create(_at);
+        var neighbour = new NeighbourRecord { Id = Guid.NewGuid() };
+        var record = new FamilyRecord { Id = probe.Id, Neighbour = neighbour };
+        context.Attach(record);
+        // Only a changed record of the root's own type is ever read against the key of a reference.
+        var (renamed, renamedRecord) = AttachedFamily(context);
+        var tracker = new FamilyTracker((written, row) =>
+        {
+            neighbour.Note = "rewritten";
+
+            if (written == renamed)
+            {
+                row.Name = "renamed";
+            }
+        });
+
+        tracker.Track(probe, record);
+        tracker.Track(renamed, renamedRecord);
+        tracker.FlushTo(context);
+
+        context.Entry(record).State.ShouldBe(
+            EntityState.Unchanged,
+            "what a root refers to is no part of it, and others may refer to it too.");
+    }
+
     private static void ShouldMoveTheVersion(DbContext context, FamilyRecord record) =>
         context.Entry(record).Property(row => row.LastModifiedAt).IsModified.ShouldBeTrue(
             "the version is the root row's: a save that writes only child rows leaves it where it was, and "
@@ -255,7 +316,15 @@ public sealed class AggregateTrackerFlushTests
                 .WithOne()
                 .HasForeignKey(child => child.ParentId);
 
-            modelBuilder.Entity<NeighbourRecord>();
+            modelBuilder.Entity<FamilyRecord>()
+                .HasOne(record => record.OnlyChild)
+                .WithOne()
+                .HasForeignKey<OnlyChildRecord>(child => child.ParentId);
+
+            modelBuilder.Entity<FamilyRecord>()
+                .HasOne(record => record.Neighbour)
+                .WithMany()
+                .HasForeignKey(record => record.NeighbourId);
         }
     }
 
@@ -268,6 +337,12 @@ public sealed class AggregateTrackerFlushTests
         public ICollection<ChildRecord> Children { get; } = [];
 
         public ICollection<OptionalChildRecord> OptionalChildren { get; } = [];
+
+        public OnlyChildRecord? OnlyChild { get; set; }
+
+        public Guid? NeighbourId { get; set; }
+
+        public NeighbourRecord? Neighbour { get; set; }
 
         public uint Version { get; set; }
 
@@ -306,6 +381,15 @@ public sealed class AggregateTrackerFlushTests
         public Guid Id { get; set; }
 
         public Guid? ParentId { get; set; }
+    }
+
+    private sealed class OnlyChildRecord
+    {
+        public Guid Id { get; set; }
+
+        public Guid ParentId { get; set; }
+
+        public string Note { get; set; } = string.Empty;
     }
 
     private sealed class NeighbourRecord
