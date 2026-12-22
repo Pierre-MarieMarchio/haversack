@@ -6,9 +6,10 @@ description: Ce que la feature espaces apportera, créer un espace, y inviter de
 
 # Espaces
 
-**Seules la création et la lecture d'un espace sont codées** : sur le serveur, et dans l'App, où la vue campagne ne
-montre encore que le nom de l'espace et ceux de ses dossiers. Le reste de cette page et celles de son dossier décrivent
-ce que le code devra faire ; [le domaine](espaces/domaine.md) dit ce qui existe.
+**Seules la création, la lecture et la liste des espaces sont codées**, sur le serveur et dans l'App, où le tableau de
+bord montre la liste et la vue campagne ne montre encore que le nom de l'espace et ceux de ses dossiers. Le reste de
+cette page et celles de son dossier décrivent ce que le code devra faire ; [le domaine](espaces/domaine.md) dit ce qui
+existe.
 
 ## Ce que cela apporte
 
@@ -45,8 +46,14 @@ profiles).
 
 ## Utilisation
 
-Les deux routes demandent un appelant connecté et suivent le contrat de [l'API HTTP](../architecture/api-http.md).
+Les routes demandent un appelant connecté et suivent le contrat de [l'API HTTP](../architecture/api-http.md).
 
+- `GET /api/v1/spaces` répond une page des espaces dont l'appelant est propriétaire, chacun avec son `id`, son `name` et
+  son `type` ; ni les espaces des autres ni leur nombre n'y paraissent. Le seul tri est `lastModifiedAt`, par défaut
+  `lastModifiedAt:desc` : la dernière modification de l'espace, ou sa création tant qu'il n'a pas changé. La
+  [pagination](../architecture/api-http.md#pagination-par-décalage) est par décalage seulement, à 20 espaces par défaut
+  et 100 au plus. Un tri refusé répond `400` `sort.invalid`, une page hors de ces bornes `400` `paging.invalid`, et
+  `paging=cursor` `400` `cursor.invalid`.
 - `POST /api/v1/spaces` crée un espace pour l'appelant et répond `201` avec l'espace, son `Location` et son `ETag`.
   [`Idempotency-Key`](../architecture/api-http.md#idempotency-key) accepté. Un champ refusé répond `400`
   `request.validationFailed`, avec son nom dans `errors`.
@@ -67,9 +74,11 @@ POST /api/v1/spaces
 | `type` | Obligatoire : `CAMPAIGN` ou `ONE_SHOT` |
 
 Dans l'App, `src/Web/apps/App/src/app/features/spaces/` porte le port `SpacesPort`, son adaptateur `OnlineSpaces`, les
-stores `NewSpaceStore` et `OpenSpaceStore` ([les données du front](../architecture/front.md#les-données)) et le
-formulaire `SpaceForm`. L'écran `/spaces/new` le montre ([ses textes et ses états](espaces/ecrans.md#création-dun-espace)),
-et `/spaces/<spaceId>` ouvre un espace ([la vue campagne](espaces/ecrans.md#vue-campagne)).
+stores `NewSpaceStore`, `OpenSpaceStore` et `SpaceListStore`
+([les données du front](../architecture/front.md#les-données)) et le formulaire `SpaceForm`. Le
+[tableau de bord](espaces/ecrans.md#tableau-de-bord), à `/`, montre la liste. L'écran `/spaces/new` montre le formulaire
+([ses textes et ses états](espaces/ecrans.md#création-dun-espace)), et `/spaces/<spaceId>` ouvre un espace
+([la vue campagne](espaces/ecrans.md#vue-campagne)).
 
 ## Réglages
 

@@ -220,10 +220,50 @@ Fonctionnalité: Nom et description d'un espace
 
 ## Retrouver ses espaces
 
-Ce scénario vient de la règle ; aucune story ne le porte.
+Ces scénarios viennent de la règle R-SPA-46, de
+[l'accès aux espaces](../../architecture/acces-aux-espaces.md#les-listes) et du
+[tableau de bord](ecrans.md#tableau-de-bord) ; aucune story ne les porte.
+
+`SpaceListTests` couvre, sur le serveur, l'ordre après une création, les espaces d'un autre absents de la liste et de son
+total, et la demande sans compte. Le parcours
+`src/Web/packages/browser-journeys/journeys/space-list.spec.ts` couvre, dans un navigateur et au clavier, la liste (le
+dernier espace créé en tête, le type de chacun, et l'ouverture de l'un d'eux), la liste vide, et la panne que
+« Réessayer » relance. « Trier par dernière modification de l'espace » attend l'écriture d'un document
+([ticket T5](https://github.com/Pierre-MarieMarchio/haversack/issues/13)) et l'archivage
+([ticket T27](https://github.com/Pierre-MarieMarchio/haversack/issues/35)).
 
 ```gherkin
-Fonctionnalité: Tri des espaces
+Fonctionnalité: Liste de ses espaces
+
+  @R-SPA-46
+  Scénario: Un espace créé passe en premier
+    Étant donné la campagne "Les Brumes", modifiée après la création de la campagne "Le Phare"
+    Quand leur MJ crée la campagne "La Cale"
+    Alors la liste de ses espaces montre "La Cale", puis "Les Brumes", puis "Le Phare"
+
+  Scénario: Les espaces d'un autre n'y sont pas
+    Étant donné deux comptes qui ont chacun une campagne
+    Quand l'un demande la liste de ses espaces
+    Alors il y trouve la sienne seule
+    Et le total compte un espace
+
+  Scénario: La liste demande un compte
+    Étant donné une personne qui n'est pas connectée
+    Quand elle demande la liste des espaces
+    Alors la réponse est 401
+
+  Scénario: Aucune campagne encore
+    Étant donné un MJ connecté dont le compte est neuf
+    Quand il ouvre son tableau de bord
+    Alors il lit « Aucune campagne pour l'instant »
+    Et « Nouvelle campagne » mène à la création
+
+  Scénario: La liste ne se lit pas
+    Étant donné un MJ connecté dont la liste ne peut pas être lue
+    Quand il ouvre son tableau de bord
+    Alors l'écran le dit et propose « Réessayer »
+    Quand la liste peut de nouveau être lue et qu'il choisit « Réessayer »
+    Alors la liste de ses espaces s'affiche
 
   @R-SPA-46
   Scénario: Trier par dernière modification de l'espace

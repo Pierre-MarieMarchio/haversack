@@ -8,13 +8,13 @@ description: Comment le code de l'App est rangé, où vit son état, d'où vienn
 
 **Six parties de cette page sont codées** : le rangement des dossiers et ses contrôles, avec l'entrée `/resource`
 interdite, le marquage des textes, la session, son premier store (`SessionStore`), les écrans pour se connecter et se
-déconnecter (l'accueil, la connexion, la page principale et le profil), et deux features. `spaces` a son port, son
-adaptateur en ligne, ses deux stores, `NewSpaceStore` et `OpenSpaceStore`, la création d'un espace, que la page
-principale ouvre, et la vue d'un espace. `library` ne fait encore que lister les noms des dossiers dans cette vue : son
-port, son adaptateur en ligne, son store `FoldersStore` et la règle qui cache « Non classés ». Le reste de la page fixe
-les règles que le code de l'App devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans [Front
-web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans [le système de
-design](systeme-de-design.md).
+déconnecter (l'accueil, la connexion, le tableau de bord et le profil), et deux features. `spaces` a son port, son
+adaptateur en ligne, ses trois stores, `NewSpaceStore`, `OpenSpaceStore` et `SpaceListStore`, la liste des espaces, que
+le tableau de bord montre, la création d'un espace, qu'il ouvre, et la vue d'un espace. `library` ne fait encore que
+lister les noms des dossiers dans cette vue : son port, son adaptateur en ligne, son store `FoldersStore` et la règle
+qui cache « Non classés ». Le reste de la page fixe les règles que le code de l'App devra suivre. Comment l'App tourne
+à côté de l'API et l'appelle est dans [Front web](../features/front-web.md) ; ses couleurs, ses composants et ses
+tailles sont dans [le système de design](systeme-de-design.md).
 
 Une règle vaut partout : prendre la dernière version stable d'Angular et de ses paquets, jamais une API marquée
 expérimentale.
@@ -124,7 +124,7 @@ définitive avant son ouverture : en changer ferait perdre l'accès aux données
 
 | Adresse | Écran |
 |---|---|
-| `/` | l'accueil à une personne non connectée, la page principale à une personne connectée |
+| `/` | l'accueil à une personne non connectée, le tableau de bord à une personne connectée |
 | `/sign-in` | la connexion |
 | `/profile` | le profil, réservé à une personne connectée : sinon la connexion s'ouvre |
 | `/spaces/new` | la création d'un espace, réservée à une personne connectée : sinon la connexion s'ouvre |
@@ -222,6 +222,7 @@ d'Angular à suivre à chaque version.
 | Aucun appel à l'API sans le témoin d'un compte connecté ici | le parcours `src/Web/packages/browser-journeys/journeys/session.spec.ts`, qui observe les requêtes de l'accueil, et `src/Web/apps/App/src/app/core/session/online/online-session.spec.ts` |
 | Se connecter, un refus qui ne dit jamais pourquoi, se déconnecter de tous les onglets | les parcours `sign-in.spec.ts`, `sign-in-refusal.spec.ts` et `sign-out.spec.ts` de `src/Web/packages/browser-journeys/journeys`, au clavier seul et sans défaut qu'axe voie |
 | Créer un espace, son refus sans requête, sa panne qui garde la saisie et la clé, la lecture en échec que « Réessayer » relance, et l'espace d'un autre montré comme une adresse qui ne nomme rien | les parcours `create-space.spec.ts`, `create-space-refusal.spec.ts`, `space-unavailable.spec.ts` et `space-not-found.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
+| La liste des espaces, le dernier créé en tête, qui en ouvre un, sa liste vide, et sa lecture en échec que « Réessayer » relance | le parcours `space-list.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 | Les dossiers d'une campagne neuve, dans leur ordre et sans « Non classés » ; leur lecture en échec et leur liste vide, que « Réessayer » relance en laissant le focus sur le titre | les parcours `create-space.spec.ts` et `folders-unavailable.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 
 Chacun s'écrit avec le code qu'il tient, et se voit échouer une fois.

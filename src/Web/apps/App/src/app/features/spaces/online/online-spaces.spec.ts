@@ -30,6 +30,10 @@ function inTurn(...answers: Answer[]): Answer {
   return () => (answers.shift() ?? networkFailure)();
 }
 
+function listing(...items: object[]): Answer {
+  return () => json(200, { items });
+}
+
 describe('OnlineSpaces', () => {
   let api: FakeApi;
   let spaces: OnlineSpaces;
@@ -140,6 +144,58 @@ describe('OnlineSpaces', () => {
       api.answer(spacePath, answer);
 
       const outcome = await spaces.read('a-space');
+
+      expect(outcome).toEqual({ status: 'unavailable' });
+    });
+  });
+
+  describe('list', () => {
+    const brumes = { id: 'brumes', name: 'Les Brumes', type: 'CAMPAIGN' };
+    const cendres = { id: 'cendres', name: 'Les Cendres', type: 'ONE_SHOT' };
+
+    it('asks for a hundred spaces, and nothing else', async () => {
+      api.answer(spacesPath, listing());
+
+      await spaces.list();
+
+      expect(api.seen.map((request) => [request.method, new URL(request.url).search])).toEqual([
+        ['GET', '?PageSize=100'],
+      ]);
+    });
+
+    it('gives the spaces the API lists, in its order', async () => {
+      api.answer(spacesPath, listing(cendres, brumes));
+
+      const outcome = await spaces.list();
+
+      expect(outcome).toEqual({ status: 'listed', spaces: [cendres, brumes] });
+    });
+
+    it('gives an empty list when the API lists no space', async () => {
+      api.answer(spacesPath, listing());
+
+      const outcome = await spaces.list();
+
+      expect(outcome).toEqual({ status: 'listed', spaces: [] });
+    });
+
+    it('leaves out a space whose type it does not know', async () => {
+      api.answer(spacesPath, listing(brumes, { id: 'mine', name: 'Mon espace', type: 'PERSONAL' }, cendres));
+
+      const outcome = await spaces.list();
+
+      expect(outcome).toEqual({ status: 'listed', spaces: [brumes, cendres] });
+    });
+
+    it.each<[string, Answer]>([
+      ['a network failure', networkFailure],
+      ['a session that ended', () => json(401, { code: 'auth.unauthorized' })],
+      ['a server error', () => json(500, { code: 'unexpected' })],
+      ['a success that is no list', () => new Response('<html></html>', { status: 200 })],
+    ])('is unavailable on %s', async (_name, answer) => {
+      api.answer(spacesPath, answer);
+
+      const outcome = await spaces.list();
 
       expect(outcome).toEqual({ status: 'unavailable' });
     });

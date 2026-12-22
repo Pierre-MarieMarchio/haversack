@@ -5,6 +5,7 @@ using Haversack.Infrastructure.Persistence.Common.Contexts;
 using Haversack.Infrastructure.Persistence.Features.Spaces.Rows.Configurations;
 using Haversack.Infrastructure.Persistence.Features.Spaces.Rows.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Shouldly;
 using Xunit;
@@ -58,12 +59,38 @@ public sealed class SpaceRecordConfigurationTests
         Entity().GetSchema().ShouldBe(SpaceRecordConfiguration.Schema);
     }
 
+    [Fact]
+    public void TheList_IsServedByAnIndexOverOwnerLastChangeAndId() =>
+        Entity().GetIndexes()
+            .Select(index => index.Properties.Select(property => property.Name).ToArray())
+            .ShouldContain(columns => columns.SequenceEqual(new[]
+            {
+                nameof(SpaceRecord.OwnerId),
+                nameof(SpaceRecord.LastChangedAt),
+                nameof(SpaceRecord.Id),
+            }));
+
+    [Fact]
+    public void NoIndex_CoversTheOwnerAlone() =>
+        Entity().GetIndexes().ShouldNotContain(index =>
+            index.Properties.Count == 1 && index.Properties[0].Name == nameof(SpaceRecord.OwnerId));
+
+    [Fact]
+    public void TheLastChange_IsComputedAndStoredByTheDatabase()
+    {
+        var lastChange = Entity().FindProperty(nameof(SpaceRecord.LastChangedAt));
+
+        lastChange.ShouldNotBeNull();
+        lastChange.GetComputedColumnSql().ShouldBe("COALESCE(\"LastModifiedAt\", \"CreatedAt\")");
+        lastChange.GetIsStored().ShouldBe(true);
+    }
+
     private static IEntityType Entity()
     {
         using var context = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
             .UseDatabase(DatabaseProvider.DesignTimeConnectionString)
             .Options);
 
-        return context.Model.FindEntityType(typeof(SpaceRecord))!;
+        return context.GetService<IDesignTimeModel>().Model.FindEntityType(typeof(SpaceRecord))!;
     }
 }

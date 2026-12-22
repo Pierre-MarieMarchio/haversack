@@ -95,6 +95,18 @@ public static class DatabaseProvider
         return index.HasFilter(string.Create(CultureInfo.InvariantCulture, $"\"{column}\" = {value}"));
     }
 
+    public static PropertyBuilder<TProperty> IsStoredFirstNonNullOf<TProperty>(
+        this PropertyBuilder<TProperty> property,
+        params string[] columns)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        ArgumentNullException.ThrowIfNull(columns);
+
+        var quoted = string.Join(", ", columns.Select(column => $"\"{column}\""));
+
+        return property.HasComputedColumnSql($"COALESCE({quoted})", stored: true);
+    }
+
     public static bool IsUniqueViolation(DbUpdateException exception)
     {
         ArgumentNullException.ThrowIfNull(exception);

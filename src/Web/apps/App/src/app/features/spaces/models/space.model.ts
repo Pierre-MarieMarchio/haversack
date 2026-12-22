@@ -11,3 +11,9 @@ export interface Space {
   readonly id: string;
   readonly name: string;
 }
+
+export interface SpaceSummary {
+  readonly id: string;
+  readonly name: string;
+  readonly type: SpaceType;
+}

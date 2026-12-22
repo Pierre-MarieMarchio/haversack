@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Haversack.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261222150325_AddLibrary")]
-    partial class AddLibrary
+    [Migration("20261222144844_AddSpaceListOrder")]
+    partial class AddSpaceListOrder
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -210,53 +210,6 @@ namespace Haversack.Infrastructure.Persistence.Migrations
                     b.ToTable("StoredFileTags", "files");
                 });
 
-            modelBuilder.Entity("Haversack.Infrastructure.Persistence.Features.Library.Rows.Models.FolderRecord", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("CreatedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset?>("LastModifiedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("LastModifiedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<int?>("Order")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Origin")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
-                    b.Property<Guid>("SpaceId")
-                        .HasColumnType("uuid");
-
-                    b.Property<uint>("Version")
-                        .IsConcurrencyToken()
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("xid")
-                        .HasColumnName("xmin");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("SpaceId", "Origin")
-                        .IsUnique()
-                        .HasDatabaseName("IX_Folders_SpaceId_Origin");
-
-                    b.ToTable("Folders", "library");
-                });
-
             modelBuilder.Entity("Haversack.Infrastructure.Persistence.Features.Spaces.Rows.Models.SpaceRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -275,6 +228,11 @@ namespace Haversack.Infrastructure.Persistence.Migrations
                     b.Property<string>("GameSystem")
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
+
+                    b.Property<DateTimeOffset>("LastChangedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasComputedColumnSql("COALESCE(\"LastModifiedAt\", \"CreatedAt\")", true);
 
                     b.Property<DateTimeOffset?>("LastModifiedAt")
                         .HasColumnType("timestamp with time zone");
@@ -303,8 +261,8 @@ namespace Haversack.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OwnerId")
-                        .HasDatabaseName("IX_Spaces_OwnerId");
+                    b.HasIndex("OwnerId", "LastChangedAt", "Id")
+                        .HasDatabaseName("IX_Spaces_OwnerId_LastChangedAt_Id");
 
                     b.ToTable("Spaces", "spaces");
                 });

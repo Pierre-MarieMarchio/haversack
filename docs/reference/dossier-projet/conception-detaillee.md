@@ -9,7 +9,8 @@ description: Où lire la conception de chaque feature, et une partie suivie de b
 La conception de chaque feature vit avec elle. Cette page sert d'entrée : elle dit où lire quoi et suit une partie
 entière à travers les features.
 
-Parmi ces features, seuls les comptes et, pour les espaces, la création et la lecture sont codés ; le reste est prévu.
+Parmi ces features, seuls les comptes, la création, la lecture et la liste des espaces, et les dossiers de départ de la
+bibliothèque sont codés ; le reste est prévu.
 
 ## Feature par feature
 

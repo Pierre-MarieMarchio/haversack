@@ -115,6 +115,7 @@ Under `/api/v1/spaces`.
 
 | Method | Route | Success | Notes |
 |---|---|---|---|
+| GET | `/` | 200 | Les espaces dont l'appelant est propriétaire, paginés par décalage ; tri par `lastModifiedAt`, le plus récent d'abord par défaut. |
 | GET, HEAD | `/{spaceId}` | 200 | |
 | POST | `/` | 201 | `Idempotency-Key` accepté. |
 

@@ -10,7 +10,7 @@ const { origin } = app('App');
 
 async function expectMainPage(page: Page): Promise<void> {
   await expect(page.getByRole('link', { name: 'Nouvelle campagne' })).toBeVisible();
-  await expect(page.getByRole('heading', { level: 1, name: 'Haversack' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Mes espaces' })).toBeVisible();
   await expect(page).toHaveURL(`${origin}/`);
 }
 
