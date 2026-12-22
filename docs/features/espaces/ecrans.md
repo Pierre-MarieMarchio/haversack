@@ -65,27 +65,39 @@ Le MJ crée une campagne ou un one-shot.
 Maquette : [création d'un espace](../../../conception/ux/maquettes/sv2-entree-espace/creation-espace/creation-espace.dc.html).
 Couvre : UC-02, US-02-01. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 
+Le formulaire est codé à `/spaces/new`, et « Nouvelle campagne » y mène depuis la page principale. La vue campagne
+qu'il ouvre, la limite et le mode local sont à coder.
+
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
 | Formulaire | Nom obligatoire, description et système facultatifs, type campagne ou one-shot | Toujours visible | MJ |
 
+**Textes**
+
+- Titre « Créer une campagne », puis « Un espace partagé pour préparer et mener votre table. »
+- Champs « Nom de la campagne », « Description (facultatif) », « Système de jeu (facultatif) » et « Type », à
+  « Campagne » par défaut ou « One-shot » ; aucun ne montre d'exemple
+- Bouton « Créer la campagne » ; lien « Retour au tableau de bord »
+
 **Actions**
 
-- Valider avec un nom → l'espace est créé et s'ouvre sur sa vue campagne (UC-02)
+- Valider avec un nom → l'espace est créé et s'ouvre sur sa vue campagne (UC-02), qui remplace le formulaire dans
+  l'historique : « Précédent » ne rouvre pas un formulaire vide
 - Valider sans nom → sous le champ : « Donnez un nom à votre campagne pour continuer. » ; rien n'est perdu (E1)
 - Valider un texte trop long → sous le champ : « 100 caractères au plus. », ou « 1 000 caractères au plus. » pour la
   description ; rien n'est perdu (R-SPA-56)
 
 **États**
 
-- Vide : le curseur est dans le champ du nom ; la validation est inactive.
-- Chargé : la validation est active dès qu'il y a un nom.
+- Vide : le curseur est dans le champ du nom ; « Créer la campagne » est toujours actif.
+- Envoi en cours : un second envoi est ignoré.
 - Erreur : « La création n'a pas abouti. Vos informations sont conservées — vous pouvez réessayer. » La saisie
   reste (E2).
 - Limite atteinte depuis l'ouverture du formulaire : le serveur refuse, avec le
   [message du tableau de bord](#tableau-de-bord) ; la saisie reste.
 
-**Accessibilité** : les erreurs sont annoncées sans déplacer le focus (NFR-ACC-02).
+**Accessibilité** : quitter un champ en erreur annonce le message sans déplacer le focus (NFR-ACC-02). Un envoi refusé
+place le focus sur le premier champ en erreur ([les formulaires](../../architecture/front.md#les-formulaires)).
 
 **Mode local** : l'écran est complet sans compte.
 

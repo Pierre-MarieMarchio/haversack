@@ -1,0 +1,18 @@
+<form [formRoot]="spaceForm">
+  <ui-field label="Nom de la campagne" i18n-label [error]="errorOf(spaceForm.name)">
+    <input uiControl type="text" [formField]="spaceForm.name" />
+  </ui-field>
+  <ui-field label="Description (facultatif)" i18n-label [error]="errorOf(spaceForm.description)">
+    <textarea uiControl [formField]="spaceForm.description"></textarea>
+  </ui-field>
+  <ui-field label="Système de jeu (facultatif)" i18n-label [error]="errorOf(spaceForm.gameSystem)">
+    <input uiControl type="text" [formField]="spaceForm.gameSystem" />
+  </ui-field>
+  <ui-field label="Type" i18n-label>
+    <select uiControl [formField]="spaceForm.type">
+      <option value="CAMPAIGN" i18n>Campagne</option>
+      <option value="ONE_SHOT" i18n>One-shot</option>
+    </select>
+  </ui-field>
+  <button uiButton type="submit" i18n>Créer la campagne</button>
+</form>

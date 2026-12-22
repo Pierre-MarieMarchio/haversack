@@ -30,7 +30,8 @@ test('a person with an account signs in from the welcome page with the keyboard 
     const style = getComputedStyle(main);
     return main.getBoundingClientRect().height - parseFloat(style.paddingBlockStart) - parseFloat(style.paddingBlockEnd);
   });
-  expect(roomOfTheContent).toBeLessThan(0.5);
+  const newCampaign = await page.getByRole('link', { name: 'Nouvelle campagne' }).boundingBox();
+  expect(roomOfTheContent).toBeCloseTo(newCampaign?.height ?? 0, 0);
   await expect(page.getByRole('link', { name: 'Se connecter' })).toHaveCount(0);
   await expect(page).toHaveURL(`${origin}/`);
   await expectNoAccessibilityViolations(page);

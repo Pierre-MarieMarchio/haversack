@@ -6,7 +6,7 @@ description: Ce que la feature espaces apportera, créer un espace, y inviter de
 
 # Espaces
 
-**Seules la création et la lecture d'un espace sont codées** : sur le serveur, et dans l'App jusqu'aux stores, sans
+**Seules la création et la lecture d'un espace sont codées** : sur le serveur, et dans l'App, où seule la création a son
 écran. Le reste de cette page et celles de son dossier décrivent ce que le code devra faire ;
 [le domaine](espaces/domaine.md) dit ce qui existe.
 
@@ -64,8 +64,9 @@ POST /api/v1/spaces
 | `gameSystem` | Facultatif, 100 caractères au plus une fois rogné |
 | `type` | Obligatoire : `CAMPAIGN` ou `ONE_SHOT` |
 
-Dans l'App, `src/Web/apps/App/src/app/features/spaces/` porte le port `SpacesPort`, son adaptateur `OnlineSpaces` et les
-stores `NewSpaceStore` et `OpenSpaceStore` ([les données du front](../architecture/front.md#les-données)).
+Dans l'App, `src/Web/apps/App/src/app/features/spaces/` porte le port `SpacesPort`, son adaptateur `OnlineSpaces`, les
+stores `NewSpaceStore` et `OpenSpaceStore` ([les données du front](../architecture/front.md#les-données)) et le
+formulaire `SpaceForm`. L'écran `/spaces/new` le montre ([ses textes et ses états](espaces/ecrans.md#création-dun-espace)).
 
 ## Réglages
 

@@ -5,7 +5,9 @@ import { routes } from './app.routes';
 import { App } from './app';
 import { SESSION_PORT, type RestoreOutcome, type SessionPort } from './core/session/ports/session.port';
 import { SessionStore } from './core/session/stores/session.store';
+import { SPACES_PORT } from './features/spaces/ports/spaces.port';
 import { Home } from './pages/home/home';
+import { NewSpace } from './pages/new-space/new-space';
 import { SignIn } from './pages/sign-in/sign-in';
 import { Profile } from './pages/profile/profile';
 import { Welcome } from './pages/welcome/welcome';
@@ -28,7 +30,9 @@ async function open(url: string, ...restores: RestoreOutcome[]) {
       };
     },
   };
-  TestBed.configureTestingModule({ providers: [{ provide: SESSION_PORT, useValue: port }, provideRouter(routes)] });
+  TestBed.configureTestingModule({
+    providers: [{ provide: SESSION_PORT, useValue: port }, { provide: SPACES_PORT, useValue: {} }, provideRouter(routes)],
+  });
 
   return {
     signOut,
@@ -79,6 +83,18 @@ describe('the routes of the app', () => {
     const { harness } = await open('/profile', 'signedIn');
 
     expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(Profile);
+  });
+
+  it('open the sign-in page for a person who asks for the creation form without being signed in', async () => {
+    const { harness } = await open('/spaces/new', 'signedOut');
+
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(SignIn);
+  });
+
+  it('open the creation form for a person who is signed in', async () => {
+    const { harness } = await open('/spaces/new', 'signedIn');
+
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(NewSpace);
   });
 
   it('lands on the welcome page when a person signs out from the profile', async () => {

@@ -1,0 +1,9 @@
+<app-frame>
+  <a routerLink="/" i18n>Retour au tableau de bord</a>
+  <h1 i18n>Créer une campagne</h1>
+  <p i18n>Un espace partagé pour préparer et mener votre table.</p>
+  @if (store.status() === 'failed') {
+    <ui-message tone="danger" i18n>La création n'a pas abouti. Vos informations sont conservées — vous pouvez réessayer.</ui-message>
+  }
+  <app-space-form [save]="create" />
+</app-frame>
