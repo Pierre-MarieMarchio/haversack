@@ -404,7 +404,7 @@ sequenceDiagram
     else Espace personnel
         L->>DB: Non classés seul
     end
-    Note over L,DB: Une seule transaction. Le passage de rattrapage fera de même si l'événement s'est perdu
+    Note over L,DB: Une seule transaction. Le passage de rattrapage fait de même si l'événement s'est perdu
 ```
 
 L'espace personnel n'existe pas encore : tout espace reçoit les cinq dossiers, et l'événement ne porte pas son type.

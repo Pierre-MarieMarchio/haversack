@@ -92,7 +92,8 @@ configuration longue.
 et les parcours `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` et
 `src/Web/packages/browser-journeys/journeys/create-space-refusal.spec.ts` couvrent la création avec un nom seul ou
 tous les champs, le one-shot, le refus sans nom ou d'un texte trop long, et la saisie gardée quand la création échoue.
-`FolderFieldTests` couvre les dossiers à la création. La limite et le mode local se testeront avec leur code.
+`FolderFieldTests` et le parcours `create-space.spec.ts` couvrent les dossiers à la création. La limite et le mode local
+se testeront avec leur code.
 « Être MJ ici et joueur ailleurs » et « Deux campagnes du même nom » n'ont pas encore de test.
 
 ```gherkin

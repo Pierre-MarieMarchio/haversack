@@ -20,7 +20,7 @@ les schémas, un cadre en pointillés n'est pas encore codé.
 | [On passe du local au compte une fois par espace, dans un seul sens](../../decisions/1001-passer-au-compte-est-un-import.md) | Synchroniser en continu, avec des conflits à résoudre | Prévu |
 | [Tout contenu est un document](../../decisions/1002-tout-contenu-est-un-document.md) | Une classe et une table par sorte de contenu | Prévu |
 | [Tout contenu a un espace, personnel ou partagé](../../decisions/1003-un-seul-espace-pour-ranger.md) | Rattacher chaque contenu à une personne | Prévu |
-| [L'accès se décide à un seul endroit](../../decisions/1004-l-acces-passe-par-l-espace.md) | Une vérification écrite à la main dans chaque route | Prévu |
+| [L'accès se décide à un seul endroit](../../decisions/1004-l-acces-passe-par-l-espace.md) | Une vérification écrite à la main dans chaque route | Fait pour la lecture d'un espace et de ses dossiers, prévu pour le reste |
 | [Le canal en direct n'envoie qu'un signal](../../decisions/1005-le-temps-reel-n-envoie-qu-un-signal.md) | Envoyer le contenu ; relire sans cesse | Prévu |
 | [Un invité n'est pas un compte](../../decisions/1006-un-invite-n-est-pas-un-compte.md) | Un compte anonyme créé en silence | Prévu |
 | Un événement part après l'enregistrement, et un passage régulier rattrape les pertes | Un bus de messages à exploiter | Fait |
@@ -156,8 +156,10 @@ Le détail des projets et le trajet d'une requête sont dans
 
 ## Les features et leurs échanges
 
-La [carte des features](cahier-des-charges.md#carte-des-features) montre qui dépend de qui. Voici le détail. Tout
-est prévu, sauf ce qui vient des comptes. Le port appartient à la feature qui possède la donnée.
+La [carte des features](cahier-des-charges.md#carte-des-features) montre qui dépend de qui. Voici le détail. Ce qui
+vient des comptes existe ; entre espaces et la bibliothèque, seuls l'accès à un espace, la liste des espaces existants,
+sans leur type, et l'effacement de leurs dossiers sont codés ; le reste est prévu. Le port appartient à la feature qui
+possède la donnée.
 
 ### Ports
 
@@ -210,7 +212,7 @@ flowchart LR
     SES -->|"signal : la vue a changé"| RT
 ```
 
-Seul `UserAccountDeleted` existe dans le code. Un événement sans destinataire n'est pas dessiné. Les
+Seuls `UserAccountDeleted` et `SpaceCreated` existent dans le code. Un événement sans destinataire n'est pas dessiné. Les
 événements de spaces passent par sessions, qui prévient le canal en direct. Ce qui se passe quand un événement se perd
 est dans la page de domaine de chaque feature.
 

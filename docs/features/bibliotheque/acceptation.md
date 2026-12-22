@@ -7,9 +7,10 @@ description: Les scénarios qui prouvent que documents, scénarios, dossiers et 
 # Bibliothèque : acceptation
 
 Aucun de ces scénarios n'est encore un test en entier : des dossiers de départ d'un espace partagé, `FolderFieldTests`
-tient les noms et leur ordre. Chacun porte sa story, ses [règles](regles.md) et son cas de
-recette. Les scénarios du partage pendant une séance (UC-08) sont dans la feature sessions. Ceux d'UC-13 et
-de US-04-06 attendent [après le MVP](besoin.md#après-le-mvp).
+tient les noms et leur ordre, et le parcours `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` que
+« Non classés », vide, n'est pas affiché. Chacun porte sa story, ses [règles](regles.md) et son cas de recette. Les
+scénarios du partage pendant une séance (UC-08) sont dans la feature sessions. Ceux d'UC-13 et de US-04-06 attendent
+[après le MVP](besoin.md#après-le-mvp).
 
 ## UC-03 — Structurer un scénario
 

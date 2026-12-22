@@ -14,7 +14,7 @@ async function expectMainPage(page: Page): Promise<void> {
   await expect(page).toHaveURL(`${origin}/`);
 }
 
-test('a game master creates a campaign with its name alone, and it opens at its own address, with the keyboard alone', async ({ page, account }) => {
+test('a game master creates a campaign with its name alone, and it opens at its own address with its folders, with the keyboard alone', async ({ page, account }) => {
   await signInWithKeyboard(page, account);
   await openSpaceCreation(page);
 
@@ -26,6 +26,8 @@ test('a game master creates a campaign with its name alone, and it opens at its 
   await expect(title).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`^${origin}/spaces/[0-9a-f-]{36}$`));
   const address = page.url();
+  await expect(page.getByRole('heading', { level: 2, name: 'Dossiers' })).toBeVisible();
+  await expect(page.getByRole('main').getByRole('listitem')).toHaveText(['Personnages', 'Joueurs', 'Scénarios', 'Notes']);
   await expectNoAccessibilityViolations(page);
 
   await page.goBack();

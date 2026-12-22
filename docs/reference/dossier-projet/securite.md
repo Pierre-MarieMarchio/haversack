@@ -100,7 +100,7 @@ Le classement suit la méthode STRIDE. « — » : pas de menace notable retenue
 
 | Cas d'abus | Réponse | État |
 |---|---|---|
-| Un joueur change l'identifiant dans une requête | L'accès et la visibilité sont dans la requête à la base. Réponse `404` ([accès aux espaces](../../architecture/acces-aux-espaces.md)) | Mécanisme fait, décision par espace prévue |
+| Un joueur change l'identifiant dans une requête | L'accès et la visibilité sont dans la requête à la base. Réponse `404` ([accès aux espaces](../../architecture/acces-aux-espaces.md)) | Fait pour la lecture d'un espace et de ses dossiers, prévu pour le reste |
 | Un joueur découvre qu'un document caché existe | Un lien caché est absent, les totaux l'ignorent ([listes](../../architecture/acces-aux-espaces.md#les-listes)) | Prévu |
 | Un invité transmet son lien à toute la table voisine | Le MJ voit chaque accès et peut en révoquer un seul, fermer le lien ou limiter ses utilisations ([règles](../../features/espaces/regles.md#accès-invité)) | Prévu |
 | Quelqu'un récupère un jeton dans une adresse ou un journal | Invité et canal en direct : un cookie `HttpOnly` chacun, réservé à son usage. Le serveur ne garde que l'empreinte du jeton d'un invité ([accès](../../architecture/acces-aux-espaces.md)). Aucun jeton du canal dans l'adresse ([temps réel](../../architecture/temps-reel.md#le-jeton-et-le-navigateur)) | Prévu |

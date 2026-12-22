@@ -81,9 +81,11 @@ ce que les deux passages réparent sur la base, `CreateMissingStarterFoldersTest
 `EraseFoldersOfVanishedSpacesTests` leurs lots et leur bail, et `LibraryJobsTests` leurs interrupteurs.
 `FolderErasureTests` tient que les dossiers partent avec les espaces d'un compte supprimé, ou restent avec eux. Dans
 l'App, les specs de `src/Web/apps/App/src/app/features/library` tiennent ce que l'adaptateur rend de chaque réponse,
-qu'une réponse en retard ne remplace pas celle d'un autre espace, R-LIB-22 et les textes montrés. Les
-[scénarios d'acceptation](bibliotheque/acceptation.md) deviendront des tests avec leur code, et chaque cas d'accès
-direct par identifiant un test d'intégration.
+qu'une réponse en retard ne remplace pas celle d'un autre espace, R-LIB-22 et les textes montrés. Dans un navigateur,
+au clavier et contrôlés par axe, le parcours `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` montre les
+dossiers d'une campagne neuve, et `src/Web/packages/browser-journeys/journeys/folders-unavailable.spec.ts` leur lecture
+en échec et leur liste vide. Les [scénarios d'acceptation](bibliotheque/acceptation.md) deviendront des tests avec leur
+code, et chaque cas d'accès direct par identifiant un test d'intégration.
 
 ## Décisions
 
