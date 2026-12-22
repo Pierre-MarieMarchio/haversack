@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Haversack.Api.Features.Files.Contracts.Requests;
 using Haversack.Api.Features.Files.Contracts.Responses;
@@ -38,6 +39,85 @@ public sealed class StoredFilePreconditionTests(ApiFixture fixture) : Integratio
         afterwards.StatusCode.ShouldBe(
             HttpStatusCode.OK,
             "a refused precondition has to have refused the delete as well.");
+    }
+
+    [Theory]
+    [InlineData(new[] { "keep" }, new[] { "keep", "added" }, new[] { "other" })]
+    [InlineData(new[] { "keep", "drop" }, new[] { "keep" }, new[] { "other" })]
+    public async Task ASecondTagReplacement_UnderTheSameVersion_AnswersPreconditionFailed_AndKeepsTheFirstTags(
+        string[] before,
+        string[] first,
+        string[] second)
+    {
+        var (owner, _, _) = await SignInAsync("owner");
+        var registered = await RegisterFileAsync(owner);
+        var file = new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative);
+
+        using var seeded = await ReplaceTagsAsync(owner, file, await ReadVersionAsync(owner, file), before);
+
+        seeded.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var version = await ReadVersionAsync(owner, file);
+
+        using var passed = await ReplaceTagsAsync(owner, file, version, first);
+
+        passed.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        using var refused = await ReplaceTagsAsync(owner, file, version, second);
+
+        refused.StatusCode.ShouldBe(
+            HttpStatusCode.PreconditionFailed,
+            "the version the second caller read no longer names these tags.");
+
+        var problem = await ApiJson.ReadProblemAsync(refused, TestToken);
+
+        problem.Code.ShouldBe("precondition.failed");
+
+        var afterwards = await owner.GetFromJsonAsync<StoredFileResponse>(file, TestToken);
+
+        afterwards.ShouldNotBeNull().Tags.ShouldBe(first, ignoreOrder: true);
+    }
+
+    [Fact]
+    public async Task ReplacingTagsWithTheSameOnes_KeepsTheEntityTag()
+    {
+        var (owner, _, _) = await SignInAsync("owner");
+        var registered = await RegisterFileAsync(owner);
+        var file = new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative);
+
+        using var seeded = await ReplaceTagsAsync(owner, file, await ReadVersionAsync(owner, file), ["keep"]);
+
+        seeded.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var version = await ReadVersionAsync(owner, file);
+
+        using var repeated = await ReplaceTagsAsync(owner, file, version, ["keep"]);
+
+        repeated.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        (await ReadVersionAsync(owner, file)).ShouldBe(
+            version,
+            "nothing changed, so a caller who read before the replacement has nothing to re-read.");
+    }
+
+    private static async Task<EntityTagHeaderValue> ReadVersionAsync(HttpClient client, Uri file)
+    {
+        using var response = await client.GetAsync(file, TestToken);
+
+        return response.Headers.ETag.ShouldNotBeNull();
+    }
+
+    private static async Task<HttpResponseMessage> ReplaceTagsAsync(
+        HttpClient client,
+        Uri file,
+        EntityTagHeaderValue version,
+        string[] tags)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Put, new Uri($"{file}/tags", UriKind.Relative));
+        request.Headers.IfMatch.Add(version);
+        request.Content = JsonContent.Create(new ReplaceStoredFileTagsRequest(tags));
+
+        return await client.SendAsync(request, TestToken);
     }
 
     private static async Task<StoredFileRegistrationResponse> RegisterFileAsync(HttpClient client)

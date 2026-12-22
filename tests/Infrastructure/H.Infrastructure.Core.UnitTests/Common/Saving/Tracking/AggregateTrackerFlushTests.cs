@@ -1,4 +1,6 @@
 ﻿using Haversack.Domain.Core.Common.Abstractions;
+using Haversack.Infrastructure.Core.Common.Contexts;
+using Haversack.Infrastructure.Core.Common.Saving.Tracking;
 using Haversack.Infrastructure.Core.UnitTests.Common.Saving.DomainEvents;
 using Microsoft.EntityFrameworkCore;
 using Shouldly;
@@ -51,6 +53,106 @@ public sealed class AggregateTrackerFlushTests
             + "would be overwritten without a conflict.");
     }
 
+    [Fact]
+    public void FlushTo_MovesTheVersionOfARoot_ThatGainsAChild()
+    {
+        using var context = new FamilyContext();
+        var tracker = new FamilyTracker((_, record) => record.Children.Add(Child(record.Id, "added")));
+        var (probe, record) = AttachedFamily(context, "kept");
+
+        tracker.Track(probe, record);
+        tracker.FlushTo(context);
+
+        ShouldMoveTheVersion(context, record);
+    }
+
+    [Fact]
+    public void FlushTo_MovesTheVersionOfARoot_ThatOnlyLosesAChild()
+    {
+        using var context = new FamilyContext();
+        var tracker = new FamilyTracker((_, record) => record.Children.Remove(record.Children.Last()));
+        var (probe, record) = AttachedFamily(context, "kept", "dropped");
+
+        tracker.Track(probe, record);
+        tracker.FlushTo(context);
+
+        ShouldMoveTheVersion(context, record);
+    }
+
+    [Fact]
+    public void FlushTo_MovesTheVersionOfARoot_WhoseChildIsModifiedInPlace()
+    {
+        using var context = new FamilyContext();
+        var tracker = new FamilyTracker((_, record) => record.Children.Single().Note = "rewritten");
+        var (probe, record) = AttachedFamily(context, "kept");
+
+        tracker.Track(probe, record);
+        tracker.FlushTo(context);
+
+        ShouldMoveTheVersion(context, record);
+    }
+
+    [Fact]
+    public void FlushTo_LeavesARootAlone_WhenNoChildChanges()
+    {
+        using var context = new FamilyContext();
+        var tracker = new FamilyTracker((_, record) => record.Children.Single().Note = string.Empty);
+        var (probe, record) = AttachedFamily(context, "kept");
+
+        tracker.Track(probe, record);
+        tracker.FlushTo(context);
+
+        context.Entry(record).State.ShouldBe(
+            EntityState.Unchanged,
+            "a save that changes nothing must not spend the version another caller read.");
+    }
+
+    [Fact]
+    public void FlushTo_MovesOnlyTheVersionOfTheRoot_WhoseChildChanges()
+    {
+        using var context = new FamilyContext();
+        var (untouched, untouchedRecord) = AttachedFamily(context, "kept");
+        var (changed, changedRecord) = AttachedFamily(context, "kept");
+        var tracker = new FamilyTracker((probe, record) =>
+        {
+            if (probe == changed)
+            {
+                record.Children.Add(Child(record.Id, "added"));
+            }
+        });
+
+        tracker.Track(untouched, untouchedRecord);
+        tracker.Track(changed, changedRecord);
+        tracker.FlushTo(context);
+
+        ShouldMoveTheVersion(context, changedRecord);
+        context.Entry(untouchedRecord).State.ShouldBe(
+            EntityState.Unchanged,
+            "a child belongs to one root: moving the others would refuse writes that conflict with nothing.");
+    }
+
+    private static void ShouldMoveTheVersion(DbContext context, FamilyRecord record) =>
+        context.Entry(record).Property(row => row.LastModifiedAt).IsModified.ShouldBeTrue(
+            "the version is the root row's: a save that writes only child rows leaves it where it was, and "
+            + "the next caller overwrites the change without a conflict.");
+
+    private static (Probe Probe, FamilyRecord Record) AttachedFamily(DbContext context, params string[] children)
+    {
+        var probe = Probe.Create(_at);
+        var record = new FamilyRecord { Id = probe.Id };
+
+        foreach (string value in children)
+        {
+            record.Children.Add(Child(record.Id, value));
+        }
+
+        context.Attach(record);
+
+        return (probe, record);
+    }
+
+    private static ChildRecord Child(Guid parentId, string value) => new() { ParentId = parentId, Value = value };
+
     private static (Probe Probe, ProbeRecord Record) AttachedProbe(DbContext context)
     {
         var probe = Probe.Create(_at);
@@ -58,5 +160,62 @@ public sealed class AggregateTrackerFlushTests
         context.Attach(record);
 
         return (probe, record);
+    }
+
+    private sealed class FamilyTracker(Action<Probe, FamilyRecord> writeTo)
+        : AggregateTracker<Probe, FamilyRecord>(record => record.Version, writeTo);
+
+    private sealed class FamilyContext() : DbContext(
+        new DbContextOptionsBuilder<FamilyContext>()
+            .UseDatabase(DatabaseProvider.DesignTimeConnectionString)
+            .Options)
+    {
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<ChildRecord>().HasKey(child => new { child.ParentId, child.Value });
+
+            modelBuilder.Entity<FamilyRecord>()
+                .HasMany(record => record.Children)
+                .WithOne()
+                .HasForeignKey(child => child.ParentId);
+        }
+    }
+
+    private sealed class FamilyRecord : IAuditable
+    {
+        public Guid Id { get; set; }
+
+        public ICollection<ChildRecord> Children { get; } = [];
+
+        public uint Version { get; set; }
+
+        public DateTimeOffset CreatedAt { get; set; }
+
+        public Guid? CreatedBy { get; set; }
+
+        public DateTimeOffset? LastModifiedAt { get; set; }
+
+        public Guid? LastModifiedBy { get; set; }
+
+        void IAuditable.SetCreated(DateTimeOffset at, Guid? by)
+        {
+            CreatedAt = at;
+            CreatedBy = by;
+        }
+
+        void IAuditable.SetLastModified(DateTimeOffset at, Guid? by)
+        {
+            LastModifiedAt = at;
+            LastModifiedBy = by;
+        }
+    }
+
+    private sealed class ChildRecord
+    {
+        public Guid ParentId { get; set; }
+
+        public string Value { get; set; } = string.Empty;
+
+        public string Note { get; set; } = string.Empty;
     }
 }

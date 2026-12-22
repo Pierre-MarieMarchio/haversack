@@ -178,11 +178,12 @@ bien qu'un écrivain qui perd une course entre son chargement et son commit ne t
 `concurrency.conflict`. Rien ne le retente : réappliquer une décision prise sur un état qui n'existe plus est
 justement la mise à jour perdue que la version empêche.
 
-**La version est celle de la racine.** Un changement qui ne touche que des lignes enfants, un bloc ou un membre, laisse
-aujourd'hui la ligne de la racine intacte : ni `xmin` ni `LastModifiedAt` ne bougent, et un second appelant écrase le
-premier sans conflit. Un agrégat de Haversack qui a des enfants devra donc marquer sa racine modifiée dès qu'un enfant
-change. Cette règle arrive avec le premier agrégat qui en a, et un test d'intégration la tiendra : deux écritures sur des
-enfants différents, à la même version, dont la seconde est refusée.
+**La version est celle de la racine.** Un changement qui ne touche que des lignes enfants, un tag par exemple, change
+aussi la version : quand une ligne enfant est ajoutée, modifiée ou retirée et que la ligne de la racine est restée intacte,
+le flush marque son `LastModifiedAt` modifié. La sauvegarde écrit donc la racine, `xmin` bouge, et un second appelant resté
+à l'ancienne version est refusé. Remplacer les enfants par les mêmes ne change rien. `AggregateTrackerFlushTests` tient la
+règle, et `StoredFilePreconditionTests` la tient contre la base. Elle ne couvre qu'une collection d'enfants directs : ni un
+petit-enfant, ni un enfant en relation un à un ne change la version de la racine.
 
 Une mise à jour en masse écrit sans passer par le pipeline de sauvegarde : `ExecuteUpdate` ne met aucune version dans
 sa clause `WHERE`, elle écrase donc tout ce dont un autre appelant a fait le commit depuis. `VersionedBulkUpdateTests`

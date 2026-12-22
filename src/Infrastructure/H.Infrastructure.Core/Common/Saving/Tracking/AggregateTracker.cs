@@ -4,6 +4,7 @@ using Haversack.Domain.Core.Common.Events;
 using Haversack.Domain.Core.Common.Primitives;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace Haversack.Infrastructure.Core.Common.Saving.Tracking;
 
@@ -66,11 +67,15 @@ public abstract class AggregateTracker<TAggregate, TRecord>(
     {
         ArgumentNullException.ThrowIfNull(context);
 
-        foreach (var (tracked, entry) in LiveEntriesOn(context))
+        var live = LiveEntriesOn(context).ToList();
+
+        foreach (var (tracked, entry) in live)
         {
             writeTo(tracked.Aggregate, tracked.Record);
             KeepTheVersionRead(entry, tracked.Aggregate);
         }
+
+        MoveTheVersionWhereOnlyChildrenChanged(context, live.Select(written => written.Entry));
     }
 
     public void RefreshFromStore()
@@ -151,6 +156,39 @@ public abstract class AggregateTracker<TAggregate, TRecord>(
             entry.Property(_version).OriginalValue = aggregate.Version;
         }
     }
+
+    // PostgreSQL moves xmin only when the root row itself is updated.
+    private static void MoveTheVersionWhereOnlyChildrenChanged(
+        DbContext context,
+        IEnumerable<EntityEntry<TRecord>> roots)
+    {
+        var childKeys = (context.Model.FindEntityType(typeof(TRecord))?.GetNavigations() ?? [])
+            .Where(navigation => navigation.IsCollection)
+            .Select(navigation => navigation.ForeignKey)
+            .ToList();
+
+        if (childKeys.Count == 0)
+        {
+            return;
+        }
+
+        var changed = context.ChangeTracker.Entries()
+            .Where(entry => entry.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)
+            .ToList();
+
+        var parents = roots.Where(root => root.State == EntityState.Unchanged
+            && changed.Exists(child => childKeys.Exists(key => IsChildOf(child, root, key))));
+
+        foreach (var parent in parents)
+        {
+            parent.Property(nameof(IAuditable.LastModifiedAt)).IsModified = true;
+        }
+    }
+
+    private static bool IsChildOf(EntityEntry child, EntityEntry root, IForeignKey foreignKey) =>
+        foreignKey.DeclaringEntityType.IsAssignableFrom(child.Metadata)
+        && foreignKey.Properties.Zip(foreignKey.PrincipalKey.Properties).All(pair =>
+            Equals(child.Property(pair.First).OriginalValue, root.Property(pair.Second).CurrentValue));
 
     protected sealed class TrackedAggregate(TAggregate aggregate, TRecord record)
     {
