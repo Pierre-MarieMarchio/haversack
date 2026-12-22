@@ -157,7 +157,9 @@ sa source.
 `garanties-<sha court>.md` et `relecture-<sha court>.md`, chacun nommé d'après un commit de la branche. Les barrières refusent un
 rapport qui manque, qui ne commence pas par sa ligne « Modèle, effort », ou dont un point n'a pas sa ligne. Pour
 `mesures.md`, `pm gate code` ne vérifie que son existence et sa première ligne « Modèle, effort » : que le `mesureur` ait
-lancé les faits du brief, l'orchestrateur le lit, puis le propriétaire qui approuve.
+lancé les faits du brief, l'orchestrateur le lit, puis le propriétaire qui approuve. Pour « Conception existante »,
+`pm gate code` et `pm gate pr` refusent une section absente, restée « À écrire » ou sans une ligne de texte hors de son
+tableau, et un élément prévu dont l'état n'est pas `suivi`, `reporté` avec un numéro de ticket ou `écart` avec une date.
 
 ## Cadrer
 
@@ -182,6 +184,7 @@ de là, et les rapports s'y écrivent aussi.
 | Section du brief | Ce qu'elle contient |
 |---|---|
 | But, dedans, dehors | ce que le propriétaire a confirmé |
+| Conception existante | une phrase obligatoire, les pages lues ou ce qui a été cherché sans rien trouver ; puis chaque élément prévu que le ticket touche, avec un état : `suivi` ; `reporté`, avec son numéro de ticket, quand le code livré ne contredit pas la page ; `écart`, avec la date où le propriétaire l'a décidé, dès que le code livré la contredit, même pour un temps |
 | Faits vérifiés | ce qui surprend ou ce dont la conception dépend, chacun avec sa source : un fichier et sa ligne, une commande et sa sortie |
 | Hypothèses et questions | tout ce qui n'est pas un fait, avec ce qui change si c'est faux, et un état |
 | Conception | ce que dit [concevoir avant de coder](#concevoir-avant-de-coder) |

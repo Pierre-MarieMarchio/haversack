@@ -101,6 +101,30 @@ public sealed class GateCommandTests : IDisposable
     }
 
     [Fact]
+    public void AnUndatedDeviationFromTheExistingDesign_IsRefusedAtTheCodeGate()
+    {
+        WriteFramed(BriefTests.WithPlannedElement(BriefTests.Framed(), "écart"));
+
+        _pm.Run("gate", "code", "T3").ShouldBe(new Answer(
+            Exit.Problems,
+            "- the planned element « Le membre OWNER » is écart: it lacks the date the owner decided it\n",
+            ""));
+    }
+
+    [Fact]
+    public void AnUndatedDeviationFromTheExistingDesign_IsRefusedAtThePullRequestGate()
+    {
+        var corrected = BriefTests.Delivered().Replace("| ouvert |", "| corrigé |", StringComparison.Ordinal);
+        WriteDelivered(BriefTests.WithPlannedElement(corrected, "écart"), _after);
+
+        _pm.Run("gate", "pr", "T3").ShouldBe(new Answer(
+            Exit.Problems,
+            "The review read 8e224ca: 0 commit(s) of this branch came after it.\n"
+            + "- the planned element « Le membre OWNER » is écart: it lacks the date the owner decided it\n",
+            ""));
+    }
+
+    [Fact]
     public void AMissingBrief_IsRefused_AndSaysWhichCommandWritesIt()
     {
         var answer = _pm.Run("gate", "code", "t3");

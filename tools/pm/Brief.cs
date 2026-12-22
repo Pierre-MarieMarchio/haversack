@@ -19,12 +19,13 @@ internal sealed partial class Brief
 {
     public const string ToWrite = "À écrire";
 
+    private const string _existing = "Conception existante";
     private const string _assumptions = "Hypothèses et questions";
     private const string _criteria = "Critères et preuves";
     private const string _findings = "Constats";
 
     private static readonly IReadOnlyList<string> _sections =
-        ["But, dedans, dehors", "Faits vérifiés", _assumptions, "Conception", _criteria, _findings, "Journal"];
+        ["But, dedans, dehors", _existing, "Faits vérifiés", _assumptions, "Conception", _criteria, _findings, "Journal"];
 
     private static readonly IReadOnlyDictionary<string, Route> _routes = new Dictionary<string, Route>(StringComparer.Ordinal)
     {
@@ -38,6 +39,9 @@ internal sealed partial class Brief
     private const string _reason = @"\W+\w.*";
     private const string _ticket = @"\W.*(#|\bT)\d+.*";
     private const string _date = @"\W.*\d{4}-\d{2}-\d{2}.*";
+
+    private static readonly IReadOnlyList<State> _existingStates =
+        [new("suivi", _plain, ""), new("reporté", _ticket, "the number of the ticket it is deferred to"), new("écart", _date, "the date the owner decided it")];
 
     private static readonly IReadOnlyList<State> _assumptionStates =
         [new("confirmée", _reason, "the source that confirms it"), new("décidée", _date, "the date the owner decided it"), new("démentie", _reason, "the source that refutes it")];
@@ -86,6 +90,13 @@ internal sealed partial class Brief
 
             {ToWrite} : le but en une phrase, ce que le ticket livre, ce qu'il ne livre pas, ce qui prouvera qu'il est fini.
 
+            ## {_existing}
+
+            {ToWrite} : les pages lues, ou ce qui a été cherché sans rien trouver.
+
+            | Prévu | Dans ce ticket | État |
+            |---|---|---|
+
             ## Faits vérifiés
 
             | Fait | Source |
@@ -131,6 +142,12 @@ internal sealed partial class Brief
             found.Add("the route is not chosen: petit correctif, ticket simple or ticket risqué, with the reason");
         }
 
+        if (Section(_existing) is { } existing && !HoldsASentence(existing))
+        {
+            found.Add($"the section « {_existing} » holds no sentence: name the pages read, or what was searched for and not found");
+        }
+
+        found.AddRange(StateProblems(_existing, _existingStates, "the planned element"));
         found.AddRange(StateProblems(_assumptions, _assumptionStates, "the assumption or question"));
         var criteria = Rows(_criteria);
         if (Section(_criteria) is not null && criteria.Count == 0)
@@ -188,6 +205,9 @@ internal sealed partial class Brief
 
     /// <summary>A line that starts with the placeholder of the skeleton; a text that only quotes it is written.</summary>
     private static bool Unwritten(string part) => part.Split('\n').Any(line => line.StartsWith(ToWrite, StringComparison.Ordinal));
+
+    private static bool HoldsASentence(string part) =>
+        part.Split('\n').Any(line => !string.IsNullOrWhiteSpace(line) && !line.StartsWith('|') && !line.StartsWith("###", StringComparison.Ordinal));
 
     private static string Short(string cell) => cell.Length <= 60 ? cell : cell[..57] + "...";
 

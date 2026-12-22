@@ -12,6 +12,9 @@ public sealed class BriefTests
         "## But\n\nX\n\n- [ ] not a criterion\n\n## Critères d'acceptation\n\nScénarios : US-02-01.\n\n"
         + "- [ ] Un nom seul suffit.\n- [x] Une autre personne reçoit `404` | comme pour rien.\n\n## À faire\n\n- [ ] a task\n";
 
+    private const string _plannedTable = "| Prévu | Dans ce ticket | État |\n|---|---|---|";
+    private const string _pagesRead = "Écrit : les pages lues, ou ce qui a été cherché sans rien trouver.";
+
     private static readonly Ticket _ticket = Make(3) with { Number = 11, Title = "T3 — Créer une campagne", Body = _body };
 
     private static readonly string _fresh = Skeleton(_ticket);
@@ -30,6 +33,12 @@ public sealed class BriefTests
         _fresh.ShouldStartWith("# T3 — Créer une campagne : cadrage\n\n- Ticket : #11\n- Branche : feat/T3-create-campaign\n- Commit de départ : abc1234, le 2026-12-17\n");
         _fresh.ShouldEndWith("## Journal\n");
     }
+
+    [Fact]
+    public void TheSkeleton_AsksForTheExistingDesign_RightAfterTheGoal() =>
+        _fresh.ShouldContain(
+            "qu'il est fini.\n\n## Conception existante\n\nÀ écrire : les pages lues, ou ce qui a été cherché sans rien trouver.\n\n"
+            + _plannedTable + "\n\n## Faits vérifiés");
 
     [Fact]
     public void ATicketMadeWithTheIssueForm_KeepsItsCriteria() =>
@@ -131,6 +140,49 @@ public sealed class BriefTests
         new Brief(Framed().Replace("## Journal", "", StringComparison.Ordinal)).FramingProblems().ShouldContain("the section « Journal » is missing");
 
     [Fact]
+    public void ABriefWithoutTheExistingDesign_StopsTheCode() =>
+        new Brief(Framed().Replace("## Conception existante", "", StringComparison.Ordinal)).FramingProblems()
+            .ShouldBe(["the section « Conception existante » is missing"]);
+
+    [Fact]
+    public void AnExistingDesignStillToWrite_IsRefusedOnce() =>
+        new Brief(Framed().Replace(_pagesRead, "À écrire : les pages lues.", StringComparison.Ordinal)).FramingProblems()
+            .ShouldBe(["the section « Conception existante » is still to write"]);
+
+    [Theory]
+    [InlineData("", "")]
+    [InlineData("", "\n| Le membre OWNER | créé avec l'espace | suivi |")]
+    [InlineData("### Pages lues", "")]
+    public void AnExistingDesignWithoutASentence_StopsTheCode(string left, string rows) =>
+        new Brief(Framed()
+                .Replace(_pagesRead, left, StringComparison.Ordinal)
+                .Replace(_plannedTable, _plannedTable + rows, StringComparison.Ordinal))
+            .FramingProblems()
+            .ShouldBe(["the section « Conception existante » holds no sentence: name the pages read, or what was searched for and not found"]);
+
+    [Fact]
+    public void ASentenceWithoutAnyTable_Passes() =>
+        new Brief(Framed().Replace(_plannedTable, "", StringComparison.Ordinal)).FramingProblems().ShouldBeEmpty();
+
+    [Theory]
+    [InlineData("reporté", "it lacks the number of the ticket it is deferred to")]
+    [InlineData("écart", "it lacks the date the owner decided it")]
+    [InlineData("", "it needs suivi or reporté or écart")]
+    [InlineData("prévu", "it needs suivi or reporté or écart")]
+    [InlineData("suivi ?", "it needs suivi or reporté or écart")]
+    [InlineData("écarté le 2026-12-18", "it needs suivi or reporté or écart")]
+    public void AnUnsettledPlannedElement_StopsTheCode(string state, string lack) =>
+        new Brief(WithPlannedElement(Framed(), state)).FramingProblems()
+            .ShouldHaveSingleItem().ShouldBe($"the planned element « Le membre OWNER » is {(state.Length > 0 ? state : "without a state")}: {lack}");
+
+    [Theory]
+    [InlineData("suivi")]
+    [InlineData("reporté : #79")]
+    [InlineData("écart, décidé le 2026-12-18")]
+    public void EachSettledPlannedElement_Passes(string state) =>
+        new Brief(WithPlannedElement(Framed(), state)).FramingProblems().ShouldBeEmpty();
+
+    [Fact]
     public void ABriefTypedWithWindowsLineEnds_ReadsTheSame() =>
         new Brief(Framed().Replace("\n", "\r\n", StringComparison.Ordinal)).FramingProblems().ShouldBeEmpty();
 
@@ -165,6 +217,9 @@ public sealed class BriefTests
     [InlineData("ticket T85")]
     public void EachSettledState_Passes(string state) =>
         new Brief(Delivered().Replace("| ouvert |", $"| {state} |", StringComparison.Ordinal)).DeliveryProblems().ShouldBeEmpty();
+
+    internal static string WithPlannedElement(string brief, string state) =>
+        brief.Replace(_plannedTable, $"{_plannedTable}\n| Le membre OWNER | créé avec l'espace | {state} |", StringComparison.Ordinal);
 
     private static string Skeleton(Ticket one) => Brief.Skeleton(one, "feat/T3-create-campaign", "abc1234", new DateOnly(2026, 12, 17));
 
