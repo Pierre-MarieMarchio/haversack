@@ -378,7 +378,7 @@ Une autre session, ou un autre outil, reprend ainsi :
 |---|---|
 | Un ticket ne commence que prêt, et dans la limite de la colonne In progress | le `start` de `/pm`, qui refuse |
 | Pas de code avant un cadrage complet et approuvé, rapports d'un ticket risqué compris | `dotnet cleanarch pm gate code` ; la consigne pour le lancer |
-| Un ticket part des pages déjà écrites | `dotnet cleanarch pm gate code` et `pr`, pour la section « Conception existante » et ses états ; la consigne, pour la lecture ; le second regard et la relecture, pour ce que le brief ne dit pas |
+| Un ticket part des pages déjà écrites | `dotnet cleanarch pm gate code` et `pr`, pour la section « Conception existante » et ses états ; `AgentInstructionTests`, pour que les consignes qui partent de ces pages renvoient à la liste ; la consigne, pour la lecture ; le second regard et la relecture, pour ce que le brief ne dit pas |
 | Le changement est vert à chaque tranche | `dotnet cleanarch check-change` ; à la fin du tour dans Claude Code, sans qu'on le demande |
 | Aucun constat perdu, aucun critère sans preuve | `dotnet cleanarch pm gate pr` ; la section « Design and review » de la pull request, que `PullRequestReviewSectionTests` garde dans le gabarit |
 | Un ticket simple ou risqué a ses garanties et sa relecture avant sa pull request | `dotnet cleanarch pm gate pr`, qui demande les rapports ; la consigne, pour que l'agent qui relit soit neuf |

@@ -153,6 +153,7 @@ public sealed class BriefTests
     [InlineData("", "")]
     [InlineData("", "\n| Le membre OWNER | créé avec l'espace | suivi |")]
     [InlineData("### Pages lues", "")]
+    [InlineData("   ", "")]
     public void AnExistingDesignWithoutASentence_StopsTheCode(string left, string rows) =>
         new Brief(Framed()
                 .Replace(_pagesRead, left, StringComparison.Ordinal)
@@ -161,12 +162,19 @@ public sealed class BriefTests
             .ShouldBe(["the section « Conception existante » holds no sentence: name the pages read, or what was searched for and not found"]);
 
     [Fact]
+    public void ASentenceThatStartsWithATicketNumber_Passes() =>
+        new Brief(Framed().Replace(_pagesRead, "#11 ne cite aucune page", StringComparison.Ordinal)).FramingProblems().ShouldBeEmpty();
+
+    [Fact]
     public void ASentenceWithoutAnyTable_Passes() =>
         new Brief(Framed().Replace(_plannedTable, "", StringComparison.Ordinal)).FramingProblems().ShouldBeEmpty();
 
     [Theory]
     [InlineData("reporté", "it lacks the number of the ticket it is deferred to")]
     [InlineData("écart", "it lacks the date the owner decided it")]
+    [InlineData("reporté à plus tard", "it lacks the number of the ticket it is deferred to")]
+    [InlineData("écart, voulu par le propriétaire", "it lacks the date the owner decided it")]
+    [InlineData("écart, voir #79", "it lacks the date the owner decided it")]
     [InlineData("", "it needs suivi or reporté or écart")]
     [InlineData("prévu", "it needs suivi or reporté or écart")]
     [InlineData("suivi ?", "it needs suivi or reporté or écart")]
@@ -177,6 +185,7 @@ public sealed class BriefTests
 
     [Theory]
     [InlineData("suivi")]
+    [InlineData("suivi, sous ce nom")]
     [InlineData("reporté : #79")]
     [InlineData("écart, décidé le 2026-12-18")]
     public void EachSettledPlannedElement_Passes(string state) =>

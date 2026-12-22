@@ -31,6 +31,10 @@ public sealed partial class AgentInstructionTests
 
     private const string _coder = "codeur";
 
+    private static readonly string[] _skillsStartingFromThePages = ["pm", "second-look", "review-ticket"];
+
+    private const string _readingList = "Les pages à lire";
+
     private const string _reportLine = "Modèle, effort";
     private const string _runningModel = "<model id>";
 
@@ -133,6 +137,22 @@ public sealed partial class AgentInstructionTests
 
         LaunchedAgents(skill).ShouldBe(["codeur", "garanties", "chercheur"], ignoreOrder: true);
         LaunchedAgents(skill.Replace("launch the agent `codeur`", "launch the agent", StringComparison.Ordinal)).ShouldNotContain("codeur");
+    }
+
+    [Fact]
+    public void EveryInstructionThatStartsFromTheWrittenPages_NamesTheListOfTheMethodPage()
+    {
+        (string Source, string Text)[] instructions =
+            [.. _skillsStartingFromThePages.Select(skill => (skill, File.ReadAllText(Path.Combine(Skills, skill, "SKILL.md")))),
+                (_coder, File.ReadAllText(Path.Combine(Agents, $"{_coder}.md")))];
+
+        string[] silent =
+            [.. instructions.Where(instruction => !Unwrapped(instruction.Text).Contains(_readingList, StringComparison.Ordinal))
+                .Select(instruction => instruction.Source)];
+
+        File.ReadLines(Path.Combine(Root, _methodPage))
+            .ShouldContain($"### {_readingList}", $"The instructions send to the list `{_readingList}` of {_methodPage}: without a section of that title, they send nowhere.");
+        silent.ShouldBeEmpty($"A ticket starts from the pages already written: an instruction that does not name the list `{_readingList}` leaves them unread.");
     }
 
     [Fact]
@@ -383,6 +403,8 @@ public sealed partial class AgentInstructionTests
     }
 
     private static string DescribeSteps(string[] steps) => steps.Length == 0 ? "no step" : $"step {string.Join(", ", steps)}";
+
+    private static string Unwrapped(string text) => string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
 
     private static string[] Cells(string row) => [.. row.Trim().Trim('|').Split('|').Select(cell => cell.Trim())];
 
