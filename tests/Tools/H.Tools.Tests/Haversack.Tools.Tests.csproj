@@ -19,8 +19,9 @@
     <Compile Include="../../../tools/journeys/**/*.cs" Link="tools/journeys/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
-  <!-- docs-site stays out of the solution, so that its packages reach no host: its one tested file is linked alone. -->
+  <!-- docs-site stays out of the solution, so that its packages reach no host: its tested files are linked one by one. -->
   <ItemGroup>
+    <Compile Include="../../../docs-site/PreviewServer.cs" Link="docs-site/PreviewServer.cs" />
     <Compile Include="../../../docs-site/SiteFiles.cs" Link="docs-site/SiteFiles.cs" />
   </ItemGroup>
 

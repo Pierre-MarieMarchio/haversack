@@ -99,8 +99,8 @@ tools/                                  une commande propre au projet par fichie
                                         dans tools/<name>/ quand elle en a
 tests/                                  un projet de test par projet source, avec les mêmes dossiers,
                                         plus Architecture/, EndToEnd/, Integration/, Load/ et Tools/,
-                                        qui teste les commandes de tools/ et SiteFiles.cs
-                                        de docs-site/
+                                        qui teste les commandes de tools/, et SiteFiles.cs
+                                        et PreviewServer.cs de docs-site/
 ```
 
 ## Le fichier du projet

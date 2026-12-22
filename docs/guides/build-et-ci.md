@@ -27,8 +27,9 @@ compile aussi ce dossier, ses tests l'appellent sans processus, et elle passe pa
 la solution. `check-change`, en un seul fichier, n'a pas cette forme : sa logique n'est testée que par processus,
 dans `CheckChangeTests`.
 
-`Haversack.Tools.Tests` compile de même un seul fichier de `docs-site`, `docs-site/SiteFiles.cs` : ce que le serveur
-d'aperçu répond à une adresse se teste ainsi sans que `docs-site` entre dans la solution.
+`Haversack.Tools.Tests` compile de même deux fichiers de `docs-site`, `docs-site/SiteFiles.cs` et
+`docs-site/PreviewServer.cs` : ce que le serveur d'aperçu répond à une adresse se teste ainsi sans que `docs-site`
+entre dans la solution.
 
 Les scripts de ce projet sont en C#, sous cette forme : un seul langage, que lisent les mêmes analyseurs et la même
 barrière que le reste. `ScriptLanguageTests` refuse tout fichier Python, les skills de `.claude/` compris.
