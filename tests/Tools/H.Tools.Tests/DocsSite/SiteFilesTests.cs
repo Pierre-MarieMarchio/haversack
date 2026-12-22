@@ -55,6 +55,7 @@ public sealed class SiteFilesTests : IDisposable
         Write("late.html");
 
         files.At("/late.html").ShouldBeNull("An address is looked up among the files listed at construction: it never reaches the disk.");
+        files.At("/index.html").ShouldNotBeNull();
     }
 
     private void Write(string file)

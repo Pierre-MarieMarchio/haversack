@@ -54,6 +54,8 @@ public sealed class PreviewServerTests : IDisposable
 
         response.RequestMessage!.RequestUri!.AbsolutePath.ShouldBe("/..%2fneighbour.html");
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        using HttpResponseMessage present = await GetAsync("/index.html");
+        present.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
     [Fact]
@@ -64,6 +66,20 @@ public sealed class PreviewServerTests : IDisposable
         using HttpResponseMessage response = await GetAsync("/late.html");
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        using HttpResponseMessage present = await GetAsync("/index.html");
+        present.StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task AFileRemovedFromTheSiteAfterTheServerStarted_AnswersNotFound_AndTheServerStillServes()
+    {
+        File.Delete(Path.Combine(_site, "guides", "page.html"));
+
+        using HttpResponseMessage response = await GetAsync("/guides/page.html");
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+        using HttpResponseMessage present = await GetAsync("/index.html");
+        present.StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
     private static int FreePort()

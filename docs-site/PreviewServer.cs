@@ -26,7 +26,8 @@ internal static class PreviewServer
         while (listener.IsListening)
         {
             HttpListenerContext context = await listener.GetContextAsync();
-            if (files.At(context.Request.Url!.AbsolutePath) is { } path)
+            // A listed file can be gone: rebuilding the site empties its folder, even while it is served.
+            if (files.At(context.Request.Url!.AbsolutePath) is { } path && File.Exists(path))
             {
                 context.Response.ContentType = _contentTypes.GetValueOrDefault(Path.GetExtension(path), "application/octet-stream");
                 await context.Response.OutputStream.WriteAsync(await File.ReadAllBytesAsync(path));
