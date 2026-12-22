@@ -1,0 +1,22 @@
+<app-frame>
+  <a routerLink="/" i18n>Retour au tableau de bord</a>
+  @if (store.space(); as space) {
+    <h1>{{ space.name }}</h1>
+  } @else {
+    <h1 class="hidden-from-sight" i18n>Haversack</h1>
+  }
+  @switch (store.status()) {
+    @case ('loading') {
+      <ui-loading label="Chargement de la campagne…" i18n-label />
+    }
+    @case ('notFound') {
+      <ui-message i18n>Cette campagne est introuvable. Elle n'existe pas, ou vous n'y avez pas accès.</ui-message>
+    }
+    @case ('unavailable') {
+      <ui-message tone="danger">
+        <span>{{ unavailableMessage }}</span>
+        <button uiButton variant="secondary" (click)="open()" i18n>Réessayer</button>
+      </ui-message>
+    }
+  }
+</app-frame>

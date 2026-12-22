@@ -401,12 +401,12 @@ Ce qui entoure tous les écrans et n'est décrit qu'ici, sauf renvoi.
 | Composant | Présent | Règle |
 |---|---|---|
 | Accès au compte | Toute surface du MJ | Ouvre le profil. En mode local, propose de créer un compte. Un MJ qui ne passe pas par le tableau de bord le trouve quand même. Un joueur membre le trouve au tableau de bord |
-| Retour | Tout écran de détail | Revient à l'écran qui l'a ouvert, dans l'état où il était. Aucune destination fixe |
+| Retour | Tout écran de détail | Revient à l'écran qui l'a ouvert, dans l'état où il était. Aucune destination fixe. Exception : la création d'un espace et la vue campagne reviennent toujours au tableau de bord, car un retour qui suit l'historique rouvrirait le formulaire après une création |
 | État de synchronisation | Avec un compte | Signale l'attente et la reprise sans couvrir la vue session ni bloquer la saisie (NFR-OFF-04, NFR-OFF-05) |
 | Serveur injoignable | Avec un compte, à l'ouverture | Le dit et propose « Réessayer ». Ne déconnecte pas |
 | Reconnexion | Avec un compte, quand la connexion prend fin | Une fenêtre au-dessus de l'écran, sans perdre la saisie (R-ACC-23) |
-| Messages | Partout | Sous le champ pour une saisie refusée ; dans la page, avec « Réessayer », pour un chargement en échec ; en notification pour le résultat d'une action. Le texte dit « vous » |
-| Accessibilité | Partout | Focus toujours visible, ordre du clavier qui suit l'écran, changements annoncés sans action (NFR-ACC-01, NFR-ACC-02) |
+| Messages | Partout | Sous le champ pour une saisie refusée ; dans la page, avec « Réessayer », pour un chargement en échec ; dans la page, la saisie gardée, pour l'envoi d'un formulaire en échec ; en notification pour le résultat d'une action. Le texte dit « vous » |
+| Accessibilité | Partout | Un titre `h1` sur chaque écran, visible ou caché à la vue ; focus toujours visible, ordre du clavier qui suit l'écran, changements annoncés sans action (NFR-ACC-01, NFR-ACC-02) |
 | Recherche | Toute surface du MJ dans un espace ouvert, et en tête de la vue joueur (UC-14 A4) | Dans la feature recherche |
 | Bandeaux du mode local | Toute surface du MJ, sans compte | Deux bandeaux séparés, dans la feature mode local |
 | Statut de session et partage | Vue session | Dans la feature sessions |

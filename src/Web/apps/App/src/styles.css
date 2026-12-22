@@ -7,3 +7,13 @@ body {
   font-family: var(--font-family-body);
   font-size: var(--text-size-body);
 }
+
+/* Read by a screen reader, which needs a title on every page; the page itself shows none. */
+.hidden-from-sight {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -5,10 +5,11 @@ import { routes } from './app.routes';
 import { App } from './app';
 import { SESSION_PORT, type RestoreOutcome, type SessionPort } from './core/session/ports/session.port';
 import { SessionStore } from './core/session/stores/session.store';
-import { SPACES_PORT } from './features/spaces/ports/spaces.port';
+import { SPACES_PORT, type SpacesPort } from './features/spaces/ports/spaces.port';
 import { Home } from './pages/home/home';
 import { NewSpace } from './pages/new-space/new-space';
 import { SignIn } from './pages/sign-in/sign-in';
+import { SpaceView } from './pages/space/space';
 import { Profile } from './pages/profile/profile';
 import { Welcome } from './pages/welcome/welcome';
 
@@ -30,8 +31,9 @@ async function open(url: string, ...restores: RestoreOutcome[]) {
       };
     },
   };
+  const spaces: Pick<SpacesPort, 'read'> = { read: () => Promise.resolve({ status: 'notFound' }) };
   TestBed.configureTestingModule({
-    providers: [{ provide: SESSION_PORT, useValue: port }, { provide: SPACES_PORT, useValue: {} }, provideRouter(routes)],
+    providers: [{ provide: SESSION_PORT, useValue: port }, { provide: SPACES_PORT, useValue: spaces }, provideRouter(routes)],
   });
 
   return {
@@ -95,6 +97,18 @@ describe('the routes of the app', () => {
     const { harness } = await open('/spaces/new', 'signedIn');
 
     expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(NewSpace);
+  });
+
+  it('open the sign-in page for a person who asks for a space without being signed in', async () => {
+    const { harness } = await open('/spaces/a-space', 'signedOut');
+
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(SignIn);
+  });
+
+  it('open the space named by the address for a person who is signed in', async () => {
+    const { harness } = await open('/spaces/a-space', 'signedIn');
+
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(SpaceView);
   });
 
   it('lands on the welcome page when a person signs out from the profile', async () => {

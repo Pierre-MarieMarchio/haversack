@@ -111,6 +111,20 @@ describe('NewSpace', () => {
     expect(url()).toBe('/spaces/a-space');
   });
 
+  it('does not open the space when the screen was left before the answer', async () => {
+    const { create, harness, send, url } = await open();
+    let answer: (outcome: CreateSpaceOutcome) => void = () => undefined;
+    create.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    await send('Les Brumes');
+
+    await harness.navigateByUrl('/');
+    answer(created);
+    await new Promise((resolve) => setTimeout(resolve));
+    await harness.fixture.whenStable();
+
+    expect(url()).toBe('/');
+  });
+
   it('opens the space once created, in place of the form in the history', async () => {
     const { send, url } = await open(created);
     TestBed.inject(Router).setUpLocationChangeListener();

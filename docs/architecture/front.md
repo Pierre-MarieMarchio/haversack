@@ -9,10 +9,10 @@ description: Comment le code de l'App est rangé, où vit son état, d'où vienn
 **Six parties de cette page sont codées** : le rangement des dossiers et ses contrôles, avec l'entrée `/resource`
 interdite, le marquage des textes, la session, son premier store (`SessionStore`), les écrans pour se connecter et se
 déconnecter (l'accueil, la connexion, la page principale et le profil), et la première feature, `spaces` : son port, son
-adaptateur en ligne, ses deux stores, `NewSpaceStore` et `OpenSpaceStore`, et la création d'un espace, que la page
-principale ouvre. Le reste de la page fixe les règles que le code de l'App devra suivre. Comment l'App tourne à côté de
-l'API et l'appelle est dans [Front web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont
-dans [le système de design](systeme-de-design.md).
+adaptateur en ligne, ses deux stores, `NewSpaceStore` et `OpenSpaceStore`, la création d'un espace, que la page
+principale ouvre, et la vue d'un espace, réduite à son nom. Le reste de la page fixe les règles que le code de l'App
+devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans [Front web](../features/front-web.md) ; ses
+couleurs, ses composants et ses tailles sont dans [le système de design](systeme-de-design.md).
 
 Une règle vaut partout : prendre la dernière version stable d'Angular et de ses paquets, jamais une API marquée
 expérimentale.
@@ -126,6 +126,7 @@ définitive avant son ouverture : en changer ferait perdre l'accès aux données
 | `/sign-in` | la connexion |
 | `/profile` | le profil, réservé à une personne connectée : sinon la connexion s'ouvre |
 | `/spaces/new` | la création d'un espace, réservée à une personne connectée : sinon la connexion s'ouvre |
+| `/spaces/<spaceId>` | la vue d'un espace, réservée à une personne connectée : sinon la connexion s'ouvre |
 
 - Les adresses sont en anglais, comme le code : `/spaces/<spaceId>/documents/<documentId>`.
 - Un espace local et un espace en ligne ont la même forme d'adresse. Le store choisit la source.
@@ -146,6 +147,8 @@ migration probable.
 - Un refus du serveur se traduit depuis son `code` et ses `errors`, jamais depuis `detail`
   ([erreurs et codes](api-http.md#erreurs-et-codes)).
 - Un refus ne vide pas la saisie, sauf les mots de passe.
+- Une borne de longueur s'écrit en règle `validate`, jamais par `maxLength` : celui de Signal Forms pose l'attribut
+  natif, qui coupe la saisie sans rien dire, et le message ne s'afficherait jamais.
 
 ## La session
 
@@ -176,6 +179,7 @@ de l'App, et les premiers testeurs diront si le cas arrive.
 |---|---|
 | Une saisie refusée | sous le champ |
 | Un chargement en échec | dans la page, avec « Réessayer » |
+| L'envoi d'un formulaire en échec, comme la connexion ou la création d'un espace | dans la page, la saisie gardée |
 | Le résultat d'une action | une notification, qui ne bloque rien ; dans une fenêtre, un message |
 
 Les textes disent « vous ». Une connexion refusée donne toujours le même message, quelle que soit la cause ; seul « trop

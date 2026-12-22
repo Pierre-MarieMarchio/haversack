@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, DestroyRef, inject } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Message } from '@haversack/ui';
 import { SpaceForm } from '../../features/spaces/components/space-form/space-form';
@@ -16,11 +16,12 @@ import { Frame } from '../../shared/frame/frame';
 export class NewSpace {
   protected readonly store = inject(NewSpaceStore);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly create = async (draft: SpaceDraft): Promise<void> => {
     const outcome = await this.store.create(draft);
 
-    if (outcome.status === 'created') {
+    if (outcome.status === 'created' && !this.destroyRef.destroyed) {
       await this.router.navigateByUrl(`/spaces/${outcome.spaceId}`, { replaceUrl: true });
     }
   };
