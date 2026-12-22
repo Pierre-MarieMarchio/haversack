@@ -9,8 +9,8 @@ description: Les agrégats, états, événements, ports, flux et tables de la fe
 Une part est codée : l'agrégat `Space` avec `id`, `ownerId`, `name`, `description`, `gameSystem`, `type` et
 `Create()`, l'énumération `SpaceType` sans `PERSONAL`, la table `Spaces` avec les colonnes de ces champs, de l'audit et
 de la version, et, à la suppression d'un compte, l'effacement de ses espaces. Un espace naît sans son membre `OWNER` :
-`SpaceMemberships` attend T57, qui devra aussi créer ce membre pour les espaces déjà là. Jusque-là, `ownerId` seul dit
-à qui est l'espace.
+`SpaceMemberships` attend le [ticket T57](https://github.com/Pierre-MarieMarchio/haversack/issues/65), qui devra aussi
+créer ce membre pour les espaces déjà là. Jusque-là, `ownerId` seul dit à qui est l'espace.
 
 Le reste n'est pas codé. Les noms de types et d'opérations sont ceux à employer ; leurs signatures se fixeront avec le
 code. Les règles citées par leur identifiant sont dans [Règles](regles.md).

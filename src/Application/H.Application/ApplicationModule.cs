@@ -27,6 +27,8 @@ public static class ApplicationModule
             .ValidateOnStart();
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<FilesOptions>, FilesOptionsValidator>());
 
-        return services.AddFeatureServices(assembly);
+        return services
+            .AddFeatureServices(typeof(ApplicationCoreModule).Assembly)
+            .AddFeatureServices(assembly);
     }
 }

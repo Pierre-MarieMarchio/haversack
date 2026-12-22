@@ -22,7 +22,8 @@ juriste doit les valider avant l'ouverture au public.
 | Espace ou document en corbeille, dont l'original d'un document rangé dans une campagne (R-LIB-37) | 30 jours | Tâche de fond | Prévu |
 | Image d'un document, et sa version réduite, faite sur le serveur | Vie du document, corbeille comprise | Effacement définitif du document, de l'espace ou du compte | Prévu |
 | Fichier que plus aucun document ne cite | 24 heures | Tâche de fond | Prévu |
-| Espaces d'un compte supprimé | Aucune attente | Suppression du compte, corbeille comprise | Prévu |
+| Espaces d'un compte supprimé | Aucune attente | Suppression du compte, corbeille comprise | Fait |
+| Réponse gardée contre les doublons, qui peut redire un nom ou une description | 24 heures (`Idempotency:Retention`), aucune attente à la suppression du compte | Tâche de fond, ou suppression du compte | Fait |
 | Trace d'un import : identifiants, empreinte et date | Vie du compte, même si l'espace est effacé avant | Suppression du compte | Prévu |
 | Nom d'un invité | Usage jusqu'à la fin de l'accès, effacé 90 jours après au plus | Tâche de fond | Prévu |
 | Journaux techniques d'un invité | 30 jours au plus après la fin de l'accès | Tâche de fond | Prévu |
@@ -53,6 +54,7 @@ dans [son domaine](../../../features/comptes/domaine.md#ce-que-chaque-feature-fa
 | Donnée | Sort | Raison |
 |---|---|---|
 | Compte, sessions, nom, fichiers | Supprimés | Plus aucun but |
+| Réponses gardées contre les doublons | Supprimées | Elles redisent ce que la personne a écrit |
 | Espace personnel | Supprimé | Personne d'autre n'y a accès |
 | Espaces partagés dont la personne est propriétaire | Supprimés | Le contenu appartient à l'espace, et l'espace à son propriétaire |
 | Après le MVP, documents `PLAYER_PRIVATE` écrits par la personne | Supprimés partout | Elle seule les lisait |

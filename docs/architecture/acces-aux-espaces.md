@@ -6,9 +6,11 @@ description: Comment Haversack décide qui peut lire ou modifier une ressource d
 
 # Accès aux espaces
 
-**Rien de ce que décrit cette page n'est codé.** Les features espaces, bibliothèque et sessions, le port
-`ISpaceAccess` et les types cités avec lui restent à écrire. La page fixe la règle que leur code
-devra suivre. Les mots du domaine sont ceux du [glossaire](../reference/glossaire.md).
+**Seul l'accès du propriétaire à son espace est codé.** Un compte crée un espace et le relit ; la requête de lecture
+porte `ownerId`, et l'espace d'un autre répond `404`, comme un espace absent. Il n'y a encore ni appartenance, ni
+invité, ni visibilité : le port `ISpaceAccess`, les types cités avec lui et les features bibliothèque et sessions
+restent à écrire. La page fixe la règle que leur code devra suivre. Les mots du domaine sont ceux du
+[glossaire](../reference/glossaire.md).
 
 En bref : un use case demande à la feature espaces ce que l'appelant peut faire dans l'espace, puis
 met l'espace et la visibilité dans sa propre requête. Ce que l'appelant ne peut pas voir répond
@@ -122,7 +124,7 @@ part de **`--access owner`** :
 
 | Feature | Ensuite |
 |---|---|
-| Espaces | Le filtre par propriétaire vaut tant qu'un espace n'a pas de membre. Le port `ISpaceAccess` naît avec elle |
+| Espaces | Le filtre par propriétaire vaut tant qu'un espace n'a pas de membre. Le port `ISpaceAccess` reste à écrire |
 | Dossiers et documents | Le filtre par propriétaire est remplacé par l'appel au port et l'espace dans la requête |
 
 Oublier ce remplacement ferme trop l'accès, ce qui se voit tout de suite. Partir de `shared` l'ouvrirait à tout compte

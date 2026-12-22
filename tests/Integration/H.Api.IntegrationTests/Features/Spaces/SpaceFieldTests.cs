@@ -1,8 +1,10 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Haversack.Api.Features.Spaces.Contracts.Requests;
 using Haversack.Api.Features.Spaces.Contracts.Responses;
 using Haversack.Api.IntegrationTests.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
 using Shouldly;
 using Xunit;
 
@@ -37,15 +39,81 @@ public sealed class SpaceFieldTests(ApiFixture fixture) : IntegrationTestBase(fi
         created.Type.ShouldBe("ONE_SHOT");
     }
 
+    public static TheoryData<string, string?> RefusedFields => new()
+    {
+        { "name", "   " },
+        { "name", new string('a', 101) },
+        { "description", new string('a', 1001) },
+        { "gameSystem", new string('a', 101) },
+        { "type", null },
+        { "type", "SIDE_QUEST" },
+        { "type", "PERSONAL" },
+    };
+
+    [Theory]
+    [MemberData(nameof(RefusedFields))]
+    public async Task ARefusedField_Answers400_NamingThatFieldAlone(string field, string? value)
+    {
+        var (client, _, _) = await SignInAsync();
+        var request = JsonSerializer.SerializeToNode(AValidRequest(), JsonSerializerOptions.Web)!.AsObject();
+
+        if (value is null)
+        {
+            request.Remove(field);
+        }
+        else
+        {
+            request[field] = value;
+        }
+
+        using var response = await client.PostAsJsonAsync(_route, request, TestToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        var problem = await ApiJson.ReadProblemAsync(response, TestToken);
+        problem.Code.ShouldBe("request.validationFailed");
+        JsonSerializer.Deserialize<ValidationProblemDetails>(problem.Body, JsonSerializerOptions.Web)!
+            .Errors.Keys.ShouldBe([field]);
+    }
+
     [Fact]
-    public async Task NameBlank_Answers400_WithTheValidationProblem()
+    public async Task AOneShot_IsStoredAsONE_SHOT()
     {
         var (client, _, _) = await SignInAsync();
 
-        using var response = await client.PostAsJsonAsync(_route, AValidRequest() with { Name = "   " }, TestToken);
+        using var response = await client.PostAsJsonAsync(_route, AValidRequest(), TestToken);
 
-        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
-        (await ApiJson.ReadProblemAsync(response, TestToken)).Code.ShouldBe("request.validationFailed");
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        var created = await ApiJson.ReadAsync<SpaceResponse>(response, TestToken);
+        (await Database.QueryAsync($"""SELECT "Type" FROM spaces."Spaces" WHERE "Id" = '{created.Id}'""", TestToken))
+            .ShouldBe(["ONE_SHOT"]);
+    }
+
+    [Fact]
+    public async Task TheSameRequestSentTwiceWithOneKey_CreatesOneSpace_AndAnswersTheSame()
+    {
+        var (client, _, _) = await SignInAsync();
+
+        using var first = await CreateWithKeyAsync(client, "sent-twice");
+        using var second = await CreateWithKeyAsync(client, "sent-twice");
+
+        first.StatusCode.ShouldBe(HttpStatusCode.Created);
+        second.StatusCode.ShouldBe(HttpStatusCode.Created);
+        (await Database.CountAsync("SELECT COUNT(*) FROM spaces.\"Spaces\"", TestToken)).ShouldBe(1);
+        (await ApiJson.ReadAsync<SpaceResponse>(second, TestToken))
+            .ShouldBe(await ApiJson.ReadAsync<SpaceResponse>(first, TestToken));
+        second.Headers.Location.ShouldBe(first.Headers.Location);
+        second.Headers.ETag.ShouldBe(first.Headers.ETag);
+    }
+
+    private static async Task<HttpResponseMessage> CreateWithKeyAsync(HttpClient client, string key)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, _route)
+        {
+            Content = JsonContent.Create(AValidRequest()),
+        };
+        request.Headers.Add("Idempotency-Key", key);
+
+        return await client.SendAsync(request, TestToken);
     }
 
     private static CreateSpaceRequest AValidRequest() => new(

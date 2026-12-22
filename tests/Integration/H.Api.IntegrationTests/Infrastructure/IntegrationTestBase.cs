@@ -5,9 +5,13 @@ using System.Net.Http.Json;
 using Haversack.Api.Features.Auth.Contracts.Requests;
 using Haversack.Api.Features.Auth.Contracts.Responses;
 using Haversack.Api.IntegrationTests.Auth;
+using Haversack.Application.Core.Features.OrphanedUserData.UseCases.Commands.SweepOrphanedUserData;
 using Haversack.Infrastructure.Auth.Features.Accounts.Configuration.Seeding;
 using Haversack.Infrastructure.InMemory.Common.Email;
+using Mediator;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using Shouldly;
 using Xunit;
 
 namespace Haversack.Api.IntegrationTests.Infrastructure;
@@ -219,6 +223,16 @@ public abstract class IntegrationTestBase : IAsyncLifetime
                 $"Deleting the account of {caller.User.Email} failed with {(int)response.StatusCode}: " +
                 await response.Content.ReadAsStringAsync(TestToken));
         }
+    }
+
+    protected async Task SweepOrphanedUserDataAsync()
+    {
+        await using var scope = Fixture.Factory.Services.CreateAsyncScope();
+
+        var swept = await scope.ServiceProvider.GetRequiredService<ISender>()
+            .Send(new SweepOrphanedUserDataCommand(), TestToken);
+
+        swept.IsSuccess.ShouldBeTrue();
     }
 
     protected static async Task<Guid> ReadOwnUserIdAsync(HttpClient client)

@@ -173,6 +173,11 @@ dans `CreatedBy` et `LastModifiedBy`, et seul le balayage efface un compte suppr
 enregistrement audité sans `OwnerId` (`SharedAuthorErasurePolicy`) : la ligne reste pour les appelants qui la
 partagent, et l'heure de sa dernière modification aussi.
 
+Les réponses gardées pour un [`Idempotency-Key`](../architecture/api-http.md#idempotency-key) redisent ce que
+l'appelant vient d'écrire : attendre qu'elles expirent le laisserait derrière son compte.
+`EraseIdempotentResponsesOnAccountDeletedConsumer` les efface par les deux mêmes chemins, pour toutes les features à
+la fois, et aucune n'a rien à déclarer.
+
 Le module des comptes ne supprime rien d'autre que le compte : le reste vit dans des features qu'il ne connaît pas,
 dans des transactions qu'il ne partage pas. `UserAccountDeleted` est déclaré dans le cœur de l'application, donc une
 feature le consomme sans nommer le module qui a supprimé le compte. Le consommateur demande à

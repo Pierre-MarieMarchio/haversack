@@ -35,7 +35,8 @@ simulation ; `TheDomainLayer_DependsOnNothing` le tient.
 
 `Haversack.Application.Core` contient aussi les use cases qu'aucune feature métier ne possède : la purge des
 clés d'idempotence expirées, et `SweepOrphanedUserData`, le balayage sous bail des données que laissent les
-comptes supprimés, dans `src/Application/H.Application.Core/Features/OrphanedUserData/`.
+comptes supprimés, dans `src/Application/H.Application.Core/Features/OrphanedUserData/`. Le même dossier porte le
+consommateur qui efface les réponses gardées contre les doublons d'un compte supprimé.
 
 Rien dans les deux autres projets d'application ne nomme `Haversack.Application.Auth` : un projet qui en a
 besoin le déclare donc, à savoir le module d'identité, les doublures en mémoire et le host.
@@ -139,8 +140,11 @@ parce que rien n'enregistre ses ports à sa place.
 
 ### Enregistrement par convention
 
-Un module enregistre ce que ses dossiers disent déjà, avec Scrutor, sur son seul assembly. Dans un module
-d'infrastructure, chaque classe concrète d'un dossier d'adaptateurs est enregistrée pour les interfaces
+Un module enregistre ce que ses dossiers disent déjà, avec Scrutor, sur son assembly. `AddApplicationModule` parcourt
+aussi celui de `Haversack.Application.Core`. L'appel ne peut pas vivre dans `AddUseCasePipeline`, que le module
+d'authentification appelle également : chaque consommateur du cœur serait enregistré deux fois.
+
+Dans un module d'infrastructure, chaque classe concrète d'un dossier d'adaptateurs est enregistrée pour les interfaces
 qu'elle implémente et que déclarent les couches application ou domaine, ou le module lui-même, avec la durée
 de vie que fixe son dossier :
 

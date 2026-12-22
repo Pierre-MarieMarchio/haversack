@@ -15,7 +15,7 @@ public sealed class LayoutConventionTests
                 "Model/Dtos", "Model/Errors", "Model/Mapping", "Model/Policies",
                 "Ports", "Services/Consumers", "UseCases",
             ],
-        ["src/Application/H.Application.Core"] = ["UseCases"],
+        ["src/Application/H.Application.Core"] = ["Services/Consumers", "UseCases"],
         ["src/Application/H.Application.Auth"] =
             [
                 "Model/Errors", "Model/Policies", "Ports", "UseCases",

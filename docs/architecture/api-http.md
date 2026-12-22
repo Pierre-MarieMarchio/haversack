@@ -133,8 +133,9 @@ PUT /api/v1/{resource}/{id}
 If-Match: "AAAABw"
 ```
 
-**Haversack réglera `Concurrency:IfMatch` sur `Required`**, avec la première feature versionnée. Sans cela, une écriture
-de l'App qui oublierait l'en-tête pourrait écraser un texte sans prévenir, contre
+**Haversack réglera `Concurrency:IfMatch` sur `Required`** avant la première écriture sur une ressource versionnée :
+l'exigence arrive avec le [ticket T97](https://github.com/Pierre-MarieMarchio/haversack/issues/151). Sans cela, une
+écriture de l'App qui oublierait l'en-tête pourrait écraser un texte sans prévenir, contre
 [R-LIB-48](../features/bibliotheque/regles.md). Le prix : un script doit lire une ressource avant de l'écrire.
 
 La version voyage dans l'en-tête seul : une représentation ne porte aucun champ de version. Un client qui veut
@@ -152,7 +153,8 @@ opaque d'au plus 128 caractères, sur une action qui en accepte un.
 | Action | Accepte une clé |
 |---|---|
 | `POST /api/v1/files` | oui |
-| toute création d'une feature de Haversack, à coder | oui : une campagne créée deux fois après une coupure serait un doublon visible |
+| `POST /api/v1/spaces` | oui : une campagne créée deux fois après une coupure serait un doublon visible |
+| toute autre création d'une feature de Haversack, à coder | oui, pour la même raison |
 | `POST /api/v1/files/uploads` | non : le corps est le fichier, et un envoi retenté crée un second fichier |
 | les endpoints d'authentification | jamais : rejouer une connexion garderait un jeton au repos |
 
@@ -169,7 +171,8 @@ opaque d'au plus 128 caractères, sur une action qui en accepte un.
 
 Les clés sont propres à chaque utilisateur : deux appelants peuvent donc employer la même chaîne. Une clé
 terminée reste rejouable pendant `Idempotency:Retention`, et la tâche de maintenance purge celles qui ont
-expiré, par lots bornés.
+expiré, par lots bornés. La [suppression d'un compte](../features/comptes.md#supprimer-un-compte) efface ses clés sans
+attendre.
 
 Côté serveur, une clé est un bail par couple (utilisateur, clé). La première requête la réserve avec une
 empreinte de la requête, qui distingue une nouvelle tentative d'une réutilisation ; une réutilisation est une

@@ -50,7 +50,8 @@ src/Application/
   H.Application.Core                   Common/{Collections,Concurrency,Events,Idempotency,Localization,
                                                 Policies,Ports,Redaction,Registration,Results,UseCases,
                                                 Validation}
-                                        Features/<F>/UseCases/Commands/<Operation>
+                                        Features/<F>/{UseCases/Commands/<Operation>,
+                                                      Services/Consumers}
   H.Application                        Common/{Tagging}
                                         Features/<F>/{UseCases/{Commands,Queries}/<Operation>,
                                                       Ports/<Port>,

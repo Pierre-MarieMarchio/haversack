@@ -13,7 +13,7 @@ description: Les données de Haversack et leurs liens, du modèle conceptuel au 
 | Dictionnaire | Que veut dire chaque donnée ? | [Ici](#dictionnaire) |
 | Physique (MPD) | Que contient vraiment la base ? | [Ici](#modèle-physique) |
 
-Les tables des comptes et des fichiers existent. Celles de Haversack sont prévues.
+Les tables des comptes, des fichiers et des espaces existent. Les autres tables de Haversack sont prévues.
 
 ## Modèle conceptuel
 
@@ -66,7 +66,7 @@ erDiagram
 
 | Schéma de base | Tables | État | Page |
 |---|---|---|---|
-| spaces | Espaces, appartenances, personnages joués, invitations, accès invités, imports | Prévu | [Espaces](../../features/espaces/domaine.md#données) |
+| spaces | Espaces, appartenances, personnages joués, invitations, accès invités, imports | Espaces faits, le reste prévu | [Espaces](../../features/espaces/domaine.md#données) |
 | library | Dossiers, types, documents, blocs, liens, tags, images sans document | Prévu | [Bibliothèque](../../features/bibliotheque/domaine.md#données) |
 | sessions | Sessions, épinglés, notes rattachées, vues, dossiers mis en avant | Prévu | [Sessions](../../features/sessions/domaine.md#les-données) |
 | profiles | Profils | Prévu | [Comptes](../../features/comptes/domaine.md#données) |
@@ -84,6 +84,9 @@ dans le [glossaire](../glossaire.md). Les index et les contraintes restent dans 
 ### Espaces
 
 **`Spaces`** : un espace.
+
+La table existe, sans `Status`, `TrashedAt` ni `StatusBeforeTrash`, et la valeur `PERSONAL` de `Type` est refusée. Le
+socle y ajoute les auteurs de suivi, `CreatedBy` et `LastModifiedBy`, et la version.
 
 | Donnée | Type | Obl. | Sens |
 |---|---|---|---|
@@ -280,14 +283,15 @@ Les tables du compte appartiennent au socle : leurs colonnes exactes sont dans s
 | Adresse, nom d'affichage, nom d'un invité | Désignent une personne |
 | `OwnerId`, `UserId`, `AuthorId`, `CreatedBy` | Relient une ligne à un compte |
 | Titres, contenus, propriétés, tags, résumés | Texte libre : le MJ peut y parler de quelqu'un |
+| Réponse gardée contre les doublons (`IdempotencyKeys`) | Redit ce que la personne vient d'enregistrer, sous son identifiant de compte |
 
 Les durées et l'effacement sont dans
 [conservation et effacement](rgpd/conservation-et-effacement.md).
 
 ## Modèle physique
 
-**Fait.** La première migration crée les schémas `identity`, `files` et `platform`. Leur forme exacte est dans
-`src/Infrastructure/H.Infrastructure.Auth/Migrations` et
+**Fait.** La première migration crée les schémas `identity`, `files` et `platform`, et `AddSpaces` le schéma
+`spaces`. Leur forme exacte est dans `src/Infrastructure/H.Infrastructure.Auth/Migrations` et
 `src/Infrastructure/H.Infrastructure.Persistence/Migrations`.
 
 **Prévu.** Le modèle physique de Haversack sera tiré de la vraie base après les premières migrations de ses

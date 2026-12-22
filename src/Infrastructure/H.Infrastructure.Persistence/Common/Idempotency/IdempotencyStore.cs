@@ -1,6 +1,8 @@
 ﻿using Haversack.Application.Core.Common.Idempotency;
+using Haversack.Domain.Core.Common.Primitives;
 using Haversack.Infrastructure.Core.Common.Contexts;
 using Haversack.Infrastructure.Persistence.Common.Contexts;
+using Haversack.Infrastructure.Persistence.Common.Queries;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.Extensions.Logging;
@@ -177,6 +179,26 @@ internal sealed class IdempotencyStore(
         }
 
         return total;
+    }
+
+    public async Task<int> EraseForUserAsync(UserId user, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+
+        await using var context = await contextFactory.CreateDbContextAsync(ct);
+
+        return await context.Set<IdempotencyRecord>()
+            .Where(record => record.UserId == user.Value)
+            .ExecuteDeleteAsync(ct);
+    }
+
+    public async Task<IReadOnlyList<UserId>> ListUserIdsAsync(UserId? after, int limit, CancellationToken ct = default)
+    {
+        await using var context = await contextFactory.CreateDbContextAsync(ct);
+
+        return await context.Set<IdempotencyRecord>()
+            .Select(record => record.UserId)
+            .ToOwnerIdPageAsync(after, limit, ct);
     }
 
     private async Task<int> DeleteBatchAsync(DateTimeOffset asOf, int batchSize, CancellationToken ct)
