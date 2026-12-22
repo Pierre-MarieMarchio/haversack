@@ -13,10 +13,7 @@ public sealed record GetSpacesQuery(
     int? Page,
     int? PageSize,
     string? Cursor,
-    string? Sort) : ICollectionQuery, IQuery<Result<PagedResult<SpaceSummaryDto>>>
-{
-    public static GetSpacesQuery Offset(int? page, int? pageSize) => new(null, page, pageSize, null, null);
-}
+    string? Sort) : ICollectionQuery, IQuery<Result<PagedResult<SpaceSummaryDto>>>;
 
 public sealed class GetSpacesQueryHandler(
     ISpaceQueries queries,

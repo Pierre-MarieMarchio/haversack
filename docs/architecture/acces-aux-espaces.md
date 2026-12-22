@@ -6,11 +6,11 @@ description: Comment Haversack décide qui peut lire ou modifier une ressource d
 
 # Accès aux espaces
 
-**Seul l'accès du propriétaire à son espace est codé.** Un compte crée un espace et le relit ; la requête de lecture
-porte `ownerId`, et l'espace d'un autre répond `404`, comme un espace absent. Il n'y a encore ni appartenance, ni
-invité, ni visibilité : le port `ISpaceAccess`, les types cités avec lui et les features bibliothèque et sessions
-restent à écrire. La page fixe la règle que leur code devra suivre. Les mots du domaine sont ceux du
-[glossaire](../reference/glossaire.md).
+**Seul l'accès du propriétaire à son espace est codé.** Un compte crée un espace, le relit et liste les siens ; les
+requêtes de lecture et de liste portent `ownerId`. L'espace d'un autre répond `404`, comme un espace absent, et n'entre
+ni dans la liste ni dans son total. Il n'y a encore ni appartenance, ni invité, ni visibilité : le port `ISpaceAccess`,
+les types cités avec lui et les features bibliothèque et sessions restent à écrire. La page fixe la règle que leur code
+devra suivre. Les mots du domaine sont ceux du [glossaire](../reference/glossaire.md).
 
 En bref : un use case demande à la feature espaces ce que l'appelant peut faire dans l'espace, puis
 met l'espace et la visibilité dans sa propre requête. Ce que l'appelant ne peut pas voir répond
@@ -271,6 +271,8 @@ ses compteurs ignorent aussi les éléments cachés.
   appartenances de l'appelant, dans la feature espaces ; le tableau de bord y ajoute ses accès invités en cours,
   reliés à son compte (RB-09-15). Une autre feature qui en a besoin demande les
   espaces accessibles à un port de la feature espaces. Ces use cases forment une courte liste fermée.
+  Faute d'appartenances, « mes espaces » part aujourd'hui du propriétaire de l'espace ; il partira d'elles avec le
+  [ticket T57](https://github.com/Pierre-MarieMarchio/haversack/issues/65).
 
 Un test d'architecture, à écrire avec le code, vérifiera que tout autre use case portant sur un espace
 appelle le port.

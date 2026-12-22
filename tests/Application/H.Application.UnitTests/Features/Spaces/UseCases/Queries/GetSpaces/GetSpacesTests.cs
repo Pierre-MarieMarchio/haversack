@@ -31,7 +31,7 @@ public sealed class GetSpacesTests
     public async Task AnAnonymousCaller_IsRefused()
     {
         var result = await UseCaseFor(StubCurrentUser.Anonymous)
-            .Handle(GetSpacesQuery.Offset(1, 20), TestToken);
+            .Handle(APageOf(1, 20), TestToken);
 
         result.IsFailure.ShouldBeTrue();
         result.Error!.Type.ShouldBe(ErrorType.Unauthorized);
@@ -40,7 +40,7 @@ public sealed class GetSpacesTests
     [Fact]
     public async Task ThePage_IsAlwaysScopedToTheCaller()
     {
-        await UseCase().Handle(GetSpacesQuery.Offset(1, 20), TestToken);
+        await UseCase().Handle(APageOf(1, 20), TestToken);
 
         await _queries.Received(1).GetForOwnerAsync(
             _callerId, Arg.Any<FeaturePageRequest<SpaceFilter>>(), Arg.Any<CancellationToken>());
@@ -64,7 +64,7 @@ public sealed class GetSpacesTests
     [InlineData(0, 20)]
     public async Task APageOutsideTheBounds_IsRefused(int page, int pageSize)
     {
-        var result = await UseCase().Handle(GetSpacesQuery.Offset(page, pageSize), TestToken);
+        var result = await UseCase().Handle(APageOf(page, pageSize), TestToken);
 
         result.IsFailure.ShouldBeTrue();
         result.Error!.Code.ShouldBe("paging.invalid");
@@ -80,6 +80,8 @@ public sealed class GetSpacesTests
         result.IsFailure.ShouldBeTrue();
         result.Error!.Code.ShouldBe("cursor.invalid");
     }
+
+    private static GetSpacesQuery APageOf(int page, int pageSize) => new(null, page, pageSize, null, null);
 
     private GetSpacesQueryHandler UseCase() => UseCaseFor(StubCurrentUser.WithId(_callerId));
 

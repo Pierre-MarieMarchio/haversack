@@ -219,10 +219,33 @@ Fonctionnalité: Nom et description d'un espace
 
 ## Retrouver ses espaces
 
-Ce scénario vient de la règle ; aucune story ne le porte.
+Ces scénarios viennent de la règle R-SPA-46 et de
+[l'accès aux espaces](../../architecture/acces-aux-espaces.md#les-listes) ; aucune story ne les porte.
+
+`SpaceListTests` couvre, sur le serveur, l'ordre après une création, les espaces d'un autre absents de la liste et de son
+total, et la demande sans compte. « Trier par dernière modification de l'espace » attend l'écriture d'un document
+([ticket T5](https://github.com/Pierre-MarieMarchio/haversack/issues/13)) et l'archivage
+([ticket T27](https://github.com/Pierre-MarieMarchio/haversack/issues/35)).
 
 ```gherkin
-Fonctionnalité: Tri des espaces
+Fonctionnalité: Liste de ses espaces
+
+  @R-SPA-46
+  Scénario: Un espace créé passe en premier
+    Étant donné la campagne "Les Brumes", modifiée après la création de la campagne "Le Phare"
+    Quand leur MJ crée la campagne "La Cale"
+    Alors la liste de ses espaces montre "La Cale", puis "Les Brumes", puis "Le Phare"
+
+  Scénario: Les espaces d'un autre n'y sont pas
+    Étant donné deux comptes qui ont chacun une campagne
+    Quand l'un demande la liste de ses espaces
+    Alors il y trouve la sienne seule
+    Et le total compte un espace
+
+  Scénario: La liste demande un compte
+    Étant donné une personne qui n'est pas connectée
+    Quand elle demande la liste des espaces
+    Alors la réponse est 401
 
   @R-SPA-46
   Scénario: Trier par dernière modification de l'espace
