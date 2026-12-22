@@ -20,6 +20,7 @@ public sealed class TestDatabase(IServiceProvider rootServices)
         [
             AuthDbContext.IdentitySchema,
             "files",
+            "spaces",
             AppDbContext.PlatformSchema,
         ];
 

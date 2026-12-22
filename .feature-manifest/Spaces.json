@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 2,
+  "generator": "dotnet cleanarch add feature",
+  "generatorVersion": "10.2.0",
+  "feature": "Spaces",
+  "type": "Space",
+  "options": {
+    "access": "owner",
+    "operations": [
+      "get",
+      "create"
+    ],
+    "model": "aggregate",
+    "concurrency": "etag",
+    "deletion": "delete"
+  },
+  "fields": [
+    {
+      "name": "Name",
+      "declaration": "Name:string(100)",
+      "kind": "String",
+      "nullable": false,
+      "maxLength": 100,
+      "sortable": true,
+      "inSummary": true
+    },
+    {
+      "name": "Description",
+      "declaration": "Description:text(1000)?",
+      "kind": "Text",
+      "nullable": true,
+      "maxLength": 1000,
+      "sortable": false,
+      "inSummary": false
+    },
+    {
+      "name": "GameSystem",
+      "declaration": "GameSystem:string(100)?",
+      "kind": "String",
+      "nullable": true,
+      "maxLength": 100,
+      "sortable": false,
+      "inSummary": true
+    },
+    {
+      "name": "Type",
+      "declaration": "Type:string(20)",
+      "kind": "String",
+      "nullable": false,
+      "maxLength": 20,
+      "sortable": true,
+      "inSummary": true
+    }
+  ],
+  "files": [
+    {
+      "path": "src/Application/H.Application/Features/Spaces/Model/Dtos/SpaceDto.cs",
+      "sha256": "873eaf6ead73e1247e02bea819a8af493019edec2111487fd6b542c97fe7f300"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Spaces/Model/Errors/SpaceErrors.cs",
+      "sha256": "279bfa8ca305adc2c51abd30fa2266617f332f029417a247eb2c992c1664dcad"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Spaces/Model/Mapping/SpaceDtoMapping.cs",
+      "sha256": "18a3e8a77ab285b3bfe1f3b014331de192aaa83e19b37c834210d889e3fe1386"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Spaces/Ports/SpaceQueries/ISpaceQueries.cs",
+      "sha256": "14d3e45b22a8477a9bfc73d1c8f9f23f00d5447f2aab4634367793556cbd5cd9"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Spaces/Services/Consumers/DeleteSpaceOnAccountDeletedConsumer.cs",
+      "sha256": "4e10a5fc0f233ff43a71eb34a93b412f7c290f402f6777804b45650f21263dc3"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Spaces/UseCases/Commands/CreateSpace/CreateSpace.cs",
+      "sha256": "4bac940b841a876a9f190eef79486f1451a7e3e752d37fff399527cec0de4245"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Spaces/UseCases/Commands/CreateSpace/CreateSpaceCommandValidator.cs",
+      "sha256": "4ced747dd8721af80229712bd53e739f6bef6a2014f095ef8e26bf63eecfcd39"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Spaces/UseCases/Queries/GetSpace/GetSpace.cs",
+      "sha256": "8882de0fa19b86755c0da4323958b87bdfb82fc87f75dd6f1f1194a57115c56e"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Spaces/UseCases/Queries/GetSpace/GetSpaceQueryValidator.cs",
+      "sha256": "0f1ac1993f9147eb807b6569ee405c00a4bb130b11a41d791f026911c6d81183"
+    },
+    {
+      "path": "src/Domain/H.Domain/Features/Spaces/Model/Entities/Space.cs",
+      "sha256": "2a40620a6ab792071e3b0c8b2b9ac8c84456900b71e6ecee3a339a2c86ab6c6f"
+    },
+    {
+      "path": "src/Domain/H.Domain/Features/Spaces/Model/Entities/SpaceContent.cs",
+      "sha256": "668588d8d9582280b01e04e22e8c77130d5b75ca620f8cf13f2ddcf502bd20e4"
+    },
+    {
+      "path": "src/Domain/H.Domain/Features/Spaces/Repositories/ISpaceRepository.cs",
+      "sha256": "f87bd433979860c36110ced9e1d738d6c3c097a392df544c8eb4deb4515a5acf"
+    },
+    {
+      "path": "src/Infrastructure/H.Infrastructure.Persistence/Features/Spaces/Access/Queries/SpaceQueries.cs",
+      "sha256": "3af03ace57a3174817fe31468c6217fcbe0b230285a5e3026d5cafc7229d4ed1"
+    },
+    {
+      "path": "src/Infrastructure/H.Infrastructure.Persistence/Features/Spaces/Access/Repositories/SpaceRepository.cs",
+      "sha256": "2a373beb67da5f36ac428b60e7b5736ce8a918e83d327017af1691bbffaa4cf0"
+    },
+    {
+      "path": "src/Infrastructure/H.Infrastructure.Persistence/Features/Spaces/Rows/Configurations/SpaceRecordConfiguration.cs",
+      "sha256": "ff694bd706a1f23cd36929ce7e04d69810542b895755acad79c904bcf3d9627c"
+    },
+    {
+      "path": "src/Infrastructure/H.Infrastructure.Persistence/Features/Spaces/Rows/Mapping/ISpaceMapper.cs",
+      "sha256": "74ed2c291ce45ec5d9919abd8e141722b750ea2154a8092726aebdba6d93a643"
+    },
+    {
+      "path": "src/Infrastructure/H.Infrastructure.Persistence/Features/Spaces/Rows/Mapping/SpaceMapper.cs",
+      "sha256": "ad7744119a47fe2d5969f8159e4b8a0adc2b950efcd67a76560b64696ac5d88e"
+    },
+    {
+      "path": "src/Infrastructure/H.Infrastructure.Persistence/Features/Spaces/Rows/Models/SpaceRecord.cs",
+      "sha256": "fa62f98b47f2c5ff0f008153ea205c6c3b52a2316e3a9e899e73b455ebd15c70"
+    },
+    {
+      "path": "src/Infrastructure/H.Infrastructure.Persistence/Features/Spaces/Rows/Tracking/SpaceTracker.cs",
+      "sha256": "3bf226d21a22a6776a8a7b8d37a5c545bd5181af1ff2741a29830af1b0a4c63b"
+    },
+    {
+      "path": "src/Presentation/H.Api/Features/Spaces/Contracts/Mapping/SpaceResponseMapping.cs",
+      "sha256": "ae4707678636a580b7347e9f36c7a079bb83517feba99ca3c997f7b8d4564c56"
+    },
+    {
+      "path": "src/Presentation/H.Api/Features/Spaces/Contracts/Requests/CreateSpaceRequest.cs",
+      "sha256": "9cd22242facbeb496d42a6a6e19338897f29d73e668e772fca9bda99850c42e0"
+    },
+    {
+      "path": "src/Presentation/H.Api/Features/Spaces/Contracts/Responses/SpaceResponse.cs",
+      "sha256": "d7d68fb178630d108b610f3932d4ed1385c8ed7a8f462a4d0d0da2f402a6db50"
+    },
+    {
+      "path": "src/Presentation/H.Api/Features/Spaces/Controllers/SpacesController.cs",
+      "sha256": "bac22a37565625d4b4fc2de9bf4c5346a62979f1475c07d8a4dd976aa4e96a46"
+    },
+    {
+      "path": "tests/Application/H.Application.UnitTests/Features/Spaces/UseCases/Commands/CreateSpace/CreateSpaceCommandValidatorTests.cs",
+      "sha256": "26a4da133bb90170354e2332803023de863f23bdbf129b170d883dbf4225396d"
+    },
+    {
+      "path": "tests/Domain/H.Domain.UnitTests/Features/Spaces/Model/Entities/SpaceTests.cs",
+      "sha256": "5fecf7c79262009418b01bee2362a391ab30af8d4213c3aee66dd87f6a3aa712"
+    },
+    {
+      "path": "tests/Infrastructure/H.Infrastructure.Persistence.UnitTests/Features/Spaces/Rows/Configurations/SpaceRecordConfigurationTests.cs",
+      "sha256": "ddc5e834d1d506102d76bc09bcd0c5ece494366525d8de846cc9ed3577585102"
+    },
+    {
+      "path": "tests/Infrastructure/H.Infrastructure.Persistence.UnitTests/Features/Spaces/SpaceMapperFidelityTests.cs",
+      "sha256": "4e31daa832326024a953321da6eac365eb8d096eda4eabb88de5c8b2846d0894"
+    },
+    {
+      "path": "tests/Integration/H.Api.IntegrationTests/Features/Spaces/SpaceFieldTests.cs",
+      "sha256": "f5aa9070f5dd5295a5fffeb8c48acaf605bd4644574901ba6c3f292c92490f4a"
+    }
+  ],
+  "page": "docs/features/spaces.md",
+  "templates": [
+    {
+      "path": "code-templates/add-feature/tests/Integration/AT.Api.IntegrationTests/Features/Placeholders/PlaceholderFieldTests.cs.txt",
+      "sha256": "2e41199511525658be52aed54ea6bab212412d4427ebcd556575196af1af7ebb"
+    }
+  ],
+  "edits": [
+    {
+      "path": "tests/Integration/H.Api.IntegrationTests/Infrastructure/TestDatabase.cs",
+      "anchor": "            AppDbContext.PlatformSchema,",
+      "position": "before",
+      "lines": [
+        "            \u0022spaces\u0022,"
+      ]
+    },
+    {
+      "path": "docs/reference/api.md",
+      "anchor": "## Error codes",
+      "position": "before",
+      "lines": [
+        "### Spaces",
+        "",
+        "Under \u0060/api/v1/spaces\u0060.",
+        "",
+        "| Method | Route | Success | Notes |",
+        "|---|---|---|---|",
+        "| GET, HEAD | \u0060/{spaceId}\u0060 | 200 | |",
+        "| POST | \u0060/\u0060 | 201 | |",
+        ""
+      ]
+    },
+    {
+      "path": "docs/reference/api.md",
+      "anchor": "| \u0060uniqueness.conflict\u0060 | 409 | Une \u00E9criture a viol\u00E9 un index unique auquel aucun endpoint ne r\u00E9pond par un code \u00E0 lui ; l\u0027autre requ\u00EAte a gagn\u00E9, relire avant d\u0027\u00E9crire de nouveau |",
+      "position": "after",
+      "lines": [
+        "| \u0060space.notFound\u0060 | 404 | Missing, or another caller\u0027s |"
+      ]
+    }
+  ]
+}

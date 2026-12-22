@@ -109,6 +109,15 @@ Under `/api/v1/maintenance`, politique `Administrator` ; chacune répond `200` e
 | DELETE | `/pending-registrations/expired` | les inscriptions en attente dont la durée de vie est passée et dont le dernier code a plus d'un jour |
 | DELETE | `/accounts/unconfirmed` | les comptes jamais confirmés, avec ou sans connexion externe, comme le fait la suppression par un administrateur |
 
+### Spaces
+
+Under `/api/v1/spaces`.
+
+| Method | Route | Success | Notes |
+|---|---|---|---|
+| GET, HEAD | `/{spaceId}` | 200 | |
+| POST | `/` | 201 | `Idempotency-Key` accepté. |
+
 ## Error codes
 
 Brancher sur le `code` d'un refus, jamais sur son `detail`.
@@ -154,6 +163,7 @@ Brancher sur le `code` d'un refus, jamais sur son `detail`.
 | `domain.invariantViolated` | 409 | Une règle du domaine a refusé le changement |
 | `concurrency.conflict` | 409 | La ligne a changé entre la lecture faite par l'écriture et son commit ; recharger et réessayer |
 | `uniqueness.conflict` | 409 | Une écriture a violé un index unique auquel aucun endpoint ne répond par un code à lui ; l'autre requête a gagné, relire avant d'écrire de nouveau |
+| `space.notFound` | 404 | Absent, ou à un autre appelant |
 
 ### La requête elle-même
 

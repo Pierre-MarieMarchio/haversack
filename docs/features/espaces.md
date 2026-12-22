@@ -6,7 +6,8 @@ description: Ce que la feature espaces apportera, créer un espace, y inviter de
 
 # Espaces
 
-**Rien de cette feature n'est codé.** Cette page et celles de son dossier décrivent ce que le code devra faire.
+**Seules la création et la lecture d'un espace sont codées, côté serveur.** Le reste de cette page et celles de son
+dossier décrivent ce que le code devra faire ; [le domaine](espaces/domaine.md) dit ce qui existe.
 
 ## Ce que cela apporte
 
@@ -26,7 +27,11 @@ avec ou sans compte, pour une seule session.
 ## Fonctionnement
 
 La feature prend la [forme riche](../architecture/formes-d-une-feature.md#la-forme-riche), car elle protège des
-états. Deux agrégats : `Space`, avec ses membres et ses invitations, et `GuestAccess`, l'accès d'un invité.
+états. Deux agrégats : `Space`, avec ses membres et ses invitations, et `GuestAccess`, l'accès d'un invité. Chaque
+opération a son use case.
+
+`Space` rogne le nom, la description et le système de jeu, et tient absent un texte facultatif vide. Le type se choisit
+à la création et ne change plus. Seul le propriétaire lit son espace. La suppression d'un compte efface ses espaces.
 
 Elle garde aussi la porte des autres features. Celles-ci lui demandent, par le port `ISpaceAccess`, ce que
 l'appelant peut faire dans un espace ([accès aux espaces](../architecture/acces-aux-espaces.md)).
@@ -37,8 +42,26 @@ profiles).
 
 ## Utilisation
 
-Aucune route n'existe encore. Elles seront listées ici avec le code, au format de
-[l'API HTTP](../architecture/api-http.md).
+Les deux routes demandent un appelant connecté et suivent le contrat de [l'API HTTP](../architecture/api-http.md).
+
+- `POST /api/v1/spaces` crée un espace pour l'appelant et répond `201` avec l'espace, son `Location` et son `ETag`.
+  [`Idempotency-Key`](../architecture/api-http.md#idempotency-key) accepté. Un champ refusé répond `400`
+  `request.validationFailed`, avec son nom dans `errors`.
+- `GET /api/v1/spaces/{spaceId}`, et `HEAD` pour les seuls en-têtes, répond l'espace et son `ETag`. Un espace absent,
+  ou à un autre appelant, répond `404` `space.notFound`.
+
+```http
+POST /api/v1/spaces
+
+{ "name": "Les Cendres de Vael", "description": null, "gameSystem": null, "type": "CAMPAIGN" }
+```
+
+| Champ | Attendu |
+|---|---|
+| `name` | Obligatoire, 100 caractères au plus une fois rogné |
+| `description` | Facultatif, 1 000 caractères au plus une fois rogné |
+| `gameSystem` | Facultatif, 100 caractères au plus une fois rogné |
+| `type` | Obligatoire : `CAMPAIGN` ou `ONE_SHOT` |
 
 ## Réglages
 
@@ -49,8 +72,9 @@ sont dans [les règles](espaces/regles.md).
 
 ## Tests
 
-Aucun test n'existe encore. Les scénarios à couvrir sont dans [l'acceptation](espaces/acceptation.md), et les
-cas d'accès direct par identifiant dans
+Les tests de ce qui est codé sont sous `Features/Spaces` dans chaque projet de tests ; la suite d'intégration est dans
+`tests/Integration/H.Api.IntegrationTests/Features/Spaces/`. Les scénarios à couvrir sont dans
+[l'acceptation](espaces/acceptation.md), et les cas d'accès direct par identifiant dans
 [l'accès aux espaces](../architecture/acces-aux-espaces.md#les-cas-daccès-direct-par-identifiant).
 
 ## Décisions
