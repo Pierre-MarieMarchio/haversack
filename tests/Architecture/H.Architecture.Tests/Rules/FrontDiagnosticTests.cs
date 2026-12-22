@@ -12,12 +12,6 @@ namespace Haversack.Architecture.Tests.Rules;
 /// </summary>
 public sealed partial class FrontDiagnosticTests
 {
-    private static readonly JsonDocumentOptions _commentedJson = new()
-    {
-        CommentHandling = JsonCommentHandling.Skip,
-        AllowTrailingCommas = true,
-    };
-
     private static readonly string[] _sourcePatterns = ["*.ts", "*.js", "*.mjs", "*.html", "*.css"];
 
     private static string Workspace => Path.Combine(ProjectReferenceGraph.RepositoryRoot, "src", "Web");
@@ -82,7 +76,7 @@ public sealed partial class FrontDiagnosticTests
 
     private static bool ReportsTemplateDiagnosticsAsErrors(string tsconfig)
     {
-        using JsonDocument document = JsonDocument.Parse(tsconfig, _commentedJson);
+        using JsonDocument document = JsonDocument.Parse(tsconfig, CommentedJson.Options);
 
         if (!document.RootElement.TryGetProperty("angularCompilerOptions", out JsonElement angular))
         {

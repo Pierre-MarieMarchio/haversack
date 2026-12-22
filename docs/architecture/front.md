@@ -25,9 +25,9 @@ Sous `<app>/src/app`, le code se range par zone, puis par sujet, puis par rôle,
 |---|---|---|---|---|
 | `pages` | un dossier par écran ouvert par une adresse : l'écran lit les stores et assemble | un composant qui parle d'un sujet du jeu | `components`, pour ce qui ne sert qu'à cet écran ; l'écran reste à plat | `features`, `shared`, `core` |
 | `features` | un dossier par sujet : compte, espaces, bibliothèque, recherche | une brique générique | `components`, `directives`, `stores`, `ports`, `rules`, `models`, `online`, `local` | `shared`, `core` |
-| `shared` | des briques génériques, presque des paquets, que les features réutilisent ; elles restent dans l'App parce qu'elles utilisent `core` | un mot du jeu, ou un composant qui n'utilise rien de l'App | `components`, `directives`, `services`, `stores`, `ports`, `rules`, `models` ; une petite brique tient à plat | `core`, une autre brique de `shared` |
+| `shared` | des briques génériques, presque des paquets, que les features réutilisent, et qui restent dans l'App parce qu'elles utilisent `core` ; les textes communs de l'App, comme `shared/texts` | un mot du jeu, ou un composant qui ne connaît ni Haversack ni l'App | `components`, `directives`, `services`, `stores`, `ports`, `rules`, `models` ; une petite brique tient à plat | `core`, une autre brique de `shared` |
 | `core` | la surcouche du projet sur Angular : session, navigateur, erreurs | un mot du jeu, un affichage | `stores`, `ports`, `guards`, `services`, `rules`, `models`, `online`, `local` | `core` seulement |
-| le paquet `ui` | un composant qui ne connaît ni Haversack ni `core` | un store, un appel à l'API | aucun : un dossier par composant | rien d'une app |
+| le paquet `ui` | un composant générique qui ne connaît ni Haversack ni l'App | un store, un appel à l'API | aucun : un dossier par composant | rien d'une app |
 
 - `src/Web/apps/App/src/dev`, à côté de `app`, contient ce qui ne sert qu'au développement et n'est
   [jamais livré](systeme-de-design.md#voir-les-composants).
@@ -43,8 +43,8 @@ qui grossit finit par ne plus pouvoir changer un sujet seul.
 |---|---|
 | Une adresse l'ouvre | `pages` |
 | Il parle du jeu | `features` |
-| Il est générique et utilise `core` | `shared` |
-| Il est générique et n'utilise rien de l'App | `ui` |
+| Il est générique et utilise `core`, ou c'est un texte commun de l'App, comme `shared/texts` | `shared` |
+| C'est un composant générique qui ne connaît ni Haversack ni l'App | `ui` |
 | Il n'affiche rien et complète Angular | `core` |
 
 Un composant qui parle d'un sujet du jeu va dans sa feature dès sa création, même utilisé une seule fois. Celui qui ne
@@ -56,11 +56,13 @@ sert qu'à disposer un écran reste dans la page.
   peut rester dans le `.ts`. Un fichier ne déclare qu'un composant.
 - Deux composants sont voisins, jamais imbriqués. Deux exceptions : `app.ts`, la racine, et les composants d'un écran,
   sous `pages/<écran>/components/<nom>/`.
+- Parmi les dossiers de rôle, seul `components` reçoit des composants : `core`, qui ne l'a pas, n'en a aucun.
 - Une brique de `shared` qui prend des dossiers de rôle range son composant principal dans `components` : à plat, il
   aurait les autres sous lui.
 - Un dossier de rôle se crée avec son premier fichier, pas d'avance. Ses sous-dossiers sont libres, sauf dans `pages`,
   où chaque composant est directement sous `components`.
 - Dans `core` et `features`, aucun fichier n'est à plat dans le dossier d'un sujet.
+- À la racine de `<app>/src/app`, seuls restent les fichiers dont le nom commence par `app.`, et `development.routes.ts`.
 - Dans cinq dossiers, le nom dit le rôle : `.store` sous `stores`, `.port` sous `ports`, `.guard` sous `guards`,
   `.rules` sous `rules` et `.model` sous `models`, comme `session.store.ts`. Une directive n'a pas de suffixe, comme
   l'écrit `ng generate`, et une petite brique de `shared` nomme ses fichiers librement.

@@ -42,14 +42,15 @@ public sealed partial class FrontLayoutTests
     [Fact]
     public void AComponent_SitsInAFolderOfItsName_AloneAndUnderNoOther() =>
         MisplacedComponents(ReadTheFront(SourceOfTheFront(), _appsAndUi)).ShouldBeEmpty(
-            "Give each component its own file in a folder of its name, next to the others and never under one, as in "
-            + $"<zone>/<subject>/components/<name>/<name>.ts: {_page}.");
+            "Give each component its own file in a folder of its name, next to the others, never under one and in no role "
+            + $"folder but components, as in <zone>/<subject>/components/<name>/<name>.ts: {_page}.");
 
     [Fact]
     public void TheFolders_UnderSrcApp_AreZonesSubjectsAndRoles() =>
         FilesOutOfPlace(ReadTheFront(UnderSrcApp(), _apps)).ShouldBeEmpty(
             "Move each file under <zone>/<subject>/<role>/, the zone being core, shared, features or pages and the role one "
-            + $"its zone allows; only a small brick of shared and a screen of pages keep files beside their folders: {_page}.");
+            + "its zone allows; only a small brick of shared and a screen of pages keep files beside their folders, and src/app "
+            + $"itself keeps app.* and development.routes.ts: {_page}.");
 
     [Fact]
     public void AFile_UnderASuffixedFolder_CarriesItsSuffix() =>
@@ -104,6 +105,9 @@ public sealed partial class FrontLayoutTests
             new("apps/App/src/app/pages/profile/components/card/card.ts", component),
             new("apps/App/src/app/pages/profile/components/card/components/chip/chip.ts", component),
             new("apps/App/src/app/shared/signed-frame/frame.ts", component),
+            new("apps/App/src/app/shared/frame/frame.ts", component),
+            new("apps/App/src/app/core/session/services/badge/badge.ts", component),
+            new("apps/App/src/app/features/library/stores/badge/badge.ts", component),
             new("packages/ui/src/field/field-control.ts", component),
             new("packages/ui/src/pair/pair.ts", component + component),
         ];
@@ -117,6 +121,8 @@ public sealed partial class FrontLayoutTests
                 "apps/App/src/app/pages/home/components/topic/card/card.ts",
                 "apps/App/src/app/pages/profile/components/card/components/chip/chip.ts",
                 "apps/App/src/app/shared/signed-frame/frame.ts",
+                "apps/App/src/app/core/session/services/badge/badge.ts",
+                "apps/App/src/app/features/library/stores/badge/badge.ts",
                 "packages/ui/src/field/field-control.ts",
                 "packages/ui/src/pair/pair.ts",
             ],
@@ -127,6 +133,11 @@ public sealed partial class FrontLayoutTests
     public void TheFolderRule_RefusesWhatNoZoneHolds() =>
         FilesOutOfPlace(FilesAt(
             "apps/App/src/app/app.routes.ts",
+            "apps/App/src/app/app.config.server.ts",
+            "apps/App/src/app/app.html",
+            "apps/App/src/app/development.routes.ts",
+            "apps/App/src/app/library.store.ts",
+            "apps/App/src/app/signed-in.guard.ts",
             "apps/App/src/dev/ui-page/ui-page.ts",
             "apps/App/src/app/utils/dates.ts",
             "apps/App/src/app/utils/dates/format.ts",
@@ -142,6 +153,8 @@ public sealed partial class FrontLayoutTests
             "apps/App/src/app/shared/list/components/list/list.ts",
             "apps/App/src/app/pages/home/home.ts")).ShouldBe(
             [
+                "apps/App/src/app/library.store.ts",
+                "apps/App/src/app/signed-in.guard.ts",
                 "apps/App/src/app/utils/dates.ts",
                 "apps/App/src/app/utils/dates/format.ts",
                 "apps/App/src/app/data/library/stores/x.store.ts",
@@ -233,6 +246,7 @@ public sealed partial class FrontLayoutTests
                 """{ "projects": { "app": { "schematics": { "@schematics/angular:guard": { "typeSeparator": "-" } } } } }"""),
             new("apps/Half/angular.json", $$"""{ "projects": { "app": {{dotted}}, "other": {} } }"""),
             new("apps/Dotted/angular.json", $$"""{ "projects": { "app": {{dotted}} } }"""),
+            new("apps/Commented/angular.json", $$"""{ /* a comment */ "projects": { "app": {{dotted}}, }, }"""),
         ];
 
         WorkspacesNamingGuardsOtherwise(tree).ShouldBe(
@@ -294,6 +308,7 @@ public sealed partial class FrontLayoutTests
         return components
             .Where(component => component.Value > 1
                 || !IsInAFolderOfItsName(component.Key)
+                || IsInARoleFolderOtherThanComponents(component.Key)
                 || components.Keys.Any(other => IsNestedUnder(component.Key, other)))
             .Select(component => component.Key);
     }
@@ -306,6 +321,11 @@ public sealed partial class FrontLayoutTests
         && !RootComponent().IsMatch(other)
         && !(Screen().IsMatch(other) && FolderOf(FolderOf(component)) == $"{FolderOf(other)}/components");
 
+    private static bool IsInARoleFolderOtherThanComponents(string path) =>
+        UnderSrcApp().Match(path) is { Success: true } match
+        && match.Groups["inside"].Value.Split('/') is [_, _, var role, _, ..]
+        && role != "components";
+
     private static string FolderOf(string path) => path[..path.LastIndexOf('/')];
 
     private static IEnumerable<string> FilesOutOfPlace(IEnumerable<SourceFile> files) =>
@@ -314,7 +334,7 @@ public sealed partial class FrontLayoutTests
 
     private static bool HasAPlace(string[] parts) => parts switch
     {
-        [_] => true,
+        [var name] => name.StartsWith("app.", StringComparison.Ordinal) || name == "development.routes.ts",
         [var zone, _, _] => _zones.TryGetValue(zone, out Zone? held) && held.HoldsFlatFiles,
         [var zone, _, var role, ..] => _zones.TryGetValue(zone, out Zone? held) && held.Roles.Contains(role),
         _ => false,
@@ -348,7 +368,7 @@ public sealed partial class FrontLayoutTests
 
     private static bool NamesGuardsWithADot(string angularJson)
     {
-        using JsonDocument document = JsonDocument.Parse(angularJson);
+        using JsonDocument document = JsonDocument.Parse(angularJson, CommentedJson.Options);
 
         return document.RootElement.GetProperty("projects").EnumerateObject().All(project =>
             project.Value.TryGetProperty("schematics", out JsonElement schematics)
