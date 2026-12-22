@@ -379,10 +379,11 @@ Un import crée l'espace et ses dossiers dans une seule transaction. Quand `Spac
 
 **Passages réguliers**, dans [les tâches de fond](../taches-de-fond.md). Deux sont codés : créer les dossiers
 manquants, et effacer le contenu des espaces disparus, qui n'est pour l'instant que leurs dossiers. Chacun parcourt tout
-à chaque passage, par lots de 500 espaces, sous un bail : ce qui est déjà fait n'est pas refait. Deux sont à coder :
-effacer la corbeille de plus de 30 jours, et effacer les images que plus rien ne cite. Ce dernier note d'abord la date
-où il trouve une image sans document, puis l'efface s'il la trouve encore ainsi 24 heures plus tard ; une image citée de
-nouveau perd cette date (R-LIB-54).
+à chaque passage, par lots de 500 espaces, sous un bail : ce qui est déjà fait n'est pas refait. Chaque espace à
+rattraper, et chaque lot à effacer, a son propre contexte : un échec est journalisé et n'arrête pas les autres. Deux
+passages sont à coder : effacer la corbeille de plus de 30 jours, et effacer les images que plus rien ne cite. Ce
+dernier note d'abord la date où il trouve une image sans document, puis l'efface s'il la trouve encore ainsi 24 heures
+plus tard ; une image citée de nouveau perd cette date (R-LIB-54).
 
 ## Flux
 

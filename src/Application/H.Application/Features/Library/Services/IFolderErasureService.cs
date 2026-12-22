@@ -2,5 +2,5 @@
 
 public interface IFolderErasureService
 {
-    Task<int> PrepareAsync(IReadOnlyList<Guid> spaceIds, CancellationToken cancellationToken = default);
+    Task<int> EraseAsync(IReadOnlyList<Guid> spaceIds, CancellationToken cancellationToken = default);
 }

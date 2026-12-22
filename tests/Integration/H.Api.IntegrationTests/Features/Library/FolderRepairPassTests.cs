@@ -3,11 +3,13 @@ using System.Net.Http.Json;
 using Haversack.Api.Features.Spaces.Contracts.Requests;
 using Haversack.Api.Features.Spaces.Contracts.Responses;
 using Haversack.Api.IntegrationTests.Infrastructure;
+using Haversack.Application.Core.Common.Ports;
 using Haversack.Application.Core.Common.Results;
 using Haversack.Application.Features.Library.Ports.FolderQueries;
 using Haversack.Application.Features.Library.UseCases.Commands.CreateMissingStarterFolders;
 using Haversack.Application.Features.Library.UseCases.Commands.EraseFoldersOfVanishedSpaces;
 using Haversack.Application.Features.Spaces.Ports.SpaceDirectory;
+using Haversack.Presentation.Core.Common.Jobs;
 using Mediator;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -104,6 +106,42 @@ public sealed class FolderRepairPassTests(ApiFixture fixture) : IntegrationTestB
 
         (await CountFoldersOfAsync(vanished)).ShouldBe(0);
         (await CountFoldersOfAsync(living)).ShouldBe(5);
+    }
+
+    [Fact]
+    public async Task ABatchTheDatabaseRefusesToErase_IsLogged_AndLeavesNothingPendingInThePassScope()
+    {
+        await InsertSpaceAsync(_firstSpace);
+        await RunAsync(new CreateMissingStarterFoldersCommand());
+        await Database.ExecuteAsync($"""DELETE FROM spaces."Spaces" WHERE "Id" = '{_firstSpace}'""", TestToken);
+        await Database.ExecuteAsync(
+            """
+            CREATE TABLE library."Test_HeldFolders" ("FolderId" uuid NOT NULL REFERENCES library."Folders" ("Id"));
+            INSERT INTO library."Test_HeldFolders" SELECT "Id" FROM library."Folders" LIMIT 1;
+            """,
+            TestToken);
+
+        try
+        {
+            await using var scope = Fixture.Factory.Services
+                .GetRequiredService<IServiceScopeFactory>()
+                .CreateBackgroundScope();
+
+            var run = await scope.ServiceProvider.GetRequiredService<ISender>()
+                .Send(new EraseFoldersOfVanishedSpacesCommand(), TestToken);
+
+            run.Value.ShouldBe(0);
+            await Should.NotThrowAsync(() =>
+                scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(TestToken));
+        }
+        finally
+        {
+            await Database.ExecuteAsync("""DROP TABLE library."Test_HeldFolders" """, CancellationToken.None);
+        }
+
+        (await CountFoldersOfAsync(_firstSpace)).ShouldBe(5);
+        Fixture.Logs.Snapshot().ShouldContain(record =>
+            record.Level == LogLevel.Error && record.Message.Contains(_firstSpace.ToString(), StringComparison.Ordinal));
     }
 
     [Fact]

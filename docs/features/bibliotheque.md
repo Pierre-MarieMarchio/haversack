@@ -62,7 +62,8 @@ Les dossiers de départ naissent à l'annonce de l'espace créé, avant la répo
 Deux passages de [maintenance](taches-de-fond.md), au démarrage puis à chaque intervalle, réparent ce qu'un événement
 perdu ou un espace disparu a laissé : l'un donne leurs dossiers de départ aux espaces qui n'ont pas « Non classés »,
 ceux d'avant la bibliothèque compris, l'autre efface les dossiers dont l'espace n'existe plus. Chacun parcourt tout, par
-lots de 500 espaces : ce qui est déjà fait n'est pas refait.
+lots de 500 espaces : ce qui est déjà fait n'est pas refait. Un espace dont les dossiers ne peuvent pas être créés, ou
+un lot qui ne peut pas être effacé, est journalisé et repris au passage suivant, sans arrêter les autres.
 
 La suppression d'un compte efface les dossiers avec ses espaces, dans le même enregistrement : si l'un échoue, les deux
 restent, et le balayage des données des comptes supprimés recommence.

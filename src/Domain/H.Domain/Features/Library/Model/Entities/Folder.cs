@@ -29,8 +29,6 @@ public sealed class Folder : AuditableAggregateRoot<Guid>
 
     public int? Order { get; }
 
-    public bool IsUnsorted => Origin == FolderOrigin.Unsorted;
-
     public static Folder CreateInitial(Guid spaceId, StarterFolder starter)
     {
         ArgumentNullException.ThrowIfNull(starter);

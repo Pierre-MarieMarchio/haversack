@@ -185,4 +185,6 @@ Written by this project's team: what no page above holds.
 - Departures: access to a space's content comes from the space, not from an owner in the query
   ([ADR 1004](docs/decisions/1004-l-acces-passe-par-l-espace.md)); a guest is known by a cookie of their own, without an
   account ([ADR 1006](docs/decisions/1006-un-invite-n-est-pas-un-compte.md)); the landing page is to become static files
-  ([ADR 1007](docs/decisions/1007-angular-pour-les-deux-apps.md)). None of the three is coded yet.
+  ([ADR 1007](docs/decisions/1007-angular-pour-les-deux-apps.md)). The first is coded for reading a space and its
+  folders; `SpaceAccessTests` holds that the handler of a use case on a space takes `ISpaceAccess`, and the unit test
+  of that handler proves the call. The other two are not coded yet.

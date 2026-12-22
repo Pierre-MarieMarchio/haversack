@@ -5,6 +5,7 @@ using Haversack.Application.Features.Library.Ports.FolderQueries;
 using Haversack.Application.Features.Library.Services;
 using Haversack.Application.Features.Spaces.Ports.SpaceDirectory;
 using Mediator;
+using Microsoft.Extensions.Logging;
 
 namespace Haversack.Application.Features.Library.UseCases.Commands.EraseFoldersOfVanishedSpaces;
 
@@ -13,9 +14,10 @@ public sealed record EraseFoldersOfVanishedSpacesCommand : ICommand<Result<int>>
 public sealed class EraseFoldersOfVanishedSpacesCommandHandler(
     IFolderQueries queries,
     ISpaceDirectory spaces,
-    IFolderErasureService erasure,
-    IUnitOfWork unitOfWork,
-    ILeaderLease lease) : ICommandHandler<EraseFoldersOfVanishedSpacesCommand, Result<int>>
+    IIsolatedRegistrationRunner isolation,
+    ILeaderLease lease,
+    ILogger<EraseFoldersOfVanishedSpacesCommandHandler> logger)
+    : ICommandHandler<EraseFoldersOfVanishedSpacesCommand, Result<int>>
 {
     internal const int SpacesPerPage = 500;
 
@@ -46,18 +48,9 @@ public sealed class EraseFoldersOfVanishedSpacesCommandHandler(
 
             if (vanished.Count > 0)
             {
-                erased += await EraseFoldersOfAsync(vanished, cancellationToken);
+                erased += await TryEraseAsync(vanished, cancellationToken);
             }
         }
-
-        return erased;
-    }
-
-    private async Task<int> EraseFoldersOfAsync(IReadOnlyList<Guid> spaceIds, CancellationToken cancellationToken)
-    {
-        int erased = await erasure.PrepareAsync(spaceIds, cancellationToken);
-
-        await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return erased;
     }
@@ -79,5 +72,31 @@ public sealed class EraseFoldersOfVanishedSpacesCommandHandler(
             }
         }
         while (page.Count == SpacesPerPage);
+    }
+
+    private async Task<int> TryEraseAsync(List<Guid> spaceIds, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await isolation.RunAsync<IFolderErasureService, int>(
+                position: 0,
+                (erasure, token) => erasure.EraseAsync(spaceIds, token),
+                cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(
+                exception,
+                "Erasing the folders of {SpaceCount} vanished spaces, {FirstSpaceId} first, failed; "
+                + "they are skipped and retried at the next pass.",
+                spaceIds.Count,
+                spaceIds[0]);
+
+            return 0;
+        }
     }
 }

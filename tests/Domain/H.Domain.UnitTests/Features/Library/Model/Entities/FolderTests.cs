@@ -23,12 +23,7 @@ public sealed class FolderTests
         folder.Name.ShouldBe("Notes");
         folder.Origin.ShouldBe(FolderOrigin.Notes);
         folder.Order.ShouldBe(4);
-        folder.IsUnsorted.ShouldBeFalse();
     }
-
-    [Fact]
-    public void OnlyTheFolderOfUnsortedOrigin_IsUnsorted() =>
-        Create("Non classés", FolderOrigin.Unsorted).IsUnsorted.ShouldBeTrue();
 
     [Fact]
     public void CreateInitial_AcceptsANameAtTheLimitOnceTrimmed()
@@ -58,13 +53,12 @@ public sealed class FolderTests
 
         folder.Name.ShouldBe(stored);
         folder.Origin.ShouldBeNull();
-        folder.IsUnsorted.ShouldBeFalse();
     }
 
     [Fact]
     public void Rehydrate_RefusesAnEmptyId() =>
         Should.Throw<DomainException>(() => Folder.Rehydrate(Guid.Empty, _spaceId, "Alpha", null, 5));
 
-    private static Folder Create(string name, FolderOrigin origin = FolderOrigin.Notes) =>
-        Folder.CreateInitial(_spaceId, new StarterFolder(origin, name, null));
+    private static Folder Create(string name) =>
+        Folder.CreateInitial(_spaceId, new StarterFolder(FolderOrigin.Notes, name, null));
 }

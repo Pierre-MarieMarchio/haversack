@@ -58,7 +58,9 @@ Un passage dont les éléments ne doivent pas partager un contexte lance chacun 
 résout l'enregistrement d'un service à une position donnée dans un scope à lui, sans appelant puisque le passage n'en
 a pas, donc un élément qui échoue ne laisse rien en attente pour le suivant. `IsolatedRegistrationRunnerTests` le
 vérifie. Le rattrapage des dossiers de départ lance ainsi chaque espace : un espace en échec est journalisé, et les
-suivants reçoivent leurs dossiers.
+suivants reçoivent leurs dossiers. L'effacement des dossiers des espaces disparus lance ainsi chaque lot : un lot
+refusé est journalisé et n'est pas compté, les suivants sont tentés, et `FolderRepairPassTests` vérifie qu'il ne laisse
+rien en attente dans le scope de maintenance.
 
 Le balayage des données d'utilisateur orphelines parcourt chaque `IUserDataErasurePolicy` une page à la
 fois : `ListDataOwnerIdsAsync(after, limit)` liste jusqu'à 500 identifiants de propriétaire après le dernier de la
