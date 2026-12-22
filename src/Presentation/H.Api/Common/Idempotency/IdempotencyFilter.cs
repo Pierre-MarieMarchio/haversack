@@ -48,9 +48,8 @@ internal sealed class IdempotencyFilter(
         if (currentUser.UserId is not { } userId)
         {
             logger.LogWarning(
-                "Idempotency-Key on {Method} {Path} was refused: the caller carries no identity to scope the key to.",
-                httpContext.Request.Method,
-                httpContext.Request.Path);
+                "Idempotency-Key on {Route} was refused: the caller carries no identity to scope the key to.",
+                context.ActionDescriptor.AttributeRouteInfo?.Template);
 
             context.Result = _callerNotIdentifiable.ToActionResult(httpContext);
             return;

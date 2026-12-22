@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.Routing;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -62,6 +63,35 @@ public sealed class IdempotencyFilterTests
         problem.Extensions["code"].ShouldBe("idempotency.callerNotIdentifiable");
 
         logger.Entries.ShouldContain(entry => entry.Level == LogLevel.Warning);
+    }
+
+    [Fact]
+    public async Task TheRefusalOfACallerWithNoIdentity_IsLoggedWithTheRouteTemplate_AndNothingReceived()
+    {
+        var currentUser = Substitute.For<ICurrentUser>();
+        currentUser.UserId.Returns((UserId?)null);
+        var logger = new RecordingLogger<IdempotencyFilter>();
+
+        var filter = new IdempotencyFilter(
+            Substitute.For<IIdempotencyStore>(),
+            Options.Create(new IdempotencyOptions()),
+            currentUser,
+            new FakeTimeProvider(),
+            logger);
+
+        var context = CreateIdempotentPostContext(idempotencyKey: "some-key");
+        context.HttpContext.Request.Method = "pOsT";
+        context.HttpContext.Request.Path = "/received-segment\nforged-entry";
+        context.ActionDescriptor.AttributeRouteInfo = new AttributeRouteInfo { Template = "api/v{version:apiVersion}/files" };
+
+        await filter.OnResourceExecutionAsync(context, () => Task.FromResult(
+            new ResourceExecutedContext(context, filters: [])));
+
+        string message = logger.Entries.ShouldHaveSingleItem().Message;
+        message.ShouldContain("api/v{version:apiVersion}/files");
+        message.ShouldNotContain("pOsT");
+        message.ShouldNotContain("received-segment");
+        message.ShouldNotContain("forged-entry");
     }
 
     [Fact]
