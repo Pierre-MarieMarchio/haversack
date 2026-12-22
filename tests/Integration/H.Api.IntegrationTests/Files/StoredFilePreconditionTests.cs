@@ -9,6 +9,7 @@ using Haversack.Infrastructure.InMemory.Features.Files;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 using Xunit;
+using static Haversack.Api.IntegrationTests.Files.StoredFileTestSupport;
 
 namespace Haversack.Api.IntegrationTests.Files;
 
@@ -38,7 +39,7 @@ public sealed class StoredFilePreconditionTests(ApiFixture fixture) : Integratio
     {
         var (owner, _, _) = await SignInAsync("owner");
         var file = await GiveADepositedFileAsync(owner);
-        var version = await ReadVersionAsync(owner, file);
+        var version = await ReadVersionAsync(owner, file, TestToken);
         string before = await owner.GetStringAsync(file, TestToken);
 
         using var request = ARequestFor(write, file);
@@ -52,7 +53,7 @@ public sealed class StoredFilePreconditionTests(ApiFixture fixture) : Integratio
         (await ApiJson.ReadProblemAsync(response, TestToken)).Code.ShouldBe("precondition.required");
 
         (await owner.GetStringAsync(file, TestToken)).ShouldBe(before);
-        (await ReadVersionAsync(owner, file)).ShouldBe(version);
+        (await ReadVersionAsync(owner, file, TestToken)).ShouldBe(version);
     }
 
     [Theory]
@@ -61,13 +62,13 @@ public sealed class StoredFilePreconditionTests(ApiFixture fixture) : Integratio
     {
         var (owner, _, _) = await SignInAsync("owner");
         var file = await GiveADepositedFileAsync(owner);
-        var replaced = await ReadVersionAsync(owner, file);
+        var replaced = await ReadVersionAsync(owner, file, TestToken);
 
-        using var moved = await ReplaceTagsAsync(owner, file, replaced, ["moved"]);
+        using var moved = await ReplaceTagsAsync(owner, file, replaced, ["moved"], TestToken);
 
         moved.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var version = await ReadVersionAsync(owner, file);
+        var version = await ReadVersionAsync(owner, file, TestToken);
         string before = await owner.GetStringAsync(file, TestToken);
 
         using var request = ARequestFor(write, file);
@@ -80,7 +81,7 @@ public sealed class StoredFilePreconditionTests(ApiFixture fixture) : Integratio
         (await ApiJson.ReadProblemAsync(response, TestToken)).Code.ShouldBe("precondition.failed");
 
         (await owner.GetStringAsync(file, TestToken)).ShouldBe(before);
-        (await ReadVersionAsync(owner, file)).ShouldBe(version);
+        (await ReadVersionAsync(owner, file, TestToken)).ShouldBe(version);
     }
 
     [Theory]
@@ -91,7 +92,7 @@ public sealed class StoredFilePreconditionTests(ApiFixture fixture) : Integratio
         var file = await GiveADepositedFileAsync(owner);
 
         using var request = ARequestFor(write, file);
-        request.Headers.IfMatch.Add(await ReadVersionAsync(owner, file));
+        request.Headers.IfMatch.Add(await ReadVersionAsync(owner, file, TestToken));
 
         using var response = await owner.SendAsync(request, TestToken);
 
@@ -153,17 +154,22 @@ public sealed class StoredFilePreconditionTests(ApiFixture fixture) : Integratio
         var registered = await RegisterFileAsync(owner);
         var file = new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative);
 
-        using var seeded = await ReplaceTagsAsync(owner, file, await ReadVersionAsync(owner, file), before);
+        using var seeded = await ReplaceTagsAsync(
+            owner,
+            file,
+            await ReadVersionAsync(owner, file, TestToken),
+            before,
+            TestToken);
 
         seeded.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var version = await ReadVersionAsync(owner, file);
+        var version = await ReadVersionAsync(owner, file, TestToken);
 
-        using var passed = await ReplaceTagsAsync(owner, file, version, first);
+        using var passed = await ReplaceTagsAsync(owner, file, version, first, TestToken);
 
         passed.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        using var refused = await ReplaceTagsAsync(owner, file, version, second);
+        using var refused = await ReplaceTagsAsync(owner, file, version, second, TestToken);
 
         refused.StatusCode.ShouldBe(
             HttpStatusCode.PreconditionFailed,
@@ -185,38 +191,24 @@ public sealed class StoredFilePreconditionTests(ApiFixture fixture) : Integratio
         var registered = await RegisterFileAsync(owner);
         var file = new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative);
 
-        using var seeded = await ReplaceTagsAsync(owner, file, await ReadVersionAsync(owner, file), ["keep"]);
+        using var seeded = await ReplaceTagsAsync(
+            owner,
+            file,
+            await ReadVersionAsync(owner, file, TestToken),
+            ["keep"],
+            TestToken);
 
         seeded.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        var version = await ReadVersionAsync(owner, file);
+        var version = await ReadVersionAsync(owner, file, TestToken);
 
-        using var repeated = await ReplaceTagsAsync(owner, file, version, ["keep"]);
+        using var repeated = await ReplaceTagsAsync(owner, file, version, ["keep"], TestToken);
 
         repeated.StatusCode.ShouldBe(HttpStatusCode.OK);
 
-        (await ReadVersionAsync(owner, file)).ShouldBe(
+        (await ReadVersionAsync(owner, file, TestToken)).ShouldBe(
             version,
             "nothing changed, so a caller who read before the replacement has nothing to re-read.");
-    }
-
-    private static async Task<EntityTagHeaderValue> ReadVersionAsync(HttpClient client, Uri file)
-    {
-        using var response = await client.GetAsync(file, TestToken);
-
-        return response.Headers.ETag.ShouldNotBeNull();
-    }
-
-    private static async Task<HttpResponseMessage> ReplaceTagsAsync(
-        HttpClient client,
-        Uri file,
-        EntityTagHeaderValue version,
-        string[] tags)
-    {
-        using var request = ATagReplacement(file, tags);
-        request.Headers.IfMatch.Add(version);
-
-        return await client.SendAsync(request, TestToken);
     }
 
     private static HttpRequestMessage ARequestFor(FileWrite write, Uri file) => write switch
@@ -226,12 +218,6 @@ public sealed class StoredFilePreconditionTests(ApiFixture fixture) : Integratio
         FileWrite.ReplaceTags => ATagReplacement(file, ["written"]),
         _ => throw new ArgumentOutOfRangeException(nameof(write), write, message: null),
     };
-
-    private static HttpRequestMessage ATagReplacement(Uri file, string[] tags) =>
-        new(HttpMethod.Put, new Uri($"{file}/tags", UriKind.Relative))
-        {
-            Content = JsonContent.Create(new ReplaceStoredFileTagsRequest(tags)),
-        };
 
     private static HttpStatusCode SuccessOf(FileWrite write) =>
         write == FileWrite.Delete ? HttpStatusCode.NoContent : HttpStatusCode.OK;

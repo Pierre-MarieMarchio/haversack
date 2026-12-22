@@ -1,5 +1,4 @@
 ﻿using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Haversack.Api.Features.Files.Contracts.Requests;
 using Haversack.Api.Features.Files.Contracts.Responses;
@@ -7,6 +6,7 @@ using Haversack.Api.IntegrationTests.Infrastructure;
 using Haversack.Domain.Features.Files.Model.Entities;
 using Shouldly;
 using Xunit;
+using static Haversack.Api.IntegrationTests.Files.StoredFileTestSupport;
 
 namespace Haversack.Api.IntegrationTests.Files;
 
@@ -24,8 +24,9 @@ public sealed class StoredFileTaggingTests(ApiFixture fixture) : IntegrationTest
         using var written = await ReplaceTagsAsync(
             owner,
             file,
-            await ReadVersionAsync(owner, file),
-            ["Invoice", "invoice ", "2026"]);
+            await ReadVersionAsync(owner, file, TestToken),
+            ["Invoice", "invoice ", "2026"],
+            TestToken);
 
         written.StatusCode.ShouldBe(HttpStatusCode.OK);
 
@@ -47,12 +48,22 @@ public sealed class StoredFileTaggingTests(ApiFixture fixture) : IntegrationTest
         var registered = await RegisterFileAsync(owner);
         var file = new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative);
 
-        using (var first = await ReplaceTagsAsync(owner, file, await ReadVersionAsync(owner, file), ["keep", "drop"]))
+        using (var first = await ReplaceTagsAsync(
+            owner,
+            file,
+            await ReadVersionAsync(owner, file, TestToken),
+            ["keep", "drop"],
+            TestToken))
         {
             first.StatusCode.ShouldBe(HttpStatusCode.OK);
         }
 
-        using (var second = await ReplaceTagsAsync(owner, file, await ReadVersionAsync(owner, file), ["keep", "added"]))
+        using (var second = await ReplaceTagsAsync(
+            owner,
+            file,
+            await ReadVersionAsync(owner, file, TestToken),
+            ["keep", "added"],
+            TestToken))
         {
             second.StatusCode.ShouldBe(
                 HttpStatusCode.OK,
@@ -67,7 +78,12 @@ public sealed class StoredFileTaggingTests(ApiFixture fixture) : IntegrationTest
                 + "tag table with it.");
         }
 
-        using var cleared = await ReplaceTagsAsync(owner, file, await ReadVersionAsync(owner, file), []);
+        using var cleared = await ReplaceTagsAsync(
+            owner,
+            file,
+            await ReadVersionAsync(owner, file, TestToken),
+            [],
+            TestToken);
 
         cleared.StatusCode.ShouldBe(
             HttpStatusCode.OK,
@@ -88,7 +104,12 @@ public sealed class StoredFileTaggingTests(ApiFixture fixture) : IntegrationTest
         var file = new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative);
         var usedTags = new Uri($"{_filesRoute}/tags", UriKind.Relative);
 
-        using (var tagged = await ReplaceTagsAsync(owner, file, await ReadVersionAsync(owner, file), ["invoice"]))
+        using (var tagged = await ReplaceTagsAsync(
+            owner,
+            file,
+            await ReadVersionAsync(owner, file, TestToken),
+            ["invoice"],
+            TestToken))
         {
             tagged.StatusCode.ShouldBe(HttpStatusCode.OK);
         }
@@ -102,7 +123,7 @@ public sealed class StoredFileTaggingTests(ApiFixture fixture) : IntegrationTest
 
         using (var delete = new HttpRequestMessage(HttpMethod.Delete, file))
         {
-            delete.Headers.IfMatch.Add(await ReadVersionAsync(owner, file));
+            delete.Headers.IfMatch.Add(await ReadVersionAsync(owner, file, TestToken));
 
             using var deleted = await owner.SendAsync(delete, TestToken);
 
@@ -127,32 +148,17 @@ public sealed class StoredFileTaggingTests(ApiFixture fixture) : IntegrationTest
 
         var file = new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative);
 
-        using var response = await ReplaceTagsAsync(owner, file, await ReadVersionAsync(owner, file), tooMany);
+        using var response = await ReplaceTagsAsync(
+            owner,
+            file,
+            await ReadVersionAsync(owner, file, TestToken),
+            tooMany,
+            TestToken);
 
         response.StatusCode.ShouldBe(
             HttpStatusCode.BadRequest,
             "the cap is read from the aggregate by the validator, so a set over it is refused before "
             + "the domain has to raise for it.");
-    }
-
-    private static async Task<EntityTagHeaderValue> ReadVersionAsync(HttpClient client, Uri file)
-    {
-        using var response = await client.GetAsync(file, TestToken);
-
-        return response.Headers.ETag.ShouldNotBeNull();
-    }
-
-    private static async Task<HttpResponseMessage> ReplaceTagsAsync(
-        HttpClient client,
-        Uri file,
-        EntityTagHeaderValue version,
-        string[] tags)
-    {
-        using var request = new HttpRequestMessage(HttpMethod.Put, new Uri($"{file}/tags", UriKind.Relative));
-        request.Headers.IfMatch.Add(version);
-        request.Content = JsonContent.Create(new ReplaceStoredFileTagsRequest(tags));
-
-        return await client.SendAsync(request, TestToken);
     }
 
     private static async Task<StoredFileRegistrationResponse> RegisterFileAsync(HttpClient client)
