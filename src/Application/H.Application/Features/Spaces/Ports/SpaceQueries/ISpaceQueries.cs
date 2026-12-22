@@ -7,7 +7,6 @@ namespace Haversack.Application.Features.Spaces.Ports.SpaceQueries;
 public interface ISpaceQueries
 {
     Task<Versioned<SpaceDto>?> GetAsync(
-        UserId ownerId,
         Guid spaceId,
         CancellationToken cancellationToken = default);
 

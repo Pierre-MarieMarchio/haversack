@@ -41,7 +41,7 @@ Prévu, et absent du code : SignalR pour le [temps réel](../../architecture/tem
 | Tout contenu appartient à un espace | L'espace décide des droits. L'espace personnel suit la même règle ([types d'espace](../../features/espaces/domaine.md#types-despace)) | Prévu |
 | Le mode local est complet | Préparer et mener sans compte ni réseau. Le serveur ne reçoit rien avant la migration ([deux régimes](../../features/mode-local/domaine.md#deux-régimes)) | Prévu |
 | Le serveur fait foi | Le navigateur fait des contrôles simples ; le domaine C# revalide tout ce qui arrive | Prévu |
-| L'accès se décide à un seul endroit | `ISpaceAccess` sert à l'API comme au canal en direct ([accès](../../architecture/acces-aux-espaces.md)) | Prévu |
+| L'accès se décide à un seul endroit | `ISpaceAccess` sert à l'API comme au canal en direct ([accès](../../architecture/acces-aux-espaces.md)) | Fait pour la lecture d'un espace, prévu pour le reste |
 | Les features ne partagent pas leurs tables | Elles se parlent par des ports et des événements ([frontières](../../architecture/modules-et-frontieres.md)) | Fait pour le socle, tenu par des tests |
 
 ## Contraintes

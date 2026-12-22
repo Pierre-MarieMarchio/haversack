@@ -12,20 +12,15 @@ namespace Haversack.Infrastructure.Persistence.Features.Spaces.Access.Queries;
 internal sealed class SpaceQueries(AppDbContext context) : ISpaceQueries
 {
     public Task<Versioned<SpaceDto>?> GetAsync(
-        UserId ownerId,
         Guid spaceId,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(ownerId);
-
-        return context.Set<SpaceRecord>()
+        CancellationToken cancellationToken = default) =>
+        context.Set<SpaceRecord>()
             .AsNoTracking()
-            .Where(record => record.Id == spaceId && record.OwnerId == ownerId.Value)
+            .Where(record => record.Id == spaceId)
             .Select(record => new Versioned<SpaceDto>(
                 new SpaceDto(record.Id, record.Name, record.Description, record.GameSystem, record.Type, record.CreatedAt, record.LastModifiedAt),
                 record.Version))
             .FirstOrDefaultAsync(cancellationToken);
-    }
 
     public Task<IReadOnlyList<UserId>> ListDataOwnerIdsAsync(
         UserId? after,
