@@ -55,8 +55,10 @@ Le réglage `UploadModes` d'une catégorie permet une voie ou les deux.
    la requête. Envoyer une `Idempotency-Key` : une nouvelle tentative qui n'en a pas crée un deuxième fichier.
 2. Envoyer les octets à l'URL de l'autorisation. La signature couvre le type, la longueur et l'empreinte, donc le
    store refuse tout autre contenu.
-3. `POST /api/v1/files/{fileId}/confirm`. L'API demande au store ce qu'il détient et ne passe le fichier à `deposited`
-   que si cela correspond à la déclaration.
+3. Lire l'`ETag` du fichier, par `GET` ou `HEAD` sur `/api/v1/files/{fileId}` : la réponse d'enregistrement n'en porte
+   pas. Puis `POST /api/v1/files/{fileId}/confirm` avec cet `ETag` dans `If-Match`
+   ([ETag et If-Match](../architecture/api-http.md#etag-et-if-match)). L'API demande au store ce qu'il détient et ne
+   passe le fichier à `deposited` que si cela correspond à la déclaration.
 
 **Par l'API** (`Api`) : une requête `multipart/form-data` à `POST /api/v1/files/uploads` avec `category`, exactement
 une partie nommée `file` et un `name` facultatif, jusqu'à `Files:ApiUploadMaxBytes` (10 Mio par défaut). L'API calcule
@@ -209,12 +211,14 @@ leader, chacun avec son propre intervalle et son interrupteur sous `Jobs:Files` 
 | Enregistrements abandonnés | retire les lignes `pending` dont les octets ne sont jamais arrivés | idempotent : le passage suivant sélectionne les mêmes lignes |
 | Contenu orphelin | supprime les objets qu'aucune ligne ne référence, en parcourant jusqu'à 250 000 clés par passage depuis un point de reprise enregistré | chaque objet présent au début d'un parcours est visité en un nombre borné de passages, malgré les redémarrages |
 
-Supprimer un fichier retire sa ligne aussitôt et ses octets sur l'événement qui suit ; le balayage des orphelins est
-la garantie derrière cet événement, donc ne jamais l'éteindre. Supprimer un compte lève aussi cet événement pour
-chacun de ses fichiers, marqué `OwnerDeleted`, et récupère leurs octets en un seul appel une fois les lignes parties :
-S3 envoie un `DeleteObjects` par tranche de 1 000 clés, chacun d'eux même quand un précédent est refusé
-(`S3FileContentStoreTests`, `DeleteStoredFilesOnAccountDeletedConsumerTests`). Un échec est journalisé et laissé au
-balayage des orphelins. Éteindre l'inspection arrête la feature : plus rien ne devient lisible.
+Supprimer un fichier exige lui aussi `If-Match`
+([ETag et If-Match](../architecture/api-http.md#etag-et-if-match)). La suppression retire la ligne aussitôt et les octets
+sur l'événement qui suit ; le balayage des orphelins est la garantie derrière cet événement, donc ne jamais l'éteindre.
+Supprimer un compte lève aussi cet événement pour chacun de ses fichiers, marqué `OwnerDeleted`, et récupère leurs
+octets en un seul appel une fois les lignes parties : S3 envoie un `DeleteObjects` par tranche de 1 000 clés, chacun
+d'eux même quand un précédent est refusé (`S3FileContentStoreTests`,
+`DeleteStoredFilesOnAccountDeletedConsumerTests`). Un échec est journalisé et laissé au balayage des orphelins.
+Éteindre l'inspection arrête la feature : plus rien ne devient lisible.
 
 ## Réglages
 

@@ -61,7 +61,6 @@ Recommended:
 - Set a log retention, and check redaction again after adding logging of your own.
 - Back up the database and rehearse the restore.
 - Put `/health/ready` behind a network policy if the reachability of your database is not public.
-- Set `Concurrency:IfMatch` to `Required` once your clients send `If-Match`.
 - Set `Passkey:ServerDomain` before the first passkey is registered: a passkey belongs to the domain
   it was created under.
 
@@ -89,7 +88,6 @@ Recommended:
   the job heartbeats instead.
 - **Idempotency keys expire only where the jobs run.** With the jobs off everywhere, a completed key
   stays replayable and the table grows.
-- **`If-Match` is optional by default**: a write without it overwrites whatever is stored.
 - **Draining on `SIGTERM` is not proved by a test**; only the readiness flip is.
 - **A feature added without a deletion policy orphans its rows** when an account goes; the generator
   makes the policy a required choice: [deleting an account](docs/features/comptes.md#supprimer-un-compte).
