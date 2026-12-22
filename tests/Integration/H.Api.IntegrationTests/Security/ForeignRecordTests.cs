@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using System.Net.Http.Headers;
 using System.Reflection;
 using Haversack.Api.IntegrationTests.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
@@ -12,6 +13,9 @@ namespace Haversack.Api.IntegrationTests.Security;
 
 public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase(fixture)
 {
+    // Precise, so that a versioned write reaches the owner's lookup: without it the answer is 428, and under "*" 412.
+    private static readonly EntityTagHeaderValue _aPreciseVersion = new("\"AAAAAQ\"");
+
     [Fact]
     public void EveryRouteThatNamesARecord_DeclaresHowToGiveOneToAnotherAccount()
     {
@@ -44,7 +48,7 @@ public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase
 
         foreach (var record in declared)
         {
-            var scene = new ForeignRecordScene(Fixture, await SignInAsync("owner"), await SignInAsync("intruder"), TestToken);
+            var scene = await SetTheSceneAsync();
 
             string id = await record.SeedAsync(scene);
             string absent = record.AbsentId();
@@ -71,6 +75,54 @@ public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase
             "not exist, the same status and the same body but for the id, and is left untouched. Any difference " +
             "tells a caller which ids are real.");
     }
+
+    [Fact]
+    public async Task EveryWriteToAVersionedRecord_IsRefusedWithoutIfMatch()
+    {
+        var offenders = new List<string>();
+        int versioned = 0;
+
+        // A POST is left out: one that creates a record under another names no version of the parent.
+        foreach (var record in Declared().Where(record => record.Route.Split(' ')[0] is "PUT" or "PATCH" or "DELETE"))
+        {
+            var scene = await SetTheSceneAsync();
+            string id = await record.SeedAsync(scene);
+
+            using var write = RequestFor(record, scene, id);
+            string path = write.RequestUri!.OriginalString;
+            var written = new Uri(path[..(path.LastIndexOf(id, StringComparison.Ordinal) + id.Length)], UriKind.Relative);
+
+            using var read = await scene.Owner.Client.GetAsync(written, TestToken);
+
+            if (read.Headers.ETag is null)
+            {
+                continue;
+            }
+
+            versioned++;
+
+            using var response = await scene.Owner.Client.SendAsync(write, TestToken);
+
+            if (response.StatusCode != HttpStatusCode.PreconditionRequired
+                || (await ApiJson.ReadProblemAsync(response, TestToken)).Code != "precondition.required")
+            {
+                offenders.Add($"{record.Route}: {(int)response.StatusCode} without If-Match");
+            }
+            else if (!await record.IsStillThereAsync(scene, id))
+            {
+                offenders.Add($"{record.Route}: answered 428, yet acted on the record");
+            }
+        }
+
+        versioned.ShouldBePositive("No declared write reads as versioned, so nothing below is checked.");
+
+        offenders.ShouldBeEmpty(
+            "A write to a record that publishes an ETag names the version it read: its action goes through " +
+            "ReadPrecondition, or a caller overwrites what they never saw.");
+    }
+
+    private async Task<ForeignRecordScene> SetTheSceneAsync() =>
+        new(Fixture, await SignInAsync("owner"), await SignInAsync("intruder"), TestToken);
 
     private string[] RoutesNamingARecord() =>
         [.. Fixture.Factory.Services.GetRequiredService<EndpointDataSource>().Endpoints
@@ -101,6 +153,20 @@ public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase
 
     private static async Task<(HttpStatusCode Status, string Body)> CallAsync(ForeignRecord record, ForeignRecordScene scene, string id)
     {
+        using var request = RequestFor(record, scene, id);
+
+        if (request.Method != HttpMethod.Get && request.Method != HttpMethod.Head)
+        {
+            request.Headers.IfMatch.Add(_aPreciseVersion);
+        }
+
+        using var response = await scene.Intruder.Client.SendAsync(request, scene.CancellationToken);
+
+        return (response.StatusCode, ApiJson.WithoutTraceId(await response.Content.ReadAsStringAsync(scene.CancellationToken)));
+    }
+
+    private static HttpRequestMessage RequestFor(ForeignRecord record, ForeignRecordScene scene, string id)
+    {
         string[] route = record.Route.Split(' ', 2);
         var template = RoutePatternFactory.Parse(route[1]);
         string path = "/" + string.Join('/', template.PathSegments.Select(segment => string.Concat(segment.Parts.Select(part => part switch
@@ -111,13 +177,9 @@ public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase
             _ => throw new InvalidOperationException($"{record.Route} has a part this test cannot fill."),
         }))));
 
-        using var request = new HttpRequestMessage(new HttpMethod(route[0]), new Uri(path, UriKind.Relative))
+        return new HttpRequestMessage(new HttpMethod(route[0]), new Uri(path, UriKind.Relative))
         {
             Content = record.Body(scene),
         };
-
-        using var response = await scene.Intruder.Client.SendAsync(request, scene.CancellationToken);
-
-        return (response.StatusCode, ApiJson.WithoutTraceId(await response.Content.ReadAsStringAsync(scene.CancellationToken)));
     }
 }

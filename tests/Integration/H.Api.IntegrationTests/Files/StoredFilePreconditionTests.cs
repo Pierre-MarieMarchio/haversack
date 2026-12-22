@@ -1,9 +1,12 @@
 ﻿using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
 using Haversack.Api.Features.Files.Contracts.Requests;
 using Haversack.Api.Features.Files.Contracts.Responses;
 using Haversack.Api.IntegrationTests.Infrastructure;
+using Haversack.Infrastructure.InMemory.Features.Files;
+using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 using Xunit;
 
@@ -12,6 +15,103 @@ namespace Haversack.Api.IntegrationTests.Files;
 public sealed class StoredFilePreconditionTests(ApiFixture fixture) : IntegrationTestBase(fixture)
 {
     private const string _filesRoute = "/api/v1/files";
+
+    private static readonly byte[] _content = "%PDF-1.7 quarterly report"u8.ToArray();
+
+    public enum FileWrite
+    {
+        Confirm,
+        Delete,
+        ReplaceTags,
+    }
+
+    public static TheoryData<FileWrite> EveryFileWrite => new()
+    {
+        FileWrite.Confirm,
+        FileWrite.Delete,
+        FileWrite.ReplaceTags,
+    };
+
+    [Theory]
+    [MemberData(nameof(EveryFileWrite))]
+    public async Task AWrite_WithoutIfMatch_AnswersPreconditionRequired_AndChangesNothing(FileWrite write)
+    {
+        var (owner, _, _) = await SignInAsync("owner");
+        var file = await GiveADepositedFileAsync(owner);
+        var version = await ReadVersionAsync(owner, file);
+        string before = await owner.GetStringAsync(file, TestToken);
+
+        using var request = ARequestFor(write, file);
+
+        using var response = await owner.SendAsync(request, TestToken);
+
+        response.StatusCode.ShouldBe(
+            HttpStatusCode.PreconditionRequired,
+            "a caller who names no version would overwrite whatever is stored.");
+
+        (await ApiJson.ReadProblemAsync(response, TestToken)).Code.ShouldBe("precondition.required");
+
+        (await owner.GetStringAsync(file, TestToken)).ShouldBe(before);
+        (await ReadVersionAsync(owner, file)).ShouldBe(version);
+    }
+
+    [Theory]
+    [MemberData(nameof(EveryFileWrite))]
+    public async Task AWrite_UnderAVersionSinceReplaced_AnswersPreconditionFailed_AndChangesNothing(FileWrite write)
+    {
+        var (owner, _, _) = await SignInAsync("owner");
+        var file = await GiveADepositedFileAsync(owner);
+        var replaced = await ReadVersionAsync(owner, file);
+
+        using var moved = await ReplaceTagsAsync(owner, file, replaced, ["moved"]);
+
+        moved.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        var version = await ReadVersionAsync(owner, file);
+        string before = await owner.GetStringAsync(file, TestToken);
+
+        using var request = ARequestFor(write, file);
+        request.Headers.IfMatch.Add(replaced);
+
+        using var response = await owner.SendAsync(request, TestToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.PreconditionFailed);
+
+        (await ApiJson.ReadProblemAsync(response, TestToken)).Code.ShouldBe("precondition.failed");
+
+        (await owner.GetStringAsync(file, TestToken)).ShouldBe(before);
+        (await ReadVersionAsync(owner, file)).ShouldBe(version);
+    }
+
+    [Theory]
+    [MemberData(nameof(EveryFileWrite))]
+    public async Task AWrite_UnderTheCurrentVersion_Passes(FileWrite write)
+    {
+        var (owner, _, _) = await SignInAsync("owner");
+        var file = await GiveADepositedFileAsync(owner);
+
+        using var request = ARequestFor(write, file);
+        request.Headers.IfMatch.Add(await ReadVersionAsync(owner, file));
+
+        using var response = await owner.SendAsync(request, TestToken);
+
+        response.StatusCode.ShouldBe(SuccessOf(write), await response.Content.ReadAsStringAsync(TestToken));
+    }
+
+    [Theory]
+    [MemberData(nameof(EveryFileWrite))]
+    public async Task AWrite_UnderAWildcard_Passes(FileWrite write)
+    {
+        var (owner, _, _) = await SignInAsync("owner");
+        var file = await GiveADepositedFileAsync(owner);
+
+        using var request = ARequestFor(write, file);
+        request.Headers.IfMatch.Add(EntityTagHeaderValue.Any);
+
+        using var response = await owner.SendAsync(request, TestToken);
+
+        response.StatusCode.ShouldBe(SuccessOf(write), await response.Content.ReadAsStringAsync(TestToken));
+    }
 
     [Fact]
     public async Task AWrite_UnderAnEntityTagThisApiNeverIssued_AnswersPreconditionFailed_AndChangesNothing()
@@ -113,11 +213,38 @@ public sealed class StoredFilePreconditionTests(ApiFixture fixture) : Integratio
         EntityTagHeaderValue version,
         string[] tags)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Put, new Uri($"{file}/tags", UriKind.Relative));
+        using var request = ATagReplacement(file, tags);
         request.Headers.IfMatch.Add(version);
-        request.Content = JsonContent.Create(new ReplaceStoredFileTagsRequest(tags));
 
         return await client.SendAsync(request, TestToken);
+    }
+
+    private static HttpRequestMessage ARequestFor(FileWrite write, Uri file) => write switch
+    {
+        FileWrite.Confirm => new(HttpMethod.Post, new Uri($"{file}/confirm", UriKind.Relative)),
+        FileWrite.Delete => new(HttpMethod.Delete, file),
+        FileWrite.ReplaceTags => ATagReplacement(file, ["written"]),
+        _ => throw new ArgumentOutOfRangeException(nameof(write), write, message: null),
+    };
+
+    private static HttpRequestMessage ATagReplacement(Uri file, string[] tags) =>
+        new(HttpMethod.Put, new Uri($"{file}/tags", UriKind.Relative))
+        {
+            Content = JsonContent.Create(new ReplaceStoredFileTagsRequest(tags)),
+        };
+
+    private static HttpStatusCode SuccessOf(FileWrite write) =>
+        write == FileWrite.Delete ? HttpStatusCode.NoContent : HttpStatusCode.OK;
+
+    private async Task<Uri> GiveADepositedFileAsync(HttpClient client)
+    {
+        var registered = await RegisterFileAsync(client);
+        string objectKey = Uri.UnescapeDataString(new Uri(registered.Upload.Url).AbsolutePath.TrimStart('/'));
+
+        Fixture.Factory.Services.GetRequiredService<StoredObjects>()
+            .Deposit(objectKey, "application/pdf", _content);
+
+        return new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative);
     }
 
     private static async Task<StoredFileRegistrationResponse> RegisterFileAsync(HttpClient client)
@@ -128,8 +255,8 @@ public sealed class StoredFilePreconditionTests(ApiFixture fixture) : Integratio
                 "document",
                 "quarterly-report.pdf",
                 "application/pdf",
-                SizeInBytes: 4_096,
-                new string('a', 64)),
+                _content.Length,
+                Convert.ToHexStringLower(SHA256.HashData(_content))),
             TestToken);
 
         if (response.StatusCode != HttpStatusCode.Created)

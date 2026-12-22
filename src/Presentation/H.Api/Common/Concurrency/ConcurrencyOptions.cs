@@ -6,7 +6,7 @@ public sealed class ConcurrencyOptions
 {
     public const string SectionName = "Concurrency";
 
-    public IfMatchRequirement IfMatch { get; set; } = IfMatchRequirement.Optional;
+    public IfMatchRequirement IfMatch { get; set; } = IfMatchRequirement.Required;
 }
 
 internal sealed class ConcurrencyOptionsValidator : IValidateOptions<ConcurrencyOptions>

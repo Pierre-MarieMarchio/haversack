@@ -114,9 +114,10 @@ Une ressource versionnée publie sa version comme un `ETag` fort et opaque à ch
 | Requête | Réponse |
 |---|---|
 | `GET` avec un `If-None-Match` qui nomme l'`ETag` courant | `304`, sans corps |
-| Une écriture sans `If-Match` | s'exécute, sauf si `Concurrency:IfMatch` vaut `Required` : alors `428` `precondition.required` |
+| Une écriture sans `If-Match` | `428` `precondition.required`, sauf si `Concurrency:IfMatch` vaut `Optional` : alors elle s'exécute |
 | Une écriture dont l'`If-Match` nomme la version courante | s'exécute |
 | Une écriture dont l'`If-Match` est périmé, inconnu ou faible | `412` `precondition.failed` |
+| Une écriture avec `If-Match: *` sur une ressource que l'appelant atteint | s'exécute |
 | Une écriture avec `If-Match: *` sur une ressource absente ou qui n'est pas à l'appelant | `412` `precondition.failed` |
 | Une écriture dont l'`If-Match` n'est pas une liste d'étiquettes entre guillemets | `400` `precondition.malformed` |
 
@@ -133,17 +134,18 @@ PUT /api/v1/{resource}/{id}
 If-Match: "AAAABw"
 ```
 
-**Haversack réglera `Concurrency:IfMatch` sur `Required`** avant la première écriture sur une ressource versionnée :
-l'exigence arrive avec le [ticket T97](https://github.com/Pierre-MarieMarchio/haversack/issues/151). Sans cela, une
-écriture de l'App qui oublierait l'en-tête pourrait écraser un texte sans prévenir, contre
+**`Concurrency:IfMatch` vaut `Required`** : une écriture sur une ressource versionnée envoie la version lue, ou `*`.
+Sans cette exigence, une écriture de l'App qui oublierait l'en-tête pourrait écraser un texte sans prévenir, contre
 [R-LIB-48](../features/bibliotheque/regles.md). Le prix : un script doit lire une ressource avant de l'écrire.
 
-La version voyage dans l'en-tête seul : une représentation ne porte aucun champ de version. Un client qui veut
-être prévenu avant d'écraser envoie `If-Match`, et réagit à `412` et à `409` en relisant. Le serveur ne rejoue
+La version voyage dans l'en-tête seul : une représentation ne porte aucun champ de version. Un client envoie dans
+`If-Match` la version qu'il a lue, et réagit à `412` et à `409` en relisant. Le serveur ne rejoue
 jamais un conflit, puisqu'une nouvelle tentative réappliquerait une décision prise sur un état qui n'existe
 plus ; [la concurrence](modele-de-persistance.md#concurrence) dit comment la base tranche. `EntityTagMappingTests`
-et `IfMatchPreconditionTests` tiennent le contrat de l'en-tête, et `StoredFilePreconditionTests` le `412` d'une étiquette
-inconnue à travers la pile.
+et `IfMatchPreconditionTests` tiennent le contrat de l'en-tête. À travers la pile, `StoredFilePreconditionTests`
+tient, sur les écritures d'un fichier, le `428` sans l'en-tête, le `412` d'une version dépassée ou inconnue et le
+passage de la version courante comme de `*` ; `ForeignRecordTests` exige le `428` de chaque `PUT`, `PATCH` ou
+`DELETE` qu'une feature déclare avec sa ligne, quand cette ligne publie un `ETag`.
 
 ## Idempotency-Key
 

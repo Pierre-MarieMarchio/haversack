@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Haversack.Api.Features.Files.Contracts.Requests;
 using Haversack.Api.Features.Files.Contracts.Responses;
@@ -18,12 +19,13 @@ public sealed class StoredFileTaggingTests(ApiFixture fixture) : IntegrationTest
     {
         var (owner, _, _) = await SignInAsync("owner");
         var registered = await RegisterFileAsync(owner);
-        var tags = new Uri($"{_filesRoute}/{registered.Id}/tags", UriKind.Relative);
+        var file = new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative);
 
-        using var written = await owner.PutAsJsonAsync(
-            tags,
-            new ReplaceStoredFileTagsRequest(["Invoice", "invoice ", "2026"]),
-            TestToken);
+        using var written = await ReplaceTagsAsync(
+            owner,
+            file,
+            await ReadVersionAsync(owner, file),
+            ["Invoice", "invoice ", "2026"]);
 
         written.StatusCode.ShouldBe(HttpStatusCode.OK);
 
@@ -31,9 +33,7 @@ public sealed class StoredFileTaggingTests(ApiFixture fixture) : IntegrationTest
 
         afterWriting.ShouldNotBeNull().Tags.ShouldBe(["invoice", "2026"], ignoreOrder: true);
 
-        using var reread = await owner.GetAsync(
-            new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative),
-            TestToken);
+        using var reread = await owner.GetAsync(file, TestToken);
 
         var afterReading = await reread.Content.ReadFromJsonAsync<StoredFileResponse>(TestToken);
 
@@ -45,20 +45,14 @@ public sealed class StoredFileTaggingTests(ApiFixture fixture) : IntegrationTest
     {
         var (owner, _, _) = await SignInAsync("owner");
         var registered = await RegisterFileAsync(owner);
-        var tags = new Uri($"{_filesRoute}/{registered.Id}/tags", UriKind.Relative);
+        var file = new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative);
 
-        using (var first = await owner.PutAsJsonAsync(
-            tags,
-            new ReplaceStoredFileTagsRequest(["keep", "drop"]),
-            TestToken))
+        using (var first = await ReplaceTagsAsync(owner, file, await ReadVersionAsync(owner, file), ["keep", "drop"]))
         {
             first.StatusCode.ShouldBe(HttpStatusCode.OK);
         }
 
-        using (var second = await owner.PutAsJsonAsync(
-            tags,
-            new ReplaceStoredFileTagsRequest(["keep", "added"]),
-            TestToken))
+        using (var second = await ReplaceTagsAsync(owner, file, await ReadVersionAsync(owner, file), ["keep", "added"]))
         {
             second.StatusCode.ShouldBe(
                 HttpStatusCode.OK,
@@ -73,10 +67,7 @@ public sealed class StoredFileTaggingTests(ApiFixture fixture) : IntegrationTest
                 + "tag table with it.");
         }
 
-        using var cleared = await owner.PutAsJsonAsync(
-            tags,
-            new ReplaceStoredFileTagsRequest([]),
-            TestToken);
+        using var cleared = await ReplaceTagsAsync(owner, file, await ReadVersionAsync(owner, file), []);
 
         cleared.StatusCode.ShouldBe(
             HttpStatusCode.OK,
@@ -97,10 +88,7 @@ public sealed class StoredFileTaggingTests(ApiFixture fixture) : IntegrationTest
         var file = new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative);
         var usedTags = new Uri($"{_filesRoute}/tags", UriKind.Relative);
 
-        using (var tagged = await owner.PutAsJsonAsync(
-            new Uri($"{_filesRoute}/{registered.Id}/tags", UriKind.Relative),
-            new ReplaceStoredFileTagsRequest(["invoice"]),
-            TestToken))
+        using (var tagged = await ReplaceTagsAsync(owner, file, await ReadVersionAsync(owner, file), ["invoice"]))
         {
             tagged.StatusCode.ShouldBe(HttpStatusCode.OK);
         }
@@ -112,8 +100,12 @@ public sealed class StoredFileTaggingTests(ApiFixture fixture) : IntegrationTest
             "the list has to be read, and so cached, before the delete, or the read below proves "
             + "nothing about the cache.");
 
-        using (var deleted = await owner.DeleteAsync(file, TestToken))
+        using (var delete = new HttpRequestMessage(HttpMethod.Delete, file))
         {
+            delete.Headers.IfMatch.Add(await ReadVersionAsync(owner, file));
+
+            using var deleted = await owner.SendAsync(delete, TestToken);
+
             deleted.StatusCode.ShouldBe(HttpStatusCode.NoContent);
         }
 
@@ -133,16 +125,36 @@ public sealed class StoredFileTaggingTests(ApiFixture fixture) : IntegrationTest
             .Range(0, StoredFile.MaxTags + 1)
             .Select(index => $"tag-{index}")];
 
-        using var response = await owner.PutAsJsonAsync(
-            new Uri($"{_filesRoute}/{registered.Id}/tags", UriKind.Relative),
-            new ReplaceStoredFileTagsRequest(tooMany),
-            TestToken);
+        var file = new Uri($"{_filesRoute}/{registered.Id}", UriKind.Relative);
+
+        using var response = await ReplaceTagsAsync(owner, file, await ReadVersionAsync(owner, file), tooMany);
 
         response.StatusCode.ShouldBe(
             HttpStatusCode.BadRequest,
             "the cap is read from the aggregate by the validator, so a set over it is refused before "
             + "the domain has to raise for it.");
     }
+
+    private static async Task<EntityTagHeaderValue> ReadVersionAsync(HttpClient client, Uri file)
+    {
+        using var response = await client.GetAsync(file, TestToken);
+
+        return response.Headers.ETag.ShouldNotBeNull();
+    }
+
+    private static async Task<HttpResponseMessage> ReplaceTagsAsync(
+        HttpClient client,
+        Uri file,
+        EntityTagHeaderValue version,
+        string[] tags)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Put, new Uri($"{file}/tags", UriKind.Relative));
+        request.Headers.IfMatch.Add(version);
+        request.Content = JsonContent.Create(new ReplaceStoredFileTagsRequest(tags));
+
+        return await client.SendAsync(request, TestToken);
+    }
+
     private static async Task<StoredFileRegistrationResponse> RegisterFileAsync(HttpClient client)
     {
         using var response = await client.PostAsJsonAsync(
