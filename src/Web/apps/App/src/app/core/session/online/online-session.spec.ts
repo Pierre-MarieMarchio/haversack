@@ -1,4 +1,5 @@
 import type { SessionLock } from '@haversack/api-client';
+import { FakeApi, json, tokens, type Answer } from '../../../../testing/fake-api';
 import { SignedInMarker, signedInMarkerKey } from '../services/signed-in-marker';
 import type { SignInOutcome } from '../ports/session.port';
 import { OnlineSession } from './online-session';
@@ -7,36 +8,6 @@ const loginPath = '/api/v1/auth/login';
 const refreshPath = '/api/v1/auth/refresh';
 const logoutPath = '/api/v1/auth/logout';
 
-type Answer = () => Response | Error | Promise<Response>;
-
-class FakeApi {
-  readonly seen: Request[] = [];
-  private readonly answers = new Map<string, Answer>();
-
-  answer(path: string, answer: Answer): this {
-    this.answers.set(path, answer);
-    return this;
-  }
-
-  readonly fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
-    const request = new Request(input, init);
-    this.seen.push(request);
-
-    const answer = this.answers.get(new URL(request.url).pathname)?.() ?? json(404, { code: 'test.unexpected' });
-
-    return answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer);
-  };
-
-  to(path: string): Request[] {
-    return this.seen.filter((request) => new URL(request.url).pathname === path);
-  }
-}
-
-function json(status: number, body: unknown): Response {
-  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
-}
-
-const tokens = { accessToken: 'access', accessTokenExpiresAt: '2026-12-21T10:15:00Z', refreshTokenExpiresAt: '2026-12-28T10:00:00Z' };
 const throughTheLock: SessionLock = (task) => task();
 
 function onlineSession(api: FakeApi): OnlineSession {
@@ -190,6 +161,20 @@ describe('OnlineSession', () => {
 
       expect(api.to(logoutPath)).toHaveLength(1);
       expect(markerWhenLogoutLeft).toBe(false);
+    });
+  });
+
+  describe('when this tab signs out', () => {
+    it('tells its listener, so that the global stores empty themselves', async () => {
+      api.answer(loginPath, () => json(200, { status: 'authenticated', tokens }));
+      api.answer(logoutPath, () => new Response(null, { status: 204 }));
+      await session.signIn('ada@example.test', 'a password');
+      const listener = vi.fn();
+      session.onSignedOut(listener);
+
+      await session.signOut();
+
+      expect(listener).toHaveBeenCalledTimes(1);
     });
   });
 

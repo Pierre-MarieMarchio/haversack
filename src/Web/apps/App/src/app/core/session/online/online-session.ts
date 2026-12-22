@@ -15,7 +15,7 @@ type LoginResponse = components['schemas']['LoginResponse'];
 export class OnlineSession implements SessionPort {
   private readonly marker = new SignedInMarker();
   private readonly session: BrowserSession;
-  private readonly api: ApiClient;
+  readonly api: ApiClient;
 
   constructor(options: BrowserSessionOptions = {}) {
     this.session = createBrowserSession(options);

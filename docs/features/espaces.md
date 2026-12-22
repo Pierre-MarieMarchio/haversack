@@ -6,8 +6,9 @@ description: Ce que la feature espaces apportera, créer un espace, y inviter de
 
 # Espaces
 
-**Seules la création et la lecture d'un espace sont codées, côté serveur.** Le reste de cette page et celles de son
-dossier décrivent ce que le code devra faire ; [le domaine](espaces/domaine.md) dit ce qui existe.
+**Seules la création et la lecture d'un espace sont codées** : sur le serveur, et dans l'App jusqu'aux stores, sans
+écran. Le reste de cette page et celles de son dossier décrivent ce que le code devra faire ;
+[le domaine](espaces/domaine.md) dit ce qui existe.
 
 ## Ce que cela apporte
 
@@ -63,6 +64,9 @@ POST /api/v1/spaces
 | `gameSystem` | Facultatif, 100 caractères au plus une fois rogné |
 | `type` | Obligatoire : `CAMPAIGN` ou `ONE_SHOT` |
 
+Dans l'App, `src/Web/apps/App/src/app/features/spaces/` porte le port `SpacesPort`, son adaptateur `OnlineSpaces` et les
+stores `NewSpaceStore` et `OpenSpaceStore` ([les données du front](../architecture/front.md#les-données)).
+
 ## Réglages
 
 Aucun réglage n'existe encore. Les règles en demandent huit, à créer avec le code : le nombre d'espaces, le
@@ -73,8 +77,8 @@ sont dans [les règles](espaces/regles.md).
 ## Tests
 
 Les tests de ce qui est codé sont sous `Features/Spaces` dans chaque projet de tests ; la suite d'intégration est dans
-`tests/Integration/H.Api.IntegrationTests/Features/Spaces/`. Les scénarios à couvrir sont dans
-[l'acceptation](espaces/acceptation.md), et les cas d'accès direct par identifiant dans
+`tests/Integration/H.Api.IntegrationTests/Features/Spaces/`. Ceux de l'App sont à côté de leur code. Les scénarios à
+couvrir sont dans [l'acceptation](espaces/acceptation.md), et les cas d'accès direct par identifiant dans
 [l'accès aux espaces](../architecture/acces-aux-espaces.md#les-cas-daccès-direct-par-identifiant).
 
 ## Décisions

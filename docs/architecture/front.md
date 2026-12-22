@@ -6,10 +6,11 @@ description: Comment le code de l'App est rangé, où vit son état, d'où vienn
 
 # Architecture du front
 
-**Cinq parties de cette page sont codées** : le rangement des dossiers et ses contrôles, avec l'entrée `/resource`
-interdite, le marquage des textes, la session, son premier store (`SessionStore`) et les écrans pour se connecter et se
-déconnecter : l'accueil, la connexion, la page principale, encore vide, et le profil. Le reste de la page fixe les règles
-que le code de l'App devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans
+**Six parties de cette page sont codées** : le rangement des dossiers et ses contrôles, avec l'entrée `/resource`
+interdite, le marquage des textes, la session, son premier store (`SessionStore`), les écrans pour se connecter et se
+déconnecter (l'accueil, la connexion, la page principale, encore vide, et le profil), et les données de la première
+feature, `spaces` : son port, son adaptateur en ligne et ses deux stores, `NewSpaceStore` et `OpenSpaceStore`. Le reste
+de la page fixe les règles que le code de l'App devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans
 [Front web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans
 [le système de design](systeme-de-design.md).
 
@@ -101,11 +102,16 @@ Un store ne parle jamais à l'API ni au navigateur : il passe par un **port**, q
 | Local | un espace sans compte | le stockage du navigateur ([mode local](../features/mode-local/domaine.md#stockage-du-navigateur)) |
 
 Les écrans et les stores sont donc les mêmes dans les deux modes ([ADR
-1000](../decisions/1000-sans-compte-l-app-marche-sans-serveur.md)). Le port se définit avec la première feature en
-ligne, et l'adaptateur local arrive avec le mode local.
+1000](../decisions/1000-sans-compte-l-app-marche-sans-serveur.md)). Chaque feature définit son port, comme `SpacesPort`,
+et ses issues ne portent aucun statut HTTP. L'adaptateur local arrive avec le mode local.
+
+Un adaptateur en ligne reçoit le client connecté d'`OnlineSession`, qu'`app.config.ts` fournit une seule fois : un second
+client aurait sa propre session et ferait tourner le jeton deux fois. `app.config.spec.ts` le tient.
 
 Toute création envoie un en-tête [`Idempotency-Key`](api-http.md#idempotency-key), et toute écriture sur une ressource
-versionnée envoie l'`If-Match` de la version lue.
+versionnée envoie l'`If-Match` de la version lue. Le store qui crée garde la clé dès le premier envoi, tant que la saisie
+ne change pas. Sur `409` `idempotency.inProgress`, la première demande tourne encore : l'adaptateur redemande avec la même
+clé, une fois par seconde et trois fois au plus, puis rend « indisponible ».
 
 ## Les adresses
 
@@ -147,7 +153,7 @@ migration probable.
 | Démarrage | Elle n'appelle le serveur que si le témoin de [R-LOC-03](../features/mode-local/regles.md) dit qu'un compte s'est connecté ici |
 | Plusieurs onglets | Un seul rafraîchit à la fois, sous un verrou du navigateur (Web Locks), que `createBrowserSession` prend lui-même |
 | Déconnexion | Tous les onglets se déconnectent et vident leurs stores, puis reviennent à l'accueil |
-| Session finie, quelle qu'en soit la cause, hors saisie en cours | Déconnexion, refus du serveur de renouveler, onglet voisin déconnecté : `OnlineSession` retire le témoin et dit au store, par `onSignedOut` du port, de se vider ; l'onglet revient à l'accueil. Retirer le témoin prévient les autres onglets, qui oublient leur jeton sans appel |
+| Session finie, quelle qu'en soit la cause, hors saisie en cours | Déconnexion, refus du serveur de renouveler, onglet voisin déconnecté : `OnlineSession` retire le témoin et dit aux stores globaux, par `onSignedOut` du port, de se vider ; l'onglet revient à l'accueil. Retirer le témoin prévient les autres onglets, qui oublient leur jeton sans appel |
 | Session finie pendant une saisie | Reste à coder ([R-ACC-23](../features/comptes/regles.md), [ticket T69](https://github.com/Pierre-MarieMarchio/haversack/issues/80)) : l'écran restera en place, une fenêtre demandera de se reconnecter, et la saisie sera gardée. Si un autre compte se connecte, elle sera effacée. D'ici là, l'onglet revient à l'accueil comme ci-dessus |
 | Serveur injoignable | L'App le dit et propose de réessayer. Elle ne déconnecte pas et garde le témoin |
 
@@ -204,7 +210,7 @@ d'Angular à suivre à chaque version.
 | Un signal lu sans être appelé, un `effect` qui ne lit aucun signal | le lint ; le même test tient que ces deux règles sont actives, sans leur donner de code fautif : elles lisent les types d'Angular, que le paquet du lint n'a pas |
 | Une erreur de template que le compilateur ne donnait qu'en avertissement | le build, où `extendedDiagnostics` en fait une erreur ; `FrontDiagnosticTests` tient l'option dans chaque projet Angular |
 | Aucun diagnostic du front réduit au silence, aucun test sauté | `FrontDiagnosticTests` |
-| Les stores globaux se vident à la déconnexion | un test unitaire par store : pour `SessionStore`, `src/Web/apps/App/src/app/core/session/stores/session.store.spec.ts` |
+| Les stores globaux se vident à la déconnexion | un test unitaire par store : pour `SessionStore`, `src/Web/apps/App/src/app/core/session/stores/session.store.spec.ts` ; pour `OpenSpaceStore`, `src/Web/apps/App/src/app/features/spaces/stores/open-space.store.spec.ts` |
 | Deux onglets ne ferment pas la session | `src/Web/packages/api-client/test/session.test.ts` pour le verrou, et le [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) `src/Web/packages/browser-journeys/journeys/session.spec.ts`, qui recharge deux onglets en même temps |
 | Aucun appel à l'API sans le témoin d'un compte connecté ici | le parcours `src/Web/packages/browser-journeys/journeys/session.spec.ts`, qui observe les requêtes de l'accueil, et `src/Web/apps/App/src/app/core/session/online/online-session.spec.ts` |
 | Se connecter, un refus qui ne dit jamais pourquoi, se déconnecter de tous les onglets | les parcours `sign-in.spec.ts`, `sign-in-refusal.spec.ts` et `sign-out.spec.ts` de `src/Web/packages/browser-journeys/journeys`, au clavier seul et sans défaut qu'axe voie |
