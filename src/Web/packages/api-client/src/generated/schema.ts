@@ -5229,7 +5229,94 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Lists the caller's own spaces, the last changed first unless sorted otherwise. */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Refused: this list has no cursor. */
+                    Cursor?: string;
+                    /** @description The page number. */
+                    Page?: number | string;
+                    /** @description The number of items per page. */
+                    PageSize?: number | string;
+                    /** @description `offset`, the default; `cursor` is refused. */
+                    Paging?: string;
+                    /** @description `lastModifiedAt`, optionally suffixed `:asc` or `:desc`. */
+                    Sort?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PagedResponseOfSpaceSummaryResponse"];
+                        "text/json": components["schemas"]["PagedResponseOfSpaceSummaryResponse"];
+                        "text/plain": components["schemas"]["PagedResponseOfSpaceSummaryResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Payload Too Large */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unsupported Media Type */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Creates a space; an `Idempotency-Key` header makes a retried request safe. */
         post: {
@@ -5595,6 +5682,20 @@ export interface components {
             totalPages: null | number | string;
         };
         /** @description One page of results, and what is needed to ask for the next. */
+        PagedResponseOfSpaceSummaryResponse: {
+            hasNextPage: boolean;
+            items: components["schemas"]["SpaceSummaryResponse"][];
+            nextCursor: null | string;
+            /** Format: int32 */
+            page: null | number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: null | number | string;
+            /** Format: int32 */
+            totalPages: null | number | string;
+        };
+        /** @description One page of results, and what is needed to ask for the next. */
         PagedResponseOfStoredFileResponse: {
             hasNextPage: boolean;
             items: components["schemas"]["StoredFileResponse"][];
@@ -5798,6 +5899,13 @@ export interface components {
             id: string;
             /** Format: date-time */
             lastModifiedAt: null | string;
+            name: string;
+            type: string;
+        };
+        /** @description The wire shape of one space inside a page: no more than a player may read of it. */
+        SpaceSummaryResponse: {
+            /** Format: uuid */
+            id: string;
             name: string;
             type: string;
         };

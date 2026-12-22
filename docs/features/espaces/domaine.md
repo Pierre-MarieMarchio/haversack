@@ -7,10 +7,11 @@ description: Les agrégats, états, événements, ports, flux et tables de la fe
 # Espaces : domaine
 
 Une part est codée : l'agrégat `Space` avec `id`, `ownerId`, `name`, `description`, `gameSystem`, `type` et
-`Create()`, l'énumération `SpaceType` sans `PERSONAL`, la table `Spaces` avec les colonnes de ces champs, de l'audit et
-de la version, et, à la suppression d'un compte, l'effacement de ses espaces. Un espace naît sans son membre `OWNER` :
-`SpaceMemberships` attend le [ticket T57](https://github.com/Pierre-MarieMarchio/haversack/issues/65), qui devra aussi
-créer ce membre pour les espaces déjà là. Jusque-là, `ownerId` seul dit à qui est l'espace.
+`Create()`, l'énumération `SpaceType` sans `PERSONAL`, la table `Spaces` avec les colonnes de ces champs, de l'audit,
+de la version et de la date du tri, la liste des espaces d'un propriétaire, et, à la suppression d'un compte,
+l'effacement de ses espaces. Un espace naît sans son membre `OWNER` : `SpaceMemberships` attend le
+[ticket T57](https://github.com/Pierre-MarieMarchio/haversack/issues/65), qui devra aussi créer ce membre pour les
+espaces déjà là. Jusque-là, `ownerId` seul dit à qui est l'espace.
 
 Le reste n'est pas codé. Les noms de types et d'opérations sont ceux à employer ; leurs signatures se fixeront avec le
 code. Les règles citées par leur identifiant sont dans [Règles](regles.md).
@@ -633,6 +634,7 @@ erDiagram
         uuid CreatedBy "facultatif"
         timestamptz LastModifiedAt "facultatif"
         uuid LastModifiedBy "facultatif"
+        timestamptz LastChangedAt "calculée par la base"
     }
     SpaceMemberships {
         uuid SpaceId PK, FK
@@ -697,7 +699,9 @@ erDiagram
 - La limite de 500 Mo (R-SPA-42) ne se vérifie pas ici : elle l'est au dépôt d'une image, par
   [bibliothèque](../bibliotheque/domaine.md#ports) et [Fichiers](../fichiers.md#quotas).
 - Les espaces se trient sur `LastModifiedAt`, ou sur `CreatedAt` tant que l'espace n'a pas changé (R-SPA-46). Le
-  template remplit ces dates ([audit](../../architecture/modele-de-persistance.md#le-pipeline-de-sauvegarde)).
+  template remplit ces dates ([audit](../../architecture/modele-de-persistance.md#le-pipeline-de-sauvegarde)). La
+  colonne `LastChangedAt`, que la base calcule et stocke, porte la date du tri, et l'index
+  `IX_Spaces_OwnerId_LastChangedAt_Id`, sur `OwnerId`, `LastChangedAt` et `Id`, sert la liste d'un propriétaire.
 - La version qui protège une écriture est celle du
   [template](../../architecture/modele-de-persistance.md#concurrence).
 

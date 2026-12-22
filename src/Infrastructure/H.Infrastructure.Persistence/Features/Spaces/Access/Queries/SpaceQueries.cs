@@ -1,4 +1,7 @@
-﻿using Haversack.Application.Core.Common.Concurrency;
+﻿using System.Linq.Expressions;
+using Haversack.Application.Core.Common.Collections;
+using Haversack.Application.Core.Common.Concurrency;
+using Haversack.Application.Core.Common.Results;
 using Haversack.Application.Features.Spaces.Model.Dtos;
 using Haversack.Application.Features.Spaces.Ports.SpaceQueries;
 using Haversack.Domain.Core.Common.Primitives;
@@ -11,6 +14,21 @@ namespace Haversack.Infrastructure.Persistence.Features.Spaces.Access.Queries;
 
 internal sealed class SpaceQueries(AppDbContext context) : ISpaceQueries
 {
+    public Task<PagedResult<SpaceSummaryDto>> GetForOwnerAsync(
+        UserId ownerId,
+        FeaturePageRequest<SpaceFilter> request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(ownerId);
+        ArgumentNullException.ThrowIfNull(request);
+
+        var owned = context.Set<SpaceRecord>()
+            .AsNoTracking()
+            .Where(record => record.OwnerId == ownerId.Value);
+
+        return owned.ToPageAsync(request.Paging, request.Sort, SpaceSortMap.Table, _toSummary, cancellationToken);
+    }
+
     public Task<Versioned<SpaceDto>?> GetAsync(
         UserId ownerId,
         Guid spaceId,
@@ -35,4 +53,7 @@ internal sealed class SpaceQueries(AppDbContext context) : ISpaceQueries
             .AsNoTracking()
             .Select(record => record.OwnerId)
             .ToOwnerIdPageAsync(after, limit, cancellationToken);
+
+    private static readonly Expression<Func<SpaceRecord, SpaceSummaryDto>> _toSummary =
+        record => new SpaceSummaryDto(record.Id, record.Name, record.Type);
 }

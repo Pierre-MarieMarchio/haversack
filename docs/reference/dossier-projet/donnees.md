@@ -100,6 +100,7 @@ socle y ajoute les auteurs de suivi, `CreatedBy` et `LastModifiedBy`, et la vers
 | `TrashedAt` | date et heure | Non | Mise en corbeille |
 | `StatusBeforeTrash` | liste | Non | État à retrouver à la restauration |
 | `CreatedAt`, `LastModifiedAt` | date et heure | Création seule | Création, dernière modification |
+| `LastChangedAt` | date et heure | Oui | Calculée par la base : la dernière modification, sinon la création. La liste des espaces se trie dessus (R-SPA-46) |
 
 **`SpaceMemberships`** : un compte dans un espace.
 
@@ -290,9 +291,9 @@ Les durées et l'effacement sont dans
 
 ## Modèle physique
 
-**Fait.** La première migration crée les schémas `identity`, `files` et `platform`, et `AddSpaces` le schéma
-`spaces`. Leur forme exacte est dans `src/Infrastructure/H.Infrastructure.Auth/Migrations` et
-`src/Infrastructure/H.Infrastructure.Persistence/Migrations`.
+**Fait.** La première migration crée les schémas `identity`, `files` et `platform`, `AddSpaces` le schéma
+`spaces`, et `AddSpaceListOrder` la colonne et l'index du tri des espaces. Leur forme exacte est dans
+`src/Infrastructure/H.Infrastructure.Auth/Migrations` et `src/Infrastructure/H.Infrastructure.Persistence/Migrations`.
 
 **Prévu.** Le modèle physique de Haversack sera tiré de la vraie base après les premières migrations de ses
 features. Le dessiner avant donnerait une seconde version, qui divergerait.

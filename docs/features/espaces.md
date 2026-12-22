@@ -6,9 +6,10 @@ description: Ce que la feature espaces apportera, créer un espace, y inviter de
 
 # Espaces
 
-**Seules la création et la lecture d'un espace sont codées** : sur le serveur, et dans l'App, où la vue campagne ne
-montre encore que le nom. Le reste de cette page et celles de son dossier décrivent ce que le code devra faire ;
-[le domaine](espaces/domaine.md) dit ce qui existe.
+**Seules la création, la lecture et la liste des espaces sont codées.** La création et la lecture le sont sur le
+serveur et dans l'App, où la vue campagne ne montre encore que le nom ; la liste ne l'est que sur le serveur. Le reste
+de cette page et celles de son dossier décrivent ce que le code devra faire ; [le domaine](espaces/domaine.md) dit ce qui
+existe.
 
 ## Ce que cela apporte
 
@@ -43,8 +44,14 @@ profiles).
 
 ## Utilisation
 
-Les deux routes demandent un appelant connecté et suivent le contrat de [l'API HTTP](../architecture/api-http.md).
+Les routes demandent un appelant connecté et suivent le contrat de [l'API HTTP](../architecture/api-http.md).
 
+- `GET /api/v1/spaces` répond une page des espaces dont l'appelant est propriétaire, chacun avec son `id`, son `name` et
+  son `type` ; ni les espaces des autres ni leur nombre n'y paraissent. Le seul tri est `lastModifiedAt`, par défaut
+  `lastModifiedAt:desc` : la dernière modification de l'espace, ou sa création tant qu'il n'a pas changé. La
+  [pagination](../architecture/api-http.md#pagination-par-décalage) est par décalage seulement, à 20 espaces par défaut
+  et 100 au plus. Un tri refusé répond `400` `sort.invalid`, une page hors de ces bornes `400` `paging.invalid`, et
+  `paging=cursor` `400` `cursor.invalid`.
 - `POST /api/v1/spaces` crée un espace pour l'appelant et répond `201` avec l'espace, son `Location` et son `ETag`.
   [`Idempotency-Key`](../architecture/api-http.md#idempotency-key) accepté. Un champ refusé répond `400`
   `request.validationFailed`, avec son nom dans `errors`.

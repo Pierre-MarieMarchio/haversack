@@ -1,10 +1,12 @@
-﻿using Haversack.Api.Common.Controllers;
+﻿using Haversack.Api.Common.Contracts;
+using Haversack.Api.Common.Controllers;
 using Haversack.Api.Common.Idempotency;
 using Haversack.Api.Features.Spaces.Contracts.Mapping;
 using Haversack.Api.Features.Spaces.Contracts.Requests;
 using Haversack.Api.Features.Spaces.Contracts.Responses;
 using Haversack.Application.Features.Spaces.UseCases.Commands.CreateSpace;
 using Haversack.Application.Features.Spaces.UseCases.Queries.GetSpace;
+using Haversack.Application.Features.Spaces.UseCases.Queries.GetSpaces;
 using Mediator;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,6 +18,21 @@ namespace Haversack.Api.Features.Spaces.Controllers;
 public sealed class SpacesController(
     ISender sender) : ApiControllerBase
 {
+    /// <summary>Lists the caller's own spaces, the last changed first unless sorted otherwise.</summary>
+    [HttpGet]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(PagedResponse<SpaceSummaryResponse>))]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
+    public async Task<ActionResult<PagedResponse<SpaceSummaryResponse>>> GetAll(
+        [FromQuery] GetSpacesRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var query = new GetSpacesQuery(request.Paging, request.Page, request.PageSize, request.Cursor, request.Sort);
+
+        return OkOrProblem(SpaceResponseMapping.ToPageResponse(await sender.Send(query, cancellationToken)));
+    }
+
     /// <summary>Gets one space, and the <c>ETag</c> needed to change it.</summary>
     [HttpGet("{spaceId:guid}", Name = nameof(GetSpace))]
     [HttpHead("{spaceId:guid}")]

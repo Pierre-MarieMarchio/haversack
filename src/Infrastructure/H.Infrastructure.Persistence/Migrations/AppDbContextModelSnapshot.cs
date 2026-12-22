@@ -226,6 +226,11 @@ namespace Haversack.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<DateTimeOffset>("LastChangedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasComputedColumnSql("COALESCE(\"LastModifiedAt\", \"CreatedAt\")", true);
+
                     b.Property<DateTimeOffset?>("LastModifiedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -253,8 +258,8 @@ namespace Haversack.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("OwnerId")
-                        .HasDatabaseName("IX_Spaces_OwnerId");
+                    b.HasIndex("OwnerId", "LastChangedAt", "Id")
+                        .HasDatabaseName("IX_Spaces_OwnerId_LastChangedAt_Id");
 
                     b.ToTable("Spaces", "spaces");
                 });

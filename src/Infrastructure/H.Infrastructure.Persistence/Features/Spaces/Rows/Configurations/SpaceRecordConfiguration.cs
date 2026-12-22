@@ -23,8 +23,8 @@ internal sealed class SpaceRecordConfiguration : IEntityTypeConfiguration<SpaceR
 
         builder.Property(record => record.OwnerId).IsRequired();
 
-        builder.HasIndex(record => record.OwnerId)
-            .HasDatabaseName("IX_Spaces_OwnerId");
+        builder.HasIndex(record => new { record.OwnerId, record.LastChangedAt, record.Id })
+            .HasDatabaseName("IX_Spaces_OwnerId_LastChangedAt_Id");
 
         builder.Property(record => record.Name)
             .HasMaxLength(Space.NameMaxLength)
@@ -45,6 +45,9 @@ internal sealed class SpaceRecordConfiguration : IEntityTypeConfiguration<SpaceR
         builder.Property(record => record.CreatedBy);
         builder.Property(record => record.LastModifiedAt);
         builder.Property(record => record.LastModifiedBy);
+
+        builder.Property(record => record.LastChangedAt)
+            .IsStoredFirstNonNullOf(nameof(SpaceRecord.LastModifiedAt), nameof(SpaceRecord.CreatedAt));
 
         builder.Property(record => record.Version).IsVersion();
     }

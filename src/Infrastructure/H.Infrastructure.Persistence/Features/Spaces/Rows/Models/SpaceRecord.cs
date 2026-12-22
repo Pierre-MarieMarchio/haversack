@@ -27,6 +27,8 @@ internal sealed class SpaceRecord : IAuditable
 
     public Guid? LastModifiedBy { get; set; }
 
+    public DateTimeOffset LastChangedAt { get; }
+
     void IAuditable.SetCreated(DateTimeOffset at, Guid? by)
     {
         CreatedAt = at;
