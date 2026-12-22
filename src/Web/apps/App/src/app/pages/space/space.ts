@@ -2,12 +2,13 @@ import { Component, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Button, Loading, Message } from '@haversack/ui';
+import { FolderList } from '../../features/library/components/folder-list/folder-list';
 import { OpenSpaceStore } from '../../features/spaces/stores/open-space.store';
 import { Frame } from '../../shared/frame/frame';
 import { unavailableMessage } from '../../shared/texts/unavailable-message';
 
 @Component({
-  imports: [Button, Frame, Loading, Message, RouterLink],
+  imports: [Button, FolderList, Frame, Loading, Message, RouterLink],
   selector: 'app-space-view',
   styleUrl: './space.css',
   templateUrl: './space.html',

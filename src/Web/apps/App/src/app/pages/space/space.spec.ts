@@ -4,6 +4,7 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { SESSION_PORT, type SessionPort } from '../../core/session/ports/session.port';
 import { SessionStore } from '../../core/session/stores/session.store';
+import { LIBRARY_PORT, type LibraryPort } from '../../features/library/ports/library.port';
 import { SPACES_PORT, type ReadSpaceOutcome, type SpacesPort } from '../../features/spaces/ports/spaces.port';
 import { SpaceView } from './space';
 
@@ -38,10 +39,15 @@ async function open(...answers: (ReadSpaceOutcome | Promise<ReadSpaceOutcome>)[]
     onSignedOut: () => () => undefined,
   };
   const spaces: Pick<SpacesPort, 'read'> = { read };
+  const listFolders = vi.fn<LibraryPort['listFolders']>(() =>
+    Promise.resolve({ status: 'found', folders: [{ id: 'notes', name: 'Notes', isUnsorted: false }] }),
+  );
+  const library: LibraryPort = { listFolders };
   TestBed.configureTestingModule({
     providers: [
       { provide: SESSION_PORT, useValue: session },
       { provide: SPACES_PORT, useValue: spaces },
+      { provide: LIBRARY_PORT, useValue: library },
       provideRouter([
         { path: '', pathMatch: 'full', component: Main },
         { path: 'spaces/:spaceId', component: SpaceView },
@@ -55,6 +61,7 @@ async function open(...answers: (ReadSpaceOutcome | Promise<ReadSpaceOutcome>)[]
 
   return {
     read,
+    listFolders,
     harness,
     page,
     title: () => page().querySelector('main h1')?.textContent,
@@ -86,13 +93,25 @@ describe('SpaceView', () => {
     expect(shownLinks()).toEqual(links);
   });
 
-  it('shows the name of the space as its title, and nothing else of it', async () => {
-    const { read, title, content, links: shownLinks } = await open(found);
+  it('shows the name of the space as its title, then its folders', async () => {
+    const { read, listFolders, harness, title, content, links: shownLinks } = await open(found);
+    await harness.fixture.whenStable();
 
     expect(read).toHaveBeenCalledExactlyOnceWith('brumes');
+    expect(listFolders).toHaveBeenCalledExactlyOnceWith('brumes');
     expect(title()).toBe('Les Brumes');
-    expect(content()).toEqual(['Retour au tableau de bord', 'Les Brumes']);
+    expect(content()).toEqual(['Retour au tableau de bord', 'Les Brumes', 'DossiersNotes']);
     expect(shownLinks()).toEqual(links);
+  });
+
+  it.each([
+    ['while it loads', new Promise<ReadSpaceOutcome>(() => undefined)],
+    ['when not found', { status: 'notFound' } as const],
+    ['when the reading failed', { status: 'unavailable' } as const],
+  ])('does not ask for the folders of a space %s', async (_, answer) => {
+    const { listFolders } = await open(answer);
+
+    expect(listFolders).not.toHaveBeenCalled();
   });
 
   it('says that the campaign is not found, with nothing to try again', async () => {
@@ -120,7 +139,7 @@ describe('SpaceView', () => {
 
   it('opens the second space when the address passes from one to another, and retries that one', async () => {
     const cendres: ReadSpaceOutcome = { status: 'found', space: { id: 'cendres', name: 'Les Cendres' } };
-    const { read, harness, page, title } = await open(found, { status: 'unavailable' }, cendres);
+    const { read, listFolders, harness, page, title } = await open(found, { status: 'unavailable' }, cendres);
     const first = harness.routeDebugElement?.componentInstance as unknown;
 
     await harness.navigateByUrl('/spaces/cendres');
@@ -133,6 +152,7 @@ describe('SpaceView', () => {
     await harness.fixture.whenStable();
 
     expect(read.mock.calls).toEqual([['brumes'], ['cendres'], ['cendres']]);
+    expect(listFolders.mock.calls).toEqual([['brumes'], ['cendres']]);
     expect(title()).toBe('Les Cendres');
   });
 });

@@ -1,0 +1,13 @@
+:host {
+  display: grid;
+  gap: var(--space-m);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--text-size-title);
+}
+
+ul {
+  margin: 0;
+}

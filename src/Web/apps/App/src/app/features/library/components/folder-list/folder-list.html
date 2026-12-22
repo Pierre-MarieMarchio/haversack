@@ -1,0 +1,25 @@
+<h2 #title tabindex="-1" i18n>Dossiers</h2>
+@switch (store.status()) {
+  @case ('loading') {
+    <ui-loading label="Chargement des dossiers…" i18n-label />
+  }
+  @case ('found') {
+    <ul>
+      @for (folder of folders(); track folder.id) {
+        <li>{{ folder.name }}</li>
+      }
+    </ul>
+  }
+  @case ('notReady') {
+    <ui-message>
+      <span i18n>Les dossiers de cette campagne ne sont pas encore prêts. Réessayez un peu plus tard.</span>
+      <button uiButton variant="secondary" (click)="retry()" i18n>Réessayer</button>
+    </ui-message>
+  }
+  @case ('unavailable') {
+    <ui-message tone="danger">
+      <span>{{ unavailableMessage }}</span>
+      <button uiButton variant="secondary" (click)="retry()" i18n>Réessayer</button>
+    </ui-message>
+  }
+}

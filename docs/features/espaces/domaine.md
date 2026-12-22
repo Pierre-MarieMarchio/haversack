@@ -395,8 +395,8 @@ Un passage régulier de bibliothèque crée les dossiers manquants. La configura
 ouverture de la vue session.
 
 Les dossiers naissent après l'enregistrement de l'espace, mais avant la réponse à la création. Ils ne manquent que si la
-réaction a échoué, jusqu'au passage de rattrapage : l'écran, à coder, le dira et proposera « Réessayer », sans nouvel
-essai de lui-même.
+réaction a échoué, jusqu'au passage de rattrapage : la [vue campagne](ecrans.md#vue-campagne) le dit et propose
+« Réessayer », sans nouvel essai d'elle-même.
 
 Un espace importé arrive avec ses dossiers, écrits dans la même transaction que lui
 ([import](../mode-local/domaine.md#import-dun-espace)). La réaction à `SpaceCreated` n'en ajoute pas.

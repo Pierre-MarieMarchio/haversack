@@ -7,8 +7,8 @@ description: Ce que la feature espaces apportera, créer un espace, y inviter de
 # Espaces
 
 **Seules la création et la lecture d'un espace sont codées** : sur le serveur, et dans l'App, où la vue campagne ne
-montre encore que le nom. Le reste de cette page et celles de son dossier décrivent ce que le code devra faire ;
-[le domaine](espaces/domaine.md) dit ce qui existe.
+montre encore que le nom de l'espace et ceux de ses dossiers. Le reste de cette page et celles de son dossier décrivent
+ce que le code devra faire ; [le domaine](espaces/domaine.md) dit ce qui existe.
 
 ## Ce que cela apporte
 
@@ -32,7 +32,8 @@ La feature prend la [forme riche](../architecture/formes-d-une-feature.md#la-for
 opération a son use case.
 
 `Space` rogne le nom, la description et le système de jeu, et tient absent un texte facultatif vide. Le type se choisit
-à la création et ne change plus. Seul le propriétaire lit son espace. La suppression d'un compte efface ses espaces et leurs dossiers.
+à la création et ne change plus. Seul le propriétaire lit son espace. La suppression d'un compte efface ses espaces et
+leurs dossiers.
 
 Elle garde aussi la porte des autres features. Celles-ci lui demandent, par le port `ISpaceAccess`, ce que l'appelant
 peut faire dans un espace ([accès aux espaces](../architecture/acces-aux-espaces.md)). Aujourd'hui, la lecture d'un

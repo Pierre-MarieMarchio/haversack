@@ -8,11 +8,13 @@ description: Comment le code de l'App est rangé, où vit son état, d'où vienn
 
 **Six parties de cette page sont codées** : le rangement des dossiers et ses contrôles, avec l'entrée `/resource`
 interdite, le marquage des textes, la session, son premier store (`SessionStore`), les écrans pour se connecter et se
-déconnecter (l'accueil, la connexion, la page principale et le profil), et la première feature, `spaces` : son port, son
+déconnecter (l'accueil, la connexion, la page principale et le profil), et deux features. `spaces` a son port, son
 adaptateur en ligne, ses deux stores, `NewSpaceStore` et `OpenSpaceStore`, la création d'un espace, que la page
-principale ouvre, et la vue d'un espace, réduite à son nom. Le reste de la page fixe les règles que le code de l'App
-devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans [Front web](../features/front-web.md) ; ses
-couleurs, ses composants et ses tailles sont dans [le système de design](systeme-de-design.md).
+principale ouvre, et la vue d'un espace. `library` ne fait encore que lister les noms des dossiers dans cette vue : son
+port, son adaptateur en ligne, son store `FoldersStore` et la règle qui cache « Non classés ». Le reste de la page fixe
+les règles que le code de l'App devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans [Front
+web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans [le système de
+design](systeme-de-design.md).
 
 Une règle vaut partout : prendre la dernière version stable d'Angular et de ses paquets, jamais une API marquée
 expérimentale.
@@ -86,7 +88,7 @@ L'état vit dans des stores [NgRx SignalStore](../decisions/1008-l-etat-du-front
 | Accès | Les pages et les composants de feature lisent les stores. Un composant de `ui` n'en connaît aucun |
 | Écriture | Seul le store change son état : SignalStore le protège par défaut, et cette protection ne se désactive pas |
 | Listes | `withEntities` pour toute liste d'objets qui ont un identifiant |
-| Durée de vie | Un store global pour la session et un pour l'espace ouvert. Tout autre store vit avec son écran |
+| Durée de vie | Un store global pour la session et un pour l'espace ouvert. Tout autre store vit avec son écran, ou avec le composant qui le fournit |
 | Déconnexion | Chaque store global se vide. Un test le prouve pour chacun |
 | État d'un composant | Un menu ouvert ou un champ en cours reste un `signal` du composant |
 | Événements | Des méthodes sur le store. L'entrée `/events` du paquet ne sert pas au départ : deux styles se gêneraient |

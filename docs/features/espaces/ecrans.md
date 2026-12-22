@@ -65,8 +65,9 @@ Le MJ crée une campagne ou un one-shot.
 Maquette : [création d'un espace](../../../conception/ux/maquettes/sv2-entree-espace/creation-espace/creation-espace.dc.html).
 Couvre : UC-02, US-02-01. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 
-Le formulaire est codé à `/spaces/new`, et « Nouvelle campagne » y mène depuis la page principale. La
-[vue campagne](#vue-campagne) qu'il ouvre ne montre encore que le nom ; la limite et le mode local sont à coder.
+Le formulaire est codé à `/spaces/new`, et « Nouvelle campagne » y mène depuis la page principale. La [vue
+campagne](#vue-campagne) qu'il ouvre ne montre encore que le nom de l'espace et ceux de ses dossiers ; la limite et le
+mode local sont à coder.
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
@@ -111,7 +112,8 @@ Maquette : [vue campagne](../../../conception/ux/maquettes/sv3-preparation/vue-c
 Couvre : UC-02, UC-04, UC-05, UC-06, UC-08, UC-11, AR-01, AR-09, AR-10, AR-11, AR-18. Espaces : `CAMPAIGN`,
 `ONE_SHOT`.
 
-La vue est codée à `/spaces/<spaceId>`, réduite au nom de l'espace et au retour. Les zones, les actions, les états et
+La vue est codée à `/spaces/<spaceId>`, réduite au nom de l'espace, aux noms de ses dossiers et au retour. Les dossiers
+ne s'ouvrent pas encore, et rien n'y compte leurs documents ni n'en crée. Les autres zones, les actions, les états et
 le mode local ci-dessous sont à coder.
 
 **Textes livrés**
@@ -124,6 +126,15 @@ le mode local ci-dessous sont à coder.
   accès. »
 - Lecture en échec : « Haversack ne répond pas pour l'instant. Réessayez dans un instant. », avec « Réessayer », qui
   redemande le même espace
+- Une fois l'espace ouvert, le titre « Dossiers », puis leurs noms dans l'ordre gardé, sans lien ni bouton ;
+  « Non classés » est caché dès qu'un autre dossier existe (R-LIB-22)
+- Dossiers en attente : « Chargement des dossiers… »
+- Liste vide : « Les dossiers de cette campagne ne sont pas encore prêts. Réessayez un peu plus tard. », avec
+  « Réessayer »
+- Lecture des dossiers en échec : « Haversack ne répond pas pour l'instant. Réessayez dans un instant. », avec
+  « Réessayer »
+- « Réessayer » sous les dossiers les redemande et place le focus sur le titre « Dossiers » ; l'App ne les redemande
+  pas d'elle-même
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|

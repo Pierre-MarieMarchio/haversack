@@ -6,9 +6,10 @@ description: Ce que le MJ voit et peut faire dans la navigation par dossiers, l'
 
 # Bibliothèque : écrans
 
-Aucun écran n'est codé. Trois écrans, tous côté MJ, en préparation. Ce qu'ils partagent avec les autres est
-dans [l'interface](../../reference/interface.md). Un joueur lit les documents dans la vue joueur, décrite par
-la feature sessions, sans jamais voir les dossiers (AR-03).
+Aucun de ces écrans n'est codé : seule la [vue campagne](../espaces/ecrans.md#vue-campagne) montre les noms des
+dossiers, sans les ouvrir. Trois écrans, tous côté MJ, en préparation. Ce qu'ils partagent avec les autres est dans
+[l'interface](../../reference/interface.md). Un joueur lit les documents dans la vue joueur, décrite par la feature
+sessions, sans jamais voir les dossiers (AR-03).
 
 ## Navigation par dossiers
 
