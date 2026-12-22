@@ -23,8 +23,8 @@ disparaît-il ?
 - L'espace a un propriétaire. Le document n'en a pas : il a un auteur, et suit le sort de son espace. Seule
   exception, après le MVP : un document `PLAYER_PRIVATE`, qui suit son auteur (R-SPA-03).
 
-Rien n'est codé. Les tests du domaine de spaces tiendront ces règles, écrites dans
-[la feature espaces](../features/espaces/regles.md).
+L'espace, son propriétaire et les types `CAMPAIGN` et `ONE_SHOT` sont codés, avec leurs tests ; l'espace personnel et
+le contenu restent à coder, selon les règles de [la feature espaces](../features/espaces/regles.md).
 
 ## Solutions écartées
 

@@ -26,7 +26,7 @@ public sealed class SpaceMapperFidelityTests
             new SpaceContent(
                 "Alpha",
                 "Some text",
-                "Alpha"));
+                "Beta"));
 
         ((IVersioned)original).SetVersion(987_654u);
         ((IAuditable)original).SetCreated(createdAt, createdBy);
@@ -40,7 +40,7 @@ public sealed class SpaceMapperFidelityTests
         roundTripped.OwnerId.ShouldBe(ownerId);
         roundTripped.Name.ShouldBe("Alpha");
         roundTripped.Description.ShouldBe("Some text");
-        roundTripped.GameSystem.ShouldBe("Alpha");
+        roundTripped.GameSystem.ShouldBe("Beta");
         roundTripped.Type.ShouldBe(SpaceType.OneShot);
         roundTripped.Version.ShouldBe(987_654u);
         roundTripped.CreatedAt.ShouldBe(createdAt);

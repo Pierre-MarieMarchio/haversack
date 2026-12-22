@@ -6,7 +6,8 @@ description: Ce que montrent l'inscription, la saisie du code, la connexion, le 
 
 # Comptes : écrans
 
-Aucun de ces écrans n'est codé. Leur enchaînement est dans
+L'App code en partie la connexion, par adresse et mot de passe, et le profil, qui ne propose que de se
+déconnecter ; le reste de ces écrans est prévu. Leur enchaînement est dans
 [la navigation](../../reference/interface.md#navigation). Ils ne dépendent d'aucun espace et visent le grand
 écran et la tablette (AR-07).
 

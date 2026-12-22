@@ -7,7 +7,8 @@ description: La démarche de conception de l'interface, des personas aux maquett
 # Conception UX
 
 Cette page résume la démarche et renvoie aux pages qui font foi. Les écrans sont dessinés en basse fidélité ;
-aucun n'est codé.
+l'App n'en code qu'une partie de quelques-uns (accueil, connexion, profil, tableau de bord, création d'un espace et vue
+campagne), et le reste est prévu.
 
 ## Le chemin suivi
 

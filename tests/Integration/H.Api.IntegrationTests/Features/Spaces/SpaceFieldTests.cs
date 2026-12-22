@@ -35,7 +35,7 @@ public sealed class SpaceFieldTests(ApiFixture fixture) : IntegrationTestBase(fi
 
         created.Name.ShouldBe("Alpha");
         created.Description.ShouldBe("Some text");
-        created.GameSystem.ShouldBe("Alpha");
+        created.GameSystem.ShouldBe("Beta");
         created.Type.ShouldBe("ONE_SHOT");
     }
 
@@ -149,7 +149,7 @@ public sealed class SpaceFieldTests(ApiFixture fixture) : IntegrationTestBase(fi
     private static CreateSpaceRequest AValidRequest() => new(
         "Alpha",
         "Some text",
-        "Alpha",
+        "Beta",
         "ONE_SHOT");
 
     private static async Task<string> GiveTheOwnerASpaceAsync(ForeignRecordScene scene)

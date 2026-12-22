@@ -11,7 +11,8 @@ qu'il choisit. Ce dossier présente le projet à une personne qui le découvre :
 partenaire. Chaque page résume un sujet et renvoie à la page qui fait foi.
 
 **État du projet.** Le socle technique existe : comptes, sessions de connexion, fichiers, tâches de fond. L'outil
-qui mesure une page aussi. Les fonctions propres à Haversack sont conçues, pas encore codées.
+qui mesure une page aussi. Parmi les fonctions propres à Haversack, on peut déjà créer une campagne ou un one-shot ;
+les autres sont conçues, pas encore codées.
 
 ## Trois mots à distinguer
 

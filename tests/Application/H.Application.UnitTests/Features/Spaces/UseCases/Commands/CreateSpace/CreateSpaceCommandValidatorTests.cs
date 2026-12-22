@@ -90,6 +90,6 @@ public sealed class CreateSpaceCommandValidatorTests
     private static CreateSpaceCommand AValidCommand() => new(
         "Alpha",
         "Some text",
-        "Alpha",
+        "Beta",
         "CAMPAIGN");
 }

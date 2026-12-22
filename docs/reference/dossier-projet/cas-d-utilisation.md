@@ -7,8 +7,9 @@ description: Qui fait quoi dans Haversack, en quatre vues par acteur, et l'ordre
 # Diagrammes de cas d'utilisation
 
 Les schémas vont du plus simple au plus complet. Le texte de chaque cas (étapes, variantes, erreurs) est dans
-la page `besoin.md` de sa feature, reprise dans le [tableau des cas](#les-cas). Rien n'est codé, sauf le
-compte lui-même, qui vient du socle.
+la page `besoin.md` de sa feature, reprise dans le [tableau des cas](#les-cas). Seuls le compte, qui vient du
+socle, et la création d'une campagne ou d'un one-shot (UC-02, sans les dossiers de départ, la limite ni le mode local)
+sont codés ; le reste est prévu.
 
 « MJ » et « joueur » sont des rôles dans un espace, pas des sortes de compte. La même personne peut être MJ
 d'une campagne et joueur d'une autre.
