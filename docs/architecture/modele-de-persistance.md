@@ -33,6 +33,7 @@ portent les migrations.
 |---|---|---|
 | `files` | `StoredFiles`, `StoredFileTags`, `ContentSweepCheckpoints` | `AppDbContext` |
 | `spaces` | `Spaces` | `AppDbContext` |
+| `library` | `Folders` | `AppDbContext` |
 | `platform` | `IdempotencyKeys` | `AppDbContext` |
 | `public` | `__EFMigrationsHistory` du contexte métier | `AppDbContext` |
 | `identity` | `User`, `Role`, `UserRoles`, `UserClaims`, `UserLogins`, `RoleClaims`, `UserTokens`, `RefreshTokens`, `RefreshTokenFamilies`, `UserPasskeys`, `SpentPasskeyCeremonies`, `SpentExternalTokens`, `PendingRegistrations`, `SecurityEvents`, `DataProtectionKeys`, et sa propre `__EFMigrationsHistory` | `AuthDbContext` |

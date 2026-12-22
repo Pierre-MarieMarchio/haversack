@@ -19,7 +19,7 @@ public sealed class DeleteSpaceOnAccountDeletedConsumerTests
     private readonly ISpaceRepository _repository = Substitute.For<ISpaceRepository>();
     private readonly IUserAccountDirectory _accounts = Substitute.For<IUserAccountDirectory>();
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
-    private readonly Space _space = Space.Create(_ownerId, SpaceType.Campaign, new SpaceContent("Alpha", null, null));
+    private readonly Space _space = Space.Create(_ownerId, SpaceType.Campaign, new SpaceContent("Alpha", null, null), DateTimeOffset.UnixEpoch);
 
     private static CancellationToken TestToken => TestContext.Current.CancellationToken;
 

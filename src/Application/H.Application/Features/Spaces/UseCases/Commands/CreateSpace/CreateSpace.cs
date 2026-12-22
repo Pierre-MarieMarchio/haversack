@@ -20,7 +20,8 @@ public sealed record CreateSpaceCommand(
 public sealed class CreateSpaceCommandHandler(
     ISpaceRepository repository,
     IUnitOfWork unitOfWork,
-    ICurrentUser currentUser) : ICommandHandler<CreateSpaceCommand, Result<Versioned<SpaceDto>>>
+    ICurrentUser currentUser,
+    TimeProvider timeProvider) : ICommandHandler<CreateSpaceCommand, Result<Versioned<SpaceDto>>>
 {
     public async ValueTask<Result<Versioned<SpaceDto>>> Handle(
         CreateSpaceCommand command,
@@ -38,7 +39,8 @@ public sealed class CreateSpaceCommandHandler(
         var created = DomainGuard.Try(() => Space.Create(
             userId.Value,
             SpaceTypeNames.Parse(command.Type),
-            new SpaceContent(command.Name, command.Description, command.GameSystem)));
+            new SpaceContent(command.Name, command.Description, command.GameSystem),
+            timeProvider.GetUtcNow()));
 
         if (created.IsFailure)
         {

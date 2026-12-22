@@ -118,6 +118,14 @@ Under `/api/v1/spaces`.
 | GET, HEAD | `/{spaceId}` | 200 | |
 | POST | `/` | 201 | `Idempotency-Key` accepté. |
 
+### Library
+
+Under `/api/v1/spaces/{spaceId}/folders`.
+
+| Method | Route | Success | Notes |
+|---|---|---|---|
+| GET | `/` | 200 | Les dossiers de l'espace, dans l'ordre gardé, « Non classés » en dernier, sans pagination. Au MVP, pour le propriétaire seul ; `404` `space.notFound` pour un espace absent ou à un autre appelant. |
+
 ## Error codes
 
 Brancher sur le `code` d'un refus, jamais sur son `detail`.

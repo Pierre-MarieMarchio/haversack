@@ -59,10 +59,8 @@ erDiagram
         uuid id PK
         uuid space_id FK
         string name
-        int order
-        bool is_system
-        bool is_virtual "Non classés"
-        string role "NOTES ou vide"
+        int order "vide pour Non classés"
+        string origin "CHARACTERS, PLAYERS, SCENARIOS, NOTES, UNSORTED ou vide"
         string default_type "facultatif"
         uuid template_id FK "facultatif"
     }

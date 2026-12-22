@@ -13,7 +13,7 @@ description: Les données de Haversack et leurs liens, du modèle conceptuel au 
 | Dictionnaire | Que veut dire chaque donnée ? | [Ici](#dictionnaire) |
 | Physique (MPD) | Que contient vraiment la base ? | [Ici](#modèle-physique) |
 
-Les tables des comptes, des fichiers et des espaces existent. Les autres tables de Haversack sont prévues.
+Les tables des comptes, des fichiers, des espaces et des dossiers existent. Les autres tables de Haversack sont prévues.
 
 ## Modèle conceptuel
 
@@ -67,7 +67,7 @@ erDiagram
 | Schéma de base | Tables | État | Page |
 |---|---|---|---|
 | spaces | Espaces, appartenances, personnages joués, invitations, accès invités, imports | Espaces faits, le reste prévu | [Espaces](../../features/espaces/domaine.md#données) |
-| library | Dossiers, types, documents, blocs, liens, tags, images sans document | Prévu | [Bibliothèque](../../features/bibliotheque/domaine.md#données) |
+| library | Dossiers, types, documents, blocs, liens, tags, images sans document | Dossiers faits, le reste prévu | [Bibliothèque](../../features/bibliotheque/domaine.md#données) |
 | sessions | Sessions, épinglés, notes rattachées, vues, dossiers mis en avant | Prévu | [Sessions](../../features/sessions/domaine.md#les-données) |
 | profiles | Profils | Prévu | [Comptes](../../features/comptes/domaine.md#données) |
 | identity | Comptes, sessions de connexion, liens avec Google, journal de sécurité | Fait | [Modèle de persistance](../../architecture/modele-de-persistance.md#une-seule-base-un-schéma-par-feature) |
@@ -167,12 +167,10 @@ socle y ajoute les auteurs de suivi, `CreatedBy` et `LastModifiedBy`, et la vers
 | `Id` | uuid | Oui | Identifiant |
 | `SpaceId` | uuid | Oui | Espace |
 | `Name` | texte, 200 | Oui | Nom |
-| `Order` | entier | Oui | Place dans la liste |
-| `IsSystem` | oui ou non | Oui | Créé avec l'espace |
-| `IsVirtual` | oui ou non | Oui | Vrai pour « Non classés » seulement |
-| `Role` | liste | Non | `NOTES` : reçoit les notes rapides, et celles créées en session ou depuis un scénario (R-LIB-57) |
-| `DefaultTypeId` | uuid | Non | Type proposé à la création |
-| `TemplateId` | uuid | Non | Document qui sert de modèle à ceux créés depuis ce dossier (R-LIB-56) |
+| `Order` | entier | Non | Place dans la liste. Vide pour « Non classés », qui vient en dernier |
+| `Origin` | liste | Non | `CHARACTERS`, `PLAYERS`, `SCENARIOS`, `NOTES` ou `UNSORTED` : le dossier est né avec l'espace. Vide pour un dossier créé par le MJ. `UNSORTED` est « Non classés » ; `NOTES` reçoit les notes rapides, et celles créées en session ou depuis un scénario (R-LIB-57) |
+| `DefaultTypeId` | uuid | Non | Type proposé à la création. Prévu |
+| `TemplateId` | uuid | Non | Document qui sert de modèle à ceux créés depuis ce dossier (R-LIB-56). Prévu |
 
 `Folders` et `Documents` portent aussi des dates et des auteurs de suivi, et une version, fournis par le socle.
 
@@ -290,8 +288,8 @@ Les durées et l'effacement sont dans
 
 ## Modèle physique
 
-**Fait.** La première migration crée les schémas `identity`, `files` et `platform`, et `AddSpaces` le schéma
-`spaces`. Leur forme exacte est dans `src/Infrastructure/H.Infrastructure.Auth/Migrations` et
+**Fait.** La première migration crée les schémas `identity`, `files` et `platform`, `AddSpaces` le schéma `spaces` et
+`AddLibrary` le schéma `library`. Leur forme exacte est dans `src/Infrastructure/H.Infrastructure.Auth/Migrations` et
 `src/Infrastructure/H.Infrastructure.Persistence/Migrations`.
 
 **Prévu.** Le modèle physique de Haversack sera tiré de la vraie base après les premières migrations de ses

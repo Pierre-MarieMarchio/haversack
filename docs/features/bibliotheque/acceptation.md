@@ -6,7 +6,8 @@ description: Les scénarios qui prouvent que documents, scénarios, dossiers et 
 
 # Bibliothèque : acceptation
 
-Aucun de ces scénarios n'est encore un test. Chacun porte sa story, ses [règles](regles.md) et son cas de
+Aucun de ces scénarios n'est encore un test en entier : des dossiers de départ d'un espace partagé, `FolderFieldTests`
+tient les noms et leur ordre. Chacun porte sa story, ses [règles](regles.md) et son cas de
 recette. Les scénarios du partage pendant une séance (UC-08) sont dans la feature sessions. Ceux d'UC-13 et
 de US-04-06 attendent [après le MVP](besoin.md#après-le-mvp).
 

@@ -77,8 +77,9 @@ Les limites de chaque offre sont dans la [vision](../../conception/vision/vision
 | « Référencé par » | — | Les documents qui pointent vers celui-ci. Calculé à la lecture, jamais enregistré. Après le MVP. |
 | Tag | `Tag` | Un mot que le MJ pose librement sur un document. Ce n'est ni un type, ni un dossier. |
 | Dossier | `Folder` | Range les documents d'un espace. Un document est dans un seul dossier. |
-| Dossiers de départ | `isSystem` | Personnages, Joueurs, Scénarios et Notes, créés avec un espace partagé. On peut les renommer et les supprimer. |
-| « Non classés » | `isVirtual` | Le dossier de repli, un par espace. On peut le renommer, pas le supprimer. Vide, il se cache, sauf dans un espace qui n'a pas d'autre dossier. |
+| Dossiers de départ | `StarterFolder` | Personnages, Joueurs, Scénarios et Notes, créés avec un espace partagé. On peut les renommer et les supprimer. |
+| Origine d'un dossier | `FolderOrigin` | De quel dossier de départ il s'agit : `CHARACTERS`, `PLAYERS`, `SCENARIOS`, `NOTES` ou `UNSORTED`. Un dossier créé par le MJ n'en a pas. Le renommer n'y change rien. |
+| « Non classés » | `UNSORTED` | Le dossier de repli, un par espace. On peut le renommer, pas le supprimer. Vide, il se cache, sauf dans un espace qui n'a pas d'autre dossier. |
 | Note de session | `LIVE_NOTE` | Un document rattaché à une session, écrit pendant celle-ci ou juste après. Elle ne s'épingle pas. |
 | Note rapide | `NOTE` | Une note ouverte en un geste dans la bibliothèque, avec la date pour titre (R-LIB-07). |
 | Création rapide | — | Le panneau de la vue session qui crée un document à la volée (UC-07). Son titre est obligatoire. |

@@ -6,8 +6,10 @@ description: Ce que fera la feature bibliothèque, qui range et protège tous le
 
 # Bibliothèque
 
-**Rien de ce que décrit cette page n'est codé.** La feature bibliothèque gardera le contenu durable d'un espace :
-documents, dossiers, types et liens. Cette page et son dossier fixent ce que le code devra faire.
+**Seuls les dossiers de départ sont codés** : une campagne ou un one-shot naît avec ses cinq dossiers, et une route
+les liste. La feature bibliothèque gardera le contenu durable d'un espace : documents, dossiers, types et liens. Le
+reste de cette page et celles de son dossier décrivent ce que le code devra faire ;
+[le domaine](bibliotheque/domaine.md) dit ce qui existe.
 
 ## Ce que cela apporte
 
@@ -43,11 +45,16 @@ l'espace et la visibilité dans sa propre requête. C'est la règle de
 
 ## Utilisation
 
-Aucune route n'existe encore. La génération de la feature les écrira, et
-[la référence de l'API](../reference/api.md) les listera. La route d'un document ou d'un dossier portera son
-espace. Les réponses seront celles de
+`GET /api/v1/spaces/{spaceId}/folders` liste les dossiers d'un espace, dans l'ordre gardé, « Non classés » en dernier.
+Au MVP, seul le propriétaire les lit (R-LIB-36) ; tout autre appelant reçoit `404`, comme pour un espace absent. Les
+autres routes n'existent pas encore ; [la référence de l'API](../reference/api.md) les listera. La route d'un
+document portera son espace. Les réponses seront celles de
 [l'accès aux espaces](../architecture/acces-aux-espaces.md#404-ou-403) : `404` pour ce que l'appelant ne voit
 pas, `403` pour une action interdite sur ce qu'il voit, `409` pour une écriture dans un espace archivé.
+
+Les dossiers de départ naissent à l'annonce de l'espace créé, avant la réponse à la création. Un espace qui a déjà
+« Non classés » n'en reçoit aucun : un dossier de départ supprimé n'est donc pas recréé. Le passage qui rattrape un
+espace resté sans dossiers est à coder.
 
 ## Réglages
 
@@ -55,8 +62,10 @@ Rien n'est configurable aujourd'hui. Un réglage est prévu : la durée de la co
 
 ## Tests
 
-Aucun test n'existe. Les [scénarios d'acceptation](bibliotheque/acceptation.md) deviendront des tests, et chaque
-cas d'accès direct par identifiant un test d'intégration.
+`StarterFolderConcurrencyTests` et `StarterFolderServiceTests` tiennent qu'un espace reçoit un seul jeu de dossiers,
+`FolderFieldTests` ce que la route répond et refuse, et `ListFoldersTests` qui peut lire. Les
+[scénarios d'acceptation](bibliotheque/acceptation.md) deviendront des tests avec leur code, et chaque cas d'accès
+direct par identifiant un test d'intégration.
 
 ## Décisions
 

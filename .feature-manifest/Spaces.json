@@ -54,6 +54,10 @@
   ],
   "files": [
     {
+      "path": "src/Application/H.Application/Features/Library/Services/Consumers/SpaceCreated/CreateStarterFoldersOnSpaceCreatedConsumer.cs",
+      "sha256": "9cb5b623b3b8eb9e828af02aa1e8f4c262c7c390b21a0857ab148663667aa4f0"
+    },
+    {
       "path": "src/Application/H.Application/Features/Spaces/Model/Dtos/SpaceDto.cs",
       "sha256": "873eaf6ead73e1247e02bea819a8af493019edec2111487fd6b542c97fe7f300"
     },
@@ -96,6 +100,10 @@
     {
       "path": "src/Domain/H.Domain/Features/Spaces/Model/Entities/SpaceContent.cs",
       "sha256": "668588d8d9582280b01e04e22e8c77130d5b75ca620f8cf13f2ddcf502bd20e4"
+    },
+    {
+      "path": "src/Domain/H.Domain/Features/Spaces/Model/Events/SpaceCreatedDomainEvent.cs",
+      "sha256": "b537bbff53c526319976ca2cca449dbc2e9f9cfba2c093481652182bc34df376"
     },
     {
       "path": "src/Domain/H.Domain/Features/Spaces/Repositories/ISpaceRepository.cs",
@@ -146,12 +154,20 @@
       "sha256": "bac22a37565625d4b4fc2de9bf4c5346a62979f1475c07d8a4dd976aa4e96a46"
     },
     {
+      "path": "tests/Application/H.Application.UnitTests/Features/Library/Services/Consumers/SpaceCreated/CreateStarterFoldersOnSpaceCreatedConsumerTests.cs",
+      "sha256": "31b6e90d922eadb5b1a34f5235281fb37e9af79097899ec6d6bb7a73c335f7fb"
+    },
+    {
       "path": "tests/Application/H.Application.UnitTests/Features/Spaces/UseCases/Commands/CreateSpace/CreateSpaceCommandValidatorTests.cs",
       "sha256": "26a4da133bb90170354e2332803023de863f23bdbf129b170d883dbf4225396d"
     },
     {
       "path": "tests/Domain/H.Domain.UnitTests/Features/Spaces/Model/Entities/SpaceTests.cs",
       "sha256": "5fecf7c79262009418b01bee2362a391ab30af8d4213c3aee66dd87f6a3aa712"
+    },
+    {
+      "path": "tests/Domain/H.Domain.UnitTests/Features/Spaces/Model/Events/SpaceCreatedDomainEventTests.cs",
+      "sha256": "265d92848d2a2f4c3bc9fc18410b6f82d2ca040129054b95a9dc98b8dd7efc01"
     },
     {
       "path": "tests/Infrastructure/H.Infrastructure.Persistence.UnitTests/Features/Spaces/Rows/Configurations/SpaceRecordConfigurationTests.cs",

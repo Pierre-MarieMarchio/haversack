@@ -1,6 +1,7 @@
 ﻿using Haversack.Domain.Core.Common.Abstractions;
 using Haversack.Domain.Core.Common.Exceptions;
 using Haversack.Domain.Core.Common.Primitives;
+using Haversack.Domain.Features.Spaces.Model.Events;
 using Haversack.Domain.Features.Spaces.Model.ValueObjects;
 
 namespace Haversack.Domain.Features.Spaces.Model.Entities;
@@ -42,12 +43,18 @@ public sealed class Space : AuditableAggregateRoot<Guid>, IOwnedAggregate
     public static Space Create(
         UserId ownerId,
         SpaceType type,
-        SpaceContent content) =>
-        new(
+        SpaceContent content,
+        DateTimeOffset now)
+    {
+        var space = new Space(
             Guid.CreateVersion7(),
             ownerId,
             type,
             Checked(content));
+        space.RaiseDomainEvent(new SpaceCreatedDomainEvent(space.Id, now));
+
+        return space;
+    }
 
     public static Space Rehydrate(
         Guid id,

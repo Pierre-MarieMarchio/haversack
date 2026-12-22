@@ -207,6 +207,53 @@ namespace Haversack.Infrastructure.Persistence.Migrations
                     b.ToTable("StoredFileTags", "files");
                 });
 
+            modelBuilder.Entity("Haversack.Infrastructure.Persistence.Features.Library.Rows.Models.FolderRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("LastModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int?>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Origin")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("SpaceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SpaceId", "Origin")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Folders_SpaceId_Origin");
+
+                    b.ToTable("Folders", "library");
+                });
+
             modelBuilder.Entity("Haversack.Infrastructure.Persistence.Features.Spaces.Rows.Models.SpaceRecord", b =>
                 {
                     b.Property<Guid>("Id")

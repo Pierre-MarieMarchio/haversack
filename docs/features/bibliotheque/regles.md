@@ -116,10 +116,10 @@ espace archivé.
 
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
-| RB-02-03 | Un espace partagé naît avec Personnages, Joueurs, Scénarios, Notes et « Non classés ». Les quatre premiers se renomment et se suppriment | US-02-01 | à coder |
+| RB-02-03 | Un espace partagé naît avec Personnages, Joueurs, Scénarios, Notes et « Non classés ». Les quatre premiers se renomment et se suppriment | US-02-01 | en partie, à la création : `StarterFolderTests`, `FolderFieldTests` ; renommer et supprimer sont à coder |
 | RB-02-20 | Un espace personnel naît avec « Non classés » seul | US-02-00 | à coder |
-| RB-05-01 | Le nom d'un dossier est obligatoire et non vide, de 200 caractères au plus | US-05-01 | à coder |
-| RB-05-02 | Un dossier appartient à un seul espace | US-05-01 | à coder |
+| RB-05-01 | Le nom d'un dossier est obligatoire et non vide, de 200 caractères au plus | US-05-01 | en partie : `FolderTests` ; la création par le MJ est à coder |
+| RB-05-02 | Un dossier appartient à un seul espace | US-05-01 | tenue par `FolderTests` |
 | RB-05-03 | Un dossier ne contient pas de dossier | US-05-01 | à coder |
 | RB-05-04 | Tous les dossiers se renomment, y compris ceux de départ. Leurs documents ne changent pas | US-05-02 | à coder |
 | RB-05-05 | « Non classés » se renomme aussi. Il garde son rôle de repli et reste non supprimable | US-05-02, AR-20 | à coder |
@@ -127,11 +127,11 @@ espace archivé.
 | RB-05-09 | Supprimer un dossier non vide demande de choisir où vont ses documents : un autre dossier, ou « Non classés ». Ceux de la corbeille et les notes figées (R-SES-35) suivent le même chemin. Aucun document n'est supprimé avec son dossier | US-05-04 | à coder |
 | RB-05-10 | Un dossier de départ se supprime comme un autre | US-05-04 | à coder |
 | RB-05-11 | « Non classés » ne se supprime pas | US-05-04 | à coder |
-| R-LIB-21 | Chaque espace a exactement un « Non classés » | Domaine | à coder |
+| R-LIB-21 | Chaque espace a exactement un « Non classés » | Domaine | en partie, jamais deux : `StarterFolderConcurrencyTests`, `FolderRecordConfigurationTests` ; le rattrapage d'un espace sans dossiers est à coder |
 | R-LIB-22 | « Non classés » est masqué quand il est vide. Exception : dans un espace qui n'a pas d'autre dossier, il est toujours affiché | UC-05 A4, AR-16, décision de décembre 2026 | à coder |
-| R-LIB-23 | Le dossier Notes porte le rôle `NOTES`, fixé à sa création. Le renommer n'y change rien. Supprimé, il n'est pas recréé | UC-05, AR-20 | à coder |
-| RB-05-12 | L'ordre des dossiers est enregistré par espace. Un nouveau dossier se place à la fin. « Non classés » ne fait pas partie de cet ordre | US-05-05 | à coder |
-| R-LIB-36 | Seul le MJ lit les dossiers. Un joueur, membre ou invité, ne voit ni leur liste, ni leur nom, ni celui où se trouve un document partagé | [AR-03](../../reference/interface.md#ar-03--surface-joueur-à-part) | à coder |
+| R-LIB-23 | Le dossier Notes porte le rôle `NOTES`, fixé à sa création. Le renommer n'y change rien. Supprimé, il n'est pas recréé | UC-05, AR-20 | en partie : `StarterFolderTests`, `StarterFolderServiceTests` ; renommer et supprimer sont à coder |
+| RB-05-12 | L'ordre des dossiers est enregistré par espace. Un nouveau dossier se place à la fin. « Non classés » ne fait pas partie de cet ordre | US-05-05 | en partie, l'ordre est gardé et lu : `FolderFieldTests` ; ajouter et réordonner sont à coder |
+| R-LIB-36 | Seul le MJ lit les dossiers. Un joueur, membre ou invité, ne voit ni leur liste, ni leur nom, ni celui où se trouve un document partagé | [AR-03](../../reference/interface.md#ar-03--surface-joueur-à-part) | tenue par `ListFoldersTests` et `FolderFieldTests` pour la liste, seule lecture d'un dossier |
 
 ## Type et modèle par défaut d'un dossier
 

@@ -6,11 +6,11 @@ description: Comment Haversack décide qui peut lire ou modifier une ressource d
 
 # Accès aux espaces
 
-**Seul l'accès du propriétaire à son espace est codé.** Un compte crée un espace et le relit ; le port `ISpaceAccess`
-met `ownerId` dans sa requête, et l'espace d'un autre répond `404`, comme un espace absent. Il n'y a encore ni
-appartenance, ni invité, ni visibilité : `SpaceCaller`, le reste de `SpaceGrant` et les features bibliothèque et
-sessions restent à écrire. La page fixe la règle que leur code devra suivre. Les mots du domaine sont ceux du
-[glossaire](../reference/glossaire.md).
+**Seul l'accès du propriétaire à son espace est codé.** Un compte crée un espace, le relit et liste ses dossiers ; le
+port `ISpaceAccess` met `ownerId` dans sa requête, et l'espace d'un autre répond `404`, comme un espace absent. Il n'y
+a encore ni appartenance, ni invité, ni visibilité : `SpaceCaller`, le reste de `SpaceGrant`, les documents de la
+bibliothèque et la feature sessions restent à écrire. La page fixe la règle que leur code devra suivre. Les mots du
+domaine sont ceux du [glossaire](../reference/glossaire.md).
 
 En bref : un use case demande à la feature espaces ce que l'appelant peut faire dans l'espace, puis
 met l'espace et la visibilité dans sa propre requête. Ce que l'appelant ne peut pas voir répond

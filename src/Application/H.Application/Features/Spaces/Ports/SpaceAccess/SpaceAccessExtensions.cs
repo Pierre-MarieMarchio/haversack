@@ -20,4 +20,17 @@ public static class SpaceAccessExtensions
             ? Result.Failure<SpaceGrant>(SpaceErrors.SpaceNotFound(spaceId))
             : grant;
     }
+
+    public static async Task<Result<SpaceGrant>> RequireGameMasterAsync(
+        this ISpaceAccess spaceAccess,
+        UserId userId,
+        Guid spaceId,
+        CancellationToken cancellationToken = default)
+    {
+        var access = await spaceAccess.RequireAsync(userId, spaceId, cancellationToken);
+
+        return access.IsSuccess && access.Value.Role != SpaceRole.Owner
+            ? Result.Failure<SpaceGrant>(SpaceErrors.SpaceNotFound(spaceId))
+            : access;
+    }
 }

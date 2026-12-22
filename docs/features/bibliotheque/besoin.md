@@ -6,9 +6,9 @@ description: Ce que le MJ veut faire de ses documents, de ses scénarios et de s
 
 # Bibliothèque : besoin
 
-Rien n'est codé. Les règles citées sont dans les [règles](regles.md), les tests dans
-l'[acceptation](acceptation.md). Le partage vu depuis la séance (UC-08) est dans la feature sessions ; ses
-règles de visibilité sont ici.
+Seuls les dossiers de départ et leur liste sont codés ([domaine](domaine.md)). Les règles citées sont dans les
+[règles](regles.md), les tests dans l'[acceptation](acceptation.md). Le partage vu depuis la séance (UC-08) est dans
+la feature sessions ; ses règles de visibilité sont ici.
 
 | Cas d'utilisation | Stories | Rang |
 |---|---|---|

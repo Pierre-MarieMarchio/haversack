@@ -7,10 +7,12 @@ description: Les agrégats, états, événements, ports, flux et tables de la fe
 # Espaces : domaine
 
 Une part est codée : l'agrégat `Space` avec `id`, `ownerId`, `name`, `description`, `gameSystem`, `type` et
-`Create()`, l'énumération `SpaceType` sans `PERSONAL`, la table `Spaces` avec les colonnes de ces champs, de l'audit et
-de la version, et, à la suppression d'un compte, l'effacement de ses espaces. Un espace naît sans son membre `OWNER` :
-`SpaceMemberships` attend le [ticket T57](https://github.com/Pierre-MarieMarchio/haversack/issues/65), qui devra aussi
-créer ce membre pour les espaces déjà là. Jusque-là, `ownerId` seul dit à qui est l'espace.
+`Create()`, l'énumération `SpaceType` sans `PERSONAL`, la table `Spaces` avec les colonnes de ces champs, de l'audit
+et de la version, l'événement `SpaceCreated`, qui porte l'identifiant de l'espace et l'heure, le port `ISpaceAccess`,
+qui ne reconnaît que le propriétaire, et, à la suppression d'un compte, l'effacement de ses espaces. Un espace naît
+sans son membre `OWNER` : `SpaceMemberships` attend le
+[ticket T57](https://github.com/Pierre-MarieMarchio/haversack/issues/65), qui devra aussi créer ce membre pour les
+espaces déjà là. Jusque-là, `ownerId` seul dit à qui est l'espace.
 
 Le reste n'est pas codé. Les noms de types et d'opérations sont ceux à employer ; leurs signatures se fixeront avec le
 code. Les règles citées par leur identifiant sont dans [Règles](regles.md).
@@ -285,7 +287,7 @@ l'effet est obtenu si l'événement se perd.
 
 | Événement | Quand | Qui réagit | Si l'événement se perd |
 |---|---|---|---|
-| `SpaceCreated` | Un espace est créé | bibliothèque crée les dossiers de départ, puis sessions la configuration de la vue, sauf pour `PERSONAL`. Pour un espace importé, aucun dossier ne s'ajoute | Un passage régulier de bibliothèque crée les dossiers ; la configuration naît à la première ouverture de la vue |
+| `SpaceCreated` | Un espace est créé | bibliothèque crée les dossiers de départ, puis sessions la configuration de la vue, sauf pour `PERSONAL`. Pour un espace importé, aucun dossier ne s'ajoute | Un passage régulier de bibliothèque, à coder, crée les dossiers ; la configuration naît à la première ouverture de la vue |
 | `MemberJoined` | Un membre est ajouté, en attente ou actif | Personne au MVP | Sans effet |
 | `MemberActivated` | Un membre devient actif | Personne au MVP | L'accès est lu en base |
 | `MemberRemoved` | Un membre est retiré | sessions, qui fait fermer sa connexion par le canal en direct | Le contrôle à chaque envoi la ferme |
@@ -386,11 +388,12 @@ sequenceDiagram
     Note over S,V: Les réactions suivent l'enregistrement.<br/>Ce qui manque est rattrapé.
 ```
 
-Un passage régulier de bibliothèque crée les dossiers manquants. La configuration manquante naît à la première
-ouverture de la vue session.
+Un passage régulier de bibliothèque, à coder, créera les dossiers manquants. La configuration manquante naît à la
+première ouverture de la vue session.
 
-Les dossiers naissent après l'espace. L'écran peut donc s'ouvrir un instant avant eux : il les relit au lieu
-d'afficher une erreur.
+Les dossiers naissent après l'enregistrement de l'espace, mais avant la réponse à la création. Ils ne manquent que si la
+réaction a échoué, jusqu'au passage de rattrapage : l'écran, à coder, le dira et proposera « Réessayer », sans nouvel
+essai de lui-même.
 
 Un espace importé arrive avec ses dossiers, écrits dans la même transaction que lui
 ([import](../mode-local/domaine.md#import-dun-espace)). La réaction à `SpaceCreated` n'en ajoute pas.

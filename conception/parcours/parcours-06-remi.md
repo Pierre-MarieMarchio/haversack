@@ -87,7 +87,7 @@ UC-02 permet de créer un espace de jeu avec ou sans compte, par le même formul
 
 Rémi crée une campagne. Il découvre les quatre dossiers de départ générés automatiquement
 (« Personnages », « Joueurs », « Scénarios », « Notes »). Il constate que ces dossiers sont
-renommables et supprimables librement — `isSystem` est informatif, non restrictif (UC-05 E3).
+renommables et supprimables librement — leur origine est informative, non restrictive (UC-05 E3).
 
 Il crée un ou deux documents libres. Le modèle de blocs génériques lui permet de saisir du texte
 libre sans structure imposée. Il peut lier des documents entre eux (`DocumentLink`).

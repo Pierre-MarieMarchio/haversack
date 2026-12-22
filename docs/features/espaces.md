@@ -34,9 +34,9 @@ opération a son use case.
 `Space` rogne le nom, la description et le système de jeu, et tient absent un texte facultatif vide. Le type se choisit
 à la création et ne change plus. Seul le propriétaire lit son espace. La suppression d'un compte efface ses espaces.
 
-Elle garde aussi la porte des autres features. Celles-ci lui demandent, par le port `ISpaceAccess`, ce que
-l'appelant peut faire dans un espace ([accès aux espaces](../architecture/acces-aux-espaces.md)). Aujourd'hui, seule la
-lecture d'un espace passe par ce port, et il ne reconnaît que le propriétaire.
+Elle garde aussi la porte des autres features. Celles-ci lui demandent, par le port `ISpaceAccess`, ce que l'appelant
+peut faire dans un espace ([accès aux espaces](../architecture/acces-aux-espaces.md)). Aujourd'hui, la lecture d'un
+espace et celle de ses dossiers passent par ce port, et il ne reconnaît que le propriétaire.
 
 Elle ne contient ni les documents et dossiers (la feature bibliothèque), ni le déroulement des séances (la feature
 sessions), ni les comptes ([Comptes](comptes.md)), ni les noms d'affichage des comptes (la feature

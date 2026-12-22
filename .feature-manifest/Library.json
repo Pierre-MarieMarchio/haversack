@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 2,
+  "generator": "dotnet cleanarch add feature",
+  "generatorVersion": "10.2.0",
+  "feature": "Library",
+  "type": "Folder",
+  "options": {
+    "access": "owner",
+    "operations": [
+      "get",
+      "list",
+      "create"
+    ],
+    "model": "aggregate",
+    "concurrency": "etag",
+    "deletion": "delete"
+  },
+  "fields": [
+    {
+      "name": "Name",
+      "declaration": "Name:string(200)",
+      "kind": "String",
+      "nullable": false,
+      "maxLength": 200,
+      "sortable": true,
+      "inSummary": true
+    }
+  ],
+  "files": [
+    {
+      "path": "src/Application/H.Application/Features/Library/Model/Dtos/FolderDto.cs",
+      "sha256": "7a3ad8b31736bd21007390cee68bc1a55509168cc44b3cb24859aaff95f46d67"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Library/Model/Dtos/FolderSummaryDto.cs",
+      "sha256": "c42ec957856cf8034f06e35b520d59b2d9c9575d80aee00e8ee090b3e1c99872"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Library/Model/Dtos/ListFoldersDto.cs",
+      "sha256": "fabe21017376811a132ab1c1fdb0aa2aa19a7dd23304d8184a2b7f81efb1fa5f"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Library/Model/Errors/FolderErrors.cs",
+      "sha256": "196716754f1ba3893b567058e3b8a5a22efba70e629b53bc6f694824abf1b962"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Library/Model/Mapping/FolderDtoMapping.cs",
+      "sha256": "7343d8a180e4f954dbf9393b7d1a9468cceb95a80de8ec367f7dbd04286df240"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Library/Model/Policies/FolderCollectionPolicy.cs",
+      "sha256": "124c5f083a95944e9eb7b8cc4bc2e595b667f9225cbb1ff72a269fa3d906a66f"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Library/Ports/FolderQueries/FolderFilter.cs",
+      "sha256": "a7c3d3b0796fe3adde3734189091c61fd7776d478758d2b563f8f94ad40d45f3"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Library/Ports/FolderQueries/IFolderQueries.cs",
+      "sha256": "4a2505191c48c493e2bbf63333477663d4ef71ce643a5ba851c57f043648fa31"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Library/Services/Consumers/DeleteFolderOnAccountDeletedConsumer.cs",
+      "sha256": "49e2e92db939be21ce745974729eb18b78e56254fb988bab5fab9e382f97c2d2"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Library/UseCases/Commands/CreateFolder/CreateFolder.cs",
+      "sha256": "a7e8ffc395a54b14bc924a384b8ad77d1f955448090a259f08cb32fcc03f78b9"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Library/UseCases/Commands/CreateFolder/CreateFolderCommandValidator.cs",
+      "sha256": "e0eb9b5888a0ee58395a5cac281d2c1285ee972f1bbf61c03a1669fe02ac1dbe"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Library/UseCases/Queries/GetFolder/GetFolder.cs",
+      "sha256": "3bb7b5628b444ed654a8cc9d3b8879578028a59d4fdb5828b6db0cdbfab69d58"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Library/UseCases/Queries/GetFolder/GetFolderQueryValidator.cs",
+      "sha256": "67295776a679d05ea82c37156799a0b06f8470dcb67ce3894c1a6a33235f3a32"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Library/UseCases/Queries/GetLibrary/GetLibrary.cs",
+      "sha256": "6342ee4acba721f552747891d92b2b953cccc9fc02cc4642049b0987ffcb84aa"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Library/UseCases/Queries/ListFolders/ListFolders.cs",
+      "sha256": "050a72b181d00fe61e5d7691cb3c6ab1339e80f83288769eedcd627b0a002d76"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Library/UseCases/Queries/ListFolders/ListFoldersQueryValidator.cs",
+      "sha256": "097678af08bc8c19b2d0fdc365f8c8113bafc447a631b7424cf050a17481dc3c"
+    },
+    {
+      "path": "src/Domain/H.Domain/Features/Library/Model/Entities/Folder.cs",
+      "sha256": "474373312a44a9fb6f3a05380dc30826b982548a3a2cbb6fc9a63f86ccd3332e"
+    },
+    {
+      "path": "src/Domain/H.Domain/Features/Library/Model/Entities/FolderContent.cs",
+      "sha256": "06bf0b8fa0dcb7bdf2b4672c5ce9ac92c55f21ec443aacd0519eee83789543e7"
+    },
+    {
+      "path": "src/Domain/H.Domain/Features/Library/Repositories/IFolderRepository.cs",
+      "sha256": "49e7c5a7e9f30a2ae28fb1c3c3b50f26002b060818f12a7710feeeb7b6c16434"
+    },
+    {
+      "path": "src/Infrastructure/H.Infrastructure.Persistence/Features/Library/Access/Queries/FolderQueries.cs",
+      "sha256": "9a401123f5716a92c150fdf022a403051c899c114b4444cff21b9246690c7cb6"
+    },
+    {
+      "path": "src/Infrastructure/H.Infrastructure.Persistence/Features/Library/Access/Queries/FolderSortMap.cs",
+      "sha256": "be644e34a485ecdea8b8e2bb7d451ba6a75391b5c994a625be0ab0356771864d"
+    },
+    {
+      "path": "src/Infrastructure/H.Infrastructure.Persistence/Features/Library/Access/Repositories/FolderRepository.cs",
+      "sha256": "6cd2e22abca6f560fe8460a8e181824f1e1a555797104131ed13b86f13121b4e"
+    },
+    {
+      "path": "src/Infrastructure/H.Infrastructure.Persistence/Features/Library/Rows/Configurations/FolderRecordConfiguration.cs",
+      "sha256": "c09659d2978d00d8f969d0c126748cde5b6529e993f104ae346a97c092f0932c"
+    },
+    {
+      "path": "src/Infrastructure/H.Infrastructure.Persistence/Features/Library/Rows/Mapping/FolderMapper.cs",
+      "sha256": "5f4926bb382415915431a8cb69bec9dfc2e15e97943344f5752a2531ade628c0"
+    },
+    {
+      "path": "src/Infrastructure/H.Infrastructure.Persistence/Features/Library/Rows/Mapping/IFolderMapper.cs",
+      "sha256": "f796bbe20b09cc49ca863693bdcf2617749ff16566c1e86c91761aa67abd5c43"
+    },
+    {
+      "path": "src/Infrastructure/H.Infrastructure.Persistence/Features/Library/Rows/Models/FolderRecord.cs",
+      "sha256": "b9056d325c26d63c8ae0eafda88492fa124adc7d0a18168074359261d0cf579c"
+    },
+    {
+      "path": "src/Infrastructure/H.Infrastructure.Persistence/Features/Library/Rows/Tracking/FolderTracker.cs",
+      "sha256": "71f4fa314205e8d5e5b10dc4b6b9c28fa31c884ab0ae38ea7943a274e885e459"
+    },
+    {
+      "path": "src/Presentation/H.Api/Features/Library/Contracts/Mapping/FolderResponseMapping.cs",
+      "sha256": "5e236d2e7b0f0c421deefbb74b8c043756df15118d57460c38cc9994be750c3f"
+    },
+    {
+      "path": "src/Presentation/H.Api/Features/Library/Contracts/Requests/CreateFolderRequest.cs",
+      "sha256": "ed76fc220078571e72098c852b9f2ef517cb57a225df8931cda1730252d669f8"
+    },
+    {
+      "path": "src/Presentation/H.Api/Features/Library/Contracts/Requests/GetLibraryRequest.cs",
+      "sha256": "68c5930d2e51337e32f2e2c7728acd6a467df29551352c27fb2aed9f09454d5e"
+    },
+    {
+      "path": "src/Presentation/H.Api/Features/Library/Contracts/Requests/ListFoldersRequest.cs",
+      "sha256": "b4e919fd0132a584c79f14cdfea283c44a6d8e83725ea22c4e2d18512d78530b"
+    },
+    {
+      "path": "src/Presentation/H.Api/Features/Library/Contracts/Responses/FolderResponse.cs",
+      "sha256": "1c138a404e49860f412bc041e326e515a57c171f22e13aa7c0d5786095feccb7"
+    },
+    {
+      "path": "src/Presentation/H.Api/Features/Library/Contracts/Responses/FolderSummaryResponse.cs",
+      "sha256": "5f05d362e0fdeb0fd685b2dc4ce2c29cb7eca373fda67f5b7b1a9acc0df8c273"
+    },
+    {
+      "path": "src/Presentation/H.Api/Features/Library/Contracts/Responses/ListFoldersResponse.cs",
+      "sha256": "b691c5828b6b02c1daf4035421fc200205cd171830f92d0eba46d075f4c19a0c"
+    },
+    {
+      "path": "src/Presentation/H.Api/Features/Library/Controllers/LibraryController.cs",
+      "sha256": "461af000d7c5dd0008ce9b9a700ed7a01452a7e8bc898066c864c96926871e61"
+    },
+    {
+      "path": "tests/Application/H.Application.UnitTests/Features/Library/UseCases/Commands/CreateFolder/CreateFolderCommandValidatorTests.cs",
+      "sha256": "e5ddcc10dbff3f74d854692080d06e0aff77a060aef68e7eb45bde43528bada4"
+    },
+    {
+      "path": "tests/Application/H.Application.UnitTests/Features/Library/UseCases/Queries/ListFolders/ListFoldersQueryValidatorTests.cs",
+      "sha256": "35a0d5b45bc5bdd40f0c7d8c3222c8924f1d674f0baa0e232bbfa42aa3eadc86"
+    },
+    {
+      "path": "tests/Application/H.Application.UnitTests/Features/Library/UseCases/Queries/ListFolders/ListFoldersTests.cs",
+      "sha256": "ec22f96d7646b6745a9122176a7e791bb426cfda94ecaaef34c3b65a0226151e"
+    },
+    {
+      "path": "tests/Domain/H.Domain.UnitTests/Features/Library/Model/Entities/FolderTests.cs",
+      "sha256": "33618389cd3ea299f434b58ceb09162e6ee3bed836e164d3629cd32955316b56"
+    },
+    {
+      "path": "tests/Infrastructure/H.Infrastructure.Persistence.UnitTests/Features/Library/FolderMapperFidelityTests.cs",
+      "sha256": "30a2967031f7bee79d4460b6f2676135f0ff1a844e54ea8a27d869e03f5af026"
+    },
+    {
+      "path": "tests/Infrastructure/H.Infrastructure.Persistence.UnitTests/Features/Library/Rows/Configurations/FolderRecordConfigurationTests.cs",
+      "sha256": "3171b654b0a698b1356cbad40959ed6dc56b14e5b0840b6417c434585218a9e6"
+    },
+    {
+      "path": "tests/Integration/H.Api.IntegrationTests/Features/Library/FolderFieldTests.cs",
+      "sha256": "c92ab141a527754c8ecfdf34aca4076a51e43945fb733fdbbad395e522429481"
+    }
+  ],
+  "page": "docs/features/library.md",
+  "templates": [
+    {
+      "path": "code-templates/add-feature/tests/Integration/AT.Api.IntegrationTests/Features/Placeholders/PlaceholderFieldTests.cs.txt",
+      "sha256": "2e41199511525658be52aed54ea6bab212412d4427ebcd556575196af1af7ebb"
+    }
+  ],
+  "edits": [
+    {
+      "path": "tests/Integration/H.Api.IntegrationTests/Infrastructure/TestDatabase.cs",
+      "anchor": "            AppDbContext.PlatformSchema,",
+      "position": "before",
+      "lines": [
+        "            \u0022library\u0022,"
+      ]
+    },
+    {
+      "path": "docs/reference/api.md",
+      "anchor": "## Error codes",
+      "position": "before",
+      "lines": [
+        "### Library",
+        "",
+        "Under \u0060/api/v1/library\u0060.",
+        "",
+        "| Method | Route | Success | Notes |",
+        "|---|---|---|---|",
+        "| GET | \u0060/\u0060 | 200 | |",
+        "| GET, HEAD | \u0060/{folderId}\u0060 | 200 | |",
+        "| POST | \u0060/\u0060 | 201 | |",
+        ""
+      ]
+    },
+    {
+      "path": "docs/reference/api.md",
+      "anchor": "| \u0060space.notFound\u0060 | 404 | Absent, ou \u00E0 un autre appelant |",
+      "position": "after",
+      "lines": [
+        "| \u0060folder.notFound\u0060 | 404 | Missing, or another caller\u0027s |"
+      ]
+    },
+    {
+      "path": "docs/reference/api.md",
+      "anchor": "| POST | \u0060/\u0060 | 201 | |",
+      "position": "after",
+      "lines": [
+        "| GET | \u0060/list-folders\u0060 | 200 | |"
+      ]
+    }
+  ]
+}

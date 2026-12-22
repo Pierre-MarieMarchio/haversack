@@ -6,8 +6,10 @@ description: Les objets de la feature bibliothèque, leurs états, les événeme
 
 # Bibliothèque : domaine
 
-Rien n'est codé : les noms anglais de cette page fixent le vocabulaire, le code les confirmera. Ce qui est
-permis ou refusé est dans les [règles](regles.md).
+Une part est codée : l'agrégat `Folder` avec `Id`, `SpaceId`, `Name`, `Order`, `Origin` et `CreateInitial()`, la table
+`Folders` avec les colonnes de ces champs, de l'audit et de la version, la réaction à `SpaceCreated` et la liste des
+dossiers d'un espace. Le reste n'est pas codé : les noms anglais de cette page fixent le vocabulaire, le code les
+confirmera. Ce qui est permis ou refusé est dans les [règles](regles.md).
 
 ## Le modèle documentaire
 
@@ -53,8 +55,9 @@ Scène avec révélations
 
 ## Agrégats
 
-Dans la feature, chaque objet a son type d'identifiant : le compilateur refuse un dossier à la place d'un document. Ce
-qui vient d'une autre feature reste un `Guid`, car aucune ne référence les types d'une autre.
+Dans la feature, chaque objet aura son type d'identifiant : le compilateur refusera un dossier à la place d'un document.
+Aujourd'hui, le dossier, seul objet, a un `Guid`. Ce qui vient d'une autre feature reste un `Guid`, car aucune ne
+référence les types d'une autre.
 
 ```mermaid
 classDiagram
@@ -109,14 +112,12 @@ classDiagram
         +FolderId Id
         +Guid SpaceId
         +string Name
-        +int Order
-        +bool IsSystem
-        +bool IsVirtual
-        +FolderRole? Role
+        +int? Order
+        +FolderOrigin? Origin
         +DocumentTypeId? DefaultTypeId
         +DocumentId? TemplateId
         +Create(space, name, order)$
-        +CreateInitial(space, kind)$
+        +CreateInitial(space, starter)$
         +Rename(name)
         +SetDefaultType(type)
         +SetTemplate(template)
@@ -130,6 +131,14 @@ classDiagram
         +string Slug
         +string Name
         +PropertiesSchema? Schema
+    }
+    class FolderOrigin {
+        <<énumération>>
+        CHARACTERS
+        PLAYERS
+        SCENARIOS
+        NOTES
+        UNSORTED
     }
     class Visibility {
         <<énumération>>
@@ -154,6 +163,7 @@ classDiagram
     Document *-- "0..1" DocumentProperties
     Document "0..*" --> "1" Folder : rangé dans
     Document "0..*" --> "0..1" DocumentType : typé par
+    Folder --> "0..1" FolderOrigin
     Folder "0..*" --> "0..1" DocumentType : type par défaut
     Folder "0..*" --> "0..1" Document : modèle
     Document --> Visibility
@@ -168,9 +178,11 @@ réglage des dossiers quand un modèle est supprimé, ranger un document de l'es
 
 - **`Document`** porte la visibilité, la corbeille, les liens, les tags et le contenu. Un scénario et une
   scène n'ont pas de classe à eux.
-- **`Folder`** porte le nom, l'ordre, le rôle et les réglages par défaut. `IsSystem` dit seulement que le
-  dossier a été créé avec l'espace. `IsVirtual` désigne « Non classés » : c'est lui qui permet à un document
-  d'avoir toujours un dossier. `Role` ne connaît qu'une valeur, `NOTES`.
+- **`Folder`** porte le nom, l'ordre, l'origine et les réglages par défaut. L'origine dit de quel dossier de départ il
+  s'agit ; un dossier créé par le MJ n'en a pas. `UNSORTED` désigne « Non classés » : c'est lui qui permet à un document
+  d'avoir toujours un dossier. Il n'a pas de numéro d'ordre et vient en dernier. Le dossier de rôle `NOTES` est celui
+  d'origine `NOTES`. Une seule donnée, pour que le dossier de départ, le repli et le rôle ne puissent pas se
+  contredire.
 - **Un document n'a pas de slug** : son adresse porte son identifiant seul. Un titre dans une adresse partagée, ou dans
   les journaux d'un serveur, pourrait révéler une intrigue.
 - **`AuthorId`** sert à décider qui lit un document `PLAYER_PRIVATE`. Il est distinct de l'audit du template,
@@ -356,7 +368,7 @@ passe par un port, pas par un événement.
 
 | Événement | De | Réaction | Si l'événement se perd |
 |---|---|---|---|
-| `SpaceCreated` | espaces | Crée les dossiers de départ, sauf si l'espace en a déjà | Le passage de rattrapage crée ceux d'un espace qui n'a pas de « Non classés » |
+| `SpaceCreated` | espaces | Crée les dossiers de départ, sauf si l'espace a déjà « Non classés » | Le passage de rattrapage, à coder, crée ceux d'un espace qui n'a pas de « Non classés » |
 | `UserAccountDeleted` | comptes | Efface les `PLAYER_PRIVATE` | Le passage d'effacement du template |
 
 Chaque réaction vérifie d'abord ce qui reste à faire : la rejouer ne change rien.
@@ -381,17 +393,19 @@ sequenceDiagram
     participant DB as Schéma library
 
     S->>S: Créer l'espace, puis commit
-    S--)L: SpaceCreated, avec le type d'espace
+    S--)L: SpaceCreated
     L->>DB: « Non classés » existe-t-il déjà ?
     alt Déjà créé
         L->>L: Ne rien faire
     else Campagne ou one-shot
-        L->>DB: Personnages, Joueurs, Scénarios, Notes avec le rôle NOTES, Non classés
+        L->>DB: Personnages, Joueurs, Scénarios, Notes, Non classés, chacun avec son origine
     else Espace personnel
         L->>DB: Non classés seul
     end
-    Note over L,DB: Une seule transaction. Le passage de rattrapage fait de même si l'événement s'est perdu
+    Note over L,DB: Une seule transaction. Le passage de rattrapage fera de même si l'événement s'est perdu
 ```
+
+L'espace personnel n'existe pas encore : tout espace reçoit les cinq dossiers, et l'événement ne porte pas son type.
 
 Les dossiers nommés supposent une table de jeu : « Joueurs » n'a pas de sens pour une personne seule.
 
@@ -530,10 +544,8 @@ erDiagram
         uuid Id PK
         uuid SpaceId "sans clé étrangère"
         varchar Name "200"
-        int Order
-        bool IsSystem
-        bool IsVirtual
-        varchar Role "NOTES ou vide"
+        int Order "vide pour Non classés"
+        varchar Origin "20, vide si créé par le MJ"
         uuid DefaultTypeId FK "nullable"
         uuid TemplateId FK "nullable"
     }
@@ -596,8 +608,7 @@ template.
 | `Documents` : `AuthorId`, lignes `PLAYER_PRIVATE` | Effacer les données d'un compte |
 | `DocumentBlocks` : unique sur `DocumentId`, `Order` | Lire un document, et R-LIB-47 |
 | `DocumentLinks` : `TargetId` | Effacer les liens vers un document, puis « Référencé par » |
-| `Folders` : unique sur `SpaceId`, lignes `IsVirtual` | R-LIB-21 : un seul « Non classés », même si la réaction et le rattrapage se croisent |
-| `Folders` : unique sur `SpaceId`, `Role`, lignes qui ont un rôle | R-LIB-23 : un seul dossier de rôle `NOTES` |
+| `Folders` : unique sur `SpaceId`, `Origin` | R-LIB-21 et R-LIB-23 : un seul dossier de chaque origine, même si la réaction et le rattrapage se croisent. Les dossiers sans origine ne sont pas limités |
 
 `Documents` et `Folders` se citent mutuellement, par le dossier et par le modèle. `TemplateId` est donc vidé
 avant d'effacer les documents d'un espace, puis ses dossiers.

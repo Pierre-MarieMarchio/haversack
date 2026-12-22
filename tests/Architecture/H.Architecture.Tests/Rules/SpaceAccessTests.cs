@@ -35,17 +35,19 @@ public sealed class SpaceAccessTests
     }
 
     [Fact]
-    public void AMessageOfAFeatureHoldingSpaceAggregates_IsHandledWithTheSpaceAccessPort() =>
-        OfSpaceFeaturesWithoutThePort(ArchitectureAssemblies.Domain.GetTypes(), HandledMessages()).ShouldBeEmpty(
+    public void AMessageOfAFeatureHoldingSpaceAggregates_IsHandledWithTheSpaceAccessPort()
+    {
+        var domainTypes = ArchitectureAssemblies.Domain.GetTypes();
+
+        FeaturesHoldingSpaceAggregates(domainTypes).ShouldNotBeEmpty(
+            "No aggregate carries a SpaceId. Either the property has been renamed or this discovery has stopped " +
+            "working; either way the rule below would pass for nothing.");
+
+        OfSpaceFeaturesWithoutThePort(domainTypes, HandledMessages()).ShouldBeEmpty(
             "In a feature whose aggregates belong to a space, a message that names one of them reaches a space " +
             "without naming it. Its handler takes ISpaceAccess. A message with no data, such as a recurring " +
             "pass, has no caller to check.");
-
-    [Fact]
-    public void NoAggregateNamesASpaceYet_SoTheRuleOnTheirFeaturesReadsNoMessage() =>
-        FeaturesHoldingSpaceAggregates(ArchitectureAssemblies.Domain.GetTypes()).ShouldBeEmpty(
-            "The first aggregate carrying a SpaceId has arrived, so the rule on its feature reads something " +
-            "from now on: replace this fact by a ShouldNotBeEmpty on that population inside the rule.");
+    }
 
     [Fact]
     public void TheRuleOnMessages_IsSensitive_AndSeesOneNamingASpaceWithoutThePort() =>

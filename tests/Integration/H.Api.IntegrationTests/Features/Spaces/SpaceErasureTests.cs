@@ -68,7 +68,8 @@ public sealed class SpaceErasureTests(ApiFixture fixture) : IntegrationTestBase(
         scope.ServiceProvider.GetRequiredService<ISpaceRepository>().Add(Space.Create(
             UserId.Create(ownerId),
             SpaceType.Campaign,
-            new SpaceContent("Alpha", null, null)));
+            new SpaceContent("Alpha", null, null),
+            Clock.GetUtcNow()));
         await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(TestToken);
     }
 

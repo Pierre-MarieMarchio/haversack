@@ -128,8 +128,8 @@ L'organisation naturelle de CoC est par scénario puis par acte. La structure do
 - Il renomme « Scénarios » en « Arcs ».
 - Il crée des dossiers « Suspects », « Indices », « Lieux du crime ».
 - Les dossiers de départ supprimés : si le dossier contient des documents, le système propose de les déplacer ou de
-  les laisser dans « Non classés » (UC-05 E2). Les dossiers de départ sont supprimables librement (`isSystem` est
-  informatif, non restrictif — UC-05 E3).
+  les laisser dans « Non classés » (UC-05 E2). Les dossiers de départ sont supprimables librement (leur origine est
+  informative, non restrictive — UC-05 E3).
 
 ### Comportements observables — Campagne Blades in the Dark
 
