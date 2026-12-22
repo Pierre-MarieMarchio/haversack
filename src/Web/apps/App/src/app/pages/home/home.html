@@ -13,7 +13,8 @@
     }
     @case ('loaded') {
       @if (store.entities().length > 0) {
-        <ul>
+        <!-- Safari's VoiceOver can stop reading as a list one whose bullets are removed. -->
+        <ul role="list">
           @for (space of store.entities(); track space.id) {
             <li uiCard>
               <a [routerLink]="['/spaces', space.id]">{{ space.name }}</a>

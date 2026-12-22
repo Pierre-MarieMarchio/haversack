@@ -106,6 +106,12 @@ describe('Home', () => {
     expect(page.querySelector('ui-loading')).toBeNull();
   });
 
+  it('says that the cards are a list, even to a screen reader that drops a list without bullets', async () => {
+    const { all } = await open(listed);
+
+    expect(all('main ul').map((list) => list.getAttribute('role'))).toEqual(['list']);
+  });
+
   it('says that there is no campaign yet, with no second way to create one', async () => {
     const { page, all, links } = await open(none);
 
