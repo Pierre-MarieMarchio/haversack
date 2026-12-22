@@ -42,6 +42,9 @@ public sealed class DatabaseServer(string database) : IAsyncDisposable
     internal static string HistorySchemasSql(string historyTable) =>
         $"SELECT table_schema FROM information_schema.tables WHERE table_name = '{historyTable}' ORDER BY table_schema";
 
+    internal static string IndexDefinitionSql(string schema, string table, string index) =>
+        $"SELECT indexdef FROM pg_indexes WHERE schemaname = '{schema}' AND tablename = '{table}' AND indexname = '{index}'";
+
     internal static string TablesSql(IEnumerable<string> schemas, IEnumerable<string> keptTables) =>
         $"""
         SELECT '"' || table_schema || '"."' || table_name || '"'

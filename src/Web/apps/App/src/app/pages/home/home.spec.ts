@@ -86,6 +86,15 @@ describe('Home', () => {
     expect(content()).toEqual(['Mes espaces', 'Nouvelle campagne', '', waiting]);
   });
 
+  it('reads the list again each time it is opened', async () => {
+    const { list, fixture } = await open(listed, listed);
+
+    fixture.destroy();
+    await TestBed.createComponent(Home).whenStable();
+
+    expect(list).toHaveBeenCalledTimes(2);
+  });
+
   it('shows a card for each space, in the order received, with its name that opens it, then its type', async () => {
     const { page, cards } = await open(listed);
 

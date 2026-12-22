@@ -32,6 +32,7 @@ test('the dashboard lists a campaign and a one-shot, the last created first, and
 
   await expect(page.getByRole('list').getByRole('listitem')).toHaveText([/^Le Phare\s*One-shot$/, /^Les Brumes\s*Campagne$/]);
   await expect(page.getByRole('status')).toHaveText('Espaces chargés : 2');
+  expect((await page.getByRole('status').boundingBox())?.width).toBeLessThanOrEqual(1);
   await expectNoAccessibilityViolations(page);
 
   await tabTo(page, page.getByRole('link', { name: 'Les Brumes' }));

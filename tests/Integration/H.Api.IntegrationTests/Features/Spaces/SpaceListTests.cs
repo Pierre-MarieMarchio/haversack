@@ -18,16 +18,45 @@ public sealed class SpaceListTests(ApiFixture fixture) : IntegrationTestBase(fix
     public async Task TheList_PutsTheLastChangedSpaceFirst_WhetherThatChangeIsItsCreationOrALaterOne()
     {
         var (client, _, _) = await SignInAsync();
-        var modifiedSinceItsCreation = await CreateSpaceAsync(client, "A");
-        var createdBeforeThatModification = await CreateSpaceAsync(client, "B");
-        var createdAfterThatModification = await CreateSpaceAsync(client, "C");
-        await SetDatesAsync(modifiedSinceItsCreation, At(10, 0), lastModifiedAt: At(10, 30));
-        await SetDatesAsync(createdBeforeThatModification, At(10, 20), lastModifiedAt: null);
-        await SetDatesAsync(createdAfterThatModification, At(10, 40), lastModifiedAt: null);
+        await CreateSpacesLastChangedInTurnBThenAThenCAsync(client);
 
         var page = await ListAsync(client);
 
         page.Items.Select(space => space.Name).ShouldBe(["C", "A", "B"]);
+    }
+
+    [Fact]
+    public async Task TheList_SortedAscending_PutsTheLastChangedSpaceLast()
+    {
+        var (client, _, _) = await SignInAsync();
+        await CreateSpacesLastChangedInTurnBThenAThenCAsync(client);
+
+        var page = await ListAsync(client, "?sort=lastModifiedAt:asc");
+
+        page.Items.Select(space => space.Name).ShouldBe(["B", "A", "C"]);
+    }
+
+    [Fact]
+    public async Task TheRequestedPage_HoldsTheSpacesAtThatPlaceInTheOrder()
+    {
+        var (client, _, _) = await SignInAsync();
+        await CreateSpacesLastChangedInTurnBThenAThenCAsync(client);
+
+        var page = await ListAsync(client, "?page=2&pageSize=1");
+
+        page.Items.Select(space => space.Name).ShouldBe(["A"]);
+        page.PageSize.ShouldBe(1);
+        page.TotalCount.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task TheDatabase_HoldsTheIndexThatServesTheList()
+    {
+        var definitions = await Database.QueryAsync(
+            DatabaseServer.IndexDefinitionSql("spaces", "Spaces", "IX_Spaces_OwnerId_LastChangedAt_Id"),
+            TestToken);
+
+        definitions.ShouldHaveSingleItem().ShouldEndWith("""("OwnerId", "LastChangedAt", "Id")""");
     }
 
     [Fact]
@@ -111,13 +140,23 @@ public sealed class SpaceListTests(ApiFixture fixture) : IntegrationTestBase(fix
         return (await ApiJson.ReadAsync<SpaceResponse>(response, TestToken)).Id;
     }
 
-    private static async Task<PagedResponse<SpaceSummaryResponse>> ListAsync(HttpClient client)
+    private static async Task<PagedResponse<SpaceSummaryResponse>> ListAsync(HttpClient client, string query = "")
     {
-        using var response = await client.GetAsync(new Uri(_route, UriKind.Relative), TestToken);
+        using var response = await client.GetAsync(new Uri($"{_route}{query}", UriKind.Relative), TestToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
 
         return await ApiJson.ReadAsync<PagedResponse<SpaceSummaryResponse>>(response, TestToken);
+    }
+
+    private async Task CreateSpacesLastChangedInTurnBThenAThenCAsync(HttpClient client)
+    {
+        var modifiedSinceItsCreation = await CreateSpaceAsync(client, "A");
+        var createdBeforeThatModification = await CreateSpaceAsync(client, "B");
+        var createdAfterThatModification = await CreateSpaceAsync(client, "C");
+        await SetDatesAsync(modifiedSinceItsCreation, At(10, 0), lastModifiedAt: At(10, 30));
+        await SetDatesAsync(createdBeforeThatModification, At(10, 20), lastModifiedAt: null);
+        await SetDatesAsync(createdAfterThatModification, At(10, 40), lastModifiedAt: null);
     }
 
     private static DateTimeOffset At(int hour, int minute) => new(2026, 12, 1, hour, minute, 0, TimeSpan.Zero);
