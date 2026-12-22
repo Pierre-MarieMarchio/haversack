@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { SESSION_PORT, type SessionPort } from '../../core/session/session-port';
-import { SessionStore } from '../../core/session/session.store';
+import { SESSION_PORT, type SessionPort } from '../../core/session/ports/session.port';
+import { SessionStore } from '../../core/session/stores/session.store';
 import { Home } from './home';
 
 describe('Home', () => {

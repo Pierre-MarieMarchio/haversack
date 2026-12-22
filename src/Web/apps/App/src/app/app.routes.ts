@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { signedInGuard, signedInMatch } from './core/session/signed-in.guard';
+import { signedInGuard, signedInMatch } from './core/session/guards/signed-in.guard';
 import { developmentRoutes } from './development.routes';
 import { Home } from './pages/home/home';
 import { Profile } from './pages/profile/profile';

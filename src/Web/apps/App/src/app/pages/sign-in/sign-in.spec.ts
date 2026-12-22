@@ -2,7 +2,7 @@ import { ApplicationRef, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { SESSION_PORT, type SessionPort, type SignInOutcome } from '../../core/session/session-port';
+import { SESSION_PORT, type SessionPort, type SignInOutcome } from '../../core/session/ports/session.port';
 import { SignIn } from './sign-in';
 
 @Component({ template: '' })

@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { SESSION_PORT, type RestoreOutcome, type SessionPort } from '../../core/session/session-port';
-import { SessionStore } from '../../core/session/session.store';
+import { SESSION_PORT, type RestoreOutcome, type SessionPort } from '../../core/session/ports/session.port';
+import { SessionStore } from '../../core/session/stores/session.store';
 import { Frame } from './frame';
 
 @Component({ imports: [Frame], template: '<app-frame><p>Inside</p></app-frame>' })

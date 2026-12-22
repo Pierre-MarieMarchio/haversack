@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Button } from '@haversack/ui';
-import { SessionStore } from '../../core/session/session.store';
+import { SessionStore } from '../../core/session/stores/session.store';
 import { Frame } from '../../shared/frame/frame';
 
 @Component({

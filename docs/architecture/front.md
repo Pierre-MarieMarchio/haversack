@@ -162,7 +162,7 @@ d'Angular à suivre à chaque version.
 | Un signal lu sans être appelé, un `effect` qui ne lit aucun signal | le lint ; le même test tient que ces deux règles sont actives, sans leur donner de code fautif : elles lisent les types d'Angular, que le paquet du lint n'a pas |
 | Une erreur de template que le compilateur ne donnait qu'en avertissement | le build, où `extendedDiagnostics` en fait une erreur ; `FrontDiagnosticTests` tient l'option dans chaque projet Angular |
 | Aucun diagnostic du front réduit au silence, aucun test sauté | `FrontDiagnosticTests` |
-| Les stores globaux se vident à la déconnexion | un test unitaire par store : pour `SessionStore`, `src/Web/apps/App/src/app/core/session/session.store.spec.ts` |
+| Les stores globaux se vident à la déconnexion | un test unitaire par store : pour `SessionStore`, `src/Web/apps/App/src/app/core/session/stores/session.store.spec.ts` |
 | Deux onglets ne ferment pas la session | `src/Web/packages/api-client/test/session.test.ts` pour le verrou, et le [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) `src/Web/packages/browser-journeys/journeys/session.spec.ts`, qui recharge deux onglets en même temps |
 | Aucun appel à l'API sans le témoin d'un compte connecté ici | le parcours `src/Web/packages/browser-journeys/journeys/session.spec.ts`, qui observe les requêtes de l'accueil, et `src/Web/apps/App/src/app/core/session/online/online-session.spec.ts` |
 | Se connecter, un refus qui ne dit jamais pourquoi, se déconnecter de tous les onglets | les parcours `sign-in.spec.ts`, `sign-in-refusal.spec.ts` et `sign-out.spec.ts` de `src/Web/packages/browser-journeys/journeys`, au clavier seul et sans défaut qu'axe voie |

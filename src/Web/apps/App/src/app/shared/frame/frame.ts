@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SessionStore } from '../../core/session/session.store';
+import { SessionStore } from '../../core/session/stores/session.store';
 
 @Component({
   imports: [RouterLink],

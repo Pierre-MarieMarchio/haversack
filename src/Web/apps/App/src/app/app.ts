@@ -1,6 +1,6 @@
 import { Component, effect, inject } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
-import { SessionStore } from './core/session/session.store';
+import { SessionStore } from './core/session/stores/session.store';
 
 @Component({
   imports: [RouterOutlet],

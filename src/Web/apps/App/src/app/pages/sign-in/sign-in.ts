@@ -2,8 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, required, type FieldTree } from '@angular/forms/signals';
 import { Router } from '@angular/router';
 import { Button, Field, FieldControl, Message } from '@haversack/ui';
-import type { SignInOutcome } from '../../core/session/session-port';
-import { SessionStore } from '../../core/session/session.store';
+import type { SignInOutcome } from '../../core/session/ports/session.port';
+import { SessionStore } from '../../core/session/stores/session.store';
 import { Frame } from '../../shared/frame/frame';
 import { unavailableMessage } from '../../shared/texts/unavailable-message';
 

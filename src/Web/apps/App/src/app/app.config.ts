@@ -2,7 +2,7 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { OnlineSession } from './core/session/online/online-session';
-import { SESSION_PORT } from './core/session/session-port';
+import { SESSION_PORT } from './core/session/ports/session.port';
 
 export const appConfig: ApplicationConfig = {
   providers: [

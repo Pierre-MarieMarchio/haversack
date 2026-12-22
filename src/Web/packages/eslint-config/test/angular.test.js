@@ -69,7 +69,7 @@ describe.each(['apps/App', 'apps/Landing'])('the folders of %s', (app) => {
   it.each([
     ['a page', 'pages/home/home.ts', "import '@haversack/api-client';"],
     ['a subpath, from a page', 'pages/home/home.ts', "import '@haversack/api-client/server';"],
-    ['the session store', 'core/session/session.store.ts', "import '@haversack/api-client';"],
+    ['the session store', 'core/session/stores/session.store.ts', "import '@haversack/api-client';"],
     ['a feature', 'features/library/store.ts', "import '@haversack/api-client';"],
   ])('refuse the API client from %s', async (_, file, code) => {
     expect(await brokenRules(app, `src/app/${file}`, code)).toEqual([imports]);
@@ -86,7 +86,7 @@ describe.each(['apps/App', 'apps/Landing'])('the folders of %s', (app) => {
 
   it.each([
     ['a page', 'pages/home/home.ts'],
-    ['the session store', 'core/session/session.store.ts'],
+    ['the session store', 'core/session/stores/session.store.ts'],
     ['the online adapter', 'core/session/online/online-session.ts'],
   ])('refuse the experimental entry of SignalStore from %s', async (_, file) => {
     expect(await brokenRules(app, `src/app/${file}`, "import '@ngrx/signals/resource';")).toEqual([imports]);

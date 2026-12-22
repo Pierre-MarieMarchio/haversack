@@ -23,7 +23,7 @@ régression.
 - Les règles d'usage sont dans [l'architecture du front](../architecture/front.md#létat).
 
 Le paquet est dans `src/Web/apps/App/package.json`, en version exacte, et le premier store est `SessionStore`
-(`src/Web/apps/App/src/app/core/session/session.store.ts`). Le lint refuse `/resource`, ce que prouve
+(`src/Web/apps/App/src/app/core/session/stores/session.store.ts`). Le lint refuse `/resource`, ce que prouve
 `src/Web/packages/eslint-config/test/angular.test.js`.
 
 ## Solutions écartées

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { SESSION_PORT, type RestoreOutcome, type SessionPort, type SignInOutcome } from './session-port';
+import { SESSION_PORT, type RestoreOutcome, type SessionPort, type SignInOutcome } from '../ports/session.port';
 import { SessionStore } from './session.store';
 
 class FakePort implements SessionPort {

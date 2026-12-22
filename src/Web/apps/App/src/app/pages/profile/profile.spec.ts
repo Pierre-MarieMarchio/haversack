@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { SESSION_PORT, type SessionPort } from '../../core/session/session-port';
-import { SessionStore } from '../../core/session/session.store';
+import { SESSION_PORT, type SessionPort } from '../../core/session/ports/session.port';
+import { SessionStore } from '../../core/session/stores/session.store';
 import { Profile } from './profile';
 
 function present<T>(value: T | null | undefined, what: string): T {

@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { Field } from './field.ts';
+import { Field } from '../field/field.ts';
 
 @Component({
   selector: 'input[uiControl], textarea[uiControl], select[uiControl]',

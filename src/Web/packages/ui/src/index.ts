@@ -4,7 +4,7 @@ export { Card } from './card/card.ts';
 export { Dialog } from './dialog/dialog.ts';
 export { EmptyState } from './empty-state/empty-state.ts';
 export { Field } from './field/field.ts';
-export { FieldControl } from './field/field-control.ts';
+export { FieldControl } from './field-control/field-control.ts';
 export { Loading } from './loading/loading.ts';
 export { Message, type MessageTone } from './message/message.ts';
 export { Notifications, type NotificationItem } from './notifications/notifications.ts';

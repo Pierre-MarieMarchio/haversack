@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { patchState, signalStore, withHooks, withMethods, withState } from '@ngrx/signals';
-import { SESSION_PORT, type SignInOutcome } from './session-port';
+import { SESSION_PORT, type SignInOutcome } from '../ports/session.port';
 
 type SessionStatus = 'unknown' | 'signedOut' | 'signedIn' | 'unavailable';
 

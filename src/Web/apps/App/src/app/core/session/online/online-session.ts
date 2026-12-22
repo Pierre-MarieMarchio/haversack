@@ -7,8 +7,8 @@ import {
   type BrowserSessionOptions,
   type components,
 } from '@haversack/api-client';
-import type { RestoreOutcome, SessionPort, SignInOutcome } from '../session-port';
-import { SignedInMarker } from '../signed-in-marker';
+import type { RestoreOutcome, SessionPort, SignInOutcome } from '../ports/session.port';
+import { SignedInMarker } from '../services/signed-in-marker';
 
 type LoginResponse = components['schemas']['LoginResponse'];
 

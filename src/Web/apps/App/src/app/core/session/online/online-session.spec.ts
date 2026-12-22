@@ -1,6 +1,6 @@
 import type { SessionLock } from '@haversack/api-client';
-import { SignedInMarker, signedInMarkerKey } from '../signed-in-marker';
-import type { SignInOutcome } from '../session-port';
+import { SignedInMarker, signedInMarkerKey } from '../services/signed-in-marker';
+import type { SignInOutcome } from '../ports/session.port';
 import { OnlineSession } from './online-session';
 
 const loginPath = '/api/v1/auth/login';
