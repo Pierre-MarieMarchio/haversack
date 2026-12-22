@@ -7,9 +7,10 @@ description: Les objets de la feature bibliothèque, leurs états, les événeme
 # Bibliothèque : domaine
 
 Une part est codée : l'agrégat `Folder` avec `Id`, `SpaceId`, `Name`, `Order`, `Origin` et `CreateInitial()`, la table
-`Folders` avec les colonnes de ces champs, de l'audit et de la version, la réaction à `SpaceCreated` et la liste des
-dossiers d'un espace. Le reste n'est pas codé : les noms anglais de cette page fixent le vocabulaire, le code les
-confirmera. Ce qui est permis ou refusé est dans les [règles](regles.md).
+`Folders` avec les colonnes de ces champs, de l'audit et de la version, la réaction à `SpaceCreated`, la liste des
+dossiers d'un espace, et les deux passages qui créent les dossiers manquants et effacent ceux des espaces disparus. Le
+reste n'est pas codé : les noms anglais de cette page fixent le vocabulaire, le code les confirmera. Ce qui est permis
+ou refusé est dans les [règles](regles.md).
 
 ## Le modèle documentaire
 
@@ -368,7 +369,7 @@ passe par un port, pas par un événement.
 
 | Événement | De | Réaction | Si l'événement se perd |
 |---|---|---|---|
-| `SpaceCreated` | espaces | Crée les dossiers de départ, sauf si l'espace a déjà « Non classés » | Le passage de rattrapage, à coder, crée ceux d'un espace qui n'a pas de « Non classés » |
+| `SpaceCreated` | espaces | Crée les dossiers de départ, sauf si l'espace a déjà « Non classés » | Le passage de rattrapage crée ceux d'un espace qui n'a pas de « Non classés » |
 | `UserAccountDeleted` | comptes | Efface les `PLAYER_PRIVATE` | Le passage d'effacement du template |
 
 Chaque réaction vérifie d'abord ce qui reste à faire : la rejouer ne change rien.
@@ -376,11 +377,12 @@ Chaque réaction vérifie d'abord ce qui reste à faire : la rejouer ne change r
 Un import crée l'espace et ses dossiers dans une seule transaction. Quand `SpaceCreated` arrive, l'espace a donc déjà son
 « Non classés », et la réaction n'ajoute rien.
 
-**Passages réguliers**, dans [les tâches de fond](../taches-de-fond.md) : effacer la corbeille de plus de 30 jours,
-créer les dossiers manquants, effacer le contenu des espaces disparus, effacer les images que plus rien ne cite. Ce
-dernier note d'abord la date où il trouve une image sans document, puis l'efface s'il la trouve encore ainsi 24
-heures plus tard ; une image citée de nouveau perd cette date (R-LIB-54). Chacun travaille par petits lots et
-reprend où il s'est arrêté.
+**Passages réguliers**, dans [les tâches de fond](../taches-de-fond.md). Deux sont codés : créer les dossiers
+manquants, et effacer le contenu des espaces disparus, qui n'est pour l'instant que leurs dossiers. Chacun parcourt tout
+à chaque passage, par lots de 500 espaces, sous un bail : ce qui est déjà fait n'est pas refait. Deux sont à coder :
+effacer la corbeille de plus de 30 jours, et effacer les images que plus rien ne cite. Ce dernier note d'abord la date
+où il trouve une image sans document, puis l'efface s'il la trouve encore ainsi 24 heures plus tard ; une image citée de
+nouveau perd cette date (R-LIB-54).
 
 ## Flux
 

@@ -6,10 +6,10 @@ description: Ce que fera la feature bibliothèque, qui range et protège tous le
 
 # Bibliothèque
 
-**Seuls les dossiers de départ sont codés** : une campagne ou un one-shot naît avec ses cinq dossiers, et une route
-les liste. La feature bibliothèque gardera le contenu durable d'un espace : documents, dossiers, types et liens. Le
-reste de cette page et celles de son dossier décrivent ce que le code devra faire ;
-[le domaine](bibliotheque/domaine.md) dit ce qui existe.
+**Seuls les dossiers de départ sont codés** : une campagne ou un one-shot naît avec ses cinq dossiers, une route les
+liste, et deux passages de maintenance les réparent. La feature bibliothèque gardera le contenu durable d'un espace :
+documents, dossiers, types et liens. Le reste de cette page et celles de son dossier décrivent ce que le code devra
+faire ; [le domaine](bibliotheque/domaine.md) dit ce qui existe.
 
 ## Ce que cela apporte
 
@@ -53,17 +53,25 @@ document portera son espace. Les réponses seront celles de
 pas, `403` pour une action interdite sur ce qu'il voit, `409` pour une écriture dans un espace archivé.
 
 Les dossiers de départ naissent à l'annonce de l'espace créé, avant la réponse à la création. Un espace qui a déjà
-« Non classés » n'en reçoit aucun : un dossier de départ supprimé n'est donc pas recréé. Le passage qui rattrape un
-espace resté sans dossiers est à coder.
+« Non classés » n'en reçoit aucun : un dossier de départ supprimé n'est donc pas recréé.
+
+Deux passages de [maintenance](taches-de-fond.md), au démarrage puis à chaque intervalle, réparent ce qu'un événement
+perdu ou un espace disparu a laissé : l'un donne leurs dossiers de départ aux espaces qui n'ont pas « Non classés »,
+ceux d'avant la bibliothèque compris, l'autre efface les dossiers dont l'espace n'existe plus. Chacun parcourt tout, par
+lots de 500 espaces : ce qui est déjà fait n'est pas refait.
 
 ## Réglages
 
-Rien n'est configurable aujourd'hui. Un réglage est prévu : la durée de la corbeille, 30 jours.
+Chacun des deux passages a son interrupteur, sous
+[`Jobs:Maintenance`](../reference/configuration.md#jobsmaintenance) : `CreateMissingStarterFoldersEnabled` et
+`EraseFoldersOfVanishedSpacesEnabled`. Un réglage est prévu : la durée de la corbeille, 30 jours.
 
 ## Tests
 
 `StarterFolderConcurrencyTests` et `StarterFolderServiceTests` tiennent qu'un espace reçoit un seul jeu de dossiers,
-`FolderFieldTests` ce que la route répond et refuse, et `ListFoldersTests` qui peut lire. Les
+`FolderFieldTests` ce que la route répond et refuse, et `ListFoldersTests` qui peut lire. `FolderRepairPassTests` tient
+ce que les deux passages réparent sur la base, `CreateMissingStarterFoldersTests` et
+`EraseFoldersOfVanishedSpacesTests` leurs lots et leur bail, et `LibraryJobsTests` leurs interrupteurs. Les
 [scénarios d'acceptation](bibliotheque/acceptation.md) deviendront des tests avec leur code, et chaque cas d'accès
 direct par identifiant un test d'intégration.
 

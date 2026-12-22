@@ -169,14 +169,7 @@ public sealed class MaintenanceBackgroundServiceTests
         options.PurgeExpiredIdempotencyKeysEnabled = false;
         var logger = new ConcurrentRecordingLogger<MaintenanceBackgroundService>();
 
-        using var service = MaintenanceJobsHarness.Create(
-            idempotency,
-            new FakeRefreshTokenPurge(),
-            new FakeSecurityEventPurge(),
-            options,
-            refreshTokensEnabled: false,
-            securityEventsEnabled: false,
-            logger: logger);
+        using var service = MaintenanceJobsHarness.CreateWithEveryOtherTaskDisabled(idempotency, options, logger);
 
         await service.StartAsync(TestContext.Current.CancellationToken);
         await BackgroundServiceProbe.WaitUntilAsync(

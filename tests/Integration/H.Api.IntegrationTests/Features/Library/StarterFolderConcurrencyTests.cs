@@ -55,5 +55,16 @@ public sealed class StarterFolderConcurrencyTests(ApiFixture fixture) : Integrat
 
             return folders;
         }
+
+        public Task<IReadOnlyList<Guid>> FindSpacesWithoutUnsortedAsync(
+            IReadOnlyList<Guid> spaceIds,
+            CancellationToken cancellationToken = default) =>
+            queries.FindSpacesWithoutUnsortedAsync(spaceIds, cancellationToken);
+
+        public Task<IReadOnlyList<Guid>> ListSpaceIdsAsync(
+            Guid? after,
+            int limit,
+            CancellationToken cancellationToken = default) =>
+            queries.ListSpaceIdsAsync(after, limit, cancellationToken);
     }
 }

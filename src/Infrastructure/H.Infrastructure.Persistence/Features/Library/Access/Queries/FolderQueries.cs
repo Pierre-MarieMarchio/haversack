@@ -2,6 +2,7 @@
 using Haversack.Application.Features.Library.Ports.FolderQueries;
 using Haversack.Domain.Features.Library.Model.ValueObjects;
 using Haversack.Infrastructure.Persistence.Common.Contexts;
+using Haversack.Infrastructure.Persistence.Common.Queries;
 using Haversack.Infrastructure.Persistence.Features.Library.Rows.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -20,4 +21,26 @@ internal sealed class FolderQueries(AppDbContext context) : IFolderQueries
             .ThenBy(record => record.Id)
             .Select(record => new FolderDto(record.Id, record.Name, record.Origin == FolderOrigin.Unsorted))
             .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Guid>> FindSpacesWithoutUnsortedAsync(
+        IReadOnlyList<Guid> spaceIds,
+        CancellationToken cancellationToken = default)
+    {
+        var sorted = await context.Set<FolderRecord>()
+            .AsNoTracking()
+            .Where(record => spaceIds.Contains(record.SpaceId) && record.Origin == FolderOrigin.Unsorted)
+            .Select(record => record.SpaceId)
+            .ToListAsync(cancellationToken);
+
+        return [.. spaceIds.Except(sorted)];
+    }
+
+    public Task<IReadOnlyList<Guid>> ListSpaceIdsAsync(
+        Guid? after,
+        int limit,
+        CancellationToken cancellationToken = default) =>
+        context.Set<FolderRecord>()
+            .AsNoTracking()
+            .Select(record => record.SpaceId)
+            .ToIdPageAsync(after, limit, cancellationToken);
 }

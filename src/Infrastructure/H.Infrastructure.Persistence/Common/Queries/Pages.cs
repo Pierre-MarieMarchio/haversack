@@ -32,21 +32,29 @@ internal static class Pages
         int limit,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(ownerIds);
-
-        if (after is not null)
-        {
-            var cursor = after.Value;
-            ownerIds = ownerIds.Where(ownerId => ownerId.CompareTo(cursor) > 0);
-        }
-
-        var ids = await ownerIds
-            .Distinct()
-            .OrderBy(ownerId => ownerId)
-            .Take(limit)
-            .ToListAsync(cancellationToken);
+        var ids = await ownerIds.ToIdPageAsync(after?.Value, limit, cancellationToken);
 
         return [.. ids.Select(UserId.Create)];
+    }
+
+    public static async Task<IReadOnlyList<Guid>> ToIdPageAsync(
+        this IQueryable<Guid> ids,
+        Guid? after,
+        int limit,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(ids);
+
+        if (after is { } cursor)
+        {
+            ids = ids.Where(id => id.CompareTo(cursor) > 0);
+        }
+
+        return await ids
+            .Distinct()
+            .OrderBy(id => id)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
     }
 
     public static IQueryable<TRecord> OffsetWindow<TRecord, TRow>(

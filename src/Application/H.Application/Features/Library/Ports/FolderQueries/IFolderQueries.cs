@@ -7,4 +7,13 @@ public interface IFolderQueries
     Task<IReadOnlyList<FolderDto>> GetForSpaceAsync(
         Guid spaceId,
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Guid>> FindSpacesWithoutUnsortedAsync(
+        IReadOnlyList<Guid> spaceIds,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<Guid>> ListSpaceIdsAsync(
+        Guid? after,
+        int limit,
+        CancellationToken cancellationToken = default);
 }

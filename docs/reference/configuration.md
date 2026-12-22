@@ -420,6 +420,18 @@ prévenir.
 |---|---|---|---|
 | `SweepOrphanedUserDataEnabled` | bool | `true` | Une clé de `Jobs:Maintenance`. La garantie derrière la suppression de compte : la garder activée. |
 
+### `Jobs:Maintenance:CreateMissingStarterFoldersEnabled`
+
+| Key | Type | Default | Notes |
+|---|---|---|---|
+| `CreateMissingStarterFoldersEnabled` | bool | `true` | Une clé de `Jobs:Maintenance`, lue par les options propres à la bibliothèque. Désactivé, un espace resté sans dossiers de départ n'en reçoit pas. |
+
+### `Jobs:Maintenance:EraseFoldersOfVanishedSpacesEnabled`
+
+| Key | Type | Default | Notes |
+|---|---|---|---|
+| `EraseFoldersOfVanishedSpacesEnabled` | bool | `true` | Une clé de `Jobs:Maintenance`, lue par les options propres à la bibliothèque. Désactivé, les dossiers d'un espace disparu restent. |
+
 ### `Jobs:Files`
 
 | Key | Type | Default | Notes |

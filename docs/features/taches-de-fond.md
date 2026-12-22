@@ -17,6 +17,7 @@ fois le même travail.
 | Maintenance | purge les jetons de rafraîchissement expirés, et les événements de sécurité au-delà de leur durée de conservation | 1 heure |
 | Maintenance | purge les inscriptions en attente mortes, et supprime les comptes jamais confirmés | 1 heure |
 | Maintenance | balaie les données que possèdent encore des comptes supprimés ([Comptes](comptes.md#supprimer-un-compte)) | 1 heure |
+| Maintenance | donne leurs dossiers de départ aux espaces qui n'ont pas « Non classés », et efface les dossiers des espaces disparus ([Bibliothèque](bibliotheque.md#utilisation)) | 1 heure |
 | Fichiers | inspecte les fichiers déposés, purge les enregistrements abandonnés, récupère les objets orphelins ([Fichiers](fichiers.md#passages-de-fond)) | 1 minute, 1 heure, 12 heures |
 
 Chaque passage envoie le message d'un use case de l'application par `ISender`, exactement comme le fait un
@@ -56,7 +57,10 @@ l'écriture. Un use case qui a besoin d'un appelant y échoue bruyamment au lieu
 Un passage dont les éléments ne doivent pas partager un contexte lance chacun par `IIsolatedRegistrationRunner`, qui
 résout l'enregistrement d'un service à une position donnée dans un scope à lui, sans appelant puisque le passage n'en
 a pas, donc un élément qui échoue ne laisse rien en attente pour le suivant. `IsolatedRegistrationRunnerTests` le
-vérifie. Le balayage des données d'utilisateur orphelines parcourt chaque `IUserDataErasurePolicy` une page à la
+vérifie. Le rattrapage des dossiers de départ lance ainsi chaque espace : un espace en échec est journalisé, et les
+suivants reçoivent leurs dossiers.
+
+Le balayage des données d'utilisateur orphelines parcourt chaque `IUserDataErasurePolicy` une page à la
 fois : `ListDataOwnerIdsAsync(after, limit)` liste jusqu'à 500 identifiants de propriétaire après le dernier de la
 page précédente, et `IUserAccountDirectory.FindMissingAsync` répond en une requête lesquels n'ont plus de compte, donc
 un passage coûte deux requêtes par page au lieu d'une par propriétaire. La base de données trie et compare les
@@ -106,6 +110,7 @@ lancent le passage.
 |---|---|
 | `haversack.user-data.sweep-orphaned` | le balayage des données d'utilisateur orphelines |
 | `haversack.files.inspect-deposited`, `haversack.files.purge-abandoned`, `haversack.files.reclaim-orphans` | les trois passages des fichiers |
+| `haversack.library.create-missing-starter-folders`, `haversack.library.erase-folders-of-vanished-spaces` | les deux passages des dossiers |
 
 Un bail n'est pas un jeton de clôture (*fencing token*) : le rôle de leader peut se perdre au milieu d'un passage sans
 que le passage le sache. Chaque passage sous bail énonce donc ce que coûte une répétition, et les autres passages sont
@@ -136,8 +141,9 @@ dossier du worker liste toutes les autres lignes que change ce rattachement.
 
 ## Ajouter une tâche
 
-**Une purge ou un balayage rejoint le minuteur de maintenance** : une commande, sans aucune entrée, dont le handler
-renvoie le nombre d'éléments qu'il a retirés, enregistrée avec `AddMaintenanceTask`, qui l'envoie à chaque passage,
+**Une purge, un balayage ou un rattrapage rejoint le minuteur de maintenance** : une commande, sans aucune entrée, dont
+le handler renvoie le nombre d'éléments qu'il a traités, enregistrée avec `AddMaintenanceTask`, qui l'envoie à chaque
+passage,
 par la classe `IFeatureJobs` du dossier `Features/<Feature>/Jobs/` propre à la feature dans le host qui lance les
 tâches, avec son propre interrupteur :
 
