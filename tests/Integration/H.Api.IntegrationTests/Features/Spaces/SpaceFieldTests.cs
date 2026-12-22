@@ -39,6 +39,36 @@ public sealed class SpaceFieldTests(ApiFixture fixture) : IntegrationTestBase(fi
         created.Type.ShouldBe("ONE_SHOT");
     }
 
+    [Fact]
+    public async Task ACreatedSpace_IsReadAtItsLocation_AsItWasAnswered()
+    {
+        var (client, _, _) = await SignInAsync();
+
+        using var response = await client.PostAsJsonAsync(_route, AValidRequest(), TestToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        response.Headers.ETag.ShouldNotBeNull();
+        var created = await ApiJson.ReadAsync<SpaceResponse>(response, TestToken);
+        response.Headers.Location!.ToString().ShouldEndWith($"{_route}/{created.Id}");
+
+        using var read = await client.GetAsync(response.Headers.Location, TestToken);
+
+        read.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await ApiJson.ReadAsync<SpaceResponse>(read, TestToken)).ShouldBe(created);
+        read.Headers.ETag.ShouldBe(response.Headers.ETag);
+    }
+
+    [Fact]
+    public async Task TheEmptyIdentifier_Answers400_AsARefusedRequest()
+    {
+        var (client, _, _) = await SignInAsync();
+
+        using var response = await client.GetAsync(new Uri($"{_route}/{Guid.Empty}", UriKind.Relative), TestToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await ApiJson.ReadProblemAsync(response, TestToken)).Code.ShouldBe("request.validationFailed");
+    }
+
     public static TheoryData<string, string?> RefusedFields => new()
     {
         { "name", "   " },

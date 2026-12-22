@@ -25,6 +25,7 @@ public sealed class SpaceTypeNamesTests
     [InlineData("")]
     [InlineData("PERSONAL")]
     [InlineData("Campaign")]
+    [InlineData(" CAMPAIGN ")]
     public void AnyOtherName_IsNoType(string? name) => SpaceTypeNames.Find(name).ShouldBeNull();
 
     [Fact]

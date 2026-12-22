@@ -6,11 +6,16 @@ import { OnlineSpaces } from './online-spaces';
 const spacesPath = '/api/v1/spaces';
 const spacePath = `${spacesPath}/a-space`;
 
-const draft: SpaceDraft = { name: 'Les Brumes', description: null, gameSystem: 'Brindlewood', type: 'ONE_SHOT' };
+const draft: SpaceDraft = {
+  name: 'Les Brumes',
+  description: 'Une enquête dans le brouillard.',
+  gameSystem: 'Brindlewood',
+  type: 'ONE_SHOT',
+};
 const space = {
   id: 'a-space',
   name: 'Les Brumes',
-  description: null,
+  description: 'Une enquête dans le brouillard.',
   gameSystem: 'Brindlewood',
   type: 'ONE_SHOT',
   createdAt: '2026-12-22T10:00:00Z',
