@@ -1,3 +1,8 @@
+header {
+  display: grid;
+  gap: var(--space-l);
+}
+
 h1 {
   margin: 0;
   font-size: var(--text-size-heading);
@@ -12,10 +17,9 @@ ul {
 }
 
 li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  align-content: start;
+  justify-items: start;
   gap: var(--space-s);
 }
 
@@ -24,4 +28,16 @@ li a {
   align-items: center;
   min-block-size: var(--size-touch-target);
   overflow-wrap: anywhere;
+}
+
+/* The window, not the container: the frame caps the content at 48rem, so a container cannot tell a tablet from a laptop. */
+@media (width > 48rem) {
+  header {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+
+  ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

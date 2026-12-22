@@ -51,7 +51,7 @@ async function open(...answers: (ListSpacesOutcome | Promise<ListSpacesOutcome>)
     fixture,
     page,
     all,
-    content: () => all('main > *').map((child) => child.textContent.trim()),
+    content: () => all('main > header > *, main > :not(header)').map((child) => child.textContent.trim()),
     links: () => all('a').map((link) => link.getAttribute('href')),
     cards: () =>
       all('main ul > li[uiCard]').map((card) =>

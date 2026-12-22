@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from '../src/accessibility.ts';
 import { expect, test, type Account } from '../src/account.ts';
 import { app } from '../src/apps.ts';
@@ -14,6 +14,31 @@ async function createSpace(page: Page, account: Account, name: string, type: 'CA
   const created = await page.request.post(`${origin}/api/v1/spaces`, { headers, data: { name, type } });
   expect(created.status(), await created.text()).toBe(201);
   return ((await created.json()) as { id: string }).id;
+}
+
+async function boxOf(target: Locator) {
+  const box = await target.boundingBox();
+  if (box === null) {
+    throw new Error(`${target.toString()} has no box`);
+  }
+  return box;
+}
+
+async function dashboardAt(page: Page, width: number) {
+  await page.setViewportSize({ width, height: 900 });
+  const cards = page.getByRole('listitem');
+  for (const card of await cards.all()) {
+    const name = await boxOf(card.getByRole('link'));
+    const type = await boxOf(card.getByText(/^(Campagne|One-shot)$/));
+    expect(type.y, `the type is under the name at ${String(width)} px`).toBeGreaterThanOrEqual(name.y + name.height);
+    expect(type.x, `the type starts where the name does at ${String(width)} px`).toBe(name.x);
+  }
+  return {
+    title: await boxOf(page.getByRole('heading', { level: 1 })),
+    create: await boxOf(page.getByRole('link', { name: 'Nouvelle campagne' })),
+    first: await boxOf(cards.first()),
+    second: await boxOf(cards.last()),
+  };
 }
 
 test('the dashboard lists a campaign and a one-shot, the last created first, and one opens with the keyboard alone', async ({ page, account }) => {
@@ -41,6 +66,25 @@ test('the dashboard lists a campaign and a one-shot, the last created first, and
   await expect(page.getByRole('heading', { level: 1, name: 'Les Brumes' })).toBeVisible();
   await expect(page).toHaveURL(`${origin}/spaces/${campaign}`);
   await expectNoAccessibilityViolations(page);
+});
+
+test('the dashboard holds two columns and its button beside the title on a wide window, one column up to 768 px', async ({ page, account }) => {
+  await createSpace(page, account, 'Les Brumes', 'CAMPAIGN');
+  await createSpace(page, account, 'Le Phare', 'ONE_SHOT');
+  await signInWithKeyboard(page, account);
+  await expect(page.getByRole('listitem')).toHaveCount(2);
+
+  const wide = await dashboardAt(page, 1280);
+  expect(wide.second.y).toBe(wide.first.y);
+  expect(wide.second.x).toBeGreaterThan(wide.first.x + wide.first.width);
+  expect(wide.create.x).toBeGreaterThan(wide.title.x + wide.title.width);
+  expect(wide.create.y).toBeLessThan(wide.title.y + wide.title.height);
+  expect(wide.create.width).toBeLessThan(wide.first.width);
+
+  const tablet = await dashboardAt(page, 768);
+  expect(tablet.second.y).toBeGreaterThan(tablet.first.y + tablet.first.height);
+  expect(tablet.create.y).toBeGreaterThan(tablet.title.y + tablet.title.height);
+  expect(tablet.create.width).toBe(tablet.first.width);
 });
 
 test('a new account is told that there is no campaign yet, and goes to create one with the keyboard alone', async ({ page, account }) => {

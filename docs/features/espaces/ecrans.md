@@ -34,6 +34,18 @@ les espaces de l'appareil, les espaces où l'on joue, les espaces archivés, la 
 - Pour un lecteur d'écran seulement, une fois la liste chargée : « Espaces chargés : 3 », avec le nombre de cartes, 0
   compris
 
+**Disposition livrée**
+
+- Fenêtre plus large que 48rem (768 px) : « Nouvelle campagne » à droite du titre, sur la même ligne, et les cartes sur
+  deux colonnes égales, qui se lisent de gauche à droite
+- À 48rem et en dessous : une colonne, et « Nouvelle campagne » sous le titre, sur toute la largeur
+- Sur chaque carte, dans les deux cas : le type sous le nom
+
+Ce qui diffère de la maquette, pour ce qui est codé : le contenu reste au centre, sur 48rem au plus ; le bandeau du haut se
+réduit au lien « Profil » ; le bouton ne porte pas de « + » ; les cartes ont la hauteur de leur contenu, sans hauteur
+minimale ; le texte de l'écran vide n'a pas d'encadré ; et l'écran vide dessiné étroit garde le bouton sur la ligne du
+titre, alors qu'il passe dessous comme dans les autres états.
+
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
 | Espace personnel | Carte en tête, distincte, marquée « hors quota », avec « Vos notes et contenus, hors campagne » | Toujours visible, jamais grisée | Propriétaire |

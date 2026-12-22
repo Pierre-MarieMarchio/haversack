@@ -1,6 +1,8 @@
 <app-frame>
-  <h1 i18n>Mes espaces</h1>
-  <a uiButton routerLink="/spaces/new" i18n>Nouvelle campagne</a>
+  <header>
+    <h1 i18n>Mes espaces</h1>
+    <a uiButton routerLink="/spaces/new" i18n>Nouvelle campagne</a>
+  </header>
   <!-- A screen reader announces what changes in a live region, not what a region holds when it appears. -->
   <div class="hidden-from-sight" role="status">
     @if (store.status() === 'loaded') {

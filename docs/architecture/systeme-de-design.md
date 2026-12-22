@@ -153,11 +153,14 @@ Elle vit dans `src/Web/apps/App/src/dev`, avec ce qui ne sert qu'au développeme
 ## Les tailles d'écran
 
 La mise en page a trois tailles : étroite, moyenne et large. Grand écran et tablette d'abord
-([AR-07](../reference/interface.md#ar-07--forme-cible-des-écrans)). Leurs bornes se fixent avec le premier écran qui change de
-forme.
+([AR-07](../reference/interface.md#ar-07--forme-cible-des-écrans)). Le [tableau de
+bord](../features/espaces/ecrans.md#tableau-de-bord) fixe la borne entre moyenne et large à `48rem` : une colonne jusque-là,
+deux au-delà. La borne entre étroite et moyenne attend le premier écran qui en aura besoin.
 
 - Un composant s'adapte à la largeur de son conteneur, pas à celle de l'écran : un panneau étroit peut s'ouvrir sur un
   grand écran.
+- La mise en page d'un écran entier suit la fenêtre : le cadre plafonne le contenu à `48rem`, un conteneur ne distinguerait
+  donc pas la tablette.
 - L'accueil et les écrans de compte et d'erreur marchent dès 320 px : on ouvre souvent un lien reçu par e-mail sur son
   téléphone.
 
@@ -176,5 +179,6 @@ Les navigateurs pris en charge sont la liste par défaut d'Angular, qui avance a
 | `ui` ne connaît ni store ni API | le lint, prouvé par `src/Web/packages/eslint-config/test/angular.test.js` |
 | Les défauts d'accessibilité qu'une machine peut voir, dans les deux thèmes | axe, dans les [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) |
 | La page des composants est complète, et jamais livrée | `src/Web/apps/App/src/dev/ui-page/ui-page.spec.ts` et `src/Web/packages/browser-smoke/smoke/apps.spec.ts` |
+| Le tableau de bord sur une colonne jusqu'à `48rem`, sur deux au-delà | le parcours `src/Web/packages/browser-journeys/journeys/space-list.spec.ts` |
 | Une case ou un interrupteur se touche sur 44 px, et un contrôle désactivé se voit | `src/Web/packages/browser-smoke/smoke/components.spec.ts` |
 | L'usage au clavier | un parcours : axe ne le voit pas |
