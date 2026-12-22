@@ -134,8 +134,9 @@ Les autres composants arrivent avec le premier écran qui les demande. Pour en a
    clavier.
 3. Ne pas prendre de bibliothèque de composants déjà stylés : son style se battrait avec `tokens`.
 
-Une icône est un SVG dans `ui`, jamais une police d'icônes. Le jeu se choisit avec le premier écran qui en demande
-plusieurs. Une cible tactile fait au moins 44 px.
+Une icône est un SVG dans `ui`, jamais une police d'icônes. Le jeu est [Lucide](https://lucide.dev), sous licence
+ISC ; les icônes qu'il tient du projet Feather restent sous licence MIT. La notice des deux licences est gardée avec les
+SVG copiés dans `ui`, qui n'en contient encore aucun. Une cible tactile fait au moins 44 px.
 
 ### Voir les composants
 

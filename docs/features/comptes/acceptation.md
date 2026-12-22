@@ -434,10 +434,10 @@ Fonctionnalité: Mettre à jour son profil
 En tant que personne connectée, je veux supprimer mon compte pour toujours, afin d'exercer mon droit à
 l'effacement.
 
-Le template couvre la suppression du compte, la preuve d'identité et le balayage
-(`SweepOrphanedUserDataTests`, `RecentSignInTests`). L'effet sur les espaces et les documents reste à
-tester avec leurs features. « Ce qui reste dans l'espace d'un autre » attend l'après-MVP : d'ici là, personne n'écrit
-dans l'espace d'un autre, et un test crée ces documents directement.
+Le template couvre la suppression du compte, la preuve d'identité et le balayage (`SweepOrphanedUserDataTests`,
+`RecentSignInTests`), et `SpaceErasureTests` l'effacement des espaces. L'effet sur les documents reste à tester avec
+leur feature. « Ce qui reste dans l'espace d'un autre » attend l'après-MVP : d'ici là, personne n'écrit dans l'espace
+d'un autre, et un test crée ces documents directement.
 
 ```gherkin
 # language: fr

@@ -32,26 +32,28 @@ async function registrationCode(request: APIRequestContext, email: string): Prom
   return code;
 }
 
-/**
- * Each test that asks for it gets an account the API created and confirmed. Confirming signs it in, through the App's
- * relay, so that the browser holds its session cookie.
- */
+/** Registers and confirms an account through the App's relay. Confirming signs it in: `request` then holds its session cookie. */
+export async function createAccount(request: APIRequestContext): Promise<Account> {
+  const email = `journey-${randomUUID()}@localhost`;
+  const registered = await request.post(`${auth}/register`, { data: { email, password } });
+  expect(registered.status(), await registered.text()).toBe(202);
+  const { registrationId } = (await registered.json()) as { registrationId: string };
+
+  const code = await registrationCode(request, email);
+  const verified = await request.post(`${auth}/register/verify`, {
+    data: { registrationId, code },
+    headers: { 'X-Refresh-Token-Mode': 'cookie' },
+  });
+  expect(verified.status(), await verified.text()).toBe(200);
+  const { tokens } = (await verified.json()) as { tokens: { accessToken: string } };
+
+  return { email, password, accessToken: tokens.accessToken };
+}
+
+/** Each test that asks for it gets an account of its own, whose session cookie the browser holds. */
 export const test = base.extend<{ account: Account }>({
   account: async ({ page }, use) => {
-    const email = `journey-${randomUUID()}@localhost`;
-    const registered = await page.request.post(`${auth}/register`, { data: { email, password } });
-    expect(registered.status(), await registered.text()).toBe(202);
-    const { registrationId } = (await registered.json()) as { registrationId: string };
-
-    const code = await registrationCode(page.request, email);
-    const verified = await page.request.post(`${auth}/register/verify`, {
-      data: { registrationId, code },
-      headers: { 'X-Refresh-Token-Mode': 'cookie' },
-    });
-    expect(verified.status(), await verified.text()).toBe(200);
-    const { tokens } = (await verified.json()) as { tokens: { accessToken: string } };
-
-    await use({ email, password, accessToken: tokens.accessToken });
+    await use(await createAccount(page.request));
   },
 });
 

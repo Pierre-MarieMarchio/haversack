@@ -6,9 +6,9 @@ description: Les scénarios qui prouvent que la feature espaces fait ce qu'on at
 
 # Espaces : acceptation
 
-Aucun scénario n'est encore automatisé. Une étiquette relie un scénario à sa story (`@US`), à sa règle (`@RB`,
-`@R-SPA`) et à son cas de recette (`@CR`). Les stories d'après le MVP sont dans
-[le besoin](besoin.md#après-le-mvp).
+Les scénarios déjà couverts, en tout ou en partie, sont signalés avec leurs tests. Les autres n'ont pas encore de
+test. Une étiquette relie un scénario à sa story (`@US`), à sa règle (`@RB`, `@R-SPA`) et à son cas de recette
+(`@CR`). Les stories d'après le MVP sont dans [le besoin](besoin.md#après-le-mvp).
 
 ## US-02-00 — Disposer d'un espace personnel
 
@@ -87,6 +87,13 @@ Fonctionnalité: Espace personnel par défaut
 
 En tant que MJ, je veux créer un espace en donnant seulement un nom, afin de commencer à préparer sans
 configuration longue.
+
+`SpaceFieldTests`, `SpaceTests`, `src/Web/apps/App/src/app/features/spaces/components/space-form/space-form.spec.ts` et
+les parcours `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` et
+`src/Web/packages/browser-journeys/journeys/create-space-refusal.spec.ts` couvrent la création avec un nom seul ou tous
+les champs, le one-shot, le refus sans nom ou d'un texte trop long, et la saisie gardée quand la création échoue. Les
+dossiers, la limite et le mode local se testeront avec leur code. « Être MJ ici et joueur ailleurs » et « Deux campagnes
+du même nom » n'ont pas encore de test.
 
 ```gherkin
 Fonctionnalité: Création d'une campagne
@@ -405,6 +412,9 @@ Fonctionnalité: Archivage d'un espace
 ## Supprimer et restaurer un espace
 
 Ces scénarios viennent des règles ; aucune story ne les porte.
+
+De « Supprimer son compte efface ses espaces », `SpaceErasureTests` couvre l'effacement sans délai de la campagne ;
+l'espace personnel, les images et les membres attendent leur code.
 
 ```gherkin
 Fonctionnalité: Corbeille des espaces

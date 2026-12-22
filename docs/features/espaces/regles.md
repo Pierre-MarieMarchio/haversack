@@ -7,24 +7,25 @@ description: Les règles que la feature espaces devra tenir, sur les espaces, le
 # Espaces : règles
 
 `RB-NN-NN` désigne une règle d'un cas d'utilisation, `R-SPA-NN` une règle du domaine. Un identifiant ne change
-jamais de sens. Les mots sont ceux du [glossaire](../../reference/glossaire.md). « À coder » : aucune règle n'est
-encore tenue par du code. Ce qui vient après le MVP est dans [le besoin](besoin.md#après-le-mvp).
+jamais de sens. Les mots sont ceux du [glossaire](../../reference/glossaire.md). « Tenue par » suivi d'un test veut
+dire que le code et ce test existent ; « à coder », que la règle n'est pas tenue. Une règle tenue « en partie » dit ce
+qui manque. Ce qui vient après le MVP est dans [le besoin](besoin.md#après-le-mvp).
 
 ## Créer un espace
 
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
-| RB-02-01 | Le nom est obligatoire. La description et le système de jeu sont facultatifs. | US-02-01 | à coder |
-| RB-02-02 | L'espace a un seul propriétaire, son créateur, membre avec le rôle `OWNER`. | US-02-01 | à coder |
-| RB-02-04 | Sans système de jeu, l'espace est générique. C'est le cas par défaut ; aucun système n'est proposé d'avance. | US-02-01 | à coder |
+| RB-02-01 | Le nom est obligatoire. La description et le système de jeu sont facultatifs. | US-02-01 | tenue par `SpaceTests`, `CreateSpaceCommandValidatorTests`, `src/Web/apps/App/src/app/features/spaces/components/space-form/space-form.spec.ts` et par les parcours `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` et `src/Web/packages/browser-journeys/journeys/create-space-refusal.spec.ts` |
+| RB-02-02 | L'espace a un seul propriétaire, son créateur, membre avec le rôle `OWNER`. | US-02-01 | à coder : l'espace ne note que son propriétaire, et le membre `OWNER` attend le [ticket T57](https://github.com/Pierre-MarieMarchio/haversack/issues/65) |
+| RB-02-04 | Sans système de jeu, l'espace est générique. C'est le cas par défaut ; aucun système n'est proposé d'avance. | US-02-01 | tenue par `SpaceTests` et `src/Web/apps/App/src/app/features/spaces/components/space-form/space-form.spec.ts` |
 | RB-02-05 | Un espace créé en mode local est aussi complet qu'un espace en ligne, hors invitation, partage, image et corbeille (R-LOC-33, R-LOC-34). | US-02-01 | à coder |
-| RB-02-06 | Un one-shot est un espace de type `ONE_SHOT`. Au MVP, il se comporte comme une campagne. | US-02-02 | à coder |
+| RB-02-06 | Un one-shot est un espace de type `ONE_SHOT`. Au MVP, il se comporte comme une campagne. | US-02-02 | tenue par `SpaceTypeNamesTests`, `SpaceFieldTests` et `src/Web/apps/App/src/app/features/spaces/components/space-form/space-form.spec.ts` |
 | R-SPA-01 | Le propriétaire ne peut pas être retiré de son espace. | Domaine | à coder |
 | RB-10-03 | Un rôle vaut pour un espace. Un compte n'a aucun rôle de jeu : il peut être MJ ici et joueur ailleurs. | UC-02, UC-10 | à coder |
 | R-SPA-03 | Le contenu appartient à l'espace, pas à la personne qui l'a écrit. Seule exception : un document `PLAYER_PRIVATE`, qui suit son auteur. | Domaine | à coder |
 | R-SPA-46 | Les espaces se trient par dernière modification de l'espace, la plus récente d'abord. Compte ce qui change l'espace lui-même : nom, description, système de jeu, archivage et désarchivage. Écrire un document ne change pas cette date. | Décision de décembre 2026 | à coder |
 | R-SPA-48 | Le propriétaire d'un espace partagé modifie son nom, sa description et son système de jeu, dans ses paramètres. Le nom reste obligatoire (RB-02-01). Un espace archivé le refuse (R-SPA-10). | Décision de décembre 2026 | à coder |
-| R-SPA-56 | Le nom d'un espace fait 100 caractères au plus, son système de jeu 100, sa description 1 000. Au-delà, l'enregistrement est refusé, en mode local aussi : l'espace serait sinon refusé à la migration. | Décision de décembre 2026 | à coder |
+| R-SPA-56 | Le nom d'un espace fait 100 caractères au plus, son système de jeu 100, sa description 1 000. Au-delà, l'enregistrement est refusé, en mode local aussi : l'espace serait sinon refusé à la migration. | Décision de décembre 2026 | en partie, à la création en ligne : `SpaceTests`, `CreateSpaceCommandValidatorTests`, `src/Web/apps/App/src/app/features/spaces/components/space-form/space-form.spec.ts` et le parcours `src/Web/packages/browser-journeys/journeys/create-space-refusal.spec.ts` ; la modification et le mode local sont à coder |
 
 Les dossiers créés avec l'espace (RB-02-03, RB-02-20) sont tenus par la feature bibliothèque.
 
@@ -85,7 +86,7 @@ Une session oubliée ne bloque pas longtemps l'archivage ni la suppression : ell
 | R-SPA-14 | Après 30 jours, l'espace et tout son contenu sont effacés : documents et leurs images, dossiers, sessions, membres, invitations, accès invités. Tout part en une fois, ou rien ; le contenu des fichiers image suit ([Fichiers](../fichiers.md#passages-de-fond)). Relancer l'effacement est sans risque. | Domaine | à coder |
 | R-SPA-15 | Dès que l'effacement a eu lieu, la restauration n'est plus possible. Entre les deux, un seul gagne. | Domaine | à coder |
 | R-SPA-16 | Aucun e-mail n'annonce la mise en corbeille. L'écran la confirme et donne la date d'effacement. | Domaine | à coder |
-| R-SPA-17 | Quand un compte est supprimé, ses espaces sont effacés avec lui, personnels et partagés, images et corbeille comprises, sans attendre 30 jours. | Décision de décembre 2026 | à coder |
+| R-SPA-17 | Quand un compte est supprimé, ses espaces sont effacés avec lui, personnels et partagés, images et corbeille comprises, sans attendre 30 jours. | Décision de décembre 2026 | en partie : les espaces du compte s'effacent avec lui sans délai, réponses rejouables comprises (`SpaceErasureTests`, `DeleteSpaceOnAccountDeletedConsumerTests`) ; l'espace personnel, les images et la corbeille sont à coder |
 | R-SPA-45 | Quand un espace partagé est effacé avec le compte de son propriétaire, chaque autre membre actif reçoit un e-mail. Il nomme l'espace et dit qu'il a été effacé avec ce compte, sans donner de nom. Un espace déjà en corbeille n'en envoie pas. Un envoi qui échoue ne retient pas l'effacement. | Décision de décembre 2026 | à coder |
 | R-SPA-18 | Quand un compte est supprimé, ses appartenances et ses accès invités dans les espaces des autres sont effacés. Les personnages restent et peuvent être associés à quelqu'un d'autre. | UC-10 | à coder |
 
