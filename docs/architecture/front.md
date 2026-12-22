@@ -58,8 +58,9 @@ sert qu'à disposer un écran reste dans la page.
   sous `pages/<écran>/components/<nom>/`.
 - Une brique de `shared` qui prend des dossiers de rôle range son composant principal dans `components` : à plat, il
   aurait les autres sous lui.
-- Un dossier de rôle se crée avec son premier fichier, pas d'avance, et ses sous-dossiers sont libres. Dans `core` et
-  `features`, aucun fichier n'est à plat dans le dossier d'un sujet.
+- Un dossier de rôle se crée avec son premier fichier, pas d'avance. Ses sous-dossiers sont libres, sauf dans `pages`,
+  où chaque composant est directement sous `components`.
+- Dans `core` et `features`, aucun fichier n'est à plat dans le dossier d'un sujet.
 - Dans cinq dossiers, le nom dit le rôle : `.store` sous `stores`, `.port` sous `ports`, `.guard` sous `guards`,
   `.rules` sous `rules` et `.model` sous `models`, comme `session.store.ts`. Une directive n'a pas de suffixe, comme
   l'écrit `ng generate`, et une petite brique de `shared` nomme ses fichiers librement.

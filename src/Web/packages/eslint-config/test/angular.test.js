@@ -73,6 +73,9 @@ describe.each(['apps/App', 'apps/Landing'])('the folders of %s', (app) => {
     ['a feature', 'features/library/store.ts', "import '@haversack/api-client';"],
     ['a store of a feature', 'features/library/stores/library.store.ts', "import '@haversack/api-client';"],
     ['a component of a feature', 'features/library/components/list/list.ts', "import '@haversack/api-client';"],
+    ['an online folder of core outside the session', 'core/library/online/x.ts', "import '@haversack/api-client';"],
+    ['an online folder of shared', 'shared/frame/online/x.ts', "import '@haversack/api-client';"],
+    ['an online folder under a role of a feature', 'features/library/stores/online/x.ts', "import '@haversack/api-client';"],
   ])('refuse the API client from %s', async (_, file, code) => {
     expect(await brokenRules(app, `src/app/${file}`, code)).toEqual([imports]);
   });

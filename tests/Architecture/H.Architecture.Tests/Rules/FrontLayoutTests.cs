@@ -75,6 +75,16 @@ public sealed partial class FrontLayoutTests
             + $"the schematics of the project, so that it writes <name>.guard.ts: {_page}.");
 
     [Fact]
+    public void TheTableOfThePage_AllowsInEachZoneTheRolesTheRuleAllows()
+    {
+        string page = File.ReadAllText(Path.Combine(ProjectReferenceGraph.RepositoryRoot, "docs", "architecture", "front.md"));
+
+        Described(ReadZoneTable(page)).ShouldBe(
+            Described(_zones.Select(zone => (zone.Key, zone.Value.Roles))),
+            $"The table of the zones and this rule give each zone the same role folders: change the one that is wrong, {_page}.");
+    }
+
+    [Fact]
     public void TheComponentRule_RefusesAComponentThatSharesAFileOrAFolder()
     {
         const string component = "@Component({ selector: 'app-x', template: '' })\nexport class X {}\n";
@@ -87,6 +97,13 @@ public sealed partial class FrontLayoutTests
             new("apps/App/src/app/features/library/components/list/list.ts", component),
             new("apps/App/src/app/features/library/components/list/list.spec.ts", component + component),
             new("apps/App/src/app/features/library/components/list/row/row.ts", component),
+            new("apps/App/src/app/features/library/components/app/app.ts", component),
+            new("apps/App/src/app/features/library/components/app/menu/menu.ts", component),
+            new("apps/App/src/app/pages/home/components/hero/components/title/title.ts", component),
+            new("apps/App/src/app/pages/home/components/topic/card/card.ts", component),
+            new("apps/App/src/app/pages/profile/components/card/card.ts", component),
+            new("apps/App/src/app/pages/profile/components/card/components/chip/chip.ts", component),
+            new("apps/App/src/app/shared/signed-frame/frame.ts", component),
             new("packages/ui/src/field/field-control.ts", component),
             new("packages/ui/src/pair/pair.ts", component + component),
         ];
@@ -95,6 +112,11 @@ public sealed partial class FrontLayoutTests
             [
                 "apps/App/src/app/pages/home/components/hero/title/title.ts",
                 "apps/App/src/app/features/library/components/list/row/row.ts",
+                "apps/App/src/app/features/library/components/app/menu/menu.ts",
+                "apps/App/src/app/pages/home/components/hero/components/title/title.ts",
+                "apps/App/src/app/pages/home/components/topic/card/card.ts",
+                "apps/App/src/app/pages/profile/components/card/components/chip/chip.ts",
+                "apps/App/src/app/shared/signed-frame/frame.ts",
                 "packages/ui/src/field/field-control.ts",
                 "packages/ui/src/pair/pair.ts",
             ],
@@ -107,6 +129,8 @@ public sealed partial class FrontLayoutTests
             "apps/App/src/app/app.routes.ts",
             "apps/App/src/dev/ui-page/ui-page.ts",
             "apps/App/src/app/utils/dates.ts",
+            "apps/App/src/app/utils/dates/format.ts",
+            "apps/App/src/app/data/library/stores/x.store.ts",
             "apps/App/src/app/core/x.ts",
             "apps/App/src/app/core/session/session.store.ts",
             "apps/App/src/app/core/session/components/badge/badge.ts",
@@ -119,6 +143,8 @@ public sealed partial class FrontLayoutTests
             "apps/App/src/app/pages/home/home.ts")).ShouldBe(
             [
                 "apps/App/src/app/utils/dates.ts",
+                "apps/App/src/app/utils/dates/format.ts",
+                "apps/App/src/app/data/library/stores/x.store.ts",
                 "apps/App/src/app/core/x.ts",
                 "apps/App/src/app/core/session/session.store.ts",
                 "apps/App/src/app/core/session/components/badge/badge.ts",
@@ -126,6 +152,19 @@ public sealed partial class FrontLayoutTests
                 "apps/App/src/app/features/library/helpers/format.ts",
             ],
             ignoreOrder: true);
+
+    [Theory]
+    [InlineData("core", new[] { "components", "directives", "utils" })]
+    [InlineData("shared", new[] { "guards", "online", "local", "utils" })]
+    [InlineData("features", new[] { "guards", "services", "utils" })]
+    [InlineData("pages", new[] { "directives", "stores", "ports", "guards", "services", "rules", "models", "online", "local", "utils" })]
+    public void TheFolderRule_RefusesTheRolesAZoneDoesNotAllow(string zone, string[] refused)
+    {
+        string[] roles = ["components", "directives", "stores", "ports", "guards", "services", "rules", "models", "online", "local", "utils"];
+        string Under(string role) => $"apps/App/src/app/{zone}/x/{role}/x.ts";
+
+        FilesOutOfPlace(FilesAt(roles.Select(Under))).ShouldBe(refused.Select(Under), ignoreOrder: true);
+    }
 
     [Fact]
     public void TheSuffixRule_RefusesAFileThatDoesNotSayItsRole() =>
@@ -162,28 +201,43 @@ public sealed partial class FrontLayoutTests
             .. Enumerable.Range(1, 9).Select(number => $"apps/App/src/app/features/library/stores/s{number}.store.ts"),
             .. Enumerable.Range(1, 8).Select(number => $"apps/App/src/app/features/search/stores/s{number}.store.ts"),
             .. Enumerable.Range(1, 8).Select(number => $"apps/App/src/app/features/search/stores/s{number}.store.spec.ts"),
+            .. Enumerable.Range(1, 9).Select(number => $"packages/ui/src/menu/m{number}.ts"),
         ];
 
-        CrowdedFolders(FilesAt(tree)).ShouldBe(["apps/App/src/app/features/library/stores"]);
+        CrowdedFolders(FilesAt(tree)).ShouldBe(["apps/App/src/app/features/library/stores", "packages/ui/src/menu"], ignoreOrder: true);
     }
 
     [Fact]
-    public void TheIndexRule_RefusesAnIndexInAnAppOnly() =>
-        Indexes(FilesAt("apps/App/src/app/features/library/index.ts", "packages/ui/src/index.ts"))
-            .ShouldBe(["apps/App/src/app/features/library/index.ts"]);
+    public void TheIndexRule_RefusesAnIndexInAnAppOnly()
+    {
+        string[] inApps =
+        [
+            "apps/App/src/app/features/library/index.ts",
+            "apps/App/src/app/core/index.ts",
+            "apps/Landing/src/index.ts",
+        ];
+
+        Indexes(FilesAt([.. inApps, "packages/ui/src/index.ts"])).ShouldBe(inApps, ignoreOrder: true);
+    }
 
     [Fact]
     public void TheGuardRule_RefusesAWorkspaceWithoutTheSeparator()
     {
+        const string dotted = """{ "schematics": { "@schematics/angular:guard": { "typeSeparator": "." } } }""";
         SourceFile[] tree =
         [
-            new("apps/App/angular.json", """{ "projects": { "app": { "schematics": {} } } }"""),
+            new("apps/Empty/angular.json", """{ "projects": { "app": { "schematics": {} } } }"""),
+            new("apps/Bare/angular.json", """{ "projects": { "app": {} } }"""),
             new(
-                "apps/Landing/angular.json",
-                """{ "projects": { "landing": { "schematics": { "@schematics/angular:guard": { "typeSeparator": "." } } } } }"""),
+                "apps/Dashed/angular.json",
+                """{ "projects": { "app": { "schematics": { "@schematics/angular:guard": { "typeSeparator": "-" } } } } }"""),
+            new("apps/Half/angular.json", $$"""{ "projects": { "app": {{dotted}}, "other": {} } }"""),
+            new("apps/Dotted/angular.json", $$"""{ "projects": { "app": {{dotted}} } }"""),
         ];
 
-        WorkspacesNamingGuardsOtherwise(tree).ShouldBe(["apps/App/angular.json"]);
+        WorkspacesNamingGuardsOtherwise(tree).ShouldBe(
+            ["apps/Empty/angular.json", "apps/Bare/angular.json", "apps/Dashed/angular.json", "apps/Half/angular.json"],
+            ignoreOrder: true);
     }
 
     private static SourceFile[] FilesAt(params IEnumerable<string> paths) => [.. paths.Select(path => new SourceFile(path, string.Empty))];
@@ -211,6 +265,23 @@ public sealed partial class FrontLayoutTests
 
         return read;
     }
+
+    private static (string Zone, string[] Roles)[] ReadZoneTable(string page)
+    {
+        string[] lines = [.. page.ReplaceLineEndings("\n").Split('\n')];
+        int header = Array.FindIndex(lines, line => line.StartsWith('|') && Cells(line) is ["Zone", .., "Dossiers de rôle permis", _]);
+        header.ShouldBeGreaterThanOrEqualTo(0, "docs/architecture/front.md has no table of the zones with the column Dossiers de rôle permis.");
+
+        // The row of the ui package opens with words: it is not a zone of an app.
+        return [.. lines.Skip(header + 2).TakeWhile(line => line.StartsWith('|')).Select(Cells)
+            .Where(cells => cells[0].StartsWith('`'))
+            .Select(cells => (cells[0].Trim('`'), BacktickedName().Matches(cells[^2]).Select(name => name.Groups["name"].Value).ToArray()))];
+    }
+
+    private static string[] Cells(string row) => [.. row.Trim().Trim('|').Split('|').Select(cell => cell.Trim())];
+
+    private static string[] Described(IEnumerable<(string Zone, string[] Roles)> zones) =>
+        [.. zones.Select(zone => $"{zone.Zone}: {string.Join(", ", zone.Roles.Order(StringComparer.Ordinal))}").Order(StringComparer.Ordinal)];
 
     private static IEnumerable<string> MisplacedComponents(IEnumerable<SourceFile> files)
     {
@@ -306,6 +377,9 @@ public sealed partial class FrontLayoutTests
 
     [GeneratedRegex(@"^\s*@Component\s*\(", RegexOptions.Multiline)]
     private static partial Regex ComponentDecorator();
+
+    [GeneratedRegex(@"`(?<name>\w+)`")]
+    private static partial Regex BacktickedName();
 
     private sealed record SourceFile(string Path, string Content);
 
