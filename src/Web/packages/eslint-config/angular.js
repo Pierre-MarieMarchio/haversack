@@ -82,7 +82,7 @@ export function appConfig(rootDir) {
     angularConfig(rootDir, 'app'),
     translatedTemplates,
     {
-      files: ['src/app/**/*.ts'],
+      files: ['src/**/*.ts'],
       plugins: { haversack: { rules: { 'folder-boundaries': folderBoundaries } } },
       rules: {
         'haversack/folder-boundaries': ['error', { appFolder: path.join(rootDir, 'src', 'app') }],
@@ -90,7 +90,7 @@ export function appConfig(rootDir) {
     },
     {
       files: ['src/app/**/*.ts'],
-      ignores: ['src/app/core/session/online/**'],
+      ignores: ['src/app/core/session/online/**', 'src/app/features/*/online/**'],
       rules: {
         'no-restricted-imports': ['error', { patterns: [...restrictedImportPatterns, apiClientOutsideAdapter] }],
       },

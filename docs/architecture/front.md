@@ -6,9 +6,10 @@ description: Comment le code de l'App est rangé, où vit son état, d'où vienn
 
 # Architecture du front
 
-**Cinq parties de cette page sont codées** : le lint (dossiers, entrée `/resource`), le marquage des textes, la session,
-son premier store (`SessionStore`) et les écrans pour se connecter et se déconnecter : l'accueil, la connexion, la page
-principale, encore vide, et le profil. Le reste de la page fixe les règles que le code de l'App devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans
+**Cinq parties de cette page sont codées** : le rangement des dossiers et ses contrôles, avec l'entrée `/resource`
+interdite, le marquage des textes, la session, son premier store (`SessionStore`) et les écrans pour se connecter et se
+déconnecter : l'accueil, la connexion, la page principale, encore vide, et le profil. Le reste de la page fixe les règles
+que le code de l'App devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans
 [Front web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans
 [le système de design](systeme-de-design.md).
 
@@ -17,22 +18,59 @@ expérimentale.
 
 ## Les dossiers
 
-| Dossier, sous celui de l'app | Contient | Peut importer |
-|---|---|---|
-| `pages` | un écran par dossier, qui assemble des features | `features`, `shared`, `core` |
-| `features` | un dossier par sujet : compte, espaces, bibliothèque, recherche | `shared`, `core` |
-| `shared` | les briques propres à l'App, sans règle métier | `core` |
-| `core` | la technique : session, navigateur, erreurs | rien de l'App |
+Sous `<app>/src/app`, le code se range par zone, puis par sujet, puis par rôle, dans `<zone>/<sujet>/<rôle>/`. `App` et
+`Landing` suivent les mêmes règles.
 
-- `src/Web/apps/App/src/dev`, à côté de ces dossiers, contient ce qui ne sert qu'au développement et n'est
+| Zone | Ce qui y va | Ce qui n'y va pas | Dossiers de rôle permis | Peut importer |
+|---|---|---|---|---|
+| `pages` | un dossier par écran ouvert par une adresse : l'écran lit les stores et assemble | un composant qui parle d'un sujet du jeu | `components`, pour ce qui ne sert qu'à cet écran ; l'écran reste à plat | `features`, `shared`, `core` |
+| `features` | un dossier par sujet : compte, espaces, bibliothèque, recherche | une brique générique | `components`, `directives`, `stores`, `ports`, `rules`, `models`, `online`, `local` | `shared`, `core` |
+| `shared` | des briques génériques, presque des paquets, que les features réutilisent ; elles restent dans l'App parce qu'elles utilisent `core` | un mot du jeu, ou un composant qui n'utilise rien de l'App | `components`, `directives`, `services`, `stores`, `ports`, `rules`, `models` ; une petite brique tient à plat | `core`, une autre brique de `shared` |
+| `core` | la surcouche du projet sur Angular : session, navigateur, erreurs | un mot du jeu, un affichage | `stores`, `ports`, `guards`, `services`, `rules`, `models`, `online`, `local` | `core` seulement |
+| le paquet `ui` | un composant qui ne connaît ni Haversack ni `core` | un store, un appel à l'API | aucun : un dossier par composant | rien d'une app |
+
+- `src/Web/apps/App/src/dev`, à côté de `app`, contient ce qui ne sert qu'au développement et n'est
   [jamais livré](systeme-de-design.md#voir-les-composants).
 - Une feature n'importe jamais une autre feature. Ce qu'elles partagent descend dans `shared` ou `core`, ou s'assemble
-  dans une page.
-- Un dossier de rôle (composants, stores, ports) se crée quand il sert, pas d'avance.
-- Les composants sans lien avec Haversack vivent dans le paquet `ui`, pas dans `shared`.
+  dans une page. Un dossier `features/common` attend un premier cas réel.
 
-Le lint tient ces frontières : une règle du projet suit chaque import relatif jusqu'à son dossier. Sans elles, une app qui grossit finit par
-ne plus pouvoir changer un sujet seul.
+Le lint tient ces frontières : une règle du projet suit chaque import relatif jusqu'à son dossier. Sans elles, une app
+qui grossit finit par ne plus pouvoir changer un sujet seul.
+
+### Choisir la zone
+
+| Le code | Va dans |
+|---|---|
+| Une adresse l'ouvre | `pages` |
+| Il parle du jeu | `features` |
+| Il est générique et utilise `core` | `shared` |
+| Il est générique et n'utilise rien de l'App | `ui` |
+| Il n'affiche rien et complète Angular | `core` |
+
+Un composant qui parle d'un sujet du jeu va dans sa feature dès sa création, même utilisé une seule fois. Celui qui ne
+sert qu'à disposer un écran reste dans la page.
+
+### Ranger les fichiers
+
+- Un composant a son dossier, à son nom, avec son `.ts`, son `.html`, son `.css` et son `.spec.ts` ; un petit template
+  peut rester dans le `.ts`. Un fichier ne déclare qu'un composant.
+- Deux composants sont voisins, jamais imbriqués. Deux exceptions : `app.ts`, la racine, et les composants d'un écran,
+  sous `pages/<écran>/components/<nom>/`.
+- Une brique de `shared` qui prend des dossiers de rôle range son composant principal dans `components` : à plat, il
+  aurait les autres sous lui.
+- Un dossier de rôle se crée avec son premier fichier, pas d'avance, et ses sous-dossiers sont libres. Dans `core` et
+  `features`, aucun fichier n'est à plat dans le dossier d'un sujet.
+- Dans cinq dossiers, le nom dit le rôle : `.store` sous `stores`, `.port` sous `ports`, `.guard` sous `guards`,
+  `.rules` sous `rules` et `.model` sous `models`, comme `session.store.ts`. Une directive n'a pas de suffixe, comme
+  l'écrit `ng generate`, et une petite brique de `shared` nomme ses fichiers librement.
+- Un dossier porte huit fichiers `.ts` au plus, specs non comprises ; au-delà, un sous-dossier par sujet.
+- Aucun `index.ts` dans une app : un import nomme le fichier qu'il prend.
+
+### Les outils de test
+
+Une spec reste à côté du code qu'elle teste. Ce que plusieurs specs partagent va dans `<app>/src/testing/`, qui se crée
+avec le premier outil, et que seuls une spec et ce dossier importent. Un outil qui emploie `vi` l'importe depuis
+`vitest` : le build de l'app compile ce dossier sans les globales des specs, et échoue sans cet import.
 
 ## L'état
 
@@ -154,8 +192,9 @@ d'Angular à suivre à chaque version.
 
 | Règle | Tenue par |
 |---|---|
-| Les frontières des dossiers, `ui` sans store, et `/resource` interdit | le lint, prouvé par `src/Web/packages/eslint-config/test/angular.test.js` |
-| Le client d'API ne s'importe que sous `core/session/online/` d'une app, jamais depuis un store, un garde ni une page | le lint, prouvé par le même test |
+| Les frontières des dossiers, `<app>/src/testing/` réservé aux specs, `ui` sans store, et `/resource` interdit | le lint, prouvé par `src/Web/packages/eslint-config/test/angular.test.js` |
+| Un composant dans un dossier à son nom, les dossiers de rôle de chaque zone, les suffixes, huit fichiers au plus par dossier, aucun `index.ts` dans une app, une garde générée nommée `<nom>.guard.ts` | `FrontLayoutTests` |
+| Le client d'API ne s'importe que sous `core/session/online/` ou `features/<sujet>/online/` d'une app, jamais depuis un store, un garde ni une page | le lint, prouvé par le même test |
 | Un texte de template marqué pour la traduction | le lint, prouvé par le même test |
 | Aucune API d'Angular marquée expérimentale ou en aperçu | le lint, qui lit la marque sur la déclaration appelée, prouvé par le même test |
 | Un `computed` sans valeur, une méthode de cycle de vie `async`, un `switch` qui oublie un cas | le lint, prouvé par le même test |

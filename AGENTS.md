@@ -63,6 +63,8 @@ dotnet cleanarch remove feature <Features>   # reports; --apply removes it, once
 - `--dry-run` first: it writes everything or nothing, and refuses while a model change awaits a migration.
 - Without `--fields`, the fields are `Name` and `Description`: placeholders to rewrite.
 - `add use-case` and `add event` need the rich shape; promote a simple feature first.
+- In a front app, `ng generate` creates every component, directive, guard or service:
+  [the commands](src/Web/AGENTS.md#new-files).
 - To change the code it writes: `templates copy`, [the guide](docs/guides/changer-le-code-genere.md).
 
 ## Working on a ticket

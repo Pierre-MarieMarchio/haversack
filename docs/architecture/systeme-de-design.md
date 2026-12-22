@@ -121,8 +121,9 @@ Du plus large au plus précis, sans toucher à `ui` :
 
 - **Une variante** : son nom dans le type du composant, comme `ButtonVariant`, et un bloc CSS qui change ses variables
   privées `--_…`. Aucune autre règle ne se répète.
-- **Un composant plus riche** : en écrire un nouveau qui contient ceux de `ui`, au lieu d'en hériter. S'il connaît
-  Haversack, il va dans `shared` ou dans une feature.
+- **Un composant plus riche** : en écrire un nouveau qui contient ceux de `ui`, au lieu d'en hériter. S'il parle du
+  jeu, il va dans une feature ; s'il est générique et utilise `core`, dans `shared`
+  ([les dossiers](front.md#les-dossiers)).
 - **Le code** suit Angular 22 : `input()`, `output()` et `model()`, la détection de changement par défaut (`OnPush`) et
   l'objet `host`. Le lint refuse les anciennes formes.
 

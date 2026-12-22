@@ -26,6 +26,25 @@ From `src/Web`, after `npm install --global corepack`, then `corepack enable`, o
 then writes the schema from it, so it needs the .NET SDK as well as Node; `pnpm api --no-build` reads
 the API's last build instead.
 
+## New files
+
+`ng generate` creates every component, directive, guard or service of an app: it names the files as
+[the layout](../../docs/architecture/front.md#les-dossiers) asks. Run it from the app's folder, with a path relative to
+`<app>/src/app`:
+
+```bash
+pnpm exec ng generate component pages/<screen>
+pnpm exec ng generate component pages/<screen>/components/<name>
+pnpm exec ng generate component features/<subject>/components/<name>
+pnpm exec ng generate directive features/<subject>/directives/<name>
+pnpm exec ng generate component shared/<brick>
+pnpm exec ng generate service core/<subject>/services/<name>
+pnpm exec ng generate guard core/<subject>/guards/<name> --functional=true --implements=CanActivate
+```
+
+A generated guard declares `route` and `state`, which the lint refuses while unused: drop those it does not read.
+Stores, ports, rules and models have no schematic: write them by hand, under their suffix.
+
 ## Files not edited by hand
 
 - `src/Web/packages/api-client/src/generated/`: `pnpm api` writes it from the API's OpenAPI document.

@@ -71,6 +71,8 @@ describe.each(['apps/App', 'apps/Landing'])('the folders of %s', (app) => {
     ['a subpath, from a page', 'pages/home/home.ts', "import '@haversack/api-client/server';"],
     ['the session store', 'core/session/stores/session.store.ts', "import '@haversack/api-client';"],
     ['a feature', 'features/library/store.ts', "import '@haversack/api-client';"],
+    ['a store of a feature', 'features/library/stores/library.store.ts', "import '@haversack/api-client';"],
+    ['a component of a feature', 'features/library/components/list/list.ts', "import '@haversack/api-client';"],
   ])('refuse the API client from %s', async (_, file, code) => {
     expect(await brokenRules(app, `src/app/${file}`, code)).toEqual([imports]);
   });
@@ -78,10 +80,27 @@ describe.each(['apps/App', 'apps/Landing'])('the folders of %s', (app) => {
   it.each([
     ['the online adapter', 'core/session/online/online-session.ts'],
     ['a folder under the online adapter', 'core/session/online/fake/fake-session.ts'],
+    ['the online adapter of a feature', 'features/library/online/online-library.ts'],
   ])('accept the API client from %s', async (_, file) => {
     const code = "import '@haversack/api-client';\nimport '@haversack/api-client/server';";
 
     expect(await brokenRules(app, `src/app/${file}`, code)).toEqual([]);
+  });
+
+  it.each([
+    ['a spec of core', 'src/app/core/session/stores/session.store.spec.ts', "import '../../../../testing/fake-session';"],
+    ['a spec of a page', 'src/app/pages/home/home.spec.ts', "import '../../../testing/fake-session';"],
+    ['src/testing itself', 'src/testing/fake-session.ts', "import './fake-browser';"],
+  ])('accept src/testing from %s', async (_, file, code) => {
+    expect(await brokenRules(app, file, code)).toEqual([]);
+  });
+
+  it.each([
+    ['a store', 'src/app/core/session/stores/session.store.ts', "import '../../../../testing/fake-session';"],
+    ['the configuration of the app', 'src/app/app.config.ts', "import '../testing/fake-session';"],
+    ['the entry of the app', 'src/main.ts', "import './testing/fake-session';"],
+  ])('refuse src/testing from %s', async (_, file, code) => {
+    expect(await brokenRules(app, file, code)).toEqual([boundaries]);
   });
 
   it.each([

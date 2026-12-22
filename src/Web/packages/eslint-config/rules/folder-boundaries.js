@@ -12,6 +12,10 @@ function locate(appFolder, file) {
   return { layer, subject };
 }
 
+function isInside(folder, file) {
+  return !path.relative(folder, file).startsWith('..');
+}
+
 function isAllowed(from, to) {
   if (from.layer === to.layer && from.subject === to.subject) return true;
   return allowedLayers.get(from.layer).includes(to.layer);
@@ -24,18 +28,27 @@ export const folderBoundaries = {
     schema: [{ type: 'object', properties: { appFolder: { type: 'string' } }, required: ['appFolder'], additionalProperties: false }],
     messages: {
       crossed: '{{from}} may import only {{allowed}} and its own files: move what is shared down, or assemble it in a page.',
+      testing: 'Only a spec, or src/testing itself, imports src/testing: see docs/architecture/front.md.',
     },
   },
   create(context) {
     const [{ appFolder }] = context.options;
     const from = locate(appFolder, context.filename);
-    if (!allowedLayers.has(from.layer)) return {};
+    const testingFolder = path.join(appFolder, '..', 'testing');
+    const mayImportTesting = context.filename.endsWith('.spec.ts') || isInside(testingFolder, context.filename);
 
     function check(node) {
       const specifier = node.source?.value;
       if (typeof specifier !== 'string' || !specifier.startsWith('.')) return;
 
-      const to = locate(appFolder, path.resolve(path.dirname(context.filename), specifier));
+      const target = path.resolve(path.dirname(context.filename), specifier);
+      if (isInside(testingFolder, target)) {
+        if (!mayImportTesting) context.report({ node: node.source, messageId: 'testing' });
+        return;
+      }
+      if (!allowedLayers.has(from.layer)) return;
+
+      const to = locate(appFolder, target);
       if (isAllowed(from, to)) return;
 
       context.report({

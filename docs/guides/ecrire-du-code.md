@@ -66,6 +66,7 @@ Ce qui suit ne se vérifie pas à l'œil : `dotnet cleanarch check-change` le di
 | Un avertissement du compilateur ou d'un analyseur, plus de sept paramètres, une complexité cognitive au-dessus de 15, une tâche attendue par `.Result` | le build, où tout avertissement est une erreur |
 | Une sauvegarde synchrone, une horloge lue sans `TimeProvider` | `SynchronousSaveTests`, `ClockUsageTests` |
 | Les frontières des dossiers du front, une API expérimentale, un signal mal lu, un texte de template non marqué | le lint du front |
+| Le rangement du front : la place d'un composant et d'un fichier, les suffixes, la taille d'un dossier, les `index.ts` | `FrontLayoutTests` |
 | Les couleurs et les tailles hors des tokens | Stylelint |
 | Un diagnostic réduit au silence | `SilencedDiagnosticTests`, `FrontDiagnosticTests` |
 
