@@ -40,7 +40,8 @@ internal static class Wire
         string path,
         CancellationToken cancellationToken,
         object? body = null,
-        string? bearer = null)
+        string? bearer = null,
+        EntityTagHeaderValue? ifMatch = null)
     {
         using var request = new HttpRequestMessage(method, new Uri(path, UriKind.Relative));
 
@@ -52,6 +53,11 @@ internal static class Wire
         if (bearer is not null)
         {
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", bearer);
+        }
+
+        if (ifMatch is not null)
+        {
+            request.Headers.IfMatch.Add(ifMatch);
         }
 
         return await client.SendAsync(request, cancellationToken);

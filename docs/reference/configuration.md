@@ -339,7 +339,7 @@ un proxy la définit ([Derrière un proxy](../guides/deploiement.md#derrière-un
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
-| `IfMatch` | `Optional` ou `Required` | `Optional` | `Required` refuse par `428` une écriture sans `If-Match`. |
+| `IfMatch` | `Optional` ou `Required` | `Required` | `Required` refuse par `428` une écriture sans `If-Match`. |
 
 ### `Idempotency`
 

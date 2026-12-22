@@ -14,7 +14,8 @@
 # paste it into @registrationCode and carry on. That step is marked MANUAL below.
 #
 # Works in the VS Code REST Client extension and in Visual Studio's .http editor. Both resolve
-# {{requestName.response.body.$.field}} against a named earlier response.
+# {{requestName.response.body.$.field}} and {{requestName.response.headers.Name}} against a named
+# earlier response.
 ####################################################################################################
 
 # 5187 when the API runs on the host (`dotnet run`); http://localhost:8080 when it runs in the
@@ -585,12 +586,21 @@ Idempotency-Key: {{$guid}}
 #      than hex. Read all three out of request 39's response rather than copying them from here.
 
 ###
+# 40b. Read the version of the file before writing to it: registering answers no ETag.
+# @name pendingFile
+GET {{api}}/files/{{storedFileId}}
+Authorization: Bearer {{accessToken}}
+
+###
 # 41. Confirm the upload. The store is asked what it actually holds, and the aggregate refuses the
 #      confirmation if the size or checksum disagrees with what was declared — leaving the file
-#      Pending, which the abandonment sweep retires on its own. Deliberately NOT
-#      [Idempotent]: this POST names the file it acts on, so a replay is already well defined.
+#      Pending, which the abandonment sweep retires on its own. If-Match carries the version read in
+#      40b: without it the answer is 428. Deliberately NOT [Idempotent]: this POST names the file it
+#      acts on, so a replay is already well defined — the confirmation moved the version, so it
+#      answers 412.
 POST {{api}}/files/{{storedFileId}}/confirm
 Authorization: Bearer {{accessToken}}
+If-Match: {{pendingFile.response.headers.ETag}}
 
 ###
 # 42. Read the metadata. Never the bytes. `status` reads `deposited` at this point, not `available`:
@@ -617,11 +627,19 @@ GET {{api}}/files/{{storedFileId}}/content
 Authorization: Bearer {{accessToken}}
 
 ###
-# 45. Delete. The row goes; the bytes are reclaimed by the reclamation sweep, which deletes every object
-#      no row references. There is no soft delete and no tombstone — the sweep re-derives its own
-#      precondition, which is what lets the row simply disappear.
+# 44b. Read the version again: confirming and the inspection both changed it since 40b. Send it once
+#      step 44 no longer answers 409 storedFile.notAvailable.
+# @name inspectedFile
+GET {{api}}/files/{{storedFileId}}
+Authorization: Bearer {{accessToken}}
+
+###
+# 45. Delete, with If-Match as in step 41. The row goes; the bytes are reclaimed by the reclamation
+#      sweep, which deletes every object no row references. There is no soft delete and no tombstone
+#      — the sweep re-derives its own precondition, which is what lets the row simply disappear.
 DELETE {{api}}/files/{{storedFileId}}
 Authorization: Bearer {{accessToken}}
+If-Match: {{inspectedFile.response.headers.ETag}}
 
 ###
 # 45b. Or upload through the API, in one request: multipart/form-data with `category`, exactly one

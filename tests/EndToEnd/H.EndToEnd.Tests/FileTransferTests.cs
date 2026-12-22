@@ -36,7 +36,14 @@ public sealed class FileTransferTests
             deposited.IsSuccessStatusCode.ShouldBeTrue(await deposited.Content.ReadAsStringAsync(cancellationToken));
         }
 
-        using (var confirmed = await Wire.SendAsync(api, HttpMethod.Post, $"api/v1/files/{fileId}/confirm", cancellationToken, bearer: bearer))
+        EntityTagHeaderValue version;
+        using (var read = await Wire.SendAsync(api, HttpMethod.Get, $"api/v1/files/{fileId}", cancellationToken, bearer: bearer))
+        {
+            await Wire.ExpectAsync(read, HttpStatusCode.OK, cancellationToken);
+            version = read.Headers.ETag.ShouldNotBeNull();
+        }
+
+        using (var confirmed = await Wire.SendAsync(api, HttpMethod.Post, $"api/v1/files/{fileId}/confirm", cancellationToken, bearer: bearer, ifMatch: version))
         {
             Wire.Text(await Wire.ExpectJsonAsync(confirmed, HttpStatusCode.OK, cancellationToken), "status").ShouldBe("deposited");
         }

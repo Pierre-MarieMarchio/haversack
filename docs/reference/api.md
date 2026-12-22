@@ -92,10 +92,10 @@ Under `/api/v1/files` ; les parcours sont dans [Fichiers](../features/fichiers.m
 | GET | `/{fileId}/content` | 302 | Vers une URL signée, `no-store` ; `200` avec les octets sur le store `FileSystem`. |
 | POST | `/` | 201 | Enregistre un envoi direct, renvoie l'autorisation. `Idempotency-Key` accepté. |
 | POST | `/uploads` | 201 | `multipart/form-data` avec une seule partie nommée `file` (`400` sur `file` s'il n'y en a aucune ou plusieurs) ; enregistre, stocke et confirme. Non idempotent. |
-| POST | `/{fileId}/confirm` | 200 | Vérifie le dépôt ; le fichier devient `deposited`. |
-| PUT | `/{fileId}/tags` | 200 | Remplace l'ensemble des tags ; respecte `If-Match`. |
+| POST | `/{fileId}/confirm` | 200 | Vérifie le dépôt ; le fichier devient `deposited`. Exige `If-Match`. |
+| PUT | `/{fileId}/tags` | 200 | Remplace l'ensemble des tags ; exige `If-Match`. |
 | GET | `/tags` | 200 | Les tags que l'appelant a utilisés, à travers un cache d'une minute. |
-| DELETE | `/{fileId}` | 204 | Respecte `If-Match`. |
+| DELETE | `/{fileId}` | 204 | Exige `If-Match`. |
 
 ### Maintenance
 
@@ -175,7 +175,7 @@ Brancher sur le `code` d'un refus, jamais sur son `detail`.
 | `paging.invalid`, `sort.invalid`, `filter.invalid`, `cursor.invalid` | 400 | Une borne du contrat des collections |
 | `precondition.malformed` | 400 | `If-Match` n'est ni `*` ni une liste d'entity tags entre guillemets |
 | `precondition.failed` | 412 | L'`If-Match` est périmé, ou vaut `*` pour une ressource absente |
-| `precondition.required` | 428 | `Concurrency:IfMatch` vaut `Required` et aucun `If-Match` n'a été envoyé |
+| `precondition.required` | 428 | Aucun `If-Match` n'a été envoyé, sauf si `Concurrency:IfMatch` vaut `Optional` |
 | `idempotency.keyInvalid` | 400 | La clé est vide ou trop longue |
 | `idempotency.callerNotIdentifiable` | 400 | Une clé sur une requête sans appelant identifiable |
 | `idempotency.keyReused` | 409 | La même clé avec une query string, un `Content-Type` ou un corps différents |
