@@ -8,7 +8,7 @@ body {
   font-size: var(--text-size-body);
 }
 
-/* Read by a screen reader, which needs a title on every page; the page itself shows none. */
+/* For a screen reader alone, such as the title it needs on a page that shows none. */
 .hidden-from-sight {
   position: absolute;
   inline-size: 1px;

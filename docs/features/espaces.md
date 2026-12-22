@@ -6,10 +6,9 @@ description: Ce que la feature espaces apportera, créer un espace, y inviter de
 
 # Espaces
 
-**Seules la création, la lecture et la liste des espaces sont codées.** La création et la lecture le sont sur le
-serveur et dans l'App, où la vue campagne ne montre encore que le nom ; la liste l'est sur le serveur et, dans l'App,
-jusqu'à son store : aucun écran ne la montre. Le reste de cette page et celles de son dossier décrivent ce que le code
-devra faire ; [le domaine](espaces/domaine.md) dit ce qui existe.
+**Seules la création, la lecture et la liste des espaces sont codées**, sur le serveur et dans l'App, où le tableau de
+bord montre la liste et la vue campagne ne montre encore que le nom. Le reste de cette page et celles de son dossier
+décrivent ce que le code devra faire ; [le domaine](espaces/domaine.md) dit ce qui existe.
 
 ## Ce que cela apporte
 
@@ -73,8 +72,9 @@ POST /api/v1/spaces
 
 Dans l'App, `src/Web/apps/App/src/app/features/spaces/` porte le port `SpacesPort`, son adaptateur `OnlineSpaces`, les
 stores `NewSpaceStore`, `OpenSpaceStore` et `SpaceListStore`
-([les données du front](../architecture/front.md#les-données)) et le formulaire `SpaceForm`. L'écran `/spaces/new` le
-montre ([ses textes et ses états](espaces/ecrans.md#création-dun-espace)), et `/spaces/<spaceId>` ouvre un espace
+([les données du front](../architecture/front.md#les-données)) et le formulaire `SpaceForm`. Le
+[tableau de bord](espaces/ecrans.md#tableau-de-bord), à `/`, montre la liste. L'écran `/spaces/new` montre le formulaire
+([ses textes et ses états](espaces/ecrans.md#création-dun-espace)), et `/spaces/<spaceId>` ouvre un espace
 ([la vue campagne](espaces/ecrans.md#vue-campagne)).
 
 ## Réglages

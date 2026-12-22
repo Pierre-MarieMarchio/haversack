@@ -14,6 +14,10 @@ Ce que tous les écrans ont en commun. Le détail d'un écran est dans sa featur
 Passer d'une vue à l'autre est instantané : les données restent à l'écran et l'état du travail est gardé.
 Une vue change de mode, elle ne se recharge pas. Ce principe sert NFR-PERF-01, NFR-PERF-02 et NFR-PERF-03.
 
+Un écart, tant qu'une mesure ne demande pas mieux : le [tableau de bord](../features/espaces/ecrans.md#tableau-de-bord)
+relit sa liste à chaque ouverture, avec son message d'attente.
+Le [ticket T7](https://github.com/Pierre-MarieMarchio/haversack/issues/15) mesure ce parcours.
+
 ## Ossature
 
 **Tableau de bord → Espace → Préparation ou Vue session.**
@@ -120,7 +124,7 @@ flowchart TD
     Tableau -->|"+ Nouvelle campagne"| Creation
     Creation -->|"Espace créé"| Campagne
     Tableau <-->|"Ouvrir"| Perso
-    Tableau <-->|"Ouvrir l'espace"| Campagne
+    Tableau <-->|"Ouvrir"| Campagne
     Tableau <-->|"Ouvrir un espace où l'on joue,<br/>ou sa session d'invité"| VueJoueur
     Tableau -->|"Reprendre la session"| Live
     Tableau <-->|"Espaces supprimés"| Corbeille

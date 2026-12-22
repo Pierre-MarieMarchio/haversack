@@ -8,10 +8,10 @@ description: Comment le code de l'App est rangé, où vit son état, d'où vienn
 
 **Six parties de cette page sont codées** : le rangement des dossiers et ses contrôles, avec l'entrée `/resource`
 interdite, le marquage des textes, la session, son premier store (`SessionStore`), les écrans pour se connecter et se
-déconnecter (l'accueil, la connexion, la page principale et le profil), et la première feature, `spaces` : son port, son
-adaptateur en ligne, ses trois stores, `NewSpaceStore`, `OpenSpaceStore` et `SpaceListStore`, la création d'un espace,
-que la page principale ouvre, et la vue d'un espace, réduite à son nom. Le reste de la page fixe les règles que le
-code de l'App devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans
+déconnecter (l'accueil, la connexion, le tableau de bord et le profil), et la première feature, `spaces` : son port, son
+adaptateur en ligne, ses trois stores, `NewSpaceStore`, `OpenSpaceStore` et `SpaceListStore`, la liste des espaces, que
+le tableau de bord montre, la création d'un espace, qu'il ouvre, et la vue d'un espace, réduite à son nom. Le reste de
+la page fixe les règles que le code de l'App devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans
 [Front web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans
 [le système de design](systeme-de-design.md).
 
@@ -123,7 +123,7 @@ définitive avant son ouverture : en changer ferait perdre l'accès aux données
 
 | Adresse | Écran |
 |---|---|
-| `/` | l'accueil à une personne non connectée, la page principale à une personne connectée |
+| `/` | l'accueil à une personne non connectée, le tableau de bord à une personne connectée |
 | `/sign-in` | la connexion |
 | `/profile` | le profil, réservé à une personne connectée : sinon la connexion s'ouvre |
 | `/spaces/new` | la création d'un espace, réservée à une personne connectée : sinon la connexion s'ouvre |

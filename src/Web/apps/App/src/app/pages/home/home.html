@@ -1,4 +1,46 @@
 <app-frame>
-  <h1 class="hidden-from-sight" i18n>Haversack</h1>
+  <h1 i18n>Mes espaces</h1>
   <a uiButton routerLink="/spaces/new" i18n>Nouvelle campagne</a>
+  <!-- A screen reader announces what changes in a live region, not what a region holds when it appears. -->
+  <div class="hidden-from-sight" role="status">
+    @if (store.status() === 'loaded') {
+      <ng-container i18n>Espaces chargés : {{ store.entities().length }}</ng-container>
+    }
+  </div>
+  @switch (store.status()) {
+    @case ('loading') {
+      <ui-loading label="Chargement de vos espaces…" i18n-label />
+    }
+    @case ('loaded') {
+      @if (store.entities().length > 0) {
+        <ul>
+          @for (space of store.entities(); track space.id) {
+            <li uiCard>
+              <a [routerLink]="['/spaces', space.id]">{{ space.name }}</a>
+              <ui-badge>
+                @switch (space.type) {
+                  @case ('CAMPAIGN') {
+                    <ng-container i18n>Campagne</ng-container>
+                  }
+                  @case ('ONE_SHOT') {
+                    <ng-container i18n>One-shot</ng-container>
+                  }
+                }
+              </ui-badge>
+            </li>
+          }
+        </ul>
+      } @else {
+        <ui-empty-state heading="Aucune campagne pour l'instant" i18n-heading>
+          <ng-container i18n>Un nom suffit pour en créer une.</ng-container>
+        </ui-empty-state>
+      }
+    }
+    @case ('unavailable') {
+      <ui-message tone="danger">
+        <span>{{ unavailableMessage }}</span>
+        <button uiButton variant="secondary" (click)="load()" i18n>Réessayer</button>
+      </ui-message>
+    }
+  }
 </app-frame>

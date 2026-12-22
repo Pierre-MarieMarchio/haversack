@@ -1,8 +1,19 @@
+import type { Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from '../src/accessibility.ts';
 import { expect, test } from '../src/account.ts';
 import { tabTo } from '../src/keyboard.ts';
 import { openSpaceCreation } from '../src/new-space.ts';
 import { signInWithKeyboard } from '../src/sign-in.ts';
+
+async function expectHiddenTitleToTakeNoRoom(page: Page): Promise<void> {
+  const title = await page.getByRole('heading', { level: 1, name: 'Haversack' }).boundingBox();
+  expect(title?.width).toBeLessThanOrEqual(1);
+
+  const back = await page.getByRole('link', { name: 'Retour au tableau de bord' }).boundingBox();
+  const message = await page.getByRole('alert').boundingBox();
+  const rowGap = await page.locator('main').evaluate((main) => parseFloat(getComputedStyle(main).rowGap));
+  expect((message?.y ?? 0) - ((back?.y ?? 0) + (back?.height ?? 0))).toBeCloseTo(rowGap, 0);
+}
 
 test('a campaign that cannot be read says so, and asking again with the keyboard alone opens it', async ({ page, account }) => {
   await signInWithKeyboard(page, account);
@@ -23,6 +34,7 @@ test('a campaign that cannot be read says so, and asking again with the keyboard
 
   await expect(page.getByRole('alert')).toContainText("Haversack ne répond pas pour l'instant. Réessayez dans un instant.");
   await expect(title).toBeHidden();
+  await expectHiddenTitleToTakeNoRoom(page);
   await expectNoAccessibilityViolations(page);
 
   await tabTo(page, page.getByRole('button', { name: 'Réessayer' }));

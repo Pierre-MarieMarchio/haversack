@@ -1,0 +1,27 @@
+h1 {
+  margin: 0;
+  font-size: var(--text-size-heading);
+}
+
+ul {
+  display: grid;
+  gap: var(--space-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+li a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-touch-target);
+  overflow-wrap: anywhere;
+}

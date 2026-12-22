@@ -18,6 +18,22 @@ Le MJ y retrouve tous ses espaces et passe de l'un à l'autre.
 Maquette : [tableau de bord](../../../conception/ux/maquettes/sv2-entree-espace/tableau-de-bord/tableau-de-bord.dc.html).
 Couvre : UC-02, UC-06 (A5), US-02-00, US-02-03, AR-15, AR-17, AR-22. Espaces : tous.
 
+Le tableau de bord est codé à `/`, pour une personne connectée : « Mes espaces », « Nouvelle campagne » et une carte par
+campagne ou one-shot dont elle est propriétaire, le plus récemment modifié d'abord, les 100 premiers au plus, sans dire
+qu'il y en aurait d'autres. L'espace personnel, le compteur et la limite, « session en cours », les sessions d'invité,
+les espaces de l'appareil, les espaces où l'on joue, les espaces archivés, la corbeille et le mode local sont à coder.
+
+**Textes livrés**
+
+- Titre « Mes espaces » ; lien « Nouvelle campagne », au même endroit dans tous les états
+- En attente : « Chargement de vos espaces… »
+- Sur chaque carte : le nom de l'espace, qui l'ouvre, puis « Campagne » ou « One-shot »
+- Aucun espace : « Aucune campagne pour l'instant », puis « Un nom suffit pour en créer une. », sans second bouton
+- Lecture en échec : « Haversack ne répond pas pour l'instant. Réessayez dans un instant. », avec « Réessayer », qui
+  redemande la liste
+- Pour un lecteur d'écran seulement, une fois la liste chargée : « Espaces chargés : 3 », avec le nombre de cartes, 0
+  compris
+
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
 | Espace personnel | Carte en tête, distincte, marquée « hors quota », avec « Vos notes et contenus, hors campagne » | Toujours visible, jamais grisée | Propriétaire |
@@ -51,7 +67,8 @@ Couvre : UC-02, UC-06 (A5), US-02-00, US-02-03, AR-15, AR-17, AR-22. Espaces : t
 - Chargé : les cartes, les espaces partagés par dernière modification.
 - Limite atteinte : « Nouvelle campagne » explique la limite ; archiver ou supprimer un espace libère une place.
 
-**Accessibilité** : l'apparition de « session en cours » est annoncée sans déplacer le focus (NFR-ACC-02).
+**Accessibilité** : la fin du chargement de la liste et l'apparition de « session en cours » sont annoncées sans déplacer
+le focus (NFR-ACC-02).
 
 **Mode local** : aucune limite, donc aucun compteur. Pas de corbeille non plus : supprimer efface aussitôt,
 après confirmation (R-LOC-34).
@@ -65,8 +82,8 @@ Le MJ crée une campagne ou un one-shot.
 Maquette : [création d'un espace](../../../conception/ux/maquettes/sv2-entree-espace/creation-espace/creation-espace.dc.html).
 Couvre : UC-02, US-02-01. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 
-Le formulaire est codé à `/spaces/new`, et « Nouvelle campagne » y mène depuis la page principale. La
-[vue campagne](#vue-campagne) qu'il ouvre ne montre encore que le nom ; la limite et le mode local sont à coder.
+Le formulaire est codé à `/spaces/new`, et « Nouvelle campagne » y mène depuis le [tableau de bord](#tableau-de-bord).
+La [vue campagne](#vue-campagne) qu'il ouvre ne montre encore que le nom ; la limite et le mode local sont à coder.
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
