@@ -19,6 +19,7 @@ public sealed class PreviewServerTests : IDisposable
         Directory.CreateDirectory(Path.Combine(_site, "guides"));
         File.WriteAllText(Path.Combine(_site, "index.html"), "home");
         File.WriteAllText(Path.Combine(_site, "guides", "index.html"), "guides");
+        File.WriteAllText(Path.Combine(_site, "guides", "page.html"), "page");
 
         int port = FreePort();
         // The server has no way to stop: it lives until the test process ends.
@@ -35,6 +36,7 @@ public sealed class PreviewServerTests : IDisposable
     [Theory]
     [InlineData("/", "home")]
     [InlineData("/guides", "guides")]
+    [InlineData("/guides/page.html", "page")]
     public async Task AnAddressOfTheSite_IsServedWithItsFile(string address, string content)
     {
         using HttpResponseMessage response = await GetAsync(address);
