@@ -17,6 +17,7 @@ internal static class PreviewServer
 
     public static async Task RunAsync(string root, int port)
     {
+        var files = new SiteFiles(root);
         using var listener = new HttpListener();
         listener.Prefixes.Add($"http://localhost:{port}/");
         listener.Start();
@@ -25,11 +26,7 @@ internal static class PreviewServer
         while (listener.IsListening)
         {
             HttpListenerContext context = await listener.GetContextAsync();
-            string path = Path.GetFullPath(Path.Combine(root, Uri.UnescapeDataString(context.Request.Url!.AbsolutePath).TrimStart('/')));
-            if (Directory.Exists(path))
-                path = Path.Combine(path, "index.html");
-
-            if (path.StartsWith(root + Path.DirectorySeparatorChar, StringComparison.Ordinal) && File.Exists(path))
+            if (files.At(context.Request.Url!.AbsolutePath) is { } path)
             {
                 context.Response.ContentType = _contentTypes.GetValueOrDefault(Path.GetExtension(path), "application/octet-stream");
                 await context.Response.OutputStream.WriteAsync(await File.ReadAllBytesAsync(path));

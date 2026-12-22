@@ -28,7 +28,8 @@ section, the second answers the folder's address.
 - `modele-fr/` holds the French labels and the French search. After a newer DocFX, look at a deep page: both
   depend on its "modern" template.
 - The project is not in the solution: its packages never reach a host, and `dotnet cleanarch check` does not
-  build it. The workflow `docs-site.yml` does, on every pull request that touches a page.
+  build it. The workflow `docs-site.yml` does, on every pull request that touches a page. Only `SiteFiles.cs` goes
+  through `check`: `Haversack.Tools.Tests` compiles it too, to test it.
 
 ## Publish
 
