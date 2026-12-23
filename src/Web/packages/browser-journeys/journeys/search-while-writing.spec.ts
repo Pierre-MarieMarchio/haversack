@@ -39,6 +39,13 @@ async function stay(page: Page): Promise<void> {
   await expect(leaveWindow(page)).toBeHidden();
 }
 
+async function leaveWithoutSaving(page: Page): Promise<void> {
+  // The window opens once the send has answered: a Tab before that would walk the screen.
+  await expect(leaveWindow(page).getByRole('button', { name: 'Rester' })).toBeFocused();
+  await tabTo(page, leaveWindow(page).getByRole('button', { name: 'Partir et perdre la saisie' }));
+  await page.keyboard.press('Enter');
+}
+
 test('what is written is saved when a result of the search is opened before the delay, and is found again coming back', async ({ page, account }) => {
   const { address, otherAddress } = await openBesideAnother(page, account);
   const saves: Request[] = [];
@@ -99,24 +106,33 @@ test('a text that cannot be sent asks before the search takes it away: « Rester
   await page.keyboard.press('ControlOrMeta+a');
   const wanted = `${searchedText} le passeur`;
   await page.keyboard.type(wanted);
-  await tabTo(page, zone.getByRole('button', { name: `Créer « ${wanted} »` }));
-  await page.keyboard.press('Enter');
-  await expect(page.getByLabel('Titre', { exact: true })).toBeFocused();
+  const create = zone.getByRole('button', { name: `Créer « ${wanted} »` });
+  const newTitle = page.getByLabel('Titre', { exact: true });
+  await tabTo(page, create);
   await page.keyboard.press('Enter');
   await stay(page);
-  await expect(zone.getByRole('link', { name: wanted, exact: true })).toBeVisible();
-  await expect(zone.getByRole('button', { name: `Créer « ${wanted} »` })).toHaveCount(0);
-  await expect(zone.getByRole('heading', { level: 2, name: 'Résultats de la recherche' })).toBeFocused();
-  await expect(page).toHaveURL(address);
-  await expect(editorOf(page)).toHaveText('Perdu.');
-  expect(created).toHaveLength(1);
-  await expectNoAccessibilityViolations(page);
+  await expect(newTitle).toBeHidden();
+  await expect(create).toBeFocused();
+  expect(created).toEqual([]);
 
-  await choose(page, wanted);
-  await tabTo(page, leaveWindow(page).getByRole('button', { name: 'Partir et perdre la saisie' }));
+  await page.keyboard.press('Enter');
+  await leaveWithoutSaving(page);
+  await expect(newTitle).toBeFocused();
+  await expectNoAccessibilityViolations(page);
+  await page.keyboard.press('Escape');
+  await expect(newTitle).toBeHidden();
+  await expect(create).toBeFocused();
+  await expect(editorOf(page)).toHaveText('Perdu.');
+  expect(created).toEqual([]);
+
+  await page.keyboard.press('Enter');
+  await leaveWithoutSaving(page);
+  await expect(newTitle).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1, name: wanted })).toBeVisible();
+  await expect(leaveWindow(page)).toBeHidden();
   expect(created).toHaveLength(1);
+  expect(page.url()).not.toBe(address);
   expect(page.url()).not.toBe(otherAddress);
   expect(page.url()).not.toBe(folderAddress);
 });

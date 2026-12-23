@@ -9,7 +9,12 @@ import { App } from './app';
 import { appConfig } from './app.config';
 import { OnlineSession } from './core/session/online/online-session';
 import { SESSION_PORT, type SessionPort } from './core/session/ports/session.port';
-import { LIBRARY_PORT, type LibraryPort, type SaveContentOutcome } from './features/library/ports/library.port';
+import {
+  type CreateDocumentOutcome,
+  LIBRARY_PORT,
+  type LibraryPort,
+  type SaveContentOutcome,
+} from './features/library/ports/library.port';
 import { SEARCH_PORT, type SearchOutcome, type SearchPort } from './features/search/ports/search.port';
 import { SPACES_PORT, type SpacesPort } from './features/spaces/ports/spaces.port';
 
@@ -114,6 +119,12 @@ async function open(server?: FakeApi) {
   };
   const dialog = () => found(screen.querySelector<HTMLDialogElement>('app-leave-dialog dialog'), 'window');
 
+  const endSession = () => {
+    for (const listener of signedOutElsewhere) {
+      listener();
+    }
+  };
+
   return {
     screen,
     saveContent,
@@ -142,6 +153,9 @@ async function open(server?: FakeApi) {
       await pass();
     },
     zone: () => screen.querySelector('section'),
+    isCreating: () => screen.querySelector<HTMLDialogElement>('app-new-document dialog')?.open ?? false,
+    button: control,
+    state: () => screen.querySelector('.writing-state [role="status"]')?.textContent.trim(),
     results: () => [...screen.querySelectorAll('section li a')].map((link) => link.textContent),
     focused: () => document.activeElement,
     heading: () => screen.querySelector('main h1'),
@@ -180,10 +194,9 @@ async function open(server?: FakeApi) {
         await pass();
       };
     },
+    endSession,
     signOutElsewhere: async () => {
-      for (const listener of signedOutElsewhere) {
-        listener();
-      }
+      endSession();
       await pass();
     },
   };
@@ -752,12 +765,13 @@ async function chooseAResult(page: Screen) {
   await page.chooseResult();
 }
 
-async function createFromTheSearch(page: Screen) {
+async function searchForNothing(page: Screen) {
   page.searchTitles.mockResolvedValueOnce(resultsOf());
   await page.search('drakon');
+}
+
+async function askToCreate(page: Screen) {
   await page.press('Créer « drakon »');
-  // Closed, a browser's window gives the focus back to what opened it: left there here.
-  await page.click('Créer');
 }
 
 async function askForTheFolders(page: Screen) {
@@ -825,11 +839,9 @@ describe('a search from a document being written', () => {
   });
 
   describe.each([
-    ['a result is chosen', chooseAResult, bromAddress, 'main h1'],
-    // Its button stays in the results, which are asked for again: the focus goes to their title.
-    ['a document is created from the search', createFromTheSearch, drakonAddress, 'section h2'],
-    ['the folders are asked for after a failed search', askForTheFolders, folderAddress, 'main h1'],
-  ])('when %s with a text not sent yet', (_departure, depart, destination, focusedOnStaying) => {
+    ['a result is chosen', chooseAResult, bromAddress],
+    ['the folders are asked for after a failed search', askForTheFolders, folderAddress],
+  ])('when %s with a text not sent yet', (_departure, depart, destination) => {
     it('sends it to this document before leaving, and Back comes to this document again', async () => {
       const page = await open();
       const answer = page.heldAnswer();
@@ -847,7 +859,7 @@ describe('a search from a document being written', () => {
       expect(page.shownAddress()).toBe(ariaAddress);
     });
 
-    it(`asks when it cannot be sent, and « Rester » keeps the text, the focus on « ${focusedOnStaying} »`, async () => {
+    it('asks when it cannot be sent, and « Rester » keeps the text, the focus on the title', async () => {
       const page = await open();
       page.saveContent.mockResolvedValue({ status: 'failed' });
       await page.type('a');
@@ -862,14 +874,14 @@ describe('a search from a document being written', () => {
       expect(page.editor()).toBe(editor);
       expect(page.text()).toBe('aElfe');
       expect(page.windows()).toBe(0);
-      expect(page.focused()).toBe(page.screen.querySelector(focusedOnStaying));
+      expect(page.focused()).toBe(page.heading());
       await page.browserBack();
       await page.click('Partir et perdre la saisie');
       expect(page.address()).toBe(folderAddress);
       expect(page.shownAddress()).toBe(folderAddress);
     });
 
-    it('asks when it cannot be sent, and « Partir » goes where it was asked, having created one document at most', async () => {
+    it('asks when it cannot be sent, and « Partir » goes where it was asked', async () => {
       const page = await open();
       page.saveContent.mockResolvedValue({ status: 'failed' });
       await page.type('a');
@@ -879,22 +891,259 @@ describe('a search from a document being written', () => {
 
       expect(page.address()).toBe(destination);
       expect(page.windows()).toBe(0);
-      expect(page.createDocument).toHaveBeenCalledTimes(destination === drakonAddress ? 1 : 0);
     });
   });
 
-  it('shows the document created as a result when « Rester » keeps the screen, rather than offer to create it again', async () => {
-    const page = await open();
-    page.saveContent.mockResolvedValue({ status: 'failed' });
-    await page.type('a');
-    await createFromTheSearch(page);
-    page.searchTitles.mockResolvedValueOnce(resultsOf('drakon'));
+  describe('when a creation is asked for', () => {
+    async function writeAndSearch() {
+      const page = await open();
+      await searchForNothing(page);
+      await page.type('a');
 
-    await page.click('Rester');
+      return page;
+    }
 
-    expect(page.results()).toEqual(['drakon']);
-    expect(page.screen.textContent).not.toContain('Créer « drakon »');
-    expect(page.createDocument).toHaveBeenCalledOnce();
+    async function askUnsaved() {
+      const page = await writeAndSearch();
+      page.saveContent.mockResolvedValue({ status: 'failed' });
+      await askToCreate(page);
+
+      return page;
+    }
+
+    it('saves the text first, then opens the window of the new document, which leads to it', async () => {
+      const page = await writeAndSearch();
+      const answer = page.heldAnswer();
+
+      await askToCreate(page);
+
+      expect(page.saveContent).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', textOf('aElfe'), '"1"', expect.any(AbortSignal));
+      expect(page.windows()).toBe(0);
+      await answer({ status: 'saved', version: '"2"' });
+      expect(page.isCreating()).toBe(true);
+      expect(page.createDocument).not.toHaveBeenCalled();
+      await page.click('Créer');
+      expect(page.address()).toBe(drakonAddress);
+      expect(page.windows()).toBe(0);
+      await page.browserBack();
+      expect(page.address()).toBe(ariaAddress);
+    });
+
+    it('asks before anything is created once a send has waited 30 seconds', async () => {
+      const page = await writeAndSearch();
+      page.heldAnswer();
+
+      await askToCreate(page);
+      await page.pass(29_000);
+      expect(page.windows()).toBe(0);
+      await page.pass(1_000);
+
+      expect(page.isAsking()).toBe(true);
+      expect(page.isCreating()).toBe(false);
+      expect(page.createDocument).not.toHaveBeenCalled();
+    });
+
+    it('asks before anything is created, and « Rester » creates nothing', async () => {
+      const page = await askUnsaved();
+      const editor = page.editor();
+      expect(page.isAsking()).toBe(true);
+      expect(page.isCreating()).toBe(false);
+
+      await page.click('Rester');
+
+      expect(page.windows()).toBe(0);
+      expect(page.createDocument).not.toHaveBeenCalled();
+      expect(page.address()).toBe(ariaAddress);
+      expect(page.editor()).toBe(editor);
+      expect(page.text()).toBe('aElfe');
+      expect(page.focused()).toBe(page.button('Créer « drakon »'));
+    });
+
+    it.each([
+      ['cancelled', () => Promise.resolve()],
+      [
+        'refused',
+        async (page: Screen) => {
+          page.createDocument.mockResolvedValueOnce({ status: 'failed' });
+          await page.click('Créer');
+        },
+      ],
+    ])('gives nothing up on « Partir » when the creation is %s: the text is written on and saved', async (_end, end) => {
+      const page = await askUnsaved();
+      expect(page.isAsking()).toBe(true);
+      await page.click('Partir et perdre la saisie');
+      expect(page.isCreating()).toBe(true);
+
+      await end(page);
+      await page.click('Annuler');
+      page.saveContent.mockResolvedValue({ status: 'saved', version: '"2"' });
+      await page.type('b');
+      await page.pass(2000);
+
+      expect(page.saveContent).toHaveBeenLastCalledWith('brumes', 'aria', textOf('abElfe'), '"2"', expect.any(AbortSignal));
+      expect(page.state()).toBe('Enregistré');
+    });
+
+    it('asks again at a later departure after a creation given up', async () => {
+      const page = await askUnsaved();
+      expect(page.isAsking()).toBe(true);
+      await page.click('Partir et perdre la saisie');
+      await page.click('Annuler');
+
+      await page.click('Retour au dossier');
+
+      expect(page.isAsking()).toBe(true);
+      expect(page.address()).toBe(ariaAddress);
+    });
+
+    it('goes to the document created without asking again, and only then cuts the send on its way', async () => {
+      const page = await writeAndSearch();
+      page.heldAnswer();
+      await askToCreate(page);
+      await page.pass(30_000);
+      await page.click('Partir et perdre la saisie');
+      const [, , , , signal] = page.saveContent.mock.calls[0];
+      expect(signal.aborted).toBe(false);
+
+      await page.click('Créer');
+
+      expect(page.address()).toBe(drakonAddress);
+      expect(page.windows()).toBe(0);
+      expect(signal.aborted).toBe(true);
+      expect(page.saveContent).toHaveBeenCalledOnce();
+    });
+
+    it('opens no window, not even for an instant, when the send finds the session ended', async () => {
+      const page = await writeAndSearch();
+      const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal');
+      page.saveContent.mockImplementationOnce(() => {
+        page.endSession();
+        return Promise.resolve({ status: 'failed' });
+      });
+
+      await askToCreate(page);
+
+      expect(showModal).not.toHaveBeenCalled();
+      expect(page.address()).toBe('/');
+      expect(page.createDocument).not.toHaveBeenCalled();
+      showModal.mockRestore();
+    });
+
+    it('leaves, nothing created, when the session ends while the window asks', async () => {
+      const page = await askUnsaved();
+      expect(page.isAsking()).toBe(true);
+
+      await page.signOutElsewhere();
+
+      expect(page.address()).toBe('/');
+      expect(page.windows()).toBe(0);
+      expect(page.createDocument).not.toHaveBeenCalled();
+    });
+
+    it('asks once when asked twice during the wait, and opens one window', async () => {
+      const page = await writeAndSearch();
+      const answer = page.heldAnswer();
+      await askToCreate(page);
+      await askToCreate(page);
+
+      await answer({ status: 'failed' });
+      expect(page.isAsking()).toBe(true);
+      expect(page.windows()).toBe(1);
+      await page.click('Partir et perdre la saisie');
+
+      expect(page.windows()).toBe(1);
+      expect(page.isCreating()).toBe(true);
+    });
+
+    describe.each([
+      [
+        'asked for during the wait',
+        async (page: Screen) => {
+          await askToCreate(page);
+          await page.go(bromAddress);
+        },
+      ],
+      [
+        'already waiting',
+        async (page: Screen) => {
+          await page.go(bromAddress);
+          await askToCreate(page);
+        },
+      ],
+    ])('with another document %s', (_order, ask) => {
+      it('goes there once the text is saved, without the window of a new document', async () => {
+        const page = await writeAndSearch();
+        const answer = page.heldAnswer();
+        await ask(page);
+        expect(page.windows()).toBe(0);
+
+        await answer({ status: 'saved', version: '"2"' });
+
+        expect(page.address()).toBe(bromAddress);
+        expect(page.windows()).toBe(0);
+        expect(page.createDocument).not.toHaveBeenCalled();
+      });
+
+      it('asks once for that departure when the text cannot be sent', async () => {
+        const page = await writeAndSearch();
+        const answer = page.heldAnswer();
+        await ask(page);
+
+        await answer({ status: 'failed' });
+        expect(page.windows()).toBe(1);
+        await page.click('Partir et perdre la saisie');
+
+        expect(page.address()).toBe(bromAddress);
+        expect(page.windows()).toBe(0);
+        expect(page.createDocument).not.toHaveBeenCalled();
+      });
+    });
+
+    it('gives the window to a departure asked while it asks', async () => {
+      const page = await askUnsaved();
+
+      await page.browserBack();
+      expect(page.windows()).toBe(1);
+      await page.click('Partir et perdre la saisie');
+
+      expect(page.address()).toBe(folderAddress);
+      expect(page.windows()).toBe(0);
+      expect(page.createDocument).not.toHaveBeenCalled();
+    });
+
+    it('goes to the document created, without a window left, when it answers as another departure asks', async () => {
+      const page = await askUnsaved();
+      let answer: (outcome: CreateDocumentOutcome) => void = () => undefined;
+      page.createDocument.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+      await page.click('Partir et perdre la saisie');
+      await page.click('Créer');
+      await page.browserBack();
+      expect(page.isAsking()).toBe(true);
+
+      answer({ status: 'created', documentId: 'drakon' });
+      await page.pass(0);
+
+      expect(page.address()).toBe(drakonAddress);
+      expect(page.windows()).toBe(0);
+      await page.type('c');
+      await page.pass(2000);
+      expect(page.saveContent).toHaveBeenLastCalledWith('brumes', 'drakon', textOf('cFeu'), '"1"', expect.any(AbortSignal));
+    });
+
+    it('opens the window of the new document by itself once all is saved while it asks', async () => {
+      const page = await writeAndSearch();
+      const answer = page.heldAnswer();
+      await askToCreate(page);
+      await page.type('b');
+      await answer({ status: 'failed' });
+      expect(page.isAsking()).toBe(true);
+
+      await page.pass(2000);
+
+      expect(page.isAsking()).toBe(false);
+      expect(page.isCreating()).toBe(true);
+      expect(page.saveContent).toHaveBeenLastCalledWith('brumes', 'aria', textOf('abElfe'), '"2"', expect.any(AbortSignal));
+    });
   });
 
   it('keeps the history right when Back is refused on a document reached from a result', async () => {

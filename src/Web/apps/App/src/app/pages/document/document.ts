@@ -32,6 +32,8 @@ import { LeaveDialog } from './components/leave-dialog/leave-dialog';
 
 const titleBeforeReading = $localize`Haversack`;
 const departureLimit = 30_000;
+/** Marks the navigation to a document just created: the text was saved, or given up, before its window opened. */
+const toCreatedDocument = Symbol('toCreatedDocument');
 
 @Component({
   imports: [Button, DocumentWriting, Frame, LeaveDialog, Loading, Message, NewDocument, RouterLink, TitleSearch],
@@ -115,6 +117,13 @@ export class DocumentView {
   async mayLeave(): Promise<boolean> {
     const dialog = this.leaveDialog();
 
+    if (this.router.currentNavigation()?.extras.info === toCreatedDocument) {
+      // A departure that this one cancels may still be asking.
+      dialog.stay();
+      this.writing()?.giveUp();
+      return true;
+    }
+
     // Sent again while the window asks, its choice would go to the departure that this one cancels.
     if (this.isSignedIn() && !dialog.isAsking() && (await this.saveForDeparture())) {
       return true;
@@ -158,9 +167,24 @@ export class DocumentView {
     }
   }
 
-  protected async showCreated({ documentId, isAwaited }: CreatedDocument): Promise<void> {
-    // Refused, by « Rester », the screen stays on a search that would offer to create the document again.
-    if (isAwaited && (await this.router.navigate(documentAddress(this.spaceId(), documentId)))) {
+  /** Settles the text before there is anything to create: « Rester » creates nothing. */
+  protected async openCreation(title: string): Promise<void> {
+    const isSaved = await this.saveForDeparture();
+
+    // A departure asked before or during the wait takes the place of this creation.
+    if (this.router.currentNavigation() !== null || this.session.status() === 'signedOut') {
+      return;
+    }
+
+    // « Partir » gives nothing up yet: the creation may be cancelled, or fail.
+    if (isSaved || (await this.leaveDialog().ask())) {
+      this.newDocument.open(title);
+    }
+  }
+
+  protected showCreated({ documentId, isAwaited }: CreatedDocument): void {
+    if (isAwaited) {
+      void this.router.navigate(documentAddress(this.spaceId(), documentId), { info: toCreatedDocument });
       return;
     }
 

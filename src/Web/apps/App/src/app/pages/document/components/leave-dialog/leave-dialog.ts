@@ -21,7 +21,7 @@ export class LeaveDialog {
     this.answer(true);
   }
 
-  protected stay(): void {
+  stay(): void {
     this.answer(false);
   }
 

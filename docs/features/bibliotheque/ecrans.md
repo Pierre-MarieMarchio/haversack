@@ -147,10 +147,13 @@ sa barre](#la-page-de-texte-et-sa-barre).
   l'adresse, ni le texte, ni « Annuler ». Un second départ, avant que le premier soit réglé, le remplace : il n'y a
   qu'une fenêtre, et « Partir et perdre la saisie » suit le dernier
 - La [recherche](../recherche/ecrans.md#ce-qui-est-livré) ne touche ni à l'éditeur ni à « Annuler ». Choisir un autre
-  résultat, « Ouvrir les dossiers » et créer un document depuis elle sont des départs comme les autres ; choisir le
-  document déjà ouvert n'en est pas un
-- Le document est créé avant que celui-ci soit quitté : après « Rester », il existe sans être ouvert, et la recherche,
-  redemandée, le montre au lieu de proposer de le créer encore
+  résultat et « Ouvrir les dossiers » depuis elle sont des départs comme les autres ; choisir le document déjà ouvert
+  n'en est pas un
+- « Créer » depuis la recherche règle la saisie comme un départ, avant la fenêtre de création : elle est envoyée
+  d'abord, et la fenêtre de départ s'ouvre si elle ne peut pas l'être. Après « Rester », rien n'est créé. « Partir et
+  perdre la saisie » n'abandonne encore rien : la création annulée ou refusée, le texte est toujours là, à modifier et à
+  enregistrer, et le départ suivant redemande. Le document créé, l'écran l'ouvre sans redemander, et la saisie est alors
+  abandonnée. Un autre départ demandé avant que la saisie soit réglée remplace la création
 - Si ce qui avait le focus s'est refermé avec la recherche, « Rester » le met sur le titre
 - Un départ attend 30 secondes au plus pour tout ce qui reste à envoyer, un conflit et sa relecture compris ; un second
   départ pendant l'attente ne la prolonge pas. Passé ce délai, la fenêtre s'ouvre sans couper l'envoi en route, et

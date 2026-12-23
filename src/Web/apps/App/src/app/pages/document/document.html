@@ -10,7 +10,7 @@
     [canCreate]="folder() !== null"
     [documentLink]="documentLink"
     (resultChosen)="focusIfOpen($event)"
-    (createAsked)="newDocument.open($event)"
+    (createAsked)="openCreation($event)"
     (foldersAsked)="openFolders()"
   >
     @switch (store.status()) {

@@ -188,12 +188,17 @@ migration probable.
 
 La route d'un écran qui enregistre tout seul porte une garde `canDeactivate`, qui appelle l'écran : la route du document
 appelle `DocumentView.mayLeave()`. Tout départ par l'App y passe, un lien, « Précédent » du navigateur, un autre
-paramètre de la même route et ce que la [recherche](../features/recherche/ecrans.md#ce-qui-est-livré) ouvre compris. L'écran envoie ce qui attend et attend la réponse, 30 secondes au plus ; en échec,
+paramètre de la même route et ce que la [recherche](../features/recherche/ecrans.md#ce-qui-est-livré) ouvre compris. L'écran
+envoie ce qui attend et attend la réponse, 30 secondes au plus ; en échec,
 ou passé ce délai, une `ui-dialog` demande de rester ou de perdre la saisie, sans couper l'envoi en route. Perdre la
 saisie le coupe, et le store du document quitté n'envoie plus rien et ne touche plus au document ouvert. La garde est
 rappelée quand un second départ survient : il partage le délai déjà en cours, et la fenêtre répond pour le dernier. Si
 tout finit par être enregistré pendant qu'elle est ouverte, elle se ferme et ce départ se poursuit. La garde laisse
 passer quand la session est finie, sans quoi le texte d'un compte déconnecté resterait à l'écran.
+
+Ce qui ne quitte l'écran qu'après avoir écrit ailleurs, comme créer un document depuis la recherche, pose la question
+avant d'écrire : après coup, « Rester » laisserait un document que la personne n'a pas voulu ouvrir. « Partir » n'y coupe
+rien tant que l'écran n'est pas quitté, et la navigation qui suit porte dans son `info` que la question est réglée.
 
 Le routeur est réglé sur `canceledNavigationResolution: 'computed'` : par défaut, un « Précédent » que la garde refuse
 écrit l'adresse refusée par-dessus la précédente dans l'historique.
@@ -269,7 +274,7 @@ d'Angular à suivre à chaque version.
 | Deux onglets ne ferment pas la session | `src/Web/packages/api-client/test/session.test.ts` pour le verrou, et le [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) `src/Web/packages/browser-journeys/journeys/session.spec.ts`, qui recharge deux onglets en même temps |
 | Aucun appel à l'API sans le témoin d'un compte connecté ici | le parcours `src/Web/packages/browser-journeys/journeys/session.spec.ts`, qui observe les requêtes de l'accueil, et `src/Web/apps/App/src/app/core/session/online/online-session.spec.ts` |
 | Se connecter, un refus qui ne dit jamais pourquoi, se déconnecter de tous les onglets | les parcours `sign-in.spec.ts`, `sign-in-refusal.spec.ts` et `sign-out.spec.ts` de `src/Web/packages/browser-journeys/journeys`, au clavier seul et sans défaut qu'axe voie |
-| Quitter un document envoie la saisie et attend la réponse, 30 secondes au plus, demande avant de partir quand elle échoue ou tarde, garde alors l'éditeur, son annulation et l'historique du navigateur, coupe l'envoi en route quand on part sans lui, et laisse passer une session finie. La recherche n'y échappe pas, et ne recrée pas l'éditeur en s'ouvrant | `src/Web/apps/App/src/app/app.document-routes.spec.ts` |
+| Quitter un document envoie la saisie et attend la réponse, 30 secondes au plus, demande avant de partir quand elle échoue ou tarde, garde alors l'éditeur, son annulation et l'historique du navigateur, coupe l'envoi en route quand on part sans lui, et laisse passer une session finie. La recherche n'y échappe pas, et ne recrée pas l'éditeur en s'ouvrant ; créer depuis elle pose la question avant que rien soit créé | `src/Web/apps/App/src/app/app.document-routes.spec.ts` |
 | Écrire puis ouvrir un résultat avant le délai, les départs de la recherche quand l'envoi échoue, et l'état et la barre en vue sans couvrir les résultats | le parcours `search-while-writing.spec.ts` du même dossier, au clavier et sans défaut qu'axe voie |
 | Créer un espace, son refus sans requête, sa panne qui garde la saisie et la clé, la lecture en échec que « Réessayer » relance, et l'espace d'un autre montré comme une adresse qui ne nomme rien | les parcours `create-space.spec.ts`, `create-space-refusal.spec.ts`, `space-unavailable.spec.ts` et `space-not-found.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 | La liste des espaces, le dernier créé en tête, qui en ouvre un, sa liste vide, et sa lecture en échec que « Réessayer » relance | le parcours `space-list.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |

@@ -565,13 +565,22 @@ describe('a search from a document', () => {
     const view = await open(aria, ...answers);
     view.searchTitles.mockResolvedValueOnce(nothingFound);
     await view.search('drakon');
-    return view;
+
+    return {
+      ...view,
+      askToCreate: async () => {
+        await view.press('Créer « drakon »');
+        // The text is settled first, behind a promise that stability does not wait for.
+        await new Promise((resolve) => setTimeout(resolve));
+        await view.settle();
+      },
+    };
   }
 
   it('opens the window of a new document of the title searched, in the folder of the document', async () => {
-    const { page, press, createDocument } = await searchNothing();
+    const { page, press, askToCreate, createDocument } = await searchNothing();
 
-    await press('Créer « drakon »');
+    await askToCreate();
 
     const dialog = present(page().querySelector('dialog'), 'window');
     expect(dialog.open).toBe(true);
@@ -582,8 +591,8 @@ describe('a search from a document', () => {
   });
 
   it('closes the zone and opens the awaited document', async () => {
-    const { press, address, text, titles, zone, bar } = await searchNothing(found('drakon', 'drakon'));
-    await press('Créer « drakon »');
+    const { press, askToCreate, address, text, titles, zone, bar } = await searchNothing(found('drakon', 'drakon'));
+    await askToCreate();
 
     await press('Créer');
 
@@ -598,7 +607,7 @@ describe('a search from a document', () => {
     const view = await searchNothing();
     let answer: (outcome: CreateDocumentOutcome) => void = () => undefined;
     view.createDocument.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
-    await view.press('Créer « drakon »');
+    await view.askToCreate();
     await view.press('Créer');
     await view.press('Annuler');
     // The window of a browser gives the focus back to what opened it, which jsdom does not.
