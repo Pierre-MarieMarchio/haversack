@@ -364,6 +364,18 @@ describe('DocumentEditor', () => {
       ]);
     });
 
+    it('keeps the bold of an inline element on the blocks it holds', async () => {
+      const { pasteHtml, nodes } = await openPage();
+
+      pasteHtml('<b><div>Aria</div><ul><li>Brom</li></ul></b>');
+
+      const bold = (text: string): ContentNode => ({
+        type: 'paragraph',
+        content: [{ type: 'text', text, marks: [{ type: 'bold' }] }],
+      });
+      expect(nodes()).toEqual([bold('Aria'), bullets(item(bold('Brom')))]);
+    });
+
     it('keeps plain text as it is, its asterisks too', async () => {
       const { pasteText, nodes } = await openPage();
 
@@ -416,6 +428,61 @@ describe('DocumentEditor', () => {
         'that ends a section',
         '<section>Aria<br></section><section>Brom</section>',
         [paragraph('Aria'), paragraph('Brom')],
+      ],
+      ...['dt', 'main', 'nav', 'center'].map<[string, string, readonly ContentNode[]]>((tag) => [
+        `before the «${tag}» the browser sets apart`,
+        `<div>Aria<br><${tag}>Brom</${tag}></div><${tag}>Cyr</${tag}>Dara`,
+        [paragraph('Aria'), paragraph('Brom'), paragraph('Cyr'), paragraph('Dara')],
+      ]),
+      [
+        'that ends a term of a definition list',
+        '<dl><dt>Aria<br></dt><dt>Brom</dt></dl>',
+        [paragraph('Aria'), paragraph('Brom')],
+      ],
+      [
+        'left between two sections',
+        '<section>Aria</section><br><section>Brom</section>',
+        [paragraph('Aria'), paragraph(), paragraph('Brom')],
+      ],
+      [
+        'that only links shown as cards make',
+        '<a style="display: block"><div>Aria</div></a><a style="display: block"><p>Brom</p></a>',
+        [paragraph('Aria'), paragraph('Brom')],
+      ],
+      [
+        'that ends an element its style makes a block',
+        '<span style="display: block">Aria<br></span><span style="display: block">Brom</span>',
+        [paragraph('Aria'), paragraph('Brom')],
+      ],
+      [
+        'that a picture shown as a block makes',
+        '<p>Aria<img style="display: block">Brom</p>',
+        [paragraph('Aria'), paragraph('Brom')],
+      ],
+      [
+        'around a list held by a flexible element',
+        '<span style="display: flex"><ul><li>Aria</li></ul></span>Brom',
+        [bullets(item(paragraph('Aria'))), paragraph('Brom')],
+      ],
+      [
+        'between the items of a flexible element',
+        '<div style="display: flex"><span>Aria</span><span>Brom</span></div>',
+        [paragraph('Aria'), paragraph('Brom')],
+      ],
+      [
+        'around a block held by an inline element, and no other',
+        '<div>Aria<span>Brom<div>Cyr</div></span>Dara</div>',
+        [paragraph('AriaBrom'), paragraph('Cyr'), paragraph('Dara')],
+      ],
+      [
+        'alone in a heading the editor reads as a paragraph',
+        '<h3><br></h3><p>Aria</p>',
+        [paragraph(), paragraph('Aria')],
+      ],
+      [
+        'alone on its line inside an inline element',
+        '<p>Aria</p><center>\n  <a>\n<br>\n</a></center><p>Brom</p>',
+        [paragraph('Aria'), paragraph(), paragraph('Brom')],
       ],
       ['before a nested block', '<div>Aria<br><div>Brom</div></div>', [paragraph('Aria'), paragraph('Brom')]],
       ['before a line of one hard space', '<p>Aria<br>&nbsp;</p>', [paragraph('Aria'), paragraph('\u00a0')]],

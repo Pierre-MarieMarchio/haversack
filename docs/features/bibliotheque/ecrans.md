@@ -296,9 +296,15 @@ US-04-06) ; les types personnalisés.
 - Un collage garde les titres, les listes, le gras et l'italique ; le reste devient du texte (R-LIB-64). Un `h1` ou un
   `h2` venu d'ailleurs donne un titre 1 ou 2, un saut de ligne un paragraphe. Un texte brut se colle tel quel
 - Un saut de ligne est celui que la source montre : un `<br>`, un retour à la ligne d'un texte préformaté (`<pre>`, ou
-  un style `white-space` qui le garde), ou un élément que son style `display` met en bloc. Ailleurs, un retour à la
-  ligne reste une espace. Entre deux paragraphes, un seul `<br>` n'ajoute pas de ligne vide : leur espacement la montre
-  déjà
+  un style `white-space` qui le garde), ou un élément que le navigateur met en bloc, par sa balise ou par son style
+  `display`. Ailleurs, un retour à la ligne reste une espace. Entre deux paragraphes, un seul `<br>` n'ajoute pas de
+  ligne vide : leur espacement la montre déjà
+- Un collage garde les lignes de texte de la source, dans leur ordre ; chaque cellule d'un tableau en fait une. Les
+  lignes vides ne sont pas toutes fidèles. Il peut s'en ajouter une pour un paragraphe, un titre ou un élément de liste
+  vide, pour un titre ou un élément de liste qui contient un bloc, et pour une liste qui contient autre chose que des
+  éléments. Il peut en manquer une pour une cellule qui ne contient qu'un saut de ligne, ou pour un texte préformaté
+  fait de blancs seuls. Des éléments que `flex` ou `grid` range côte à côte se suivent ligne après ligne. Une ligne que
+  la source montre d'un seul tenant est coupée par un `div` en `display: inline` ou `inline-block`, et par un `<output>`
 - Le titre 1 se montre sous le titre du document, en `h2`, et le titre 2 en `h3`, en écriture comme en lecture
 
 ## Éditeur de scénario
