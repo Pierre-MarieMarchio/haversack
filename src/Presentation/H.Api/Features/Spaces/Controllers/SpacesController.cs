@@ -6,6 +6,7 @@ using Haversack.Api.Features.Spaces.Contracts.Requests;
 using Haversack.Api.Features.Spaces.Contracts.Responses;
 using Haversack.Application.Features.Spaces.UseCases.Commands.CreateSpace;
 using Haversack.Application.Features.Spaces.UseCases.Queries.GetSpace;
+using Haversack.Application.Features.Spaces.UseCases.Queries.GetSpaceLimit;
 using Haversack.Application.Features.Spaces.UseCases.Queries.GetSpaces;
 using Mediator;
 using Microsoft.AspNetCore.Mvc;
@@ -32,6 +33,12 @@ public sealed class SpacesController(
 
         return OkOrProblem(SpaceResponseMapping.ToPageResponse(await sender.Send(query, cancellationToken)));
     }
+
+    /// <summary>Reads how many active spaces the caller has, out of how many.</summary>
+    [HttpGet("limit")]
+    [ProducesResponseType(StatusCodes.Status200OK, Type = typeof(SpaceLimitResponse))]
+    public async Task<ActionResult<SpaceLimitResponse>> GetLimit(CancellationToken cancellationToken) =>
+        OkOrProblem(SpaceResponseMapping.ToLimitResponse(await sender.Send(new GetSpaceLimitQuery(), cancellationToken)));
 
     /// <summary>Gets one space, and the <c>ETag</c> needed to change it.</summary>
     [HttpGet("{spaceId:guid}", Name = nameof(GetSpace))]

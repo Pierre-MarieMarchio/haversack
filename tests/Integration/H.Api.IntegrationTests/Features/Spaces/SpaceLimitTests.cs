@@ -22,6 +22,8 @@ public sealed class SpaceLimitTests(ApiFixture fixture) : IntegrationTestBase(fi
 {
     private const string _route = "/api/v1/spaces";
 
+    private const string _limitRoute = _route + "/limit";
+
     private static readonly TimeSpan _cap = TimeSpan.FromSeconds(30);
 
     [Fact]
@@ -167,6 +169,52 @@ public sealed class SpaceLimitTests(ApiFixture fixture) : IntegrationTestBase(fi
         (await CountFoldersOfAsync(space)).ShouldBe(5);
     }
 
+    [Fact]
+    public async Task TheLimit_CountsTheCallersSpaces_FromNoneToTwo()
+    {
+        var (client, _, _) = await SignInAsync();
+
+        var none = await ReadLimitAsync(client);
+        await CreateSpacesAsync(client, 2);
+        var two = await ReadLimitAsync(client);
+
+        none.ShouldBe(new SpaceLimitResponse(0, 3));
+        two.ShouldBe(new SpaceLimitResponse(2, 3));
+    }
+
+    [Fact]
+    public async Task TheLimit_CountsNoSpaceOfAnotherAccount()
+    {
+        var (other, _, _) = await SignInAsync("other");
+        var (client, _, _) = await SignInAsync("newcomer");
+        await CreateSpacesAsync(other, 2);
+
+        var limit = await ReadLimitAsync(client);
+
+        limit.ShouldBe(new SpaceLimitResponse(0, 3));
+    }
+
+    [Fact]
+    public async Task TheLimit_IsTheConfiguredOne()
+    {
+        var (client, _, _) = await SignInAsync();
+        await using var host = Fixture.Factory.WithWebHostBuilder(builder => builder
+            .UseSetting("Spaces:MaxActiveSpaces", "5"));
+        using var caller = AsSameCaller(host, client);
+
+        var limit = await ReadLimitAsync(caller);
+
+        limit.ShouldBe(new SpaceLimitResponse(0, 5));
+    }
+
+    [Fact]
+    public async Task WithoutAnAccount_TheLimitAnswers401()
+    {
+        using var response = await CreateClient().GetAsync(new Uri(_limitRoute, UriKind.Relative), TestToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
     private static Task<HttpResponseMessage> PostSpaceAsync(HttpClient client, string? idempotencyKey = null)
     {
         var request = new HttpRequestMessage(HttpMethod.Post, new Uri(_route, UriKind.Relative))
@@ -180,6 +228,15 @@ public sealed class SpaceLimitTests(ApiFixture fixture) : IntegrationTestBase(fi
         }
 
         return client.SendAsync(request, TestToken);
+    }
+
+    private static async Task<SpaceLimitResponse> ReadLimitAsync(HttpClient client)
+    {
+        using var response = await client.GetAsync(new Uri(_limitRoute, UriKind.Relative), TestToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        return await ApiJson.ReadAsync<SpaceLimitResponse>(response, TestToken);
     }
 
     private static async Task<Guid> CreatedSpaceAsync(HttpResponseMessage response)

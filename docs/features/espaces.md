@@ -60,6 +60,8 @@ Les routes demandent un appelant connecté et suivent le contrat de [l'API HTTP]
   ou plus, reçoit `409` `space.limitReached` ; les espaces qu'il a restent. Deux créations d'un même compte ne passent
   pas la limite ensemble : elles comptent et écrivent l'une après l'autre, et celle qui attend plus de 10 secondes reçoit
   `409` `space.limitBusy`. Un refus n'écrit rien.
+- `GET /api/v1/spaces/limit` répond `200` avec `active`, le nombre d'espaces actifs de l'appelant, et `limit`, la
+  valeur de `Spaces:MaxActiveSpaces`. `active` peut dépasser `limit`. La réponse n'a pas d'`ETag`.
 - `GET /api/v1/spaces/{spaceId}`, et `HEAD` pour les seuls en-têtes, répond l'espace et son `ETag`. Un espace absent,
   ou à un autre appelant, répond `404` `space.notFound`.
 

@@ -116,6 +116,7 @@ Under `/api/v1/spaces`.
 | Method | Route | Success | Notes |
 |---|---|---|---|
 | GET | `/` | 200 | Les espaces dont l'appelant est propriétaire, paginés par décalage ; tri par `lastModifiedAt`, le plus récent d'abord par défaut. |
+| GET | `/limit` | 200 | `active`, le nombre d'espaces actifs de l'appelant, et `limit`, le nombre permis. |
 | GET, HEAD | `/{spaceId}` | 200 | |
 | POST | `/` | 201 | `Idempotency-Key` accepté. À la limite d'espaces actifs, `409` `space.limitReached`. |
 

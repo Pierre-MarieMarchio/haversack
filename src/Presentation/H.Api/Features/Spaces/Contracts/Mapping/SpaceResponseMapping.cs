@@ -27,6 +27,9 @@ internal static class SpaceResponseMapping
         Result<PagedResult<SpaceSummaryDto>> result) =>
         result.Map(value => PagedResponse.From(value, ToResponse));
 
+    public static Result<SpaceLimitResponse> ToLimitResponse(Result<SpaceLimitDto> result) =>
+        result.Map(value => new SpaceLimitResponse(value.Active, value.Limit));
+
     public static Result<Versioned<SpaceResponse>> ToSpaceResponse(Result<Versioned<SpaceDto>> result) =>
         result.Map(value => new Versioned<SpaceResponse>(ToResponse(value.Value), value.Version));
 }
