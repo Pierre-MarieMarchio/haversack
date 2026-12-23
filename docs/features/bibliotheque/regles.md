@@ -128,10 +128,10 @@ espace archivé.
 | RB-05-10 | Un dossier de départ se supprime comme un autre | US-05-04 | à coder |
 | RB-05-11 | « Non classés » ne se supprime pas | US-05-04 | à coder |
 | R-LIB-21 | Chaque espace a exactement un « Non classés » | Domaine | tenue, jamais deux : `StarterFolderConcurrencyTests`, `FolderRecordConfigurationTests` ; un espace resté sans dossiers reçoit le sien au passage de maintenance : `FolderRepairPassTests` |
-| R-LIB-22 | « Non classés » est masqué quand il est vide. Exception : dans un espace qui n'a pas d'autre dossier, il est toujours affiché | UC-05 A4, AR-16, décision de décembre 2026 | en partie : la vue campagne ne compte pas les documents, et cache « Non classés » dès qu'un autre dossier existe, comme s'il était vide (`src/Web/apps/App/src/app/features/library/rules/folder.rules.spec.ts`) ; compter les documents est à coder |
+| R-LIB-22 | « Non classés » est masqué quand il est vide. Exception : dans un espace qui n'a pas d'autre dossier, il est toujours affiché | UC-05 A4, AR-16, décision de décembre 2026 | en partie : l'API donne le nombre de documents de chaque dossier (`FolderFieldTests`), que la vue campagne ne lit pas encore : elle cache « Non classés » dès qu'un autre dossier existe, comme s'il était vide (`src/Web/apps/App/src/app/features/library/rules/folder.rules.spec.ts`) ; s'en servir à l'écran est à coder |
 | R-LIB-23 | Le dossier Notes porte le rôle `NOTES`, fixé à sa création. Le renommer n'y change rien. Supprimé, il n'est pas recréé | UC-05, AR-20 | en partie : `StarterFolderTests`, `StarterFolderServiceTests`, et le rattrapage ne le recrée pas : `FolderRepairPassTests` ; renommer et supprimer sont à coder |
 | RB-05-12 | L'ordre des dossiers est enregistré par espace. Un nouveau dossier se place à la fin. « Non classés » ne fait pas partie de cet ordre | US-05-05 | en partie, l'ordre est gardé et lu : `FolderFieldTests` ; ajouter et réordonner sont à coder |
-| R-LIB-36 | Seul le MJ lit les dossiers. Un joueur, membre ou invité, ne voit ni leur liste, ni leur nom, ni celui où se trouve un document partagé | [AR-03](../../reference/interface.md#ar-03--surface-joueur-à-part) | tenue par `ListFoldersTests` et `FolderFieldTests` pour la liste des dossiers, et par `CreateDocumentTests` et `GetDocumentTests` pour les réponses d'un document, qui donnent son dossier : le propriétaire seul les atteint |
+| R-LIB-36 | Seul le MJ lit les dossiers. Un joueur, membre ou invité, ne voit ni leur liste, ni leur nom, ni celui où se trouve un document partagé | [AR-03](../../reference/interface.md#ar-03--surface-joueur-à-part) | tenue par `ListFoldersTests` et `FolderFieldTests` pour la liste des dossiers, par `CreateDocumentTests` et `GetDocumentTests` pour les réponses d'un document, qui donnent son dossier, et par `ListDocumentsTests` et `DocumentListTests` pour les documents d'un dossier : le propriétaire seul les atteint |
 
 ## Type et modèle par défaut d'un dossier
 
@@ -201,7 +201,7 @@ comptes.
 
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
-| R-LIB-58 | Une liste de documents montre le plus récemment modifié d'abord. Au MVP, le filtre par type n'existe que dans la recherche, et pour le MJ seulement | Décision de décembre 2026 | à coder |
+| R-LIB-58 | Une liste de documents montre le plus récemment modifié d'abord. Au MVP, le filtre par type n'existe que dans la recherche, et pour le MJ seulement | Décision de décembre 2026 | en partie : la liste des documents d'un dossier, par l'API, met le plus récemment modifié d'abord (`DocumentCollectionPolicyTests`, `DocumentSortMapTests`, `DocumentListTests`) ; son écran, les autres listes, la recherche et son filtre sont à coder |
 
 Deux listes ont leur propre ordre : les documents liés, celui de leurs liens (R-LIB-18), et les résultats de la
 [recherche](../recherche/domaine.md#ordre-et-pages).

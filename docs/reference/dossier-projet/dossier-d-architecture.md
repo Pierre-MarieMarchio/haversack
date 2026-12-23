@@ -20,7 +20,7 @@ les schémas, un cadre en pointillés n'est pas encore codé.
 | [On passe du local au compte une fois par espace, dans un seul sens](../../decisions/1001-passer-au-compte-est-un-import.md) | Synchroniser en continu, avec des conflits à résoudre | Prévu |
 | [Tout contenu est un document](../../decisions/1002-tout-contenu-est-un-document.md) | Une classe et une table par sorte de contenu | Fait pour le titre et le dossier d'un document, prévu pour le reste |
 | [Tout contenu a un espace, personnel ou partagé](../../decisions/1003-un-seul-espace-pour-ranger.md) | Rattacher chaque contenu à une personne | Prévu |
-| [L'accès se décide à un seul endroit](../../decisions/1004-l-acces-passe-par-l-espace.md) | Une vérification écrite à la main dans chaque route | Fait pour la lecture d'un espace et de ses dossiers, la création et la lecture d'un document, prévu pour le reste |
+| [L'accès se décide à un seul endroit](../../decisions/1004-l-acces-passe-par-l-espace.md) | Une vérification écrite à la main dans chaque route | Fait pour la lecture d'un espace et de ses dossiers, la création, la lecture et la liste des documents, prévu pour le reste |
 | [Le canal en direct n'envoie qu'un signal](../../decisions/1005-le-temps-reel-n-envoie-qu-un-signal.md) | Envoyer le contenu ; relire sans cesse | Prévu |
 | [Un invité n'est pas un compte](../../decisions/1006-un-invite-n-est-pas-un-compte.md) | Un compte anonyme créé en silence | Prévu |
 | Un événement part après l'enregistrement, et un passage régulier rattrape les pertes | Un bus de messages à exploiter | Fait |

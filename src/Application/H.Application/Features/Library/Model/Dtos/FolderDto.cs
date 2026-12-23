@@ -3,4 +3,5 @@
 public sealed record FolderDto(
     Guid Id,
     string Name,
-    bool IsUnsorted);
+    bool IsUnsorted,
+    int DocumentCount);

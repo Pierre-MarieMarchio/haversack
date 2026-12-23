@@ -11,9 +11,10 @@ Une part est codée : l'agrégat `Folder` avec `Id`, `SpaceId`, `Name`, `Order`,
 dossiers d'un espace, les deux passages qui créent les dossiers manquants et effacent ceux des espaces disparus, et
 l'effacement des dossiers avec les espaces d'un compte supprimé. S'y ajoutent l'agrégat `Document` avec `Id`, `SpaceId`,
 `FolderId`, `Title`, `Visibility`, dont la seule valeur est `GM_ONLY`, et `Create(space, folder, title)`, la table
-`Documents`, la création d'un document et sa lecture. Le reste, dont les types, les blocs, les liens, les tags, la
-corbeille, l'auteur et `CanBeReadBy`, est prévu : les noms anglais de cette page fixent le vocabulaire, le code les
-confirmera. Ce qui est permis ou refusé est dans les [règles](regles.md).
+`Documents`, la création d'un document, sa lecture, la liste des documents d'un dossier par pages et le nombre de
+documents de chaque dossier. Le reste, dont les types, les blocs, les liens, les tags, la corbeille, l'auteur et
+`CanBeReadBy`, est prévu : les noms anglais de cette page fixent le vocabulaire, le code les confirmera. Ce qui est
+permis ou refusé est dans les [règles](regles.md).
 
 ## Le modèle documentaire
 

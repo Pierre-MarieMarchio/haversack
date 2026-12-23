@@ -25,12 +25,13 @@ et chacun n'en voit qu'une partie. Une seule vérification oubliée montrerait a
 - Une image se lit **en passant par son document** : le serveur vérifie le droit, puis envoie l'image.
 - La réponse du port n'est jamais gardée en cache.
 
-0004 reste valable, et celle-ci l'étend aux espaces. La lecture d'un espace, celle de ses dossiers, la création et la
-lecture d'un document passent par le port, et la requête d'un document porte son espace ; la visibilité dans la requête
-et le reste ne sont pas codés. Le test d'architecture `SpaceAccessTests` tient que le handler d'un cas d'utilisation
-portant sur un espace prend le port ; qu'il l'appelle, le test unitaire du handler le prouve. Des tests d'intégration
-jouent [les accès directs par identifiant](../architecture/acces-aux-espaces.md#les-cas-daccès-direct-par-identifiant),
-à mesure que les routes existent.
+0004 reste valable, et celle-ci l'étend aux espaces. La lecture d'un espace, celle de ses dossiers, la création, la
+lecture et la liste des documents passent par le port, et la requête d'un document porte son espace ; la visibilité dans
+la requête et le reste ne sont pas codés. Le test d'architecture `SpaceAccessTests` tient que le handler d'un cas
+d'utilisation portant sur un espace prend le port ; qu'il l'appelle, le test unitaire du handler le prouve. Des tests
+d'intégration jouent [les accès directs par
+identifiant](../architecture/acces-aux-espaces.md#les-cas-daccès-direct-par-identifiant), à mesure que les routes
+existent.
 
 ## Solutions écartées
 

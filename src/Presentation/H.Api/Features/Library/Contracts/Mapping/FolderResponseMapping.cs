@@ -10,5 +10,5 @@ internal static class FolderResponseMapping
         result.Map(folders => new FoldersResponse([.. folders.Select(ToResponse)]));
 
     private static FolderResponse ToResponse(FolderDto folder) =>
-        new(folder.Id, folder.Name, folder.IsUnsorted);
+        new(folder.Id, folder.Name, folder.IsUnsorted, folder.DocumentCount);
 }

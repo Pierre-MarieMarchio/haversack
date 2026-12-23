@@ -8,9 +8,9 @@ description: Ce que fera la feature bibliothèque, qui range et protège tous le
 
 **Une part est codée.** Une campagne ou un one-shot naît avec ses cinq dossiers, une route les liste, la vue campagne
 montre leurs noms, deux passages de maintenance les réparent, et ils partent avec le compte. Un document se crée avec
-son titre et se relit, par l'API seule. La feature bibliothèque gardera le contenu durable d'un espace : documents,
-dossiers, types et liens. Le reste de cette page et celles de son dossier décrivent ce que le code devra faire ;
-[le domaine](bibliotheque/domaine.md) dit ce qui existe.
+son titre, se relit et se liste par dossier, par l'API seule. La feature bibliothèque gardera le contenu durable d'un
+espace : documents, dossiers, types et liens. Le reste de cette page et celles de son dossier décrivent ce que le code
+devra faire ; [le domaine](bibliotheque/domaine.md) dit ce qui existe.
 
 ## Ce que cela apporte
 
@@ -46,7 +46,9 @@ l'espace et la visibilité dans sa propre requête. C'est la règle de
 
 ## Utilisation
 
-`GET /api/v1/spaces/{spaceId}/folders` liste les dossiers d'un espace, dans l'ordre gardé, « Non classés » en dernier.
+`GET /api/v1/spaces/{spaceId}/folders` liste les dossiers d'un espace, dans l'ordre gardé, « Non classés » en dernier,
+chacun avec son nombre de documents ; `GET /api/v1/spaces/{spaceId}/folders/{folderId}/documents` liste ceux d'un
+dossier par pages, le plus récemment modifié d'abord.
 `POST /api/v1/spaces/{spaceId}/documents` crée un document, dans le dossier demandé ou, sans lui, dans « Non
 classés » ; `GET /api/v1/spaces/{spaceId}/documents/{documentId}` le relit. Au MVP, seul le propriétaire atteint ces
 routes ; tout autre appelant reçoit `404`, comme pour un espace absent. Les dossiers resteront à lui seul (R-LIB-36).
@@ -79,11 +81,14 @@ Chacun des deux passages a son interrupteur, sous
 ## Tests
 
 `StarterFolderConcurrencyTests` et `StarterFolderServiceTests` tiennent qu'un espace reçoit un seul jeu de dossiers,
-`FolderFieldTests` ce que la route répond et refuse, et `ListFoldersTests` qui peut lire. `FolderRepairPassTests` tient
+`FolderFieldTests` ce que la route des dossiers répond et refuse, leurs comptes compris, et `ListFoldersTests` qui peut
+lire. `FolderRepairPassTests` tient
 ce que les deux passages réparent sur la base, `CreateMissingStarterFoldersTests` et
 `EraseFoldersOfVanishedSpacesTests` leurs lots et leur bail, et `LibraryJobsTests` leurs interrupteurs.
 `DocumentTests` tient ce qu'est un document, `DocumentPlacementServiceTests` son dossier, `CreateDocumentTests` et
-`GetDocumentTests` qui l'atteint, et `DocumentFieldTests` ce que les deux routes répondent, refusent et écrivent.
+`GetDocumentTests` qui l'atteint, et `DocumentFieldTests` ce que ces deux routes répondent, refusent et écrivent.
+`ListDocumentsTests` tient qui liste un dossier, `DocumentCollectionPolicyTests` et `DocumentSortMapTests` l'ordre et
+les tailles de page, et `DocumentListTests` ce que la liste répond et refuse.
 `FolderErasureTests` tient que les dossiers partent avec les espaces d'un compte supprimé, ou restent avec eux. Dans
 l'App, les specs de `src/Web/apps/App/src/app/features/library` tiennent ce que l'adaptateur rend de chaque réponse,
 qu'une réponse en retard ne remplace pas celle d'un autre espace, R-LIB-22 et les textes montrés. Dans un navigateur,

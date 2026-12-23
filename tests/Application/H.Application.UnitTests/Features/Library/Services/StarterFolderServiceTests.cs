@@ -39,7 +39,7 @@ public sealed class StarterFolderServiceTests
     {
         var added = new List<Folder>();
         _queries.GetForSpaceAsync(_spaceId, Arg.Any<CancellationToken>())
-            .Returns([new FolderDto(Guid.CreateVersion7(), "Lieux", false)]);
+            .Returns([new FolderDto(Guid.CreateVersion7(), "Lieux", false, 0)]);
         _repository.Add(Arg.Do<Folder>(added.Add));
 
         await Service().CreateForSpaceAsync(_spaceId, TestToken);
@@ -52,8 +52,8 @@ public sealed class StarterFolderServiceTests
     {
         _queries.GetForSpaceAsync(_spaceId, Arg.Any<CancellationToken>()).Returns(
         [
-            new FolderDto(Guid.CreateVersion7(), "Personnages", false),
-            new FolderDto(Guid.CreateVersion7(), "Non classés", true),
+            new FolderDto(Guid.CreateVersion7(), "Personnages", false, 0),
+            new FolderDto(Guid.CreateVersion7(), "Non classés", true, 0),
         ]);
 
         await Service().CreateForSpaceAsync(_spaceId, TestToken);

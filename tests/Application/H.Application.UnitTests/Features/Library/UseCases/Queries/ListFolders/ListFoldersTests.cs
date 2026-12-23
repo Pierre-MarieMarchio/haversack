@@ -84,7 +84,7 @@ public sealed class ListFoldersTests
         result.Error!.Code.ShouldBe("space.notFound");
     }
 
-    private static List<FolderDto> SomeFolders() => [new(Guid.CreateVersion7(), "Alpha", false)];
+    private static List<FolderDto> SomeFolders() => [new(Guid.CreateVersion7(), "Alpha", false, 0)];
 
     private ValidatedHandler<ListFoldersQuery, Result<IReadOnlyList<FolderDto>>> UseCase(
         StubCurrentUser? caller = null) =>

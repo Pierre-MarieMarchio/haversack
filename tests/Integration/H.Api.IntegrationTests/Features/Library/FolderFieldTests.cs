@@ -1,5 +1,6 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
+using Haversack.Api.Features.Library.Contracts.Requests;
 using Haversack.Api.Features.Library.Contracts.Responses;
 using Haversack.Api.Features.Spaces.Contracts.Requests;
 using Haversack.Api.Features.Spaces.Contracts.Responses;
@@ -75,6 +76,28 @@ public sealed class FolderFieldTests(ApiFixture fixture) : IntegrationTestBase(f
     }
 
     [Fact]
+    public async Task EachFolder_SaysHowManyDocumentsOfItsSpaceItHolds()
+    {
+        var (client, _, _) = await SignInAsync();
+        var spaceId = await CreateSpaceAsync(client, "CAMPAIGN", TestToken);
+        var otherSpaceId = await CreateSpaceAsync(client, "CAMPAIGN", TestToken);
+        var folders = await ReadFoldersAsync(client, spaceId, TestToken);
+        await CreateDocumentAsync(client, spaceId, folders[0].Id);
+        await CreateDocumentAsync(client, spaceId, folders[0].Id);
+        await CreateDocumentAsync(client, spaceId, folders[3].Id);
+        var strayed = await CreateDocumentAsync(client, otherSpaceId, folderId: null);
+        // No route writes such a row: it is what shows that the space is asked for along with the folder.
+        await Database.ExecuteAsync(
+            $"""UPDATE library."Documents" SET "FolderId" = '{folders[1].Id}' WHERE "Id" = '{strayed}'""",
+            TestToken);
+
+        var counted = await ReadFoldersAsync(client, spaceId, TestToken);
+
+        counted.Select(folder => (folder.Name, folder.DocumentCount))
+            .ShouldBe([("Personnages", 2), ("Joueurs", 0), ("Scénarios", 0), ("Notes", 1), ("Non classés", 0)]);
+    }
+
+    [Fact]
     public async Task ACallerWithoutAnAccount_Answers401()
     {
         var (client, _, _) = await SignInAsync();
@@ -113,6 +136,18 @@ public sealed class FolderFieldTests(ApiFixture fixture) : IntegrationTestBase(f
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
 
         return (await ApiJson.ReadAsync<SpaceResponse>(response, cancellationToken)).Id;
+    }
+
+    private static async Task<Guid> CreateDocumentAsync(HttpClient client, Guid spaceId, Guid? folderId)
+    {
+        using var response = await client.PostAsJsonAsync(
+            new Uri($"{_spacesRoute}/{spaceId}/documents", UriKind.Relative),
+            new CreateDocumentRequest("Alpha", folderId),
+            TestToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+
+        return (await ApiJson.ReadAsync<DocumentResponse>(response, TestToken)).Id;
     }
 
     private static async Task<IReadOnlyList<FolderResponse>> ReadFoldersAsync(

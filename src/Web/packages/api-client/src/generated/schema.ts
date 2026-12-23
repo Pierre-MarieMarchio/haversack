@@ -5851,6 +5851,121 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/spaces/{spaceId}/folders/{folderId}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lists the documents of one folder, the last changed first unless sorted otherwise. */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Refused: this list has no cursor. */
+                    Cursor?: string;
+                    /** @description The page number. */
+                    Page?: number | string;
+                    /** @description The number of items per page. */
+                    PageSize?: number | string;
+                    /** @description `offset`, the default; `cursor` is refused. */
+                    Paging?: string;
+                    /** @description `lastModifiedAt`, optionally suffixed `:asc` or `:desc`. */
+                    Sort?: string;
+                };
+                header?: never;
+                path: {
+                    folderId: string;
+                    spaceId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PagedResponseOfDocumentSummaryResponse"];
+                        "text/json": components["schemas"]["PagedResponseOfDocumentSummaryResponse"];
+                        "text/plain": components["schemas"]["PagedResponseOfDocumentSummaryResponse"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ValidationProblemDetails"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Payload Too Large */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unsupported Media Type */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5964,6 +6079,16 @@ export interface components {
             lastModifiedAt: null | string;
             title: string;
         };
+        /** @description One document in the list of a folder. */
+        DocumentSummaryResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastModifiedAt: null | string;
+            title: string;
+        };
         /** @description A provider sign-in's answer, with the branches, `status` tag and names of LoginResponse. */
         ExternalLoginResponse: components["schemas"]["ExternalLoginResponseAuthenticated"] | components["schemas"]["ExternalLoginResponseTwoFactorRequired"];
         ExternalLoginResponseAuthenticated: {
@@ -5983,6 +6108,11 @@ export interface components {
         };
         /** @description One folder of a space. */
         FolderResponse: {
+            /**
+             * Format: int32
+             * @description How many documents it holds.
+             */
+            documentCount: number | string;
             /**
              * Format: uuid
              * @description The folder.
@@ -6028,6 +6158,20 @@ export interface components {
         PagedResponseOfAccountSummaryResponse: {
             hasNextPage: boolean;
             items: components["schemas"]["AccountSummaryResponse"][];
+            nextCursor: null | string;
+            /** Format: int32 */
+            page: null | number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+            /** Format: int32 */
+            totalCount: null | number | string;
+            /** Format: int32 */
+            totalPages: null | number | string;
+        };
+        /** @description One page of results, and what is needed to ask for the next. */
+        PagedResponseOfDocumentSummaryResponse: {
+            hasNextPage: boolean;
+            items: components["schemas"]["DocumentSummaryResponse"][];
             nextCursor: null | string;
             /** Format: int32 */
             page: null | number | string;
