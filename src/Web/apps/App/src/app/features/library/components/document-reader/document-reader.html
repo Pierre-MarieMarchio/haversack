@@ -1,0 +1,59 @@
+@for (node of nodes(); track $index) {
+  <ng-container *ngTemplateOutlet="shown; context: { $implicit: node, isInLine: false }" />
+}
+
+<ng-template #shown let-node let-isInLine="isInLine">
+  @switch (kindOf(node)) {
+    @case ('paragraph') {
+      <p><ng-container *ngTemplateOutlet="children; context: { $implicit: node, isInLine: true }" /></p>
+    }
+    @case ('title1') {
+      <h2 data-level="1"><ng-container *ngTemplateOutlet="children; context: { $implicit: node, isInLine: true }" /></h2>
+    }
+    @case ('title2') {
+      <h3 data-level="2"><ng-container *ngTemplateOutlet="children; context: { $implicit: node, isInLine: true }" /></h3>
+    }
+    @case ('bulletList') {
+      <ul>
+        @for (item of childrenOf(node); track $index) {
+          <li><ng-container *ngTemplateOutlet="shown; context: { $implicit: item, isInLine: false }" /></li>
+        }
+      </ul>
+    }
+    @case ('orderedList') {
+      <ol [attr.start]="node.attrs?.start">
+        @for (item of childrenOf(node); track $index) {
+          <li><ng-container *ngTemplateOutlet="shown; context: { $implicit: item, isInLine: false }" /></li>
+        }
+      </ol>
+    }
+    @case ('listItem') {
+      <ng-container *ngTemplateOutlet="children; context: { $implicit: node, isInLine: false }" />
+    }
+    @default {
+      @if (node.text) {
+        @if (hasMark(node, 'bold')) {
+          <strong><ng-container *ngTemplateOutlet="slanted; context: { $implicit: node }" /></strong>
+        } @else {
+          <ng-container *ngTemplateOutlet="slanted; context: { $implicit: node }" />
+        }
+      }
+      @if (!isInLine && childrenOf(node).length) {
+        <div><ng-container *ngTemplateOutlet="children; context: { $implicit: node, isInLine: false }" /></div>
+      } @else {
+        <ng-container *ngTemplateOutlet="children; context: { $implicit: node, isInLine }" />
+      }
+    }
+  }
+</ng-template>
+
+<ng-template #children let-node let-isInLine="isInLine">
+  @for (child of childrenOf(node); track $index) {
+    <ng-container *ngTemplateOutlet="shown; context: { $implicit: child, isInLine }" />
+  }
+</ng-template>
+
+<ng-template #slanted let-node>
+  <!-- On one line: a line break around a text would show as a space between two runs. -->
+  @if (hasMark(node, 'italic')) {<em>{{ node.text }}</em>} @else {{{ node.text }}}
+</ng-template>

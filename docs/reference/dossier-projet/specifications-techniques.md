@@ -23,6 +23,7 @@ Toutes sont en place. Les raisons de chaque choix sont dans
 | Accès aux données | EF Core, Npgsql | `Directory.Packages.props` |
 | Base de données | PostgreSQL 19 | `docker-compose.database.yml` |
 | Applications web | Angular 22 : `App` dans le navigateur, `Landing` rendue par un serveur Node.js, à remplacer par des fichiers fixes ([décision](../../decisions/1007-angular-pour-les-deux-apps.md)) | `src/Web/apps/App/package.json`, `src/Web/apps/Landing/package.json` |
+| Éditeur de document | Tiptap, sur ProseMirror ([décision](../../decisions/1009-un-editeur-tiptap-decoupe-en-blocs.md)) | `src/Web/apps/App/package.json` |
 | Outils web | Node.js, pnpm | `src/Web/.node-version`, `src/Web/package.json` |
 | Fichiers | Stockage compatible S3 | [Fichiers](../../features/fichiers.md#stockage) |
 | E-mail | SMTP ou Postmark | [Email](../../features/email.md) |

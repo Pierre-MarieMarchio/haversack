@@ -77,7 +77,7 @@ grandes ([NFR-ACC-04](../reference/exigences.md#nfr-acc-04--taille-de-texte-en-s
 
 | Composant | S'écrit | Ce qu'il garantit |
 |---|---|---|
-| Bouton | `uiButton` sur un `button` ou un `a`, avec `variant` : `primary`, `secondary` ou `danger` | une cible de 44 px ; il n'envoie un formulaire qu'avec `type="submit"` |
+| Bouton | `uiButton` sur un `button` ou un `a`, avec `variant` : `primary`, `secondary` ou `danger` | une cible de 44 px ; il n'envoie un formulaire qu'avec `type="submit"` ; `aria-pressed` le montre enfoncé, et `aria-disabled` sans effet, sans lui retirer le focus |
 | Champ | `ui-field` autour d'un `input`, `textarea` ou `select` qui porte `uiControl` ; `layout="inline"` pour une case à cocher, ou un interrupteur avec `role="switch"` | le libellé, l'aide et l'erreur sont liés au contrôle ; l'erreur est annoncée sans déplacer le focus |
 | Carte | `uiCard` sur l'élément qui dit ce qu'elle contient : `article`, `section` ou `li` | l'élément garde son sens |
 | Étiquette | `ui-badge`, avec `tone` : `neutral`, `accent` ou `danger` | son texte dit tout, la couleur le répète |
@@ -133,6 +133,11 @@ Les autres composants arrivent avec le premier écran qui les demande. Pour en a
 2. Prendre le CDK d'Angular (`@angular/cdk`, licence MIT) quand le natif ne suffit pas, comme pour déplacer un bloc au
    clavier.
 3. Ne pas prendre de bibliothèque de composants déjà stylés : son style se battrait avec `tokens`.
+
+L'éditeur de document est [Tiptap](https://tiptap.dev), sous licence MIT comme les paquets ProseMirror qu'il tire. Il
+n'apporte aucune apparence, seulement les quelques règles dont ProseMirror a besoin, qu'il ajoute lui-même à la page.
+Son texte prend les styles de `.written-text`, dans la feuille globale de l'App, avec le composant de lecture : la
+feuille d'un composant n'atteint pas les éléments que l'éditeur construit.
 
 Une icône est un SVG dans `ui`, jamais une police d'icônes. Le jeu est [Lucide](https://lucide.dev), sous licence
 ISC ; les icônes qu'il tient du projet Feather restent sous licence MIT. La notice des deux licences est gardée avec les

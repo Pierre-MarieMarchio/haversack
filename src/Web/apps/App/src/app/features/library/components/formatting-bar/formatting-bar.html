@@ -1,0 +1,16 @@
+@for (tool of tools(); track tool.name) {
+  <!-- A click that took the focus would hide the selection it is about to format. -->
+  <button
+    uiButton
+    variant="secondary"
+    [tabindex]="$index === current() ? 0 : -1"
+    [attr.title]="tool.shortcut ?? null"
+    [attr.aria-pressed]="tool.isPressed ?? null"
+    [attr.aria-disabled]="tool.isDisabled || null"
+    (focus)="current.set($index)"
+    (mousedown)="$event.preventDefault()"
+    (click)="tool.run()"
+  >
+    {{ tool.name }}
+  </button>
+}

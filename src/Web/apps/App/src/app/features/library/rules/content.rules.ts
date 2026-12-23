@@ -2,8 +2,8 @@ import type { ContentBlock, ContentNode, DocumentContent } from '../models/docum
 
 // As the server has them: Document.CurrentContentFormat, and the limits of TextBlockPolicy.
 const knownFormat = 1;
-const maxListLevels = 5;
-const maxListStart = 2_147_483_647;
+export const maxListLevels = 5;
+export const maxListStart = 2_147_483_647;
 
 type Members = Readonly<Record<string, unknown>>;
 

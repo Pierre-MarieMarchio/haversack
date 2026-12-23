@@ -23,10 +23,10 @@ format enregistré coûte cher à changer, car chaque document déjà écrit le 
   le texte qui se suit forme un bloc `TEXT`, chaque élément spécial a le sien ([la découpe](../features/bibliotheque/domaine.md#de-léditeur-aux-blocs)).
 - Le format est celui des nœuds de l'éditeur, en JSON, limité à la liste fermée de R-LIB-12 et numéroté.
 
-Le serveur garde, rend et remplace les blocs de texte, et l'App découpe et recolle une page ; l'éditeur n'est pas encore codé.
-`src/Web/apps/App/src/app/features/library/rules/content.rules.spec.ts` tient l'aller-retour : un document découpé puis
-recollé est identique. Un essai hors du dépôt l'a montré sur
-5 000 documents tirés au hasard.
+Le serveur garde, rend et remplace les blocs de texte, et l'App découpe et recolle une page ; l'éditeur écrit cette
+page, sur aucun écran encore. `src/Web/apps/App/src/app/features/library/rules/content.rules.spec.ts` tient
+l'aller-retour : un document découpé puis recollé est identique. Un essai hors du dépôt l'a montré sur 5 000 documents
+tirés au hasard.
 
 ## Solutions écartées
 

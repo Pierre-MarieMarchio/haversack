@@ -9,15 +9,15 @@ description: Les objets de la feature bibliothèque, leurs états, les événeme
 Une part est codée : l'agrégat `Folder` avec `Id`, `SpaceId`, `Name`, `Order`, `Origin` et `CreateInitial()`, la table
 `Folders` avec les colonnes de ces champs, de l'audit et de la version, la réaction à `SpaceCreated`, la liste des
 dossiers d'un espace, et les deux passages qui créent les dossiers manquants et effacent le contenu des espaces
-disparus. S'y ajoutent l'agrégat `Document` avec `Id`, `SpaceId`,
-`FolderId`, `Title`, `Visibility`, dont la seule valeur est `GM_ONLY`, et `Create(space, folder, title)`, la table
-`Documents`, la création d'un document, dans la limite de documents d'un espace, sa lecture, la liste des documents
-d'un dossier par pages et le nombre de documents de chaque dossier. Le contenu est codé pour les blocs `TEXT` seuls :
-`ContentFormat`, `ReplaceBlocks`, la grammaire de leurs nœuds, la table `DocumentBlocks`, la lecture, qui les rend, et la
-route qui les remplace tous ; l'éditeur et l'enregistrement automatique restent à coder. Dossiers et documents s'effacent avec les espaces d'un compte supprimé. Le reste, dont
-les types, les autres types de bloc, les liens, les tags, la corbeille, l'auteur et `CanBeReadBy`, est prévu : les noms
-anglais de cette page fixent le vocabulaire, le code les confirmera. Ce qui est permis ou refusé est dans les
-[règles](regles.md).
+disparus. S'y ajoutent l'agrégat `Document` avec `Id`, `SpaceId`, `FolderId`, `Title`, `Visibility`, dont la seule
+valeur est `GM_ONLY`, et `Create(space, folder, title)`, la table `Documents`, la création d'un document, dans la limite
+de documents d'un espace, sa lecture, la liste des documents d'un dossier par pages et le nombre de documents de chaque
+dossier. Le contenu est codé pour les blocs `TEXT` seuls : `ContentFormat`, `ReplaceBlocks`, la grammaire de leurs
+nœuds, la table `DocumentBlocks`, la lecture, qui les rend, et la route qui les remplace tous ; l'éditeur est écrit,
+mais aucun écran ne le pose : écrire un document et l'enregistrer à l'écran restent à coder. Dossiers et documents
+s'effacent avec les espaces d'un compte supprimé. Le reste, dont les types, les autres types de bloc, les liens, les
+tags, la corbeille, l'auteur et `CanBeReadBy`, est prévu : les noms anglais de cette page fixent le vocabulaire, le code
+les confirmera. Ce qui est permis ou refusé est dans les [règles](regles.md).
 
 ## Le modèle documentaire
 

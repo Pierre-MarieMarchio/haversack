@@ -17,3 +17,58 @@ body {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* The text of a document, the same in the editor and in the reader. Here because the editor builds its elements outside
+   any template, where the styles of a component do not reach. Its own rules break a word later and turn ligatures off:
+   both are said again for it. */
+.written-text {
+  display: block;
+}
+
+.written-text,
+.written-text .tiptap {
+  overflow-wrap: anywhere;
+  font-variant-ligatures: none;
+}
+
+.written-text :is(p, h2, h3) {
+  min-block-size: 1lh;
+  margin: 0 0 var(--space-s);
+  white-space: break-spaces;
+}
+
+.written-text h2 {
+  font-size: var(--text-size-title);
+}
+
+.written-text h3 {
+  font-size: var(--text-size-body);
+}
+
+.written-text :is(ul, ol) {
+  margin: 0 0 var(--space-s);
+  padding-inline-start: var(--space-xl);
+}
+
+.written-text .tiptap {
+  min-block-size: calc(var(--size-touch-target) * 4);
+  /* Room for the focus ring, which the bar above would cover. */
+  margin-block: var(--space-xs);
+  padding: var(--space-m);
+  border: var(--size-border) solid var(--color-outline-control);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-raised);
+}
+
+.written-text .tiptap:focus-visible {
+  outline: var(--size-focus-ring) solid var(--color-outline-focus);
+  outline-offset: var(--size-focus-ring);
+}
+
+.written-text p.is-editor-empty:first-child::before {
+  float: inline-start;
+  block-size: 0;
+  color: var(--color-text-muted);
+  content: attr(data-placeholder);
+  pointer-events: none;
+}

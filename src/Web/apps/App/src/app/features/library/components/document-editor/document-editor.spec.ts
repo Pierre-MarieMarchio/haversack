@@ -1,0 +1,446 @@
+import examples from '../../../../../testing/document-contents.json';
+import { found, openPage, textContent } from '../../../../../testing/written-page';
+import type { ContentNode } from '../../models/document.model';
+import { blocksOf, isKnownContent } from '../../rules/content.rules';
+
+const paragraph = (text?: string): ContentNode =>
+  text === undefined ? { type: 'paragraph' } : { type: 'paragraph', content: [{ type: 'text', text }] };
+const title = (level: number, text: string): ContentNode => ({
+  type: 'heading',
+  attrs: { level },
+  content: [{ type: 'text', text }],
+});
+const item = (...content: ContentNode[]): ContentNode => ({ type: 'listItem', content });
+const bullets = (...content: ContentNode[]): ContentNode => ({ type: 'bulletList', content });
+const numbers = (start: number, ...content: ContentNode[]): ContentNode => ({
+  type: 'orderedList',
+  attrs: { start },
+  content,
+});
+
+/** `levels` bulleted lists, one in the other, each with one item named after its level. */
+function nested(levels: number, last: readonly ContentNode[] = [], from = 1): ContentNode {
+  const rest = from === levels ? last : [nested(levels, last, from + 1)];
+
+  return bullets(item(paragraph(`n${String(from)}`), ...rest));
+}
+
+function listLevels(nodes: readonly ContentNode[]): number {
+  return Math.max(
+    0,
+    ...nodes.map(
+      (node) => (node.type === 'bulletList' || node.type === 'orderedList' ? 1 : 0) + listLevels(node.content ?? []),
+    ),
+  );
+}
+
+function texts(nodes: readonly ContentNode[]): readonly string[] {
+  return nodes.flatMap((node) => (node.text === undefined ? texts(node.content ?? []) : [node.text]));
+}
+
+const nestedHtml = (levels: number, from = 1): string =>
+  `<ul><li>n${String(from)}${from === levels ? '' : nestedHtml(levels, from + 1)}</li></ul>`;
+
+const shiftAlt = { altKey: true, shiftKey: true };
+
+describe('DocumentEditor', () => {
+  describe('with the examples the server reads too', () => {
+    it.each(examples.accepted)('opens $name and writes it back unchanged', async ({ content }) => {
+      const written = content as unknown as readonly ContentNode[];
+      const { editor, nodes, lastWritten } = await openPage([{ type: 'TEXT', content: written }]);
+
+      expect(nodes()).toEqual(written);
+      editor.commands.insertContentAt(editor.state.doc.content.size, 'x');
+      editor.commands.undo();
+      expect(lastWritten()).toEqual({ format: 1, blocks: blocksOf(written) });
+    });
+  });
+
+  describe('the page', () => {
+    it('writes what is typed, and nothing when it only opens', async () => {
+      const { type, written, lastWritten } = await openPage();
+
+      expect(written).not.toHaveBeenCalled();
+      type('Aria');
+
+      expect(lastWritten()).toEqual(textContent([paragraph('Aria')]));
+    });
+
+    it('writes no block once emptied', async () => {
+      const { press, lastWritten } = await openPage([
+        { type: 'TEXT', content: [title(1, 'Aria'), bullets(item(paragraph('Elfe')))] },
+      ]);
+
+      press('a', { ctrlKey: true });
+      press('Backspace');
+
+      expect(lastWritten()).toEqual({ format: 1, blocks: [] });
+    });
+
+    it('loads its content once, when it opens', async () => {
+      const { content, nodes, fixture } = await openPage([{ type: 'TEXT', content: [paragraph('Aria')] }]);
+
+      content.set(textContent([paragraph('Brom')]));
+      await fixture.whenStable();
+
+      expect(nodes()).toEqual([paragraph('Aria')]);
+    });
+
+    it('says once when it is ready, and takes the cursor when asked', async () => {
+      const { ready, fixture, page } = await openPage();
+
+      expect(ready).toHaveBeenCalledOnce();
+      fixture.componentInstance.focus();
+
+      expect(document.activeElement).toBe(page);
+    });
+
+    it('is named for a screen reader, as a text of several lines', async () => {
+      const { page } = await openPage();
+
+      expect(page.getAttribute('role')).toBe('textbox');
+      expect(page.getAttribute('aria-label')).toBe('Texte du document');
+      expect(page.getAttribute('aria-multiline')).toBe('true');
+    });
+
+    it('says what to do on an empty document only', async () => {
+      const { element, type } = await openPage();
+      const waiting = () => element.querySelector('.is-editor-empty')?.getAttribute('data-placeholder');
+
+      expect(waiting()).toBe("Écrivez ici. Votre texte s'enregistre tout seul.");
+      type('a');
+
+      expect(waiting()).toBeUndefined();
+    });
+
+    it('keeps the line it scrolls to clear of the bar, however many rows the bar takes', async () => {
+      const { element, editor } = await openPage();
+      const bar = found(element.querySelector('app-formatting-bar'), 'bar');
+
+      Object.defineProperty(bar, 'offsetHeight', { value: 108 });
+
+      expect(editor.view.someProp('scrollMargin')).toHaveProperty('top', 113);
+      expect(editor.view.someProp('scrollThreshold')).toHaveProperty('top', 113);
+    });
+
+    it('destroys its editor with itself', async () => {
+      const { editor, fixture } = await openPage();
+
+      fixture.destroy();
+
+      expect(editor.isDestroyed).toBe(true);
+    });
+
+    it('shows a script written as text, and runs none', async () => {
+      const { page } = await openPage([{ type: 'TEXT', content: [paragraph('<script>alert(1)</script>')] }]);
+
+      expect(page.textContent).toBe('<script>alert(1)</script>');
+      expect(page.querySelector('script')).toBeNull();
+    });
+  });
+
+  describe('titles', () => {
+    it('shows them under the title of the document, as h2 and h3', async () => {
+      const { page } = await openPage([{ type: 'TEXT', content: [title(1, 'Aria'), title(2, 'Elfe')] }]);
+
+      expect(page.querySelector('h2')?.textContent).toBe('Aria');
+      expect(page.querySelector('h3')?.textContent).toBe('Elfe');
+      expect(page.querySelector('h1')).toBeNull();
+    });
+
+    it('reads the h1 and h2 of another page as titles 1 and 2, and a smaller heading as a paragraph', async () => {
+      const { pasteHtml, nodes } = await openPage();
+
+      pasteHtml('<h1>Aria</h1><h2>Elfe</h2><h3>Forêt</h3>');
+
+      expect(nodes()).toEqual([title(1, 'Aria'), title(2, 'Elfe'), paragraph('Forêt')]);
+    });
+
+    it('keeps the level of a title copied and pasted', async () => {
+      const content = [title(1, 'Aria'), title(2, 'Elfe')];
+      const source = await openPage([{ type: 'TEXT', content }]);
+      const copied = source.editor.view.serializeForClipboard(source.editor.state.doc.slice(0)).dom.innerHTML;
+      const target = await openPage();
+
+      target.pasteHtml(copied);
+
+      expect(target.nodes()).toEqual(content);
+    });
+
+    it.each<[string, ContentNode]>([
+      ['# ', { type: 'heading', attrs: { level: 1 } }],
+      ['## ', { type: 'heading', attrs: { level: 2 } }],
+      ['### ', paragraph('### ')],
+    ])('turns a line that starts with « %s » into what it asks for', async (typed, expected) => {
+      const { type, nodes } = await openPage();
+
+      type(typed);
+
+      expect(nodes()).toEqual([expected]);
+    });
+
+    it.each<[string, readonly ContentNode[]]>([
+      ['first', [paragraph('Aria')]],
+      ['second', [paragraph('Brom'), paragraph('Aria')]],
+    ])('stays out of a list: « # » typed in the %s paragraph of an item is text', async (_which, paragraphs) => {
+      const { type, cursorAt, nodes } = await openPage([{ type: 'TEXT', content: [bullets(item(...paragraphs))] }]);
+
+      cursorAt('Aria', 0);
+      type('# ');
+
+      expect(nodes()).toEqual([bullets(item(...paragraphs.slice(0, -1), paragraph('# Aria')))]);
+    });
+  });
+
+  describe('numbered lists', () => {
+    it.each([
+      ['0. ', 1],
+      ['3. ', 3],
+      ['99999999999. ', 1],
+    ])('starts the list typed as « %s » at %i', async (typed, start) => {
+      const { type, lastWritten } = await openPage();
+
+      type(`${typed}Aria`);
+
+      expect(lastWritten()).toEqual(textContent([numbers(start, item(paragraph('Aria')))]));
+    });
+
+    it.each([
+      ['<ol type="a" start="abc">', 1],
+      ['<ol start="0">', 1],
+      ['<ol start="-2">', 1],
+      ['<ol type="I" start="4">', 4],
+    ])('keeps of a pasted %s a start of %i and no type', async (opening, start) => {
+      const { pasteHtml, lastWritten } = await openPage();
+
+      pasteHtml(`${opening}<li>Aria</li></ol>`);
+
+      expect(lastWritten()).toEqual(textContent([numbers(start, item(paragraph('Aria')))]));
+    });
+
+    it.each(['M. Dupont', 'A. Martin', '0. Aria'])('leaves a pasted line « %s » as the text it is', async (line) => {
+      const { pasteText, nodes } = await openPage();
+
+      pasteText(line);
+
+      expect(nodes()).toEqual([paragraph(line)]);
+    });
+  });
+
+  describe('five levels of lists at most', () => {
+    it('brings a deeper pasted list back to five levels, every text kept in its order', async () => {
+      const { pasteHtml, editor, nodes, lastWritten } = await openPage();
+
+      pasteHtml(
+        '<ul><li>n1<ul><li>n2<ul><li>n3<ul><li>n4<ul><li>n5<ul><li>n6a<ul><li>n7</li></ul></li><li>n6b</li></ul>' +
+          '<p>after</p></li><li>n5b</li></ul></li></ul></li></ul></li></ul></li></ul>',
+      );
+
+      expect(listLevels(nodes())).toBe(5);
+      expect(texts(nodes())).toEqual(['n1', 'n2', 'n3', 'n4', 'n5', 'n6a', 'n7', 'n6b', 'after', 'n5b']);
+      expect(isKnownContent(lastWritten() ?? textContent([]))).toBe(true);
+      expect(() => {
+        editor.state.doc.check();
+      }).not.toThrow();
+    });
+
+    it('does not let a list typed in an item of the fifth level go deeper', async () => {
+      const { type, cursorAt, nodes } = await openPage([{ type: 'TEXT', content: [nested(5, [paragraph('deeper')])] }]);
+
+      cursorAt('deeper', 0);
+      type('- ');
+
+      expect(listLevels(nodes())).toBe(5);
+      expect(texts(nodes())).toEqual(['n1', 'n2', 'n3', 'n4', 'n5', 'deeper']);
+    });
+
+    it('stops the shortcut at five levels, and keeps the key', async () => {
+      const { type, press, cursorAt, nodes } = await openPage([{ type: 'TEXT', content: [nested(4)] }]);
+      cursorAt('n4');
+      press('Enter');
+      type('last');
+
+      press('ArrowRight', shiftAlt);
+      expect(listLevels(nodes())).toBe(5);
+      press('Enter');
+      type('deeper');
+
+      expect(press('ArrowRight', shiftAlt)).toBe(false);
+      expect(listLevels(nodes())).toBe(5);
+    });
+  });
+
+  describe('keyboard', () => {
+    const list = [bullets(item(paragraph('Aria')), item(paragraph('Brom')))];
+
+    async function inSecondItem() {
+      const opened = await openPage([{ type: 'TEXT', content: list }]);
+      opened.cursorAt('Brom');
+
+      return opened;
+    }
+
+    it.each([false, true])('leaves Tab to the browser, in a list too (shift: %s)', async (shiftKey) => {
+      const { press, nodes } = await inSecondItem();
+
+      expect(press('Tab', { shiftKey })).toBe(true);
+      expect(nodes()).toEqual(list);
+    });
+
+    it('indents and outdents an item with Alt+Shift+arrows', async () => {
+      const { press, nodes } = await inSecondItem();
+
+      expect(press('ArrowRight', shiftAlt)).toBe(false);
+      expect(nodes()).toEqual([bullets(item(paragraph('Aria'), bullets(item(paragraph('Brom')))))]);
+
+      expect(press('ArrowLeft', shiftAlt)).toBe(false);
+      expect(nodes()).toEqual(list);
+    });
+
+    it.each(['ArrowRight', 'ArrowLeft'])('leaves Alt+Shift+%s to the browser outside a list', async (key) => {
+      const { press } = await openPage([{ type: 'TEXT', content: [paragraph('Aria')] }]);
+
+      expect(press(key, shiftAlt)).toBe(true);
+    });
+
+    it('makes a paragraph with Shift+Enter, as with Enter', async () => {
+      const { type, press, nodes } = await openPage();
+
+      type('Aria');
+      press('Enter', { shiftKey: true });
+      type('Brom');
+
+      expect(nodes()).toEqual([paragraph('Aria'), paragraph('Brom')]);
+    });
+
+    it.each<[string, string, object]>([
+      ['Ctrl+Shift+Z', 'Z', { ctrlKey: true, shiftKey: true, keyCode: 90 }],
+      ['Ctrl+Y', 'y', { ctrlKey: true }],
+    ])('undoes with Ctrl+Z and does again with %s', async (_name, key, modifiers) => {
+      const { type, press, nodes } = await openPage();
+      type('Aria');
+
+      press('z', { ctrlKey: true });
+      expect(nodes()).toEqual([paragraph()]);
+
+      press(key, modifiers);
+      expect(nodes()).toEqual([paragraph('Aria')]);
+    });
+  });
+
+  describe('a paste', () => {
+    it.each<[string, string, readonly ContentNode[]]>([
+      ['a table', '<table><tr><td>Aria</td><td>Elfe</td></tr></table>', [paragraph('Aria'), paragraph('Elfe')]],
+      ['an image', '<p>Aria<img src="x.png" onerror="window.pasted = true"></p>', [paragraph('Aria')]],
+      ['a link', '<p><a href="javascript:alert(1)">Aria</a></p>', [paragraph('Aria')]],
+      ['a script', '<p>Aria</p><script>window.pasted = true</script>', [paragraph('Aria')]],
+      ['a handler', '<p onclick="window.pasted = true" style="color: red">Aria</p>', [paragraph('Aria')]],
+      ['an underline and a quote', '<blockquote><p><u>Aria</u></p></blockquote>', [paragraph('Aria')]],
+      ['a heading in a list', '<ul><li>Aria<h1>Elfe</h1></li></ul>', [bullets(item(paragraph('Aria'))), title(1, 'Elfe')]],
+    ])('keeps of %s what the page allows', async (_name, html, expected) => {
+      const { pasteHtml, page, nodes } = await openPage();
+
+      pasteHtml(html);
+
+      expect(nodes()).toEqual(expected);
+      expect(page.querySelector('img:not(.ProseMirror-separator), a, script, table, [onclick]')).toBeNull();
+      expect(window).not.toHaveProperty('pasted');
+    });
+
+    it('keeps bold and italic', async () => {
+      const { pasteHtml, nodes } = await openPage();
+
+      pasteHtml('<p><b>Aria</b> <i>Brom</i></p>');
+
+      expect(nodes()).toEqual([
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'text', text: 'Aria', marks: [{ type: 'bold' }] },
+            { type: 'text', text: ' ' },
+            { type: 'text', text: 'Brom', marks: [{ type: 'italic' }] },
+          ],
+        },
+      ]);
+    });
+
+    it('keeps plain text as it is, its asterisks too', async () => {
+      const { pasteText, nodes } = await openPage();
+
+      pasteText('Jet *secret* de <script>');
+
+      expect(nodes()).toEqual([paragraph('Jet *secret* de <script>')]);
+    });
+
+    it.each<[string, string, readonly ContentNode[]]>([
+      ['in a paragraph', '<p>Aria<br>Brom</p>', [paragraph('Aria'), paragraph('Brom')]],
+      ['between words alone', 'Aria<br>Brom', [paragraph('Aria'), paragraph('Brom')]],
+      ['twice in a row', '<p>Aria<br><br>Brom</p>', [paragraph('Aria'), paragraph(), paragraph('Brom')]],
+      ['in a list item', '<ul><li>Aria<br>Brom</li></ul>', [bullets(item(paragraph('Aria'), paragraph('Brom')))]],
+      ['that fills an empty line', '<p>Aria</p><p><br></p><p>Brom</p>', [paragraph('Aria'), paragraph(), paragraph('Brom')]],
+      ['between two blocks', '<p>Aria</p><br><p>Brom</p>', [paragraph('Aria'), paragraph('Brom')]],
+    ])('makes paragraphs of a line break %s', async (_name, html, expected) => {
+      const { pasteHtml, nodes } = await openPage();
+
+      pasteHtml(html);
+
+      expect(nodes()).toEqual(expected);
+    });
+  });
+
+  describe('characters the database cannot keep', () => {
+    const refused = 'a\u0000b\uD800c\uDC00d🌲';
+
+    it('drops them as they are typed', async () => {
+      const { type, editor, lastWritten } = await openPage();
+
+      type('A');
+      editor.commands.insertContent(refused);
+
+      expect(lastWritten()).toEqual(textContent([paragraph('Aabcd🌲')]));
+    });
+
+    it('drops them from a paste', async () => {
+      const { pasteText, lastWritten } = await openPage();
+
+      pasteText(refused);
+
+      expect(lastWritten()).toEqual(textContent([paragraph('abcd🌲')]));
+    });
+  });
+
+  it('writes nothing but what the App and the server know, through typing, buttons and pastes', async () => {
+    const { type, press, click, pasteHtml, pasteText, editor, written } = await openPage();
+
+    type('# Aria');
+    press('Enter');
+    type('0. un');
+    press('Enter');
+    type('# deux');
+    await click('Titre 1');
+    type(' **gras** *penché* ');
+    press('Enter');
+    await click('Liste à puces');
+    type('trois');
+    press('Enter');
+    type('quatre');
+    await click('Augmenter le retrait');
+    await click('Titre 2');
+    await click('Liste numérotée');
+    await click('Gras');
+    await click('Italique');
+    type('cinq');
+    press('Enter');
+    pasteHtml(`<ol type="a" start="abc"><li>six</li></ol>${nestedHtml(7)}<table><tr><td><h1>sept</h1></td></tr></table>`);
+    pasteText('3. huit\n4. neuf\u0000\uD800');
+    editor.commands.selectAll();
+    await click('Liste à puces');
+    await click('Augmenter le retrait');
+    await click('Diminuer le retrait');
+
+    expect(written.mock.calls.length).toBeGreaterThan(20);
+    for (const [content] of written.mock.calls) {
+      expect(isKnownContent(content)).toBe(true);
+    }
+  });
+});

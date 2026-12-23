@@ -9,8 +9,10 @@ description: Ce que le MJ voit et peut faire dans la navigation par dossiers, l'
 Aucun de ces trois écrans n'est codé. La [vue campagne](../espaces/ecrans.md#vue-campagne) ouvre déjà un dossier, liste
 les titres de ses documents par pages, et [crée un document](#formulaire-dun-nouveau-document), qui s'ouvre
 [en lecture](#lecture-dun-document) ; écrire dans un document et le ranger sont à coder. Les trois écrans sont tous côté
-MJ, en préparation. Ce qu'ils partagent avec les autres est dans [l'interface](../../reference/interface.md). Un joueur
-lit les documents dans la vue joueur, décrite par la feature sessions, sans jamais voir les dossiers (AR-03).
+MJ, en préparation. La [page de texte de l'éditeur](#la-page-de-texte-et-sa-barre), sa barre et le composant qui montre
+des blocs en lecture sont codés, sans qu'aucun écran les pose encore. Ce qu'ils partagent avec les autres est dans
+[l'interface](../../reference/interface.md). Un joueur lit les documents dans la vue joueur, décrite par la feature
+sessions, sans jamais voir les dossiers (AR-03).
 
 ## Navigation par dossiers
 
@@ -141,8 +143,8 @@ Rester sans type est un choix normal, pas un document incomplet.
 - Changer ou retirer le type d'un scénario dont des propriétés sont remplies → l'écran nomme celles qui seront
   perdues et demande de confirmer ; annuler ne change rien (R-LIB-39)
 - Écrire → le document s'enregistre deux secondes après la dernière frappe, et quand on le quitte (R-LIB-49)
-- Mettre en forme un texte, par la barre du bloc survolé ou actif → deux niveaux de titre, listes à puces et
-  numérotées, gras et italique
+- Mettre en forme un texte, par la [barre](#la-page-de-texte-et-sa-barre) au-dessus de lui → deux niveaux de titre,
+  listes à puces et numérotées, gras et italique, retrait d'un élément de liste
 - Ajouter un bloc, à la fin ou entre deux autres → un menu propose texte, liste, image et séparateur ;
   checklist et tableau viennent ensuite, [dans le MVP](domaine.md#blocs) (UC-04). Le « + » entre deux
   blocs et la poignée d'un bloc apparaissent au survol ou au focus ; le « + » de fin reste visible. Taper « / » ouvre le
@@ -200,6 +202,31 @@ demandent un compte, et une invite contextuelle le dit (RB-01-06, R-LOC-33, AR-1
 
 **Après le MVP** : la zone « Référencé par », sous les documents liés, repliée, en lecture seule (AR-11,
 US-04-06) ; les types personnalisés.
+
+### La page de texte et sa barre
+
+**Textes livrés**
+
+- Zone d'écriture, nommée pour un lecteur d'écran : « Texte du document »
+- Document vide : « Écrivez ici. Votre texte s'enregistre tout seul. »
+- Barre, nommée « Mise en forme » : « Titre 1 », « Titre 2 », « Liste à puces », « Liste numérotée », « Gras »,
+  « Italique », « Augmenter le retrait », « Diminuer le retrait »
+- En infobulle des deux boutons de retrait, leur raccourci : « Alt+Maj+→ » et « Alt+Maj+← »
+
+**Comportement**
+
+- La barre reste au-dessus du texte, en vue quand la page défile. La maquette en dessine une par bloc : le MJ ne choisit
+  jamais un bloc pour écrire.
+- La barre est une seule étape de tabulation ; les flèches gauche et droite vont d'un bouton à l'autre. Un bouton dit
+  s'il est enfoncé ; sans effet, il le dit et garde le focus. Un clic garde la sélection du texte
+- Tab et Maj+Tab sortent du texte. Alt+Maj+→ et Alt+Maj+← changent le retrait d'un élément de liste
+- Maj+Entrée fait un paragraphe, comme Entrée
+- « # » et « ## » suivis d'une espace font un titre 1 ou 2, « - » une liste à puces, « 3. » une liste numérotée à partir
+  de 3 ; « 0. » la commence à 1
+- Une liste a 5 niveaux au plus (R-LIB-63) : plus profonde au collage, elle y est ramenée, sans perdre de texte
+- Un collage garde les titres, les listes, le gras et l'italique ; le reste devient du texte (R-LIB-64). Un `h1` ou un
+  `h2` venu d'ailleurs donne un titre 1 ou 2, un saut de ligne un paragraphe. Un texte brut se colle tel quel
+- Le titre 1 se montre sous le titre du document, en `h2`, et le titre 2 en `h3`, en écriture comme en lecture
 
 ## Éditeur de scénario
 
