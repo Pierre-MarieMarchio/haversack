@@ -70,6 +70,15 @@ public sealed class ErrorMappingTests
     }
 
     [Fact]
+    public void ToActionResult_TitlesARefusedSize_AsAPayloadTooLarge()
+    {
+        var result = Error.TooLarge("document.tooLarge", "too large").ToActionResult(HttpContextFactory.Create());
+
+        var problem = ((ObjectResult)result).Value.ShouldBeOfType<ProblemDetails>();
+        problem.Title.ShouldBe("Payload too large");
+    }
+
+    [Fact]
     public void AnInsufficientUserAuthentication_AnswersA401_ChallengingWithItsMaxAgeInSeconds()
     {
         var httpContext = HttpContextFactory.Create();

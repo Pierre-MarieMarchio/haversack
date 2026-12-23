@@ -1,6 +1,14 @@
+import type { Locator } from '@playwright/test';
 import { expectNoAccessibilityViolations } from '../src/accessibility.ts';
 import { expect, test } from '../src/account.ts';
-import { editorOf, expectSaved, nextSave, openNewDocument, pressInBar } from '../src/writing.ts';
+import { barOf, editorOf, expectSaved, nextSave, openNewDocument, pressInBar, writingState } from '../src/writing.ts';
+
+// Outside the window, or under what stays above the text, another element or none is drawn where the line starts.
+const isUncovered = (line: Locator): Promise<boolean> =>
+  line.evaluate((element) => {
+    const { x, y, height } = element.getBoundingClientRect();
+    return element.contains(document.elementFromPoint(x + 1, y + height / 2));
+  });
 
 test('a game master writes a title, a list, bold and italic with the keyboard alone, sees it saved, and finds it all again after a reload', async ({ page, account }) => {
   const { read } = await openNewDocument(page, account, 'La Dame des brumes');
@@ -47,4 +55,28 @@ test('a game master writes a title, a list, bold and italic with the keyboard al
   await expect(page.getByRole('heading', { level: 1, name: 'La Dame des brumes' })).toBeFocused();
   await expect(editor).toHaveJSProperty('innerHTML', written);
   await expectNoAccessibilityViolations(page);
+});
+
+test('on a long document, the state and the bar stay in view, and they hide neither the line written at the bottom nor one gone back up to', async ({ page, account }) => {
+  await openNewDocument(page, account, 'Le marais');
+  const editor = editorOf(page);
+  for (let line = 1; line <= 60; line++) {
+    await page.keyboard.insertText(`Ligne ${String(line)}`);
+    await page.keyboard.press('Enter');
+  }
+  await page.keyboard.type('Tout en bas.');
+  await expectSaved(page);
+
+  await expect(editor.getByText('Ligne 1', { exact: true })).not.toBeInViewport();
+  await expect(writingState(page)).toBeInViewport({ ratio: 1 });
+  await expect(barOf(page)).toBeInViewport({ ratio: 1 });
+  expect(await isUncovered(editor.getByText('Tout en bas.'))).toBe(true);
+
+  // Far enough up for the browser to bring the caret to the very top of the window.
+  for (let steps = 0; steps < 40; steps++) {
+    await page.keyboard.press('ArrowUp');
+  }
+  await page.keyboard.type(' reprise');
+  await expectSaved(page);
+  expect(await isUncovered(editor.getByText('reprise'))).toBe(true);
 });

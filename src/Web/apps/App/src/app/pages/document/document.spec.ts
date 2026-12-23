@@ -217,6 +217,18 @@ describe('DocumentView', () => {
       expect(document.activeElement).toBe(text());
     });
 
+    it('puts the cursor in the text when the focus was left nowhere before the editor was ready', async () => {
+      const { harness, title, text, settle } = await openWith({ deferBlockBehavior: DeferBlockBehavior.Manual }, aria);
+      title().blur();
+      expect(document.activeElement).toBe(document.body);
+
+      const [block] = await harness.fixture.getDeferBlocks();
+      await block.render(DeferBlockState.Complete);
+      await settle();
+
+      expect(document.activeElement).toBe(text());
+    });
+
     it('leaves the focus where the person put it before the editor was ready', async () => {
       const { harness, page, title, text, settle } = await openWith({ deferBlockBehavior: DeferBlockBehavior.Manual }, aria);
       expect(document.activeElement).toBe(title());

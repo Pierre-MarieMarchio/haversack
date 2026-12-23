@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System.Data.Common;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Haversack.Api.Features.Library.Contracts.Requests;
@@ -210,6 +211,40 @@ public sealed class DocumentContentTests(ApiFixture fixture) : IntegrationTestBa
             TestToken);
 
         (await ReadAsync(client, spaceId, documentId)).Document.ContentFormat.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task ADocumentOfANewerContentFormat_IsAnsweredWithIt()
+    {
+        var (client, _, _) = await SignInAsync();
+        var spaceId = await CreateSpaceAsync(client);
+        var documentId = (await CreateDocumentAsync(client, spaceId)).Id;
+
+        // No route writes a format of a later version.
+        await Database.ExecuteAsync(
+            $"""UPDATE library."Documents" SET "ContentFormat" = 2 WHERE "Id" = '{documentId}'""",
+            TestToken);
+
+        (await ReadAsync(client, spaceId, documentId)).Document.ContentFormat.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task TwoBlocksAtTheSamePlaceOfADocument_AreRefusedByTheDatabase()
+    {
+        var (client, _, _) = await SignInAsync();
+        var spaceId = await CreateSpaceAsync(client);
+        var documentId = (await CreateDocumentAsync(client, spaceId)).Id;
+        Task WriteAtTheFirstPlace(string type) => Database.ExecuteAsync(
+            $"""
+             INSERT INTO library."DocumentBlocks" ("DocumentId", "Order", "Type", "Content")
+             VALUES ('{documentId}', 0, '{type}', '[]')
+             """,
+            TestToken);
+        await WriteAtTheFirstPlace("TEXT");
+
+        var refused = await Should.ThrowAsync<DbException>(() => WriteAtTheFirstPlace("OTHER"));
+
+        refused.SqlState.ShouldBe("23505");
     }
 
     private static string Paragraph(string text) =>

@@ -241,6 +241,15 @@ describe('OnlineLibrary', () => {
       expect(outcome).toMatchObject({ document: { content: { format: 1 } } });
     });
 
+    it('gives a newer format and an unknown type of block as the server says them', async () => {
+      const newer = [{ type: 'TABLE', content: [] }];
+      api.answer(documentPath, () => tagged(json(200, { ...document, contentFormat: 2, blocks: newer }), '"7"'));
+
+      const outcome = await library.readDocument('a-space', 'aria');
+
+      expect(outcome).toMatchObject({ document: { content: { format: 2, blocks: newer } } });
+    });
+
     it.each<[string, Answer]>([
       ['a document the space does not have', () => json(404, { code: 'document.notFound' })],
       ['a space that is not the caller’s', () => json(404, { code: 'space.notFound' })],

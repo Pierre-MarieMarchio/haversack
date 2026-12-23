@@ -1350,6 +1350,74 @@
       ]
     },
     {
+      "name": "a heading with an unknown key",
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 1
+          },
+          "visibility": "PUBLIC"
+        }
+      ]
+    },
+    {
+      "name": "a numbered list with an unknown key",
+      "content": [
+        {
+          "type": "orderedList",
+          "attrs": {
+            "start": 1
+          },
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ]
+            }
+          ],
+          "visibility": "PUBLIC"
+        }
+      ]
+    },
+    {
+      "name": "a list item with an unknown key",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ],
+              "visibility": "PUBLIC"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a text node with an unknown key",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha",
+              "visibility": "PUBLIC"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "an event handler on a paragraph",
       "content": [
         {

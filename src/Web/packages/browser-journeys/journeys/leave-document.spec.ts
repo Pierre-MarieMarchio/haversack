@@ -96,3 +96,44 @@ test('a text that cannot be sent asks before the document is left: « Rester » 
   await openFromList(page, 'Le marais');
   await expect(editorOf(page)).toHaveText('Gardé.');
 });
+
+test('« Partir et perdre la saisie » cuts the send still on its way, and the document takes what is written when it is opened again', async ({ page, account }) => {
+  await page.clock.install();
+  const { folderAddress } = await openNewDocument(page, account, 'Le marais');
+  const saved = nextSave(page);
+  await page.keyboard.type('Gardé.');
+  await saved;
+  await expectSaved(page);
+
+  // Held in the browser: the request is never answered, and never reaches the server.
+  await page.route(
+    (url) => isContentSave(url.href),
+    () => undefined,
+    { times: 1 },
+  );
+  await page.keyboard.type(' Perdu.');
+  const held = page.waitForRequest((request) => request.method() === 'PUT' && isContentSave(request.url()));
+  await leaveByLink(page);
+  const request = await held;
+
+  const dialog = page.getByRole('dialog', { name: "Votre texte n'est pas enregistré." });
+  await expect(dialog).toBeHidden();
+  await page.clock.fastForward('00:30');
+  await expect(dialog).toBeVisible();
+
+  const cut = page.waitForEvent('requestfailed', (failed) => failed === request);
+  await tabTo(page, dialog.getByRole('button', { name: 'Partir et perdre la saisie' }));
+  await page.keyboard.press('Enter');
+  await cut;
+  await expect(page).toHaveURL(folderAddress);
+
+  await openFromList(page, 'Le marais');
+  await expect(editorOf(page)).toHaveText('Gardé.');
+  await tabTo(page, editorOf(page), 30);
+  await page.keyboard.press('End');
+  const next = nextSave(page);
+  await page.keyboard.type(' Repris.');
+  expect((await next).status()).toBe(204);
+  await expectSaved(page);
+  await expect(page.getByText('Ce document a changé ailleurs.')).toHaveCount(0);
+});

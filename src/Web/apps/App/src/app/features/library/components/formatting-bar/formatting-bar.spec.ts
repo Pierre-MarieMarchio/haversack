@@ -92,12 +92,13 @@ describe('FormattingBar', () => {
       ['Liste à puces', { type: 'bulletList', content: [item] }],
       ['Liste numérotée', { type: 'orderedList', attrs: { start: 1 }, content: [item] }],
     ])('turn the line into « %s » and back, and say which is on', async (name, expected) => {
-      const { click, pressed, nodes } = await openBar();
+      const { buttons, click, pressed, nodes } = await openBar();
+      const on = () => buttons().filter((button) => button.getAttribute('aria-pressed') === 'true');
 
       expect(pressed(name)).toBe('false');
       await click(name);
       expect(nodes()).toEqual([expected]);
-      expect(pressed(name)).toBe('true');
+      expect(on().map((button) => button.textContent.trim())).toEqual([name]);
 
       await click(name);
       expect(nodes()).toEqual([paragraph]);
