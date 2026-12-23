@@ -94,10 +94,11 @@ lire. `FolderRepairPassTests` tient ce que les deux passages réparent sur la ba
 `EraseFoldersOfVanishedSpacesTests` leurs lots et leur bail, `LibraryErasureServiceTests` ce qu'un effacement retire, et
 `LibraryJobsTests` leurs interrupteurs. `DocumentTests` tient ce qu'est un document, `DocumentPlacementServiceTests` son
 dossier, `CreateDocumentTests` et `GetDocumentTests` qui l'atteint, et `DocumentFieldTests` ce que ces deux routes
-répondent, refusent et écrivent. `SpaceDocumentLimitPolicyTests` tient la limite de documents,
-`DocumentRegistrationServiceTests` ce qui se fait sous le verrou, et `DocumentLimitTests` la limite contre la base, deux
-créations simultanées comprises. `ListDocumentsTests` tient qui liste un dossier, `DocumentCollectionPolicyTests` et
-`DocumentSortMapTests` l'ordre et les tailles de page, et `DocumentListTests` ce que la liste répond et refuse.
+répondent, refusent et écrivent, et que la base refuse de supprimer un dossier qui porte un document.
+`SpaceDocumentLimitPolicyTests` tient la limite de documents, `DocumentRegistrationServiceTests` ce qui se fait sous le
+verrou, et `DocumentLimitTests` la limite contre la base, deux créations simultanées comprises. `ListDocumentsTests`
+tient qui liste un dossier, `DocumentCollectionPolicyTests` et `DocumentSortMapTests` l'ordre et les tailles de page, et
+`DocumentListTests` ce que la liste répond et refuse.
 `FolderErasureTests` tient que les dossiers et les documents partent avec les espaces d'un compte supprimé, ou restent
 avec eux, et que le passage de maintenance efface ceux d'un espace disparu. Dans l'App, les specs de
 `src/Web/apps/App/src/app/features/library` tiennent ce que l'adaptateur rend de chaque réponse, qu'une réponse en

@@ -2,6 +2,7 @@
 using Haversack.Domain.Features.Library.Model.Entities;
 using Haversack.Domain.Features.Library.Model.ValueObjects;
 using Haversack.Infrastructure.Persistence.Features.Library.Rows.Mapping;
+using Haversack.Infrastructure.Persistence.Features.Library.Rows.Models;
 using Shouldly;
 using Xunit;
 
@@ -44,5 +45,30 @@ public sealed class DocumentMapperFidelityTests
         roundTripped.CreatedBy.ShouldBe(createdBy);
         roundTripped.LastModifiedAt.ShouldBe(modifiedAt);
         roundTripped.LastModifiedBy.ShouldBe(modifiedBy);
+    }
+
+    [Fact]
+    public void WriteTo_PutsTheFolderTheTitleAndTheVisibilityOnAStoredRow()
+    {
+        var folderId = new Guid("0199a3c4-2222-7000-8000-000000000002");
+        var stored = new DocumentRecord
+        {
+            FolderId = new Guid("0199a3c4-3333-7000-8000-000000000003"),
+            Title = "Beta",
+            // GmOnly is the only visibility and the default of the enum: a stored GmOnly would hide a lost write.
+            Visibility = (Visibility)(-1),
+        };
+        var aggregate = Document.Rehydrate(
+            new Guid("0199a3c4-1111-7000-8000-000000000001"),
+            new Guid("4b7f1d92-4c8a-4f4b-9a1e-0d2f3c4b5a60"),
+            folderId,
+            "Alpha",
+            Visibility.GmOnly);
+
+        new DocumentMapper().WriteTo(aggregate, stored);
+
+        stored.FolderId.ShouldBe(folderId);
+        stored.Title.ShouldBe("Alpha");
+        stored.Visibility.ShouldBe(Visibility.GmOnly);
     }
 }

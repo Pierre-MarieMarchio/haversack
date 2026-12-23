@@ -88,6 +88,20 @@ public sealed class DocumentRegistrationServiceTests
         heldAtTheSave.ShouldBe(_spaceId);
     }
 
+    [Fact]
+    public async Task AReplayedAttempt_AddsADocumentOfItsOwn()
+    {
+        var added = new List<Document>();
+        _repository.When(repository => repository.Add(Arg.Any<Document>()))
+            .Do(call => added.Add(call.Arg<Document>()));
+
+        var registered = await RegisterAsync(new RecordingSpaceDocumentLock { ReplaysTheWork = true });
+
+        added.Count.ShouldBe(2);
+        added[1].ShouldNotBeSameAs(added[0]);
+        registered.Value.ShouldBeSameAs(added[1]);
+    }
+
     private Task<Result<Document>> RegisterAsync(RecordingSpaceDocumentLock documentLock) =>
         new DocumentRegistrationService(_documents, documentLock, _repository, _unitOfWork)
             .RegisterAsync(_spaceId, _folderId, "Alpha", TestToken);

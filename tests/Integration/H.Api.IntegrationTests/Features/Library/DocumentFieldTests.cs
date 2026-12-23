@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System.Data.Common;
+using System.Net;
 using System.Net.Http.Json;
 using Haversack.Api.Features.Library.Contracts.Requests;
 using Haversack.Api.Features.Library.Contracts.Responses;
@@ -52,6 +53,30 @@ public sealed class DocumentFieldTests(ApiFixture fixture) : IntegrationTestBase
     }
 
     [Fact]
+    public async Task ADocumentChangedSinceItsCreation_IsReadWithBothItsDates()
+    {
+        var (client, _, _) = await SignInAsync();
+        var spaceId = await CreateSpaceAsync(client, TestToken);
+        var created = await CreateDocumentAsync(client, spaceId, TestToken);
+        var createdAt = new DateTimeOffset(2026, 12, 1, 10, 0, 0, TimeSpan.Zero);
+        var lastModifiedAt = createdAt.AddMinutes(30);
+        await Database.ExecuteAsync(
+            $"""
+            UPDATE library."Documents"
+            SET "CreatedAt" = {DatabaseServer.Literal(createdAt)}, "LastModifiedAt" = {DatabaseServer.Literal(lastModifiedAt)}
+            WHERE "Id" = {DatabaseServer.Literal(created.Id)}
+            """,
+            TestToken);
+
+        using var response = await client.GetAsync(DocumentOf(spaceId, created.Id), TestToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var read = await ApiJson.ReadAsync<DocumentResponse>(response, TestToken);
+        read.CreatedAt.ShouldBe(createdAt);
+        read.LastModifiedAt.ShouldBe(lastModifiedAt);
+    }
+
+    [Fact]
     public async Task TwoDocumentsOfASpace_MayShareOneTitle()
     {
         var (client, _, _) = await SignInAsync();
@@ -99,6 +124,22 @@ public sealed class DocumentFieldTests(ApiFixture fixture) : IntegrationTestBase
         var created = await CreateDocumentAsync(client, spaceId, TestToken);
 
         created.FolderId.ShouldBe(unsorted);
+    }
+
+    [Fact]
+    public async Task TheDatabase_RefusesToDeleteAFolderThatHoldsADocument_AndKeepsTheDocument()
+    {
+        var (client, _, _) = await SignInAsync();
+        var spaceId = await CreateSpaceAsync(client, TestToken);
+        var created = await CreateDocumentAsync(client, spaceId, TestToken);
+
+        var refused = await Should.ThrowAsync<DbException>(() => Database.ExecuteAsync(
+            $"""DELETE FROM library."Folders" WHERE "Id" = '{created.FolderId}'""",
+            TestToken));
+
+        // restrict_violation, which only RESTRICT raises: NO ACTION would answer 23503, and CASCADE nothing.
+        refused.SqlState.ShouldBe("23001");
+        (await CountDocumentsOfAsync(spaceId)).ShouldBe(1);
     }
 
     [Fact]

@@ -6,6 +6,8 @@ internal sealed class RecordingSpaceDocumentLock : ISpaceDocumentLock
 {
     public bool TimesOut { get; init; }
 
+    public bool ReplaysTheWork { get; init; }
+
     public Guid? HeldFor { get; private set; }
 
     public async Task<T> RunExclusivelyAsync<T>(
@@ -22,6 +24,11 @@ internal sealed class RecordingSpaceDocumentLock : ISpaceDocumentLock
 
         try
         {
+            if (ReplaysTheWork)
+            {
+                await work(cancellationToken);
+            }
+
             return await work(cancellationToken);
         }
         finally

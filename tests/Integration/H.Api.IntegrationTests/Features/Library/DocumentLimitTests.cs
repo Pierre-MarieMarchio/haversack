@@ -42,7 +42,9 @@ public sealed class DocumentLimitTests(ApiFixture fixture) : IntegrationTestBase
 
         last.StatusCode.ShouldBe(HttpStatusCode.Created);
         refused.StatusCode.ShouldBe(HttpStatusCode.Conflict);
-        (await ApiJson.ReadProblemAsync(refused, TestToken)).Code.ShouldBe("document.limitReached");
+        var problem = await ApiJson.ReadProblemAsync(refused, TestToken);
+        problem.Code.ShouldBe("document.limitReached");
+        problem.Detail.ShouldNotBeNull().ShouldContain("2000");
         (await CountDocumentsOfAsync(spaceId)).ShouldBe(2000);
     }
 

@@ -142,14 +142,18 @@ public sealed class DocumentListTests(ApiFixture fixture) : IntegrationTestBase(
     {
         var (client, _, _) = await SignInAsync();
         var (spaceId, folderId) = await CreateSpaceAndFolderAsync(client, TestToken);
-        await CreateDocumentAsync(client, spaceId, folderId, TestToken);
+        var created = await CreateDocumentAsync(client, spaceId, folderId, TestToken);
+        await SetDatesAsync(created, At(10, 0), lastModifiedAt: At(10, 30));
 
         using var response = await client.GetAsync(ListOf(spaceId, folderId), TestToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestToken));
-        body.RootElement.GetProperty("items")[0].EnumerateObject().Select(property => property.Name)
+        var item = body.RootElement.GetProperty("items")[0];
+        item.EnumerateObject().Select(property => property.Name)
             .ShouldBe(["id", "title", "createdAt", "lastModifiedAt"], ignoreOrder: true);
+        item.GetProperty("createdAt").GetDateTimeOffset().ShouldBe(At(10, 0));
+        item.GetProperty("lastModifiedAt").Deserialize<DateTimeOffset?>().ShouldBe(At(10, 30));
     }
 
     [Fact]
