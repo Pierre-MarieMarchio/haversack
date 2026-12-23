@@ -430,7 +430,7 @@ prévenir.
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
-| `EraseFoldersOfVanishedSpacesEnabled` | bool | `true` | Une clé de `Jobs:Maintenance`, lue par les options propres à la bibliothèque. Désactivé, les dossiers d'un espace disparu restent. |
+| `EraseFoldersOfVanishedSpacesEnabled` | bool | `true` | Une clé de `Jobs:Maintenance`, lue par les options propres à la bibliothèque. Désactivé, les dossiers et les documents d'un espace disparu restent. |
 
 ### `Jobs:Files`
 

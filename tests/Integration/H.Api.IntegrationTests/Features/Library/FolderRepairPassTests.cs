@@ -109,15 +109,17 @@ public sealed class FolderRepairPassTests(ApiFixture fixture) : IntegrationTestB
     }
 
     [Fact]
-    public async Task ABatchTheDatabaseRefusesToErase_IsLogged_AndLeavesNothingPendingInThePassScope()
+    public async Task ASpaceTheDatabaseRefusesToErase_IsLogged_TheNextOneIsErased_AndNothingStaysPendingInThePassScope()
     {
         await InsertSpaceAsync(_firstSpace);
+        await InsertSpaceAsync(_secondSpace);
         await RunAsync(new CreateMissingStarterFoldersCommand());
-        await Database.ExecuteAsync($"""DELETE FROM spaces."Spaces" WHERE "Id" = '{_firstSpace}'""", TestToken);
+        await Database.ExecuteAsync("""DELETE FROM spaces."Spaces" """, TestToken);
         await Database.ExecuteAsync(
-            """
+            $"""
             CREATE TABLE library."Test_HeldFolders" ("FolderId" uuid NOT NULL REFERENCES library."Folders" ("Id"));
-            INSERT INTO library."Test_HeldFolders" SELECT "Id" FROM library."Folders" LIMIT 1;
+            INSERT INTO library."Test_HeldFolders"
+            SELECT "Id" FROM library."Folders" WHERE "SpaceId" = '{_firstSpace}' LIMIT 1;
             """,
             TestToken);
 
@@ -130,7 +132,7 @@ public sealed class FolderRepairPassTests(ApiFixture fixture) : IntegrationTestB
             var run = await scope.ServiceProvider.GetRequiredService<ISender>()
                 .Send(new EraseFoldersOfVanishedSpacesCommand(), TestToken);
 
-            run.Value.ShouldBe(0);
+            run.Value.ShouldBe(5);
             await Should.NotThrowAsync(() =>
                 scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(TestToken));
         }
@@ -140,6 +142,7 @@ public sealed class FolderRepairPassTests(ApiFixture fixture) : IntegrationTestB
         }
 
         (await CountFoldersOfAsync(_firstSpace)).ShouldBe(5);
+        (await CountFoldersOfAsync(_secondSpace)).ShouldBe(0);
         Fixture.Logs.Snapshot().ShouldContain(record =>
             record.Level == LogLevel.Error && record.Message.Contains(_firstSpace.ToString(), StringComparison.Ordinal));
     }

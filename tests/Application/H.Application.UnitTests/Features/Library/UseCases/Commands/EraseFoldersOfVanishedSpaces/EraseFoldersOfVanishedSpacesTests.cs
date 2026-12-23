@@ -17,56 +17,60 @@ public sealed class EraseFoldersOfVanishedSpacesTests
 
     private readonly IFolderQueries _queries = Substitute.For<IFolderQueries>();
     private readonly ISpaceDirectory _spaces = Substitute.For<ISpaceDirectory>();
-    private readonly IFolderErasureService _erasure = Substitute.For<IFolderErasureService>();
+    private readonly ILibraryErasureService _erasure = Substitute.For<ILibraryErasureService>();
     private readonly RecordingLogger<EraseFoldersOfVanishedSpacesCommandHandler> _logger = new();
     private int _isolatedRuns;
 
     private static CancellationToken TestToken => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task MoreSpacesThanOnePage_AreErasedPageByPage_EachInItsOwnScope_UntilAShortOne()
+    public async Task MoreSpacesThanOnePage_AreReadPageByPage_AndErasedOneSpaceAtATime_EachInItsOwnScope()
     {
         Guid[] first = [.. Enumerable.Range(0, _pageSize).Select(_ => Guid.CreateVersion7())];
         Guid[] second = [Guid.CreateVersion7()];
         _queries.ListSpaceIdsAsync(null, _pageSize, Arg.Any<CancellationToken>()).Returns(first);
         _queries.ListSpaceIdsAsync(first[^1], _pageSize, Arg.Any<CancellationToken>()).Returns(second);
         _spaces.FindExistingAsync(Arg.Any<IReadOnlyList<Guid>>(), Arg.Any<CancellationToken>()).Returns([]);
-        _erasure.EraseAsync(Arg.Any<IReadOnlyList<Guid>>(), Arg.Any<CancellationToken>())
-            .Returns(call => call.Arg<IReadOnlyList<Guid>>().Count);
+        var batches = new List<IReadOnlyList<Guid>>();
+        _erasure.EraseAsync(Arg.Do<IReadOnlyList<Guid>>(batches.Add), Arg.Any<CancellationToken>()).Returns(5);
 
         var erased = await RunAsync(new StubLeaderLease());
 
-        erased.ShouldBe(_pageSize + 1);
-        _isolatedRuns.ShouldBe(2);
+        erased.ShouldBe((_pageSize + 1) * 5);
+        batches.ShouldAllBe(batch => batch.Count == 1);
+        batches.SelectMany(batch => batch).ShouldBe([.. first, .. second]);
+        _isolatedRuns.ShouldBe(_pageSize + 1);
         await _queries.Received(2).ListSpaceIdsAsync(Arg.Any<Guid?>(), Arg.Any<int>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task ABatchThatFails_IsLogged_AndOnlyTheNextOneIsCounted()
+    public async Task ASpaceThatFails_IsLoggedByItsId_AndTheNextOnesAreStillErased()
     {
-        Guid[] first = [.. Enumerable.Range(0, _pageSize).Select(_ => Guid.CreateVersion7())];
-        Guid[] second = [Guid.CreateVersion7()];
-        _queries.ListSpaceIdsAsync(null, _pageSize, Arg.Any<CancellationToken>()).Returns(first);
-        _queries.ListSpaceIdsAsync(first[^1], _pageSize, Arg.Any<CancellationToken>()).Returns(second);
+        Guid[] page = [Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7()];
+        _queries.ListSpaceIdsAsync(null, _pageSize, Arg.Any<CancellationToken>()).Returns(page);
         _spaces.FindExistingAsync(Arg.Any<IReadOnlyList<Guid>>(), Arg.Any<CancellationToken>()).Returns([]);
         _erasure.EraseAsync(Arg.Any<IReadOnlyList<Guid>>(), Arg.Any<CancellationToken>()).Returns(
             _ => Task.FromException<int>(new InvalidOperationException("refused")),
-            call => Task.FromResult(call.Arg<IReadOnlyList<Guid>>().Count));
+            _ => Task.FromResult(5),
+            _ => Task.FromResult(5));
 
         var erased = await RunAsync(new StubLeaderLease());
 
-        erased.ShouldBe(1);
-        _logger.Entries.ShouldHaveSingleItem().Level.ShouldBe(LogLevel.Error);
+        erased.ShouldBe(10);
+        var entry = _logger.Entries.ShouldHaveSingleItem();
+        entry.Level.ShouldBe(LogLevel.Error);
+        entry.Message.ShouldContain(page[0].ToString());
     }
 
     [Fact]
-    public async Task ACancellationDuringABatch_EndsThePass_BeforeTheNextBatch()
+    public async Task ACancellationDuringASpace_EndsThePass_BeforeTheNextSpace()
     {
-        Guid[] first = [.. Enumerable.Range(0, _pageSize).Select(_ => Guid.CreateVersion7())];
+        Guid[] page = [Guid.CreateVersion7(), Guid.CreateVersion7()];
         using var stopping = CancellationTokenSource.CreateLinkedTokenSource(TestToken);
-        _queries.ListSpaceIdsAsync(null, _pageSize, Arg.Any<CancellationToken>()).Returns(first);
+        _queries.ListSpaceIdsAsync(null, _pageSize, Arg.Any<CancellationToken>()).Returns(page);
         _spaces.FindExistingAsync(Arg.Any<IReadOnlyList<Guid>>(), Arg.Any<CancellationToken>()).Returns([]);
-        _erasure.EraseAsync(Arg.Any<IReadOnlyList<Guid>>(), Arg.Any<CancellationToken>()).Returns<int>(_ =>
+        var batches = new List<IReadOnlyList<Guid>>();
+        _erasure.EraseAsync(Arg.Do<IReadOnlyList<Guid>>(batches.Add), Arg.Any<CancellationToken>()).Returns<int>(_ =>
         {
             stopping.Cancel();
             stopping.Token.ThrowIfCancellationRequested();
@@ -78,25 +82,21 @@ public sealed class EraseFoldersOfVanishedSpacesTests
             .Handle(new EraseFoldersOfVanishedSpacesCommand(), stopping.Token)
             .AsTask());
 
-        await _queries.Received(1).ListSpaceIdsAsync(
-            Arg.Any<Guid?>(),
-            Arg.Any<int>(),
-            Arg.Any<CancellationToken>());
+        batches.ShouldHaveSingleItem().ShouldBe([page[0]]);
     }
 
     [Fact]
-    public async Task APageWhoseSpacesAllExist_IsNotErased()
+    public async Task ASpaceThatStillExists_IsLeftAlone()
     {
-        Guid[] page = [Guid.CreateVersion7()];
+        Guid[] page = [Guid.CreateVersion7(), Guid.CreateVersion7()];
         _queries.ListSpaceIdsAsync(null, _pageSize, Arg.Any<CancellationToken>()).Returns(page);
-        _spaces.FindExistingAsync(Arg.Any<IReadOnlyList<Guid>>(), Arg.Any<CancellationToken>()).Returns(page);
+        _spaces.FindExistingAsync(Arg.Any<IReadOnlyList<Guid>>(), Arg.Any<CancellationToken>()).Returns([page[0]]);
+        var batches = new List<IReadOnlyList<Guid>>();
+        _erasure.EraseAsync(Arg.Do<IReadOnlyList<Guid>>(batches.Add), Arg.Any<CancellationToken>()).Returns(5);
 
         await RunAsync(new StubLeaderLease());
 
-        _isolatedRuns.ShouldBe(0);
-        await _erasure.DidNotReceive().EraseAsync(
-            Arg.Any<IReadOnlyList<Guid>>(),
-            Arg.Any<CancellationToken>());
+        batches.ShouldHaveSingleItem().ShouldBe([page[1]]);
     }
 
     [Fact]

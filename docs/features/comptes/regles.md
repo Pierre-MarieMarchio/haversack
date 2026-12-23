@@ -73,7 +73,7 @@ supprime.
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
 | RB-10-17 | Avant la suppression, l'écran liste les espaces de la personne qui ont d'autres membres et demande de les régler. Le serveur ne bloque pas. | UC-10 E4 | à coder |
-| RB-10-18 | La suppression est immédiate et définitive. Le compte et ses sessions disparaissent, puis chaque feature supprime ou rend anonymes ses données. | UC-10 A4 | compte et sessions : tenue par le template ([suppression](../comptes.md#supprimer-un-compte)) ; espaces : tenue par `SpaceErasureTests` ; dossiers : tenue par `FolderErasureTests` ; le reste : à coder |
+| RB-10-18 | La suppression est immédiate et définitive. Le compte et ses sessions disparaissent, puis chaque feature supprime ou rend anonymes ses données. | UC-10 A4 | compte et sessions : tenue par le template ([suppression](../comptes.md#supprimer-un-compte)) ; espaces : tenue par `SpaceErasureTests` ; dossiers et documents : tenue par `FolderErasureTests` ; le reste : à coder |
 | R-ACC-10 | La personne prouve son identité juste avant : mot de passe, code si elle a armé un second facteur, ou connexion de moins de cinq minutes avec Google. | UC-10 A4 | tenue par le template ([preuve d'identité](../authentification.md#réauthentification)) |
 | R-ACC-11 | Un e-mail de confirmation part vers son adresse avant la suppression. Après, l'adresse n'existe plus. Un envoi qui échoue ne retient pas la suppression. | RGPD, article 12 | à coder |
 | R-ACC-12 | Dans les espaces des autres, le nom d'un compte supprimé devient « Compte supprimé ». | UC-10 A4 | à coder |

@@ -33,8 +33,8 @@ La feature prend la [forme riche](../architecture/formes-d-une-feature.md#la-for
 opération a son use case.
 
 `Space` rogne le nom, la description et le système de jeu, et tient absent un texte facultatif vide. Le type se choisit
-à la création et ne change plus. Seul le propriétaire lit son espace. La suppression d'un compte efface ses espaces et
-leurs dossiers.
+à la création et ne change plus. Seul le propriétaire lit son espace. La suppression d'un compte efface ses espaces,
+leurs dossiers et leurs documents.
 
 Elle garde aussi la porte des autres features. Celles-ci lui demandent, par le port `ISpaceAccess`, ce que l'appelant
 peut faire dans un espace ([accès aux espaces](../architecture/acces-aux-espaces.md)). Aujourd'hui, la lecture d'un

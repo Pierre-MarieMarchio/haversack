@@ -11,7 +11,7 @@ Une part est codée : l'agrégat `Space` avec `id`, `ownerId`, `name`, `descript
 de la version et de la date du tri, la liste des espaces d'un propriétaire, l'événement `SpaceCreated`, qui porte
 l'identifiant de l'espace et l'heure, le port `ISpaceAccess`, qui ne reconnaît que le propriétaire, le port
 `ISpaceDirectory`, qui énumère les espaces par lots et dit lesquels existent encore, sans leur type, et, à la
-suppression d'un compte, l'effacement de ses espaces et de leurs dossiers. Un espace naît sans son membre `OWNER` :
+suppression d'un compte, l'effacement de ses espaces, de leurs dossiers et de leurs documents. Un espace naît sans son membre `OWNER` :
 `SpaceMemberships` attend le
 [ticket T57](https://github.com/Pierre-MarieMarchio/haversack/issues/65), qui devra aussi créer ce membre pour les
 espaces déjà là. Jusque-là, `ownerId` seul dit à qui est l'espace.
@@ -352,7 +352,7 @@ Pour l'effacement, plusieurs features répondent à la même demande. Le port, `
 une seule fois, dans les ports communs, et chacune l'implémente
 ([comment](../../guides/appeler-une-autre-feature.md#un-port-décriture)). Il prépare l'effacement sans enregistrer :
 le contenu et ses espaces partent dans le même enregistrement, ou aucun ne part. La bibliothèque l'implémente pour les
-dossiers.
+dossiers et les documents.
 
 ## Flux
 

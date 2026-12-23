@@ -22,7 +22,7 @@ juriste doit les valider avant l'ouverture au public.
 | Espace ou document en corbeille, dont l'original d'un document rangé dans une campagne (R-LIB-37) | 30 jours | Tâche de fond | Prévu |
 | Image d'un document, et sa version réduite, faite sur le serveur | Vie du document, corbeille comprise | Effacement définitif du document, de l'espace ou du compte | Prévu |
 | Fichier que plus aucun document ne cite | 24 heures | Tâche de fond | Prévu |
-| Espaces d'un compte supprimé, et leurs dossiers | Aucune attente | Suppression du compte, corbeille comprise | Fait |
+| Espaces d'un compte supprimé, leurs dossiers et leurs documents | Aucune attente | Suppression du compte, corbeille comprise | Fait |
 | Réponse gardée contre les doublons, qui peut redire un nom ou une description | 24 heures (`Idempotency:Retention`), aucune attente à la suppression du compte | Tâche de fond, ou suppression du compte | Fait |
 | Trace d'un import : identifiants, empreinte et date | Vie du compte, même si l'espace est effacé avant | Suppression du compte | Prévu |
 | Nom d'un invité | Usage jusqu'à la fin de l'accès, effacé 90 jours après au plus | Tâche de fond | Prévu |

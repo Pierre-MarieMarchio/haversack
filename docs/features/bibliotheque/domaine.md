@@ -8,11 +8,11 @@ description: Les objets de la feature bibliothèque, leurs états, les événeme
 
 Une part est codée : l'agrégat `Folder` avec `Id`, `SpaceId`, `Name`, `Order`, `Origin` et `CreateInitial()`, la table
 `Folders` avec les colonnes de ces champs, de l'audit et de la version, la réaction à `SpaceCreated`, la liste des
-dossiers d'un espace, les deux passages qui créent les dossiers manquants et effacent ceux des espaces disparus, et
-l'effacement des dossiers avec les espaces d'un compte supprimé. S'y ajoutent l'agrégat `Document` avec `Id`, `SpaceId`,
+dossiers d'un espace, et les deux passages qui créent les dossiers manquants et effacent le contenu des espaces
+disparus. S'y ajoutent l'agrégat `Document` avec `Id`, `SpaceId`,
 `FolderId`, `Title`, `Visibility`, dont la seule valeur est `GM_ONLY`, et `Create(space, folder, title)`, la table
 `Documents`, la création d'un document, sa lecture, la liste des documents d'un dossier par pages et le nombre de
-documents de chaque dossier. Le reste, dont les types, les blocs, les liens, les tags, la corbeille, l'auteur et
+documents de chaque dossier. Dossiers et documents s'effacent avec les espaces d'un compte supprimé. Le reste, dont les types, les blocs, les liens, les tags, la corbeille, l'auteur et
 `CanBeReadBy`, est prévu : les noms anglais de cette page fixent le vocabulaire, le code les confirmera. Ce qui est
 permis ou refusé est dans les [règles](regles.md).
 
@@ -344,7 +344,7 @@ Le navigateur n'envoie jamais une image droit au stockage : `connect-src 'self'`
 | Chercher par titre | recherche | Les documents que ce lecteur voit |
 | Lire tout le contenu d'un espace | espaces, pour l'export (RB-01-16) | Dossiers, documents, blocs et liens, sans les `PLAYER_PRIVATE` d'autrui ni la corbeille. L'export est un ZIP, avec les images jointes (R-LOC-14) |
 | Importer le contenu d'un espace local | espaces, pour la [migration](../mode-local/domaine.md#import-dun-espace) | La correspondance entre les identifiants locaux et les nouveaux, ou toutes les raisons du refus |
-| Effacer le contenu d'espaces | espaces, à la suppression d'un compte et, à coder, quand sa corbeille arrive à échéance. Le port `ISpaceContentErasure` est commun à toutes les features qui ont du contenu | Les dossiers sont effacés ; les documents, les liens et les fichiers image ne le sont pas encore |
+| Effacer le contenu d'espaces | espaces, à la suppression d'un compte et, à coder, quand sa corbeille arrive à échéance. Le port `ISpaceContentErasure` est commun à toutes les features qui ont du contenu | Les dossiers et les documents sont effacés ; les liens et les fichiers image ne le sont pas encore |
 | Effacer les données d'un compte | le passage d'effacement du template, par `IUserDataErasurePolicy` | Les documents `PLAYER_PRIVATE` sont effacés, les autres perdent leur auteur |
 
 ## Événements
@@ -382,9 +382,9 @@ Un import crée l'espace et ses dossiers dans une seule transaction. Quand `Spac
 « Non classés », et la réaction n'ajoute rien.
 
 **Passages réguliers**, dans [les tâches de fond](../taches-de-fond.md). Deux sont codés : créer les dossiers
-manquants, et effacer le contenu des espaces disparus, qui n'est pour l'instant que leurs dossiers. Chacun parcourt tout
+manquants, et effacer le contenu des espaces disparus, leurs dossiers et leurs documents. Chacun parcourt tout
 à chaque passage, par lots de 500 espaces, sous un bail : ce qui est déjà fait n'est pas refait. Chaque espace à
-rattraper, et chaque lot à effacer, a son propre contexte : un échec est journalisé et n'arrête pas les autres. Deux
+rattraper ou à effacer a son propre contexte : un échec est journalisé et n'arrête pas les autres. Deux
 passages sont à coder : effacer la corbeille de plus de 30 jours, et effacer les images que plus rien ne cite. Ce
 dernier note d'abord la date où il trouve une image sans document, puis l'efface s'il la trouve encore ainsi 24 heures
 plus tard ; une image citée de nouveau perd cette date (R-LIB-54).

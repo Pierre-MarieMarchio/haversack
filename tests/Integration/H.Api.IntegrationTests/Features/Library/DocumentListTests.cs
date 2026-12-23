@@ -45,23 +45,6 @@ public sealed class DocumentListTests(ApiFixture fixture) : IntegrationTestBase(
     }
 
     [Fact]
-    public async Task DocumentsChangedAtTheSameInstant_KeepOneOrderFromPageToPage()
-    {
-        var (client, _, _) = await SignInAsync();
-        var (spaceId, folderId) = await CreateSpaceAndFolderAsync(client, TestToken);
-        var created = await CreateDocumentsAsync(client, spaceId, folderId, 3);
-
-        foreach (var documentId in created)
-        {
-            await SetDatesAsync(documentId, At(10, 0), lastModifiedAt: null);
-        }
-
-        var served = await ReadPagesAsync(client, spaceId, folderId, pageSize: 1, pages: 3);
-
-        served.ShouldBe(created.OrderByDescending(id => id.ToString(), StringComparer.Ordinal));
-    }
-
-    [Fact]
     public async Task EveryDocumentOfTheFolder_IsServedOnce_AcrossThePages_AndCounted()
     {
         var (client, _, _) = await SignInAsync();

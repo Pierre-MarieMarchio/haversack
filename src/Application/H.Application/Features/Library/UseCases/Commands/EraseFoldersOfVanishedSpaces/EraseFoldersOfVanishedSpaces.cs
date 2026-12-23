@@ -44,17 +44,18 @@ public sealed class EraseFoldersOfVanishedSpacesCommandHandler(
         await foreach (var page in PagesOfSpacesNamedByFolders(cancellationToken))
         {
             var existing = await spaces.FindExistingAsync(page, cancellationToken);
-            var vanished = page.Except(existing).ToList();
 
-            if (vanished.Count > 0)
+            // One space at a time: an erasure loads every document it removes.
+            foreach (var spaceId in page.Except(existing))
             {
-                erased += await TryEraseAsync(vanished, cancellationToken);
+                erased += await TryEraseAsync(spaceId, cancellationToken);
             }
         }
 
         return erased;
     }
 
+    // Documents need no walk of their own: each one is in a folder of its space.
     private async IAsyncEnumerable<IReadOnlyList<Guid>> PagesOfSpacesNamedByFolders(
         [EnumeratorCancellation] CancellationToken cancellationToken)
     {
@@ -74,13 +75,13 @@ public sealed class EraseFoldersOfVanishedSpacesCommandHandler(
         while (page.Count == SpacesPerPage);
     }
 
-    private async Task<int> TryEraseAsync(List<Guid> spaceIds, CancellationToken cancellationToken)
+    private async Task<int> TryEraseAsync(Guid spaceId, CancellationToken cancellationToken)
     {
         try
         {
-            return await isolation.RunAsync<IFolderErasureService, int>(
+            return await isolation.RunAsync<ILibraryErasureService, int>(
                 position: 0,
-                (erasure, token) => erasure.EraseAsync(spaceIds, token),
+                (erasure, token) => erasure.EraseAsync([spaceId], token),
                 cancellationToken);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -91,10 +92,9 @@ public sealed class EraseFoldersOfVanishedSpacesCommandHandler(
         {
             logger.LogError(
                 exception,
-                "Erasing the folders of {SpaceCount} vanished spaces, {FirstSpaceId} first, failed; "
-                + "they are skipped and retried at the next pass.",
-                spaceIds.Count,
-                spaceIds[0]);
+                "Erasing the folders and documents of vanished space {SpaceId} failed; "
+                + "it is skipped and retried at the next pass.",
+                spaceId);
 
             return 0;
         }

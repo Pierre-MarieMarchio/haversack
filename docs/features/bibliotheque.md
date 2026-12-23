@@ -65,12 +65,14 @@ dossier dans un espace resté sans « Non classés » fait d'abord naître ces d
 
 Deux passages de [maintenance](taches-de-fond.md), au démarrage puis à chaque intervalle, réparent ce qu'un événement
 perdu ou un espace disparu a laissé : l'un donne leurs dossiers de départ aux espaces qui n'ont pas « Non classés »,
-ceux d'avant la bibliothèque compris, l'autre efface les dossiers dont l'espace n'existe plus. Chacun parcourt tout, par
-lots de 500 espaces : ce qui est déjà fait n'est pas refait. Un espace dont les dossiers ne peuvent pas être créés, ou
-un lot qui ne peut pas être effacé, est journalisé et repris au passage suivant, sans arrêter les autres.
+ceux d'avant la bibliothèque compris, l'autre efface les dossiers et les documents des espaces qui n'existent plus.
+Chacun parcourt tout, en lisant les espaces par lots de 500 : ce qui est déjà fait n'est pas refait. Le second cherche
+les espaces disparus parmi ceux que nomment les dossiers, car un document a toujours un dossier de son espace, et il en
+efface un seul à la fois, ce qui borne les documents chargés ensemble. Un espace dont les dossiers ne peuvent pas être
+créés, ou dont le contenu ne peut pas être effacé, est journalisé et repris au passage suivant, sans arrêter les autres.
 
-La suppression d'un compte efface les dossiers avec ses espaces, dans le même enregistrement : si l'un échoue, les deux
-restent, et le balayage des données des comptes supprimés recommence.
+La suppression d'un compte efface les dossiers et les documents avec ses espaces, dans le même enregistrement : si l'un
+échoue, tout reste, et le balayage des données des comptes supprimés recommence.
 
 ## Réglages
 
@@ -84,12 +86,14 @@ Chacun des deux passages a son interrupteur, sous
 `FolderFieldTests` ce que la route des dossiers répond et refuse, leurs comptes compris, et `ListFoldersTests` qui peut
 lire. `FolderRepairPassTests` tient
 ce que les deux passages réparent sur la base, `CreateMissingStarterFoldersTests` et
-`EraseFoldersOfVanishedSpacesTests` leurs lots et leur bail, et `LibraryJobsTests` leurs interrupteurs.
+`EraseFoldersOfVanishedSpacesTests` leurs lots et leur bail, `LibraryErasureServiceTests` ce qu'un effacement retire,
+et `LibraryJobsTests` leurs interrupteurs.
 `DocumentTests` tient ce qu'est un document, `DocumentPlacementServiceTests` son dossier, `CreateDocumentTests` et
 `GetDocumentTests` qui l'atteint, et `DocumentFieldTests` ce que ces deux routes répondent, refusent et écrivent.
 `ListDocumentsTests` tient qui liste un dossier, `DocumentCollectionPolicyTests` et `DocumentSortMapTests` l'ordre et
 les tailles de page, et `DocumentListTests` ce que la liste répond et refuse.
-`FolderErasureTests` tient que les dossiers partent avec les espaces d'un compte supprimé, ou restent avec eux. Dans
+`FolderErasureTests` tient que les dossiers et les documents partent avec les espaces d'un compte supprimé, ou restent
+avec eux, et que le passage de maintenance efface ceux d'un espace disparu. Dans
 l'App, les specs de `src/Web/apps/App/src/app/features/library` tiennent ce que l'adaptateur rend de chaque réponse,
 qu'une réponse en retard ne remplace pas celle d'un autre espace, R-LIB-22 et les textes montrés. Dans un navigateur,
 au clavier et contrôlés par axe, le parcours `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` montre les

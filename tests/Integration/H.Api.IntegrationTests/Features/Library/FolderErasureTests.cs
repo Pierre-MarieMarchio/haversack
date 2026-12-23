@@ -1,13 +1,16 @@
 ﻿using System.Net;
 using System.Net.Http.Json;
+using Haversack.Api.Features.Library.Contracts.Requests;
 using Haversack.Api.Features.Spaces.Contracts.Requests;
 using Haversack.Api.Features.Spaces.Contracts.Responses;
 using Haversack.Api.IntegrationTests.Infrastructure;
 using Haversack.Application.Core.Common.Ports;
+using Haversack.Application.Features.Library.UseCases.Commands.EraseFoldersOfVanishedSpaces;
 using Haversack.Domain.Core.Common.Primitives;
 using Haversack.Domain.Features.Spaces.Model.Entities;
 using Haversack.Domain.Features.Spaces.Model.ValueObjects;
 using Haversack.Domain.Features.Spaces.Repositories;
+using Mediator;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 using Xunit;
@@ -17,18 +20,51 @@ namespace Haversack.Api.IntegrationTests.Features.Library;
 public sealed class FolderErasureTests(ApiFixture fixture) : IntegrationTestBase(fixture)
 {
     [Fact]
-    public async Task DeletingAnAccount_ErasesTheFoldersOfItsSpaces_AndThoseOfAnotherAccountStay()
+    public async Task DeletingAnAccount_ErasesTheFoldersAndDocumentsOfItsSpaces_AndThoseOfAnotherAccountStay()
     {
         var leaver = await SignInAsync("leaver");
         var stayer = await SignInAsync("stayer");
-        var left = await CreateSpaceAsync(leaver.Client);
+        Guid[] left = [await CreateSpaceAsync(leaver.Client), await CreateSpaceAsync(leaver.Client)];
         var kept = await CreateSpaceAsync(stayer.Client);
-        (await CountFoldersOfAsync(left)).ShouldBe(5);
+        await CreateDocumentAsync(leaver.Client, left[0]);
+        await CreateDocumentAsync(leaver.Client, left[1]);
+        await CreateDocumentAsync(stayer.Client, kept);
+
+        foreach (var spaceId in left)
+        {
+            (await CountFoldersOfAsync(spaceId)).ShouldBe(5);
+            (await CountDocumentsOfAsync(spaceId)).ShouldBe(1);
+        }
 
         await DeleteAccountAsync(leaver);
 
-        (await CountFoldersOfAsync(left)).ShouldBe(0);
+        foreach (var spaceId in left)
+        {
+            (await CountFoldersOfAsync(spaceId)).ShouldBe(0);
+            (await CountDocumentsOfAsync(spaceId)).ShouldBe(0);
+        }
+
         (await CountFoldersOfAsync(kept)).ShouldBe(5);
+        (await CountDocumentsOfAsync(kept)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task TheDocumentsOfAVanishedSpace_AreErasedByThePass_WithItsFolders()
+    {
+        var (client, _, _) = await SignInAsync();
+        var vanished = await CreateSpaceAsync(client);
+        var living = await CreateSpaceAsync(client);
+        await CreateDocumentAsync(client, vanished);
+        await CreateDocumentAsync(client, living);
+        await Database.ExecuteAsync($"""DELETE FROM spaces."Spaces" WHERE "Id" = '{vanished}'""", TestToken);
+        (await CountDocumentsOfAsync(vanished)).ShouldBe(1);
+
+        await EraseFoldersOfVanishedSpacesAsync();
+
+        (await CountDocumentsOfAsync(vanished)).ShouldBe(0);
+        (await CountFoldersOfAsync(vanished)).ShouldBe(0);
+        (await CountDocumentsOfAsync(living)).ShouldBe(1);
+        (await CountFoldersOfAsync(living)).ShouldBe(5);
     }
 
     [Fact]
@@ -43,10 +79,11 @@ public sealed class FolderErasureTests(ApiFixture fixture) : IntegrationTestBase
     }
 
     [Fact]
-    public async Task FoldersThatCannotBeErased_StayWithTheirSpace_UntilASweepErasesBoth()
+    public async Task FoldersThatCannotBeErased_StayWithTheirSpaceAndItsDocuments_UntilASweepErasesAll()
     {
         var leaver = await SignInAsync("leaver");
         var spaceId = await CreateSpaceAsync(leaver.Client);
+        await CreateDocumentAsync(leaver.Client, spaceId);
         await Database.ExecuteAsync(
             """
             CREATE FUNCTION library."RefuseErasure"() RETURNS trigger LANGUAGE plpgsql
@@ -67,11 +104,13 @@ public sealed class FolderErasureTests(ApiFixture fixture) : IntegrationTestBase
 
         (await CountSpacesAsync(spaceId)).ShouldBe(1);
         (await CountFoldersOfAsync(spaceId)).ShouldBe(5);
+        (await CountDocumentsOfAsync(spaceId)).ShouldBe(1);
 
         await SweepOrphanedUserDataAsync();
 
         (await CountSpacesAsync(spaceId)).ShouldBe(0);
         (await CountFoldersOfAsync(spaceId)).ShouldBe(0);
+        (await CountDocumentsOfAsync(spaceId)).ShouldBe(0);
     }
 
     private static async Task<Guid> CreateSpaceAsync(HttpClient client)
@@ -84,6 +123,26 @@ public sealed class FolderErasureTests(ApiFixture fixture) : IntegrationTestBase
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
 
         return (await ApiJson.ReadAsync<SpaceResponse>(response, TestToken)).Id;
+    }
+
+    private static async Task CreateDocumentAsync(HttpClient client, Guid spaceId)
+    {
+        using var response = await client.PostAsJsonAsync(
+            $"/api/v1/spaces/{spaceId}/documents",
+            new CreateDocumentRequest("Alpha", null),
+            TestToken);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+    }
+
+    private async Task EraseFoldersOfVanishedSpacesAsync()
+    {
+        await using var scope = Fixture.Factory.Services.CreateAsyncScope();
+
+        var run = await scope.ServiceProvider.GetRequiredService<ISender>()
+            .Send(new EraseFoldersOfVanishedSpacesCommand(), TestToken);
+
+        run.IsSuccess.ShouldBeTrue();
     }
 
     private async Task<Guid> AddSpaceAsync(Guid ownerId)
@@ -106,4 +165,7 @@ public sealed class FolderErasureTests(ApiFixture fixture) : IntegrationTestBase
 
     private Task<int> CountFoldersOfAsync(Guid spaceId) =>
         Database.CountAsync($"""SELECT COUNT(*) FROM library."Folders" WHERE "SpaceId" = '{spaceId}'""", TestToken);
+
+    private Task<int> CountDocumentsOfAsync(Guid spaceId) =>
+        Database.CountAsync($"""SELECT COUNT(*) FROM library."Documents" WHERE "SpaceId" = '{spaceId}'""", TestToken);
 }

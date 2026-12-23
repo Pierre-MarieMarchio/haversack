@@ -25,7 +25,7 @@ internal sealed class LibraryJobs : IFeatureJobs
 
         services.AddMaintenanceTask<EraseFoldersOfVanishedSpacesCommand>(
             "folders of vanished spaces",
-            "Folders of a space that no longer exists stay where they are.",
+            "Folders and documents of a space that no longer exists stay where they are.",
             provider => provider.GetRequiredService<IOptions<LibraryJobsOptions>>()
                 .Value.EraseFoldersOfVanishedSpacesEnabled);
     }

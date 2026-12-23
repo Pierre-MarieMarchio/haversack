@@ -40,7 +40,7 @@ Les ports transverses, et ce qui implémente chacun :
 | `IIsolatedRegistrationRunner` | `IsolatedRegistrationRunner`, un scope par exécution, tiré de l'`IChildScopeFactory` du host |
 | `IUserAccountDirectory` | `AccountUserAccountDirectory`, dans le module des comptes, sur les comptes qu'il détient : si un compte existe, quels identifiants d'une page n'existent plus, et son adresse et sa langue |
 | `IUserDataErasurePolicy` | chaque feature qui possède des données d'utilisateur |
-| `ISpaceContentErasure` | chaque feature qui a du contenu dans un espace : la bibliothèque, par `FolderErasureService`, pour les dossiers |
+| `ISpaceContentErasure` | chaque feature qui a du contenu dans un espace : la bibliothèque, par `LibraryErasureService`, pour les dossiers et les documents |
 
 `ICurrentLanguage` est à côté de son sujet, dans `Common/Localization` près de `CurrentLanguage`, plutôt que
 dans `Common/Ports` : c'est un contrat de localisation que des adaptateurs lisent pour rédiger un e-mail, pas un

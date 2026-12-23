@@ -26,7 +26,7 @@ Les durées et les effacements sont détaillés dans
 |---|---|---|---|---|---|
 | PR-01 | Ouvrir et tenir un compte | Titulaire : adresse e-mail, mot de passe haché ou lien avec Google, langue, sessions, nom d'affichage | Exécution du contrat | Vie du compte. Inscription abandonnée : environ un jour. Compte Google sans nom ni attestation : 7 jours | Fait, sauf le nom d'affichage |
 | PR-02 | Garder lisibles les espaces des autres après le départ d'une personne | Auteur : le lien entre lui et ses contributions est effacé | Intérêt légitime, à valider | Le lien disparaît avec le compte | Après le MVP. Mécanisme fait |
-| PR-03 | Effacer les données d'une personne qui supprime son compte | Titulaire : compte, espaces, documents privés | Obligation légale | Immédiat | Compte, fichiers, espaces et leurs dossiers faits, le reste prévu |
+| PR-03 | Effacer les données d'une personne qui supprime son compte | Titulaire : compte, espaces, documents privés | Obligation légale | Immédiat | Compte, fichiers, espaces, avec leurs dossiers et leurs documents, faits, le reste prévu |
 | PR-04 | Garder les contributions partagées dans les espaces des autres | Auteur : textes `PUBLIC` et `GM_ONLY`, sans son nom | Intérêt légitime, mise en balance à faire | Vie de l'espace | Après le MVP |
 | PR-05 | Confirmer à une personne la suppression de son compte | Titulaire : adresse e-mail | Obligation légale | Le temps de l'envoi | Prévu |
 | PR-06 | Reconnaître un invité pendant la session | Invité : nom d'affichage, session, personnage associé | Intérêt légitime, à valider ([ébauche d'arguments](cadrage-validation-pre-lancement-eu.md#le-nom-dun-invité)) | 90 jours au plus après la fin de l'accès | Prévu |

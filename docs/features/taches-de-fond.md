@@ -17,7 +17,7 @@ fois le même travail.
 | Maintenance | purge les jetons de rafraîchissement expirés, et les événements de sécurité au-delà de leur durée de conservation | 1 heure |
 | Maintenance | purge les inscriptions en attente mortes, et supprime les comptes jamais confirmés | 1 heure |
 | Maintenance | balaie les données que possèdent encore des comptes supprimés ([Comptes](comptes.md#supprimer-un-compte)) | 1 heure |
-| Maintenance | donne leurs dossiers de départ aux espaces qui n'ont pas « Non classés », et efface les dossiers des espaces disparus ([Bibliothèque](bibliotheque.md#utilisation)) | 1 heure |
+| Maintenance | donne leurs dossiers de départ aux espaces qui n'ont pas « Non classés », et efface les dossiers et les documents des espaces disparus ([Bibliothèque](bibliotheque.md#utilisation)) | 1 heure |
 | Fichiers | inspecte les fichiers déposés, purge les enregistrements abandonnés, récupère les objets orphelins ([Fichiers](fichiers.md#passages-de-fond)) | 1 minute, 1 heure, 12 heures |
 
 Chaque passage envoie le message d'un use case de l'application par `ISender`, exactement comme le fait un
@@ -58,9 +58,9 @@ Un passage dont les éléments ne doivent pas partager un contexte lance chacun 
 résout l'enregistrement d'un service à une position donnée dans un scope à lui, sans appelant puisque le passage n'en
 a pas, donc un élément qui échoue ne laisse rien en attente pour le suivant. `IsolatedRegistrationRunnerTests` le
 vérifie. Le rattrapage des dossiers de départ lance ainsi chaque espace : un espace en échec est journalisé, et les
-suivants reçoivent leurs dossiers. L'effacement des dossiers des espaces disparus lance ainsi chaque lot : un lot
-refusé est journalisé et n'est pas compté, les suivants sont tentés, et `FolderRepairPassTests` vérifie qu'il ne laisse
-rien en attente dans le scope de maintenance.
+suivants reçoivent leurs dossiers. L'effacement du contenu des espaces disparus lance lui aussi chaque espace : un
+espace refusé est journalisé et n'est pas compté, les suivants sont tentés, et `FolderRepairPassTests` vérifie qu'il ne
+laisse rien en attente dans le scope de maintenance.
 
 Le balayage des données d'utilisateur orphelines parcourt chaque `IUserDataErasurePolicy` une page à la
 fois : `ListDataOwnerIdsAsync(after, limit)` liste jusqu'à 500 identifiants de propriétaire après le dernier de la
