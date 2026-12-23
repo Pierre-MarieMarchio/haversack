@@ -5,19 +5,20 @@ import type { Folder } from '../models/folder.model';
 import { LIBRARY_PORT } from '../ports/library.port';
 
 interface FoldersState {
+  readonly spaceId: string | null;
   readonly status: 'loading' | 'found' | 'notReady' | 'unavailable';
 }
 
 export const FoldersStore = signalStore(
   withEntities<Folder>(),
-  withState<FoldersState>({ status: 'loading' }),
+  withState<FoldersState>({ spaceId: null, status: 'loading' }),
   withMethods((store, port = inject(LIBRARY_PORT)) => {
     let generation = 0;
 
     return {
       async load(spaceId: string): Promise<void> {
         const asked = ++generation;
-        patchState(store, removeAllEntities(), { status: 'loading' });
+        patchState(store, removeAllEntities(), { spaceId, status: 'loading' });
 
         const outcome = await port.listFolders(spaceId);
 

@@ -6,7 +6,15 @@
   @case ('found') {
     <ul>
       @for (folder of folders(); track folder.id) {
-        <li>{{ folder.name }}</li>
+        <li>
+          <a [routerLink]="folderLink()(spaceId(), folder.id)" routerLinkActive [ariaCurrentWhenActive]="'page'">{{ folder.name }}</a>
+          <span class="count" aria-hidden="true">{{ folder.documentCount }}</span>
+          <span class="hidden-from-sight" i18n>{folder.documentCount, plural,
+            =0 {aucun document}
+            =1 {1 document}
+            other {{{ folder.documentCount }} documents}
+          }</span>
+        </li>
       }
     </ul>
   }

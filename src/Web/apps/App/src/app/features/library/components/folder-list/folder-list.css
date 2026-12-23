@@ -11,3 +11,19 @@ h2 {
 ul {
   margin: 0;
 }
+
+li a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-touch-target);
+  margin-inline-end: var(--space-s);
+  overflow-wrap: anywhere;
+}
+
+li a[aria-current='page'] {
+  font-weight: bold;
+}
+
+.count {
+  color: var(--color-text-muted);
+}

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { signedInGuard, signedInMatch } from './core/session/guards/signed-in.guard';
 import { developmentRoutes } from './development.routes';
+import { FolderView } from './pages/folder/folder';
 import { Home } from './pages/home/home';
 import { NewSpace } from './pages/new-space/new-space';
 import { Profile } from './pages/profile/profile';
@@ -14,6 +15,11 @@ export const routes: Routes = [
   { path: 'profile', canActivate: [signedInGuard], component: Profile },
   { path: 'sign-in', component: SignIn },
   { path: 'spaces/new', canActivate: [signedInGuard], component: NewSpace },
-  { path: 'spaces/:spaceId', canActivate: [signedInGuard], component: SpaceView },
+  {
+    path: 'spaces/:spaceId',
+    canActivate: [signedInGuard],
+    component: SpaceView,
+    children: [{ path: 'folders/:folderId', component: FolderView }],
+  },
   ...developmentRoutes,
 ];

@@ -10,9 +10,10 @@ description: Comment le code de l'App est rangé, où vit son état, d'où vienn
 interdite, le marquage des textes, la session, son premier store (`SessionStore`), les écrans pour se connecter et se
 déconnecter (l'accueil, la connexion, le tableau de bord et le profil), et deux features. `spaces` a son port, son
 adaptateur en ligne, ses trois stores, `NewSpaceStore`, `OpenSpaceStore` et `SpaceListStore`, la liste des espaces, que
-le tableau de bord montre, la création d'un espace, qu'il ouvre, et la vue d'un espace. `library` ne fait encore que
-lister les noms des dossiers dans cette vue : son port, son adaptateur en ligne, son store `FoldersStore` et la règle
-qui cache « Non classés ». Le reste de la page fixe les règles que le code de l'App devra suivre. Comment l'App tourne
+le tableau de bord montre, la création d'un espace, qu'il ouvre, et la vue d'un espace. `library` montre dans cette vue
+les dossiers, avec leur nombre de documents, et la liste par pages de ceux du dossier ouvert : son port, son adaptateur en
+ligne, ses stores `FoldersStore` et `DocumentsStore`, et les règles qui cachent « Non classés » et choisissent les pages.
+La vue d'un espace fournit `FoldersStore`, que lit l'écran du dossier, son écran enfant. Le reste de la page fixe les règles que le code de l'App devra suivre. Comment l'App tourne
 à côté de l'API et l'appelle est dans [Front web](../features/front-web.md) ; ses couleurs, ses composants et ses
 tailles sont dans [le système de design](systeme-de-design.md).
 
@@ -129,10 +130,14 @@ définitive avant son ouverture : en changer ferait perdre l'accès aux données
 | `/profile` | le profil, réservé à une personne connectée : sinon la connexion s'ouvre |
 | `/spaces/new` | la création d'un espace, réservée à une personne connectée : sinon la connexion s'ouvre |
 | `/spaces/<spaceId>` | la vue d'un espace, réservée à une personne connectée : sinon la connexion s'ouvre |
+| `/spaces/<spaceId>/folders/<folderId>` | un dossier ouvert dans la vue de son espace |
 
 - Les adresses sont en anglais, comme le code : `/spaces/<spaceId>/documents/<documentId>`.
 - Un espace local et un espace en ligne ont la même forme d'adresse. Le store choisit la source.
 - L'écran, le dossier et l'onglet ouverts sont dans l'adresse, pour que recharger et « Retour » rendent le même écran.
+  La page d'une liste aussi, `?page=2`, absente pour la première.
+- D'une adresse à une autre du même écran, Angular garde les composants : ils suivent l'adresse et ne la lisent jamais
+  une seule fois.
 - Aucun titre ni texte cherché n'y figure : une adresse se partage, et finit dans un historique et dans les journaux d'un
   serveur. Les données d'un MJ contiennent des secrets pour ses joueurs.
 - Un jeton ne voyage que dans le fragment, après `#`, que le navigateur n'envoie pas au serveur. La page le lit, puis

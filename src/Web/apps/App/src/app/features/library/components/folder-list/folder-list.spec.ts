@@ -1,11 +1,17 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import type { Folder } from '../../models/folder.model';
 import { LIBRARY_PORT, type LibraryPort, type ListFoldersOutcome } from '../../ports/library.port';
+import { FoldersStore } from '../../stores/folders.store';
 import { FolderList } from './folder-list';
 
-const characters: Folder = { id: 'characters', name: 'Personnages', isUnsorted: false };
-const players: Folder = { id: 'players', name: 'Joueurs', isUnsorted: false };
-const unsorted: Folder = { id: 'unsorted', name: 'Non classés', isUnsorted: true };
+@Component({ template: '' })
+class Blank {}
+
+const characters: Folder = { id: 'characters', name: 'Personnages', isUnsorted: false, documentCount: 3 };
+const players: Folder = { id: 'players', name: 'Joueurs', isUnsorted: false, documentCount: 1 };
+const unsorted: Folder = { id: 'unsorted', name: 'Non classés', isUnsorted: true, documentCount: 0 };
 
 const found: ListFoldersOutcome = { status: 'found', folders: [characters, players, unsorted] };
 const notReady = 'Les dossiers de cette campagne ne sont pas encore prêts. Réessayez un peu plus tard.';
@@ -16,10 +22,17 @@ async function show(...answers: (ListFoldersOutcome | Promise<ListFoldersOutcome
   for (const answer of answers) {
     listFolders.mockReturnValueOnce(Promise.resolve(answer));
   }
-  const library: LibraryPort = { listFolders };
-  TestBed.configureTestingModule({ providers: [{ provide: LIBRARY_PORT, useValue: library }] });
+  const library: Pick<LibraryPort, 'listFolders'> = { listFolders };
+  TestBed.configureTestingModule({
+    providers: [
+      FoldersStore,
+      { provide: LIBRARY_PORT, useValue: library },
+      provideRouter([{ path: 'spaces/:spaceId/folders/:folderId', component: Blank }]),
+    ],
+  });
   const fixture = TestBed.createComponent(FolderList);
   fixture.componentRef.setInput('spaceId', 'brumes');
+  fixture.componentRef.setInput('folderLink', (spaceId: string, folderId: string) => ['/spaces', spaceId, 'folders', folderId]);
   await fixture.whenStable();
   const element = fixture.nativeElement as HTMLElement;
 
@@ -28,7 +41,9 @@ async function show(...answers: (ListFoldersOutcome | Promise<ListFoldersOutcome
     fixture,
     element,
     title: () => element.querySelector('h2'),
-    names: () => [...element.querySelectorAll('li')].map((item) => item.textContent),
+    names: () => [...element.querySelectorAll('li a')].map((link) => link.textContent),
+    addresses: () => [...element.querySelectorAll('li a')].map((link) => link.getAttribute('href')),
+    current: () => [...element.querySelectorAll('[aria-current]')].map((link) => [link.textContent, link.getAttribute('aria-current')]),
     button: () => element.querySelector('button'),
   };
 }
@@ -52,13 +67,43 @@ describe('FolderList', () => {
     expect(names()).toEqual([]);
   });
 
-  it('shows the names in the order received, the unsorted one hidden, none of them to click', async () => {
-    const { element, names, listFolders } = await show(found);
+  it('shows each folder as a link to the address the screen gives it, in the order received', async () => {
+    const { element, names, addresses, listFolders } = await show(found);
 
     expect(listFolders).toHaveBeenCalledExactlyOnceWith('brumes');
     expect(names()).toEqual(['Personnages', 'Joueurs']);
-    expect(element.querySelectorAll('a, button')).toHaveLength(0);
+    expect(addresses()).toEqual(['/spaces/brumes/folders/characters', '/spaces/brumes/folders/players']);
+    expect(element.querySelectorAll('button')).toHaveLength(0);
     expect(element.querySelector('[role="status"], [role="alert"]')).toBeNull();
+  });
+
+  it('shows the unsorted folder, last, once it holds a document', async () => {
+    const { names } = await show({ status: 'found', folders: [characters, { ...unsorted, documentCount: 2 }] });
+
+    expect(names()).toEqual(['Personnages', 'Non classés']);
+  });
+
+  it.each([
+    [0, 'aucun document'],
+    [1, '1 document'],
+    [3, '3 documents'],
+  ])('shows %i beside the link, and says « %s » to a screen reader', async (documentCount, said) => {
+    const { element } = await show({ status: 'found', folders: [{ ...characters, documentCount }] });
+
+    const [link, figure, words] = [...(element.querySelector('li')?.children ?? [])];
+    expect(link.textContent).toBe('Personnages');
+    expect([figure.textContent, figure.getAttribute('aria-hidden')]).toEqual([String(documentCount), 'true']);
+    expect([words.textContent.trim(), words.classList.contains('hidden-from-sight')]).toEqual([said, true]);
+  });
+
+  it('marks the folder of the address as the current page, whatever page of its list is open', async () => {
+    const { fixture, current } = await show(found);
+    expect(current()).toEqual([]);
+
+    await TestBed.inject(Router).navigateByUrl('/spaces/brumes/folders/players?page=2');
+    await fixture.whenStable();
+
+    expect(current()).toEqual([['Joueurs', 'page']]);
   });
 
   it('says that the folders are not ready, and offers to try again', async () => {
@@ -96,7 +141,7 @@ describe('FolderList', () => {
   );
 
   it('reads the folders of the other space when it is given one', async () => {
-    const factions: Folder = { id: 'factions', name: 'Factions', isUnsorted: false };
+    const factions: Folder = { id: 'factions', name: 'Factions', isUnsorted: false, documentCount: 0 };
     const { listFolders, fixture, names } = await show(found, { status: 'found', folders: [factions] });
 
     fixture.componentRef.setInput('spaceId', 'cendres');

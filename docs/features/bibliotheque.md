@@ -7,8 +7,8 @@ description: Ce que fera la feature bibliothèque, qui range et protège tous le
 # Bibliothèque
 
 **Une part est codée.** Une campagne ou un one-shot naît avec ses cinq dossiers, une route les liste, la vue campagne
-montre leurs noms, deux passages de maintenance les réparent, et ils partent avec le compte. Un document se crée avec
-son titre, se relit et se liste par dossier, par l'API seule. La feature bibliothèque gardera le contenu durable d'un
+les montre avec leur nombre de documents et liste ceux du dossier ouvert, deux passages de maintenance les réparent, et
+ils partent avec le compte. Un document se crée avec son titre et se relit, par l'API seule. La feature bibliothèque gardera le contenu durable d'un
 espace : documents, dossiers, types et liens. Le reste de cette page et celles de son dossier décrivent ce que le code
 devra faire ; [le domaine](bibliotheque/domaine.md) dit ce qui existe.
 
@@ -56,8 +56,8 @@ Les autres routes n'existent pas encore ; [la référence de l'API](../reference
 celles de [l'accès aux espaces](../architecture/acces-aux-espaces.md#404-ou-403) : `404` pour ce que l'appelant ne voit
 pas, `403` pour une action interdite sur ce qu'il voit, `409` pour une écriture dans un espace archivé.
 
-Dans l'App, la [vue campagne](espaces/ecrans.md#vue-campagne) montre les noms des dossiers, sans les ouvrir ; le code est
-dans `src/Web/apps/App/src/app/features/library`.
+Dans l'App, la [vue campagne](espaces/ecrans.md#vue-campagne) ouvre un dossier et liste les titres de ses documents par
+pages ; le code est dans `src/Web/apps/App/src/app/features/library`.
 
 Les dossiers de départ naissent à l'annonce de l'espace créé, avant la réponse à la création. Un espace qui a déjà
 « Non classés » n'en reçoit aucun : un dossier de départ supprimé n'est donc pas recréé. Créer un document sans
@@ -95,7 +95,9 @@ les tailles de page, et `DocumentListTests` ce que la liste répond et refuse.
 `FolderErasureTests` tient que les dossiers et les documents partent avec les espaces d'un compte supprimé, ou restent
 avec eux, et que le passage de maintenance efface ceux d'un espace disparu. Dans
 l'App, les specs de `src/Web/apps/App/src/app/features/library` tiennent ce que l'adaptateur rend de chaque réponse,
-qu'une réponse en retard ne remplace pas celle d'un autre espace, R-LIB-22 et les textes montrés. Dans un navigateur,
+qu'une réponse en retard ne remplace pas celle d'un autre espace, d'un autre dossier ou d'une autre page, R-LIB-22, les
+pages de la liste, le focus, les annonces et les textes montrés ; celles de `src/Web/apps/App/src/app/pages/folder` et de
+`src/Web/apps/App/src/app/pages/space`, ce que l'adresse ouvre. Dans un navigateur,
 au clavier et contrôlés par axe, le parcours `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` montre les
 dossiers d'une campagne neuve, et `src/Web/packages/browser-journeys/journeys/folders-unavailable.spec.ts` leur lecture
 en échec et leur liste vide. Les [scénarios d'acceptation](bibliotheque/acceptation.md) deviendront des tests avec leur

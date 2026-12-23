@@ -3,8 +3,8 @@ import type { Folder } from '../models/folder.model';
 import { LIBRARY_PORT, type LibraryPort, type ListFoldersOutcome } from '../ports/library.port';
 import { FoldersStore } from './folders.store';
 
-const characters: Folder = { id: 'characters', name: 'Personnages', isUnsorted: false };
-const factions: Folder = { id: 'factions', name: 'Factions', isUnsorted: false };
+const characters: Folder = { id: 'characters', name: 'Personnages', isUnsorted: false, documentCount: 3 };
+const factions: Folder = { id: 'factions', name: 'Factions', isUnsorted: false, documentCount: 0 };
 
 function found(folder: Folder): ListFoldersOutcome {
   return { status: 'found', folders: [folder] };
@@ -22,7 +22,7 @@ describe('FoldersStore', () => {
 
   beforeEach(() => {
     listFolders.mockReset().mockResolvedValue(found(characters));
-    const library: LibraryPort = { listFolders };
+    const library: Pick<LibraryPort, 'listFolders'> = { listFolders };
     TestBed.configureTestingModule({ providers: [FoldersStore, { provide: LIBRARY_PORT, useValue: library }] });
     store = TestBed.inject(FoldersStore);
   });
@@ -78,5 +78,17 @@ describe('FoldersStore', () => {
     expect(listFolders.mock.calls).toEqual([['brumes'], ['brumes']]);
     expect(store.status()).toBe('found');
     expect(store.entities()).toEqual([characters]);
+  });
+
+  it('says whose folders it holds, from the moment they are asked for', async () => {
+    expect(store.spaceId()).toBeNull();
+    await store.load('brumes');
+    const answer = heldAnswer();
+
+    const loading = store.load('cendres');
+
+    expect(store.spaceId()).toBe('cendres');
+    answer(found(factions));
+    await loading;
   });
 });

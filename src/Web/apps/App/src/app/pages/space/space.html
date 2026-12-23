@@ -2,7 +2,7 @@
   <a routerLink="/" i18n>Retour au tableau de bord</a>
   @if (store.space(); as space) {
     <h1>{{ space.name }}</h1>
-    <app-folder-list [spaceId]="space.id" />
+    <app-folder-list [spaceId]="space.id" [folderLink]="folderLink" />
   } @else {
     <h1 class="hidden-from-sight" i18n>Haversack</h1>
   }
@@ -20,4 +20,5 @@
       </ui-message>
     }
   }
+  <router-outlet />
 </app-frame>

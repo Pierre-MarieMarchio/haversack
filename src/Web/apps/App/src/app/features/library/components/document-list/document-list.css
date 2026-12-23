@@ -1,0 +1,22 @@
+:host {
+  display: grid;
+  gap: var(--space-m);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--text-size-title);
+  overflow-wrap: anywhere;
+}
+
+ul {
+  display: grid;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,43 @@
+@if (folder(); as folder) {
+  <h2 #title tabindex="-1">{{ folder.name }}</h2>
+}
+<!-- A screen reader announces what changes in a live region, not what a region holds when it appears. -->
+<div class="hidden-from-sight" role="status">
+  @if (status() === 'found') {
+    @if (store.totalPages() > 1) {
+      <ng-container i18n>Page {{ page() }} sur {{ store.totalPages() }}</ng-container>
+    } @else {
+      <ng-container i18n>Documents chargés : {{ store.totalCount() }}</ng-container>
+    }
+  }
+</div>
+@switch (status()) {
+  @case ('loading')
+  @case ('beyondLast') {
+    <ui-loading label="Chargement des documents…" i18n-label />
+  }
+  @case ('found') {
+    @if (store.totalCount() === 0) {
+      <ui-empty-state heading="Ce dossier est vide." i18n-heading>
+        <ng-container i18n>Un titre seul suffit pour créer un premier document.</ng-container>
+      </ui-empty-state>
+    } @else {
+      <!-- Safari's VoiceOver can stop reading as a list one whose bullets are removed. -->
+      <ul role="list">
+        @for (document of store.entities(); track document.id) {
+          <li uiCard>{{ document.title }}</li>
+        }
+      </ul>
+      <app-page-links [page]="page()" [totalPages]="store.totalPages()" />
+    }
+  }
+  @case ('notFound') {
+    <ui-message i18n>Ce dossier est introuvable. Il n'existe pas, ou vous n'y avez pas accès.</ui-message>
+  }
+  @case ('unavailable') {
+    <ui-message tone="danger">
+      <span>{{ unavailableMessage }}</span>
+      <button uiButton variant="secondary" (click)="retry()" i18n>Réessayer</button>
+    </ui-message>
+  }
+}

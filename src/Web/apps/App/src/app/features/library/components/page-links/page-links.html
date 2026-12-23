@@ -1,0 +1,28 @@
+@if (totalPages() > 1) {
+  <nav aria-label="Pages de la liste" i18n-aria-label>
+    <ul role="list">
+      @if (page() > 1) {
+        <li><a uiButton variant="secondary" [routerLink]="[]" [queryParams]="pageParams(page() - 1)" i18n>Précédente</a></li>
+      }
+      @for (link of links(); track $index) {
+        <li>
+          @if (link === 'gap') {
+            <span>…</span>
+          } @else {
+            <a
+              uiButton
+              [variant]="link === page() ? 'primary' : 'secondary'"
+              [routerLink]="[]"
+              [queryParams]="pageParams(link)"
+              [attr.aria-current]="link === page() ? 'page' : null"
+              >{{ link }}</a
+            >
+          }
+        </li>
+      }
+      @if (page() < totalPages()) {
+        <li><a uiButton variant="secondary" [routerLink]="[]" [queryParams]="pageParams(page() + 1)" i18n>Suivante</a></li>
+      }
+    </ul>
+  </nav>
+}

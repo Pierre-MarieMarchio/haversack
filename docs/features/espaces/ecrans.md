@@ -95,8 +95,8 @@ Maquette : [création d'un espace](../../../conception/ux/maquettes/sv2-entree-e
 Couvre : UC-02, US-02-01. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 
 Le formulaire est codé à `/spaces/new`, et « Nouvelle campagne » y mène depuis le [tableau de bord](#tableau-de-bord).
-La [vue campagne](#vue-campagne) qu'il ouvre ne montre encore que le nom de l'espace et ceux de ses dossiers ; la
-limite et le mode local sont à coder.
+La [vue campagne](#vue-campagne) qu'il ouvre ne montre encore que le nom de l'espace, ses dossiers et leurs
+documents ; la limite et le mode local sont à coder.
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
@@ -141,9 +141,17 @@ Maquette : [vue campagne](../../../conception/ux/maquettes/sv3-preparation/vue-c
 Couvre : UC-02, UC-04, UC-05, UC-06, UC-08, UC-11, AR-01, AR-09, AR-10, AR-11, AR-18. Espaces : `CAMPAIGN`,
 `ONE_SHOT`.
 
-La vue est codée à `/spaces/<spaceId>`, réduite au nom de l'espace, aux noms de ses dossiers et au retour. Les dossiers
-ne s'ouvrent pas encore, et rien n'y compte leurs documents ni n'en crée. Les autres zones, les actions, les états et
-le mode local ci-dessous sont à coder.
+La vue est codée à `/spaces/<spaceId>`, réduite au nom de l'espace, à ses dossiers, aux titres des documents du dossier
+ouvert et au retour. Elle ne crée pas encore de document et n'en ouvre aucun, et la liste ne montre ni type ni repère.
+Les autres zones, les actions, les états et le mode local ci-dessous sont à coder.
+
+**Adresse livrée**
+
+- Le dossier ouvert est dans l'adresse, `/spaces/<spaceId>/folders/<folderId>`. Sans dossier dans l'adresse, une fois les
+  dossiers lus, elle est remplacée par celle du premier dossier montré : « Précédent » ne revient pas à l'adresse sans
+  dossier
+- La page de la liste y est `?page=2`, absente pour la première. Une valeur qui n'est pas un entier positif vaut la
+  première ; une page au-delà de la dernière remplace l'adresse par celle de la dernière
 
 **Textes livrés**
 
@@ -155,8 +163,11 @@ le mode local ci-dessous sont à coder.
   accès. »
 - Lecture en échec : « Haversack ne répond pas pour l'instant. Réessayez dans un instant. », avec « Réessayer », qui
   redemande le même espace
-- Une fois l'espace ouvert, le titre « Dossiers », puis leurs noms dans l'ordre gardé, sans lien ni bouton ;
-  « Non classés » est caché dès qu'un autre dossier existe (R-LIB-22)
+- Une fois l'espace ouvert, le titre « Dossiers », puis leurs noms dans l'ordre gardé ; chacun est un lien qui ouvre le
+  dossier. Le dossier ouvert est en gras, et dit « page courante » à un lecteur d'écran. « Non classés » est caché tant
+  qu'il est vide, sauf s'il est le seul dossier (R-LIB-22)
+- Après chaque nom, hors du lien, son nombre de documents : « 3 » à l'œil, et « 3 documents », « 1 document » ou « aucun
+  document » pour un lecteur d'écran
 - Dossiers en attente : « Chargement des dossiers… »
 - Liste vide : « Les dossiers de cette campagne ne sont pas encore prêts. Réessayez un peu plus tard. », avec
   « Réessayer »
@@ -164,6 +175,23 @@ le mode local ci-dessous sont à coder.
   « Réessayer »
 - « Réessayer » sous les dossiers les redemande et place le focus sur le titre « Dossiers » ; l'App ne les redemande
   pas d'elle-même
+
+**Liste des documents livrée**
+
+Sous les dossiers, une fois qu'ils sont lus : le nom du dossier ouvert, puis les titres de ses documents, 20 par page, le
+plus récemment modifié d'abord (R-LIB-58). La liste est relue à chaque ouverture d'un dossier ou d'une page.
+
+- En attente : « Chargement des documents… »
+- Dossier vide : « Ce dossier est vide. », puis « Un titre seul suffit pour créer un premier document. »
+- Dossier que la campagne n'a pas : « Ce dossier est introuvable. Il n'existe pas, ou vous n'y avez pas accès. »
+- Lecture en échec : « Haversack ne répond pas pour l'instant. Réessayez dans un instant. », avec « Réessayer », qui
+  redemande la même page et place le focus sur le nom du dossier
+- S'il y a plus d'une page : « Précédente », les numéros et « Suivante », des liens, nommés ensemble « Pages de la
+  liste ». Les numéros montrés sont le premier, le dernier, le courant et ses deux voisins ; « … » marque un trou, et un
+  trou d'un seul numéro le montre. La première page n'a pas « Précédente », la dernière pas « Suivante »
+- Pour un lecteur d'écran seulement, une fois la page lue : « Page 2 sur 7 », ou « Documents chargés : 12 » s'il n'y a
+  qu'une page
+- Changer de page place le focus sur le nom du dossier ; changer de dossier le laisse sur le lien choisi
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
