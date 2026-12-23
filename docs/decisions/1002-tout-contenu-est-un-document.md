@@ -24,7 +24,8 @@ contenus.
 - Les propriétés ne s'écrivent qu'à travers un objet qui les valide contre le type.
 - Une donnée qui décide d'un droit est une vraie colonne, jamais une propriété.
 
-Rien n'est codé. Les tests du domaine de library tiendront la validation des propriétés. Le modèle est dans
+Le document est codé avec son titre, son dossier et sa visibilité ; les blocs, les liens, les types et les propriétés
+ne le sont pas. Les tests du domaine de library tiendront la validation des propriétés. Le modèle est dans
 [la bibliothèque](../features/bibliotheque/domaine.md#le-modèle-documentaire).
 
 ## Solutions écartées

@@ -157,6 +157,7 @@ opaque d'au plus 128 caractères, sur une action qui en accepte un.
 |---|---|
 | `POST /api/v1/files` | oui |
 | `POST /api/v1/spaces` | oui : une campagne créée deux fois après une coupure serait un doublon visible |
+| `POST /api/v1/spaces/{spaceId}/documents` | oui, pour la même raison |
 | toute autre création d'une feature de Haversack, à coder | oui, pour la même raison |
 | `POST /api/v1/files/uploads` | non : le corps est le fichier, et un envoi retenté crée un second fichier |
 | les endpoints d'authentification | jamais : rejouer une connexion garderait un jeton au repos |

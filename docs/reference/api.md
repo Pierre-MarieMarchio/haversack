@@ -121,11 +121,13 @@ Under `/api/v1/spaces`.
 
 ### Library
 
-Under `/api/v1/spaces/{spaceId}/folders`.
+Under `/api/v1/spaces/{spaceId}`. Au MVP, pour le propriétaire de l'espace seul.
 
 | Method | Route | Success | Notes |
 |---|---|---|---|
-| GET | `/` | 200 | Les dossiers de l'espace, dans l'ordre gardé, « Non classés » en dernier, sans pagination. Au MVP, pour le propriétaire seul ; `404` `space.notFound` pour un espace absent ou à un autre appelant. |
+| GET | `/folders` | 200 | Les dossiers de l'espace, dans l'ordre gardé, « Non classés » en dernier, sans pagination ; `404` `space.notFound` pour un espace absent ou à un autre appelant. |
+| POST | `/documents` | 201 | `title` et, au choix, `folderId` ; sans lui, le document va dans « Non classés » ; `404` `folder.notFound` pour un dossier qui n'est pas de l'espace. `Idempotency-Key` accepté. |
+| GET, HEAD | `/documents/{documentId}` | 200 | Le titre, le dossier et les dates, avec l'`ETag` ; `404` `document.notFound` pour un document qui n'est pas de l'espace. |
 
 ## Error codes
 
@@ -173,6 +175,8 @@ Brancher sur le `code` d'un refus, jamais sur son `detail`.
 | `concurrency.conflict` | 409 | La ligne a changé entre la lecture faite par l'écriture et son commit ; recharger et réessayer |
 | `uniqueness.conflict` | 409 | Une écriture a violé un index unique auquel aucun endpoint ne répond par un code à lui ; l'autre requête a gagné, relire avant d'écrire de nouveau |
 | `space.notFound` | 404 | Absent, ou à un autre appelant |
+| `folder.notFound` | 404 | Un dossier qui n'est pas de l'espace, à la création d'un document |
+| `document.notFound` | 404 | Un document qui n'est pas de l'espace |
 
 ### La requête elle-même
 

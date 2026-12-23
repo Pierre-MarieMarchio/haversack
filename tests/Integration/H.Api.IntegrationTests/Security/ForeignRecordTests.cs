@@ -20,6 +20,7 @@ public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase
     {
         ["DELETE api/v{version:apiVersion}/auth/sessions/{sessionId:guid}"] = "A session is read through the list alone.",
         ["POST api/v{version:apiVersion}/auth/passkeys/{credentialId}/remove"] = "A passkey is read through the list alone.",
+        ["POST api/v{version:apiVersion}/spaces/{spaceId:guid}/documents"] = "A document is created under its space, whose version it does not change.",
     };
 
     [Fact]
@@ -66,7 +67,7 @@ public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase
             {
                 offenders.Add($"{record.Route}: {(int)foreignStatus} for another account's record, {(int)absentStatus} for an absent one");
             }
-            else if (foreignBody.Replace(id, "·", StringComparison.Ordinal) != absentBody.Replace(absent, "·", StringComparison.Ordinal))
+            else if (WithoutIds(foreignBody, id) != WithoutIds(absentBody, absent))
             {
                 offenders.Add($"{record.Route}: the bodies differ, {foreignBody} against {absentBody}");
             }
@@ -95,7 +96,8 @@ public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase
 
             using var write = RequestFor(record, scene, id);
             string path = write.RequestUri!.OriginalString;
-            var written = new Uri(path[..(path.LastIndexOf(id, StringComparison.Ordinal) + id.Length)], UriKind.Relative);
+            string last = SegmentsOf(id)[^1];
+            var written = new Uri(path[..(path.LastIndexOf(last, StringComparison.Ordinal) + last.Length)], UriKind.Relative);
 
             using var read = await scene.Owner.Client.GetAsync(written, TestToken);
 
@@ -188,14 +190,24 @@ public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase
         return (response.StatusCode, ApiJson.WithoutTraceId(await response.Content.ReadAsStringAsync(scene.CancellationToken)));
     }
 
+    private static string[] SegmentsOf(string id) => id.Split('/');
+
+    private static string WithoutIds(string body, string id) =>
+        SegmentsOf(id).Aggregate(body, (text, segment) => text.Replace(segment, "·", StringComparison.Ordinal));
+
     private static HttpRequestMessage RequestFor(ForeignRecord record, ForeignRecordScene scene, string id)
     {
         string[] route = record.Route.Split(' ', 2);
         var template = RoutePatternFactory.Parse(route[1]);
+        var segments = new Queue<string>(SegmentsOf(id));
+        segments.Count.ShouldBe(
+            template.Parameters.Count(parameter => parameter.Name != "version"),
+            $"{record.Route} is filled from '{id}': write one segment for each of its parameters, in the route's order, "
+            + "as <space>/<document>.");
         string path = "/" + string.Join('/', template.PathSegments.Select(segment => string.Concat(segment.Parts.Select(part => part switch
         {
             RoutePatternParameterPart { Name: "version" } => "1",
-            RoutePatternParameterPart => id,
+            RoutePatternParameterPart => segments.Dequeue(),
             RoutePatternLiteralPart literal => literal.Content,
             _ => throw new InvalidOperationException($"{record.Route} has a part this test cannot fill."),
         }))));

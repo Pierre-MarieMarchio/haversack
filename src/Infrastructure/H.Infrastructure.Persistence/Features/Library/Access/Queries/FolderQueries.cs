@@ -22,6 +22,23 @@ internal sealed class FolderQueries(AppDbContext context) : IFolderQueries
             .Select(record => new FolderDto(record.Id, record.Name, record.Origin == FolderOrigin.Unsorted))
             .ToListAsync(cancellationToken);
 
+    public Task<bool> ExistsAsync(
+        Guid spaceId,
+        Guid folderId,
+        CancellationToken cancellationToken = default) =>
+        context.Set<FolderRecord>()
+            .AsNoTracking()
+            .AnyAsync(record => record.SpaceId == spaceId && record.Id == folderId, cancellationToken);
+
+    public Task<Guid?> FindUnsortedAsync(
+        Guid spaceId,
+        CancellationToken cancellationToken = default) =>
+        context.Set<FolderRecord>()
+            .AsNoTracking()
+            .Where(record => record.SpaceId == spaceId && record.Origin == FolderOrigin.Unsorted)
+            .Select(record => (Guid?)record.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+
     public async Task<IReadOnlyList<Guid>> FindSpacesWithoutUnsortedAsync(
         IReadOnlyList<Guid> spaceIds,
         CancellationToken cancellationToken = default)

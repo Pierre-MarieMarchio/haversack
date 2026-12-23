@@ -67,7 +67,7 @@ erDiagram
 | Schéma de base | Tables | État | Page |
 |---|---|---|---|
 | spaces | Espaces, appartenances, personnages joués, invitations, accès invités, imports | Espaces faits, le reste prévu | [Espaces](../../features/espaces/domaine.md#données) |
-| library | Dossiers, types, documents, blocs, liens, tags, images sans document | Dossiers faits, le reste prévu | [Bibliothèque](../../features/bibliotheque/domaine.md#données) |
+| library | Dossiers, types, documents, blocs, liens, tags, images sans document | Dossiers et documents faits, le reste prévu | [Bibliothèque](../../features/bibliotheque/domaine.md#données) |
 | sessions | Sessions, épinglés, notes rattachées, vues, dossiers mis en avant | Prévu | [Sessions](../../features/sessions/domaine.md#les-données) |
 | profiles | Profils | Prévu | [Comptes](../../features/comptes/domaine.md#données) |
 | identity | Comptes, sessions de connexion, liens avec Google, journal de sécurité | Fait | [Modèle de persistance](../../architecture/modele-de-persistance.md#une-seule-base-un-schéma-par-feature) |
@@ -191,13 +191,13 @@ socle y ajoute les auteurs de suivi, `CreatedBy` et `LastModifiedBy`, et la vers
 | `Id` | uuid | Oui | Identifiant |
 | `SpaceId` | uuid | Oui | Espace |
 | `FolderId` | uuid | Oui | Dossier qui le range |
-| `TypeId` | uuid | Non | Type |
+| `TypeId` | uuid | Non | Type. Prévu |
 | `Title` | texte, 500 | Oui | Titre |
-| `SearchTitle` | texte, 500 | Oui | Titre sans casse ni accents, pour la recherche |
-| `ContentFormat` | entier | Oui | Version du format des blocs |
-| `Properties` | JSON | Non | Propriétés du type |
-| `Visibility` | liste | Oui | `GM_ONLY` au départ, `PUBLIC`, `PLAYER_PRIVATE` |
-| `State` | liste | Oui | `ACTIVE`, `TRASHED` |
+| `SearchTitle` | texte, 500 | Oui | Titre sans casse ni accents, pour la recherche. Prévu |
+| `ContentFormat` | entier | Oui | Version du format des blocs. Prévu |
+| `Properties` | JSON | Non | Propriétés du type. Prévu |
+| `Visibility` | liste | Oui | `GM_ONLY` au départ, `PUBLIC`, `PLAYER_PRIVATE`. Seul `GM_ONLY` existe dans le code |
+| `State` | liste | Oui | `ACTIVE`, `TRASHED`. Prévu |
 | `TrashedAt` | date et heure | Non | Mise en corbeille |
 | `IsReusable` | oui ou non | Oui | Sert de modèle |
 | `AuthorId` | uuid | Non | Compte auteur. Vide après sa suppression |
@@ -290,7 +290,8 @@ Les durées et l'effacement sont dans
 ## Modèle physique
 
 **Fait.** La première migration crée les schémas `identity`, `files` et `platform`, `AddSpaces` le schéma `spaces`,
-`AddSpaceListOrder` la colonne et l'index du tri des espaces, et `AddLibrary` le schéma `library`. Leur forme exacte
+`AddSpaceListOrder` la colonne et l'index du tri des espaces, `AddLibrary` le schéma `library` avec les dossiers, et
+`AddDocuments` les documents. Leur forme exacte
 est dans `src/Infrastructure/H.Infrastructure.Auth/Migrations` et
 `src/Infrastructure/H.Infrastructure.Persistence/Migrations`.
 

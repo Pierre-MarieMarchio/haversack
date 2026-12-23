@@ -2,7 +2,10 @@
 
 /// <summary>How one route meets a record of another account.</summary>
 /// <param name="Route">The route as the endpoint data source names it: the method, a space, then the raw template.</param>
-/// <param name="SeedAsync">Gives the owner a record of their own, and answers its id as the route spells it.</param>
+/// <param name="SeedAsync">
+/// Gives the owner a record of their own, and answers its id as the route spells it: one segment for each parameter of
+/// the route, in its order, separated by <c>/</c>.
+/// </param>
 /// <param name="IsStillThereAsync">Whether the owner still has the record after the intruder's two calls.</param>
 public sealed record ForeignRecord(
     string Route,

@@ -207,6 +207,60 @@ namespace Haversack.Infrastructure.Persistence.Migrations
                     b.ToTable("StoredFileTags", "files");
                 });
 
+            modelBuilder.Entity("Haversack.Infrastructure.Persistence.Features.Library.Rows.Models.DocumentRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FolderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("LastChangedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone")
+                        .HasComputedColumnSql("COALESCE(\"LastModifiedAt\", \"CreatedAt\")", true);
+
+                    b.Property<DateTimeOffset?>("LastModifiedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("LastModifiedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SpaceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<uint>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("Visibility")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FolderId");
+
+                    b.HasIndex("SpaceId", "FolderId", "LastChangedAt", "Id")
+                        .HasDatabaseName("IX_Documents_SpaceId_FolderId_LastChangedAt_Id");
+
+                    b.ToTable("Documents", "library");
+                });
+
             modelBuilder.Entity("Haversack.Infrastructure.Persistence.Features.Library.Rows.Models.FolderRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -317,6 +371,15 @@ namespace Haversack.Infrastructure.Persistence.Migrations
                         .WithMany("Tags")
                         .HasForeignKey("StoredFileId")
                         .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Haversack.Infrastructure.Persistence.Features.Library.Rows.Models.DocumentRecord", b =>
+                {
+                    b.HasOne("Haversack.Infrastructure.Persistence.Features.Library.Rows.Models.FolderRecord", null)
+                        .WithMany()
+                        .HasForeignKey("FolderId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 

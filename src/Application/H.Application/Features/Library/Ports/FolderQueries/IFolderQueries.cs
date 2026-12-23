@@ -8,6 +8,15 @@ public interface IFolderQueries
         Guid spaceId,
         CancellationToken cancellationToken = default);
 
+    Task<bool> ExistsAsync(
+        Guid spaceId,
+        Guid folderId,
+        CancellationToken cancellationToken = default);
+
+    Task<Guid?> FindUnsortedAsync(
+        Guid spaceId,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<Guid>> FindSpacesWithoutUnsortedAsync(
         IReadOnlyList<Guid> spaceIds,
         CancellationToken cancellationToken = default);

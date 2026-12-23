@@ -9,8 +9,11 @@ description: Les objets de la feature bibliothèque, leurs états, les événeme
 Une part est codée : l'agrégat `Folder` avec `Id`, `SpaceId`, `Name`, `Order`, `Origin` et `CreateInitial()`, la table
 `Folders` avec les colonnes de ces champs, de l'audit et de la version, la réaction à `SpaceCreated`, la liste des
 dossiers d'un espace, les deux passages qui créent les dossiers manquants et effacent ceux des espaces disparus, et
-l'effacement des dossiers avec les espaces d'un compte supprimé. Le reste n'est pas codé : les noms anglais de cette
-page fixent le vocabulaire, le code les confirmera. Ce qui est permis ou refusé est dans les [règles](regles.md).
+l'effacement des dossiers avec les espaces d'un compte supprimé. S'y ajoutent l'agrégat `Document` avec `Id`, `SpaceId`,
+`FolderId`, `Title`, `Visibility`, dont la seule valeur est `GM_ONLY`, et `Create(space, folder, title)`, la table
+`Documents`, la création d'un document et sa lecture. Le reste, dont les types, les blocs, les liens, les tags, la
+corbeille, l'auteur et `CanBeReadBy`, est prévu : les noms anglais de cette page fixent le vocabulaire, le code les
+confirmera. Ce qui est permis ou refusé est dans les [règles](regles.md).
 
 ## Le modèle documentaire
 
@@ -57,8 +60,8 @@ Scène avec révélations
 ## Agrégats
 
 Dans la feature, chaque objet a son type d'identifiant : le compilateur refusera un dossier à la place d'un document.
-Le dossier, seul objet codé, a un `FolderId`, jamais vide ; sa ligne et les réponses de l'API portent un `Guid`. Ce qui
-vient d'une autre feature reste un `Guid`, car aucune ne référence les types d'une autre.
+Le dossier a un `FolderId` et le document un `DocumentId`, jamais vides ; leurs lignes et les réponses de l'API portent
+des `Guid`. Ce qui vient d'une autre feature reste un `Guid`, car aucune ne référence les types d'une autre.
 
 ```mermaid
 classDiagram
@@ -291,7 +294,7 @@ compte s'il en a un, et les personnages qui lui sont associés. La décision tie
 | `PLAYER_PRIVATE` | s'il en est l'auteur | s'il en est l'auteur |
 
 Les dossiers n'ont pas de visibilité : seul le MJ les lit (R-LIB-36). Un joueur reçoit des documents, jamais
-leur rangement.
+leur rangement. La réponse d'un document porte `folderId`, qu'un joueur ne devra jamais voir (R-LIB-36).
 
 Cette règle de lecture existe à deux endroits, pour deux usages : un filtre dans la requête SQL, pour ne jamais charger
 ce qui est caché, et `Document.CanBeReadBy`, pour un document déjà chargé. Un test compare les deux sur toutes
@@ -340,7 +343,7 @@ Le navigateur n'envoie jamais une image droit au stockage : `connect-src 'self'`
 | Chercher par titre | recherche | Les documents que ce lecteur voit |
 | Lire tout le contenu d'un espace | espaces, pour l'export (RB-01-16) | Dossiers, documents, blocs et liens, sans les `PLAYER_PRIVATE` d'autrui ni la corbeille. L'export est un ZIP, avec les images jointes (R-LOC-14) |
 | Importer le contenu d'un espace local | espaces, pour la [migration](../mode-local/domaine.md#import-dun-espace) | La correspondance entre les identifiants locaux et les nouveaux, ou toutes les raisons du refus |
-| Effacer le contenu d'espaces | espaces, à la suppression d'un compte et, à coder, quand sa corbeille arrive à échéance. Le port `ISpaceContentErasure` est commun à toutes les features qui ont du contenu | Les dossiers sont effacés ; documents, liens et fichiers image le seront avec leur code |
+| Effacer le contenu d'espaces | espaces, à la suppression d'un compte et, à coder, quand sa corbeille arrive à échéance. Le port `ISpaceContentErasure` est commun à toutes les features qui ont du contenu | Les dossiers sont effacés ; les documents, les liens et les fichiers image ne le sont pas encore |
 | Effacer les données d'un compte | le passage d'effacement du template, par `IUserDataErasurePolicy` | Les documents `PLAYER_PRIVATE` sont effacés, les autres perdent leur auteur |
 
 ## Événements

@@ -6,11 +6,11 @@ description: Ce que fera la feature bibliothèque, qui range et protège tous le
 
 # Bibliothèque
 
-**Seuls les dossiers de départ sont codés** : une campagne ou un one-shot naît avec ses cinq dossiers, une route les
-liste, la vue campagne montre leurs noms, deux passages de maintenance les réparent, et ils partent avec le compte. La
-feature bibliothèque gardera le contenu durable d'un espace : documents, dossiers, types et liens. Le reste de cette
-page et celles de son dossier décrivent ce que le code devra faire ; [le domaine](bibliotheque/domaine.md) dit ce qui
-existe.
+**Une part est codée.** Une campagne ou un one-shot naît avec ses cinq dossiers, une route les liste, la vue campagne
+montre leurs noms, deux passages de maintenance les réparent, et ils partent avec le compte. Un document se crée avec
+son titre et se relit, par l'API seule. La feature bibliothèque gardera le contenu durable d'un espace : documents,
+dossiers, types et liens. Le reste de cette page et celles de son dossier décrivent ce que le code devra faire ;
+[le domaine](bibliotheque/domaine.md) dit ce qui existe.
 
 ## Ce que cela apporte
 
@@ -47,17 +47,19 @@ l'espace et la visibilité dans sa propre requête. C'est la règle de
 ## Utilisation
 
 `GET /api/v1/spaces/{spaceId}/folders` liste les dossiers d'un espace, dans l'ordre gardé, « Non classés » en dernier.
-Au MVP, seul le propriétaire les lit (R-LIB-36) ; tout autre appelant reçoit `404`, comme pour un espace absent. Les
-autres routes n'existent pas encore ; [la référence de l'API](../reference/api.md) les listera. La route d'un
-document portera son espace. Les réponses seront celles de
-[l'accès aux espaces](../architecture/acces-aux-espaces.md#404-ou-403) : `404` pour ce que l'appelant ne voit
+`POST /api/v1/spaces/{spaceId}/documents` crée un document, dans le dossier demandé ou, sans lui, dans « Non
+classés » ; `GET /api/v1/spaces/{spaceId}/documents/{documentId}` le relit. Au MVP, seul le propriétaire atteint ces
+routes ; tout autre appelant reçoit `404`, comme pour un espace absent. Les dossiers resteront à lui seul (R-LIB-36).
+Les autres routes n'existent pas encore ; [la référence de l'API](../reference/api.md) les listera. Les réponses seront
+celles de [l'accès aux espaces](../architecture/acces-aux-espaces.md#404-ou-403) : `404` pour ce que l'appelant ne voit
 pas, `403` pour une action interdite sur ce qu'il voit, `409` pour une écriture dans un espace archivé.
 
 Dans l'App, la [vue campagne](espaces/ecrans.md#vue-campagne) montre les noms des dossiers, sans les ouvrir ; le code est
 dans `src/Web/apps/App/src/app/features/library`.
 
 Les dossiers de départ naissent à l'annonce de l'espace créé, avant la réponse à la création. Un espace qui a déjà
-« Non classés » n'en reçoit aucun : un dossier de départ supprimé n'est donc pas recréé.
+« Non classés » n'en reçoit aucun : un dossier de départ supprimé n'est donc pas recréé. Créer un document sans
+dossier dans un espace resté sans « Non classés » fait d'abord naître ces dossiers, sans attendre la maintenance.
 
 Deux passages de [maintenance](taches-de-fond.md), au démarrage puis à chaque intervalle, réparent ce qu'un événement
 perdu ou un espace disparu a laissé : l'un donne leurs dossiers de départ aux espaces qui n'ont pas « Non classés »,
@@ -80,6 +82,8 @@ Chacun des deux passages a son interrupteur, sous
 `FolderFieldTests` ce que la route répond et refuse, et `ListFoldersTests` qui peut lire. `FolderRepairPassTests` tient
 ce que les deux passages réparent sur la base, `CreateMissingStarterFoldersTests` et
 `EraseFoldersOfVanishedSpacesTests` leurs lots et leur bail, et `LibraryJobsTests` leurs interrupteurs.
+`DocumentTests` tient ce qu'est un document, `DocumentPlacementServiceTests` son dossier, `CreateDocumentTests` et
+`GetDocumentTests` qui l'atteint, et `DocumentFieldTests` ce que les deux routes répondent, refusent et écrivent.
 `FolderErasureTests` tient que les dossiers partent avec les espaces d'un compte supprimé, ou restent avec eux. Dans
 l'App, les specs de `src/Web/apps/App/src/app/features/library` tiennent ce que l'adaptateur rend de chaque réponse,
 qu'une réponse en retard ne remplace pas celle d'un autre espace, R-LIB-22 et les textes montrés. Dans un navigateur,

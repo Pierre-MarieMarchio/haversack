@@ -37,11 +37,11 @@ Prévu, et absent du code : SignalR pour le [temps réel](../../architecture/tem
 
 | Principe | Ce qu'il impose | État |
 |---|---|---|
-| Tout contenu est un document | Scénario, scène, PNJ, lieu et note partagent le même objet. Le type ajoute au plus des propriétés vérifiées ([modèle](../../features/bibliotheque/domaine.md#le-modèle-documentaire)) | Prévu |
+| Tout contenu est un document | Scénario, scène, PNJ, lieu et note partagent le même objet. Le type ajoute au plus des propriétés vérifiées ([modèle](../../features/bibliotheque/domaine.md#le-modèle-documentaire)) | Fait pour le titre et le dossier d'un document, prévu pour le reste |
 | Tout contenu appartient à un espace | L'espace décide des droits. L'espace personnel suit la même règle ([types d'espace](../../features/espaces/domaine.md#types-despace)) | Prévu |
 | Le mode local est complet | Préparer et mener sans compte ni réseau. Le serveur ne reçoit rien avant la migration ([deux régimes](../../features/mode-local/domaine.md#deux-régimes)) | Prévu |
 | Le serveur fait foi | Le navigateur fait des contrôles simples ; le domaine C# revalide tout ce qui arrive | Prévu |
-| L'accès se décide à un seul endroit | `ISpaceAccess` sert à l'API comme au canal en direct ([accès](../../architecture/acces-aux-espaces.md)) | Fait pour la lecture d'un espace et de ses dossiers, prévu pour le reste |
+| L'accès se décide à un seul endroit | `ISpaceAccess` sert à l'API comme au canal en direct ([accès](../../architecture/acces-aux-espaces.md)) | Fait pour la lecture d'un espace et de ses dossiers, la création et la lecture d'un document, prévu pour le reste |
 | Les features ne partagent pas leurs tables | Elles se parlent par des ports et des événements ([frontières](../../architecture/modules-et-frontieres.md)) | Fait pour le socle, tenu par des tests |
 
 ## Contraintes
@@ -62,7 +62,7 @@ Les données elles-mêmes sont dans [le modèle de données](donnees.md).
 | Contrainte | État | Détail |
 |---|---|---|
 | Le contrat OpenAPI est produit par le code, et le client web par le contrat | Fait | [HTTP API](../../architecture/api-http.md) |
-| Une ressource que l'appelant ne peut pas voir répond `404` | Fait pour les comptes, les fichiers, la lecture d'un espace et de ses dossiers, prévu pour le reste | [404 ou 403](../../architecture/acces-aux-espaces.md#404-ou-403) |
+| Une ressource que l'appelant ne peut pas voir répond `404` | Fait pour les comptes, les fichiers, la lecture d'un espace et de ses dossiers, la création et la lecture d'un document, prévu pour le reste | [404 ou 403](../../architecture/acces-aux-espaces.md#404-ou-403) |
 | Une création peut être renvoyée sans doublon | Fait | [Idempotency-Key](../../architecture/api-http.md#idempotency-key) |
 | L'import d'un espace dépasse la taille de requête permise par défaut | 30 Mio, sur la route d'import seule (R-LOC-35) | [Mode local](../../features/mode-local.md) |
 | L'enregistrement d'un document la dépasse aussi | Décidé : 1 Mio au plus, images à part (R-LIB-45) | [Bibliothèque](../../features/bibliotheque/regles.md) |
