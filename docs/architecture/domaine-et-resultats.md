@@ -66,7 +66,9 @@ scope : la nouvelle tentative repart d'un scope neuf et rejoue tout le travail, 
 rendus partent avec l'ancien scope et que la reprise lève les siens. Vider le change tracker seul ne suffit
 pas : les trackers d'agrégats continuent de servir les agrégats qu'ils tiennent, dont le contexte ne suit plus
 les lignes, et la reprise n'écrit rien. Le vider avec tous les trackers d'agrégats (`IAggregateFlusher.Clear`)
-est aussi un nouveau départ, et abandonne les événements rendus.
+est aussi un nouveau départ, et abandonne les événements rendus. Qui a vérifié auprès de la base que le commit
+a eu lieu, comme le fait le verrou de transaction ([modèle de persistance](modele-de-persistance.md)), ne rejoue
+rien : il sauvegarde une fois de plus, hors transaction, et publie ainsi les événements rendus.
 
 La publication est attendue : le contexte métier refuse donc le `SaveChanges()` synchrone, et une transaction
 qui retient des événements refuse le `Commit()` synchrone.

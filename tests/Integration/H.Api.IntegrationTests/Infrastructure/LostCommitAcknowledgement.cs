@@ -4,7 +4,13 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Haversack.Api.IntegrationTests.Infrastructure;
 
-public sealed class LostCommitAcknowledgement(string table)
+public enum LostCommit
+{
+    AfterItLanded,
+    BeforeItLanded,
+}
+
+public sealed class LostCommitAcknowledgement(string table, LostCommit lost = LostCommit.AfterItLanded)
 {
     private DbTransaction? _armed;
     private int _fired;
@@ -21,12 +27,21 @@ public sealed class LostCommitAcknowledgement(string table)
         }
     }
 
-    private void Strike(DbTransaction committed)
+    // Struck before EF learns of the commit, as a lost reply would be: TransactionCommittedAsync would only fire once
+    // the domain events had been published.
+    private async Task StrikeAsync(DbTransaction committing, CancellationToken cancellationToken)
     {
-        if (ReferenceEquals(committed, Volatile.Read(ref _armed)) && Interlocked.Exchange(ref _fired, 1) == 0)
+        if (!ReferenceEquals(committing, Volatile.Read(ref _armed)) || Interlocked.Exchange(ref _fired, 1) == 1)
         {
-            throw DatabaseServer.TransientFault();
+            return;
         }
+
+        if (lost is LostCommit.AfterItLanded)
+        {
+            await committing.CommitAsync(cancellationToken);
+        }
+
+        throw DatabaseServer.TransientFault();
     }
 
     private bool InsertsInto(DbCommand command) =>
@@ -63,14 +78,15 @@ public sealed class LostCommitAcknowledgement(string table)
 
     private sealed class Commits(LostCommitAcknowledgement fault) : DbTransactionInterceptor
     {
-        public override Task TransactionCommittedAsync(
+        public override async ValueTask<InterceptionResult> TransactionCommittingAsync(
             DbTransaction transaction,
-            TransactionEndEventData eventData,
+            TransactionEventData eventData,
+            InterceptionResult result,
             CancellationToken cancellationToken = default)
         {
-            fault.Strike(transaction);
+            await fault.StrikeAsync(transaction, cancellationToken);
 
-            return Task.CompletedTask;
+            return result;
         }
     }
 }

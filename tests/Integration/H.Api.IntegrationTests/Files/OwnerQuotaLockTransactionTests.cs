@@ -1,7 +1,6 @@
 ﻿using System.Data.Common;
 using System.Globalization;
 using Haversack.Api.IntegrationTests.Infrastructure;
-using Haversack.Application.Core.Common.Concurrency;
 using Haversack.Application.Core.Common.Ports;
 using Haversack.Application.Features.Files.Ports.OwnerQuotaLock;
 using Haversack.Application.Features.Files.Ports.StoredFileQueries;
@@ -132,7 +131,7 @@ public sealed class OwnerQuotaLockTransactionTests(ApiFixture fixture) : Integra
     }
 
     [Fact]
-    public async Task ARegistrationWhoseCommitIsNotAcknowledged_IsRetriedOntoItsOwnRow()
+    public async Task ARegistrationWhoseCommitIsNotAcknowledged_SucceedsWithASingleRow()
     {
         var owner = UserId.Create(Guid.CreateVersion7());
         var fault = new LostCommitAcknowledgement("StoredFiles");
@@ -141,7 +140,7 @@ public sealed class OwnerQuotaLockTransactionTests(ApiFixture fixture) : Integra
             services => services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(fault.Interceptors))));
         await using var scope = host.Services.CreateAsyncScope();
 
-        await Should.ThrowAsync<UniquenessConflictException>(() => scope.ServiceProvider
+        var registration = await scope.ServiceProvider
             .GetRequiredService<IStoredFileRegistrationService>()
             .RegisterAsync(
                 owner,
@@ -150,12 +149,11 @@ public sealed class OwnerQuotaLockTransactionTests(ApiFixture fixture) : Integra
                 "application/pdf",
                 4_096,
                 new string('a', Sha256Checksum.Length),
-                TestToken));
+                TestToken);
 
         fault.Fired.ShouldBeTrue();
-        (await PendingCountAsync(owner)).ShouldBe(
-            1,
-            "the retry inserts the same registration again, which the committed row refuses.");
+        registration.IsSuccess.ShouldBeTrue();
+        (await PendingCountAsync(owner)).ShouldBe(1);
     }
 
     private static async Task<int> RunExclusivelyInScopeAsync(
