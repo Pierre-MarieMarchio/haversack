@@ -20,3 +20,9 @@ ul {
 li {
   overflow-wrap: anywhere;
 }
+
+li a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-touch-target);
+}

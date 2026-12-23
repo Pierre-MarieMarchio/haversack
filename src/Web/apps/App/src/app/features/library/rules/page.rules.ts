@@ -1,9 +1,13 @@
 export type PageLink = number | 'gap';
 
+// Far beyond any list there is, and low enough for the API, which refuses a number too large for it instead of
+// answering the empty page that leads to the last one.
+const farthestPage = 10_000;
+
 export function pageOfAddress(value: string | null): number {
   const page = Number(value);
 
-  return Number.isSafeInteger(page) && page > 0 ? page : 1;
+  return Number.isInteger(page) && page > 0 ? Math.min(page, farthestPage) : 1;
 }
 
 export function pageParams(page: number): { readonly page: number | null } {

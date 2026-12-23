@@ -11,9 +11,10 @@ interdite, le marquage des textes, la session, son premier store (`SessionStore`
 déconnecter (l'accueil, la connexion, le tableau de bord et le profil), et deux features. `spaces` a son port, son
 adaptateur en ligne, ses trois stores, `NewSpaceStore`, `OpenSpaceStore` et `SpaceListStore`, la liste des espaces, que
 le tableau de bord montre, la création d'un espace, qu'il ouvre, et la vue d'un espace. `library` montre dans cette vue
-les dossiers, avec leur nombre de documents, et la liste par pages de ceux du dossier ouvert : son port, son adaptateur en
-ligne, ses stores `FoldersStore` et `DocumentsStore`, et les règles qui cachent « Non classés » et choisissent les pages.
-La vue d'un espace fournit `FoldersStore`, que lit l'écran du dossier, son écran enfant. Le reste de la page fixe les règles que le code de l'App devra suivre. Comment l'App tourne
+les dossiers, avec leur nombre de documents, et la liste par pages de ceux du dossier ouvert, y crée un document, et en lit
+un sur son propre écran : son port, son adaptateur en ligne, ses stores `FoldersStore`, `DocumentsStore`,
+`NewDocumentStore` et `OpenDocumentStore`, et les règles qui cachent « Non classés » et choisissent les pages. La vue d'un
+espace fournit `FoldersStore`, que lit l'écran du dossier, son écran enfant. Le reste de la page fixe les règles que le code de l'App devra suivre. Comment l'App tourne
 à côté de l'API et l'appelle est dans [Front web](../features/front-web.md) ; ses couleurs, ses composants et ses
 tailles sont dans [le système de design](systeme-de-design.md).
 
@@ -114,7 +115,8 @@ client aurait sa propre session et ferait tourner le jeton deux fois. `app.confi
 Toute création envoie un en-tête [`Idempotency-Key`](api-http.md#idempotency-key), et toute écriture sur une ressource
 versionnée envoie l'`If-Match` de la version lue. Le store qui crée garde la clé dès le premier envoi, tant que la saisie
 ne change pas. Sur `409` `idempotency.inProgress`, la première demande tourne encore : l'adaptateur redemande avec la même
-clé, une fois par seconde et trois fois au plus, puis rend « indisponible ».
+clé, une fois par seconde et trois fois au plus, puis rend un échec. Cette reprise est commune aux adaptateurs :
+`src/Web/apps/App/src/app/core/idempotency/online/retry-while-in-progress.ts`.
 
 ## Les adresses
 
@@ -131,6 +133,7 @@ définitive avant son ouverture : en changer ferait perdre l'accès aux données
 | `/spaces/new` | la création d'un espace, réservée à une personne connectée : sinon la connexion s'ouvre |
 | `/spaces/<spaceId>` | la vue d'un espace, réservée à une personne connectée : sinon la connexion s'ouvre |
 | `/spaces/<spaceId>/folders/<folderId>` | un dossier ouvert dans la vue de son espace |
+| `/spaces/<spaceId>/documents/<documentId>` | un document en lecture, réservé à une personne connectée : sinon la connexion s'ouvre |
 
 - Les adresses sont en anglais, comme le code : `/spaces/<spaceId>/documents/<documentId>`.
 - Un espace local et un espace en ligne ont la même forme d'adresse. Le store choisit la source.
@@ -186,7 +189,7 @@ de l'App, et les premiers testeurs diront si le cas arrive.
 |---|---|
 | Une saisie refusée | sous le champ |
 | Un chargement en échec | dans la page, avec « Réessayer » |
-| L'envoi d'un formulaire en échec, comme la connexion ou la création d'un espace | dans la page, la saisie gardée |
+| L'envoi d'un formulaire en échec, comme la connexion ou la création d'un espace | dans la page, ou dans la fenêtre du formulaire, la saisie gardée |
 | Le résultat d'une action | une notification, qui ne bloque rien ; dans une fenêtre, un message |
 
 Les textes disent « vous ». Une connexion refusée donne toujours le même message, quelle que soit la cause ; seul « trop

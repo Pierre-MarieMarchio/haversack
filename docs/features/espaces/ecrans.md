@@ -142,8 +142,8 @@ Couvre : UC-02, UC-04, UC-05, UC-06, UC-08, UC-11, AR-01, AR-09, AR-10, AR-11, A
 `ONE_SHOT`.
 
 La vue est codée à `/spaces/<spaceId>`, réduite au nom de l'espace, à ses dossiers, aux titres des documents du dossier
-ouvert et au retour. Elle ne crée pas encore de document et n'en ouvre aucun, et la liste ne montre ni type ni repère.
-Les autres zones, les actions, les états et le mode local ci-dessous sont à coder.
+ouvert et au retour. Elle crée un document dans ce dossier et ouvre ceux de la liste, en lecture ; la liste ne montre ni
+type ni repère. Les autres zones, les actions, les états et le mode local ci-dessous sont à coder.
 
 **Adresse livrée**
 
@@ -182,6 +182,10 @@ Sous les dossiers, une fois qu'ils sont lus : le nom du dossier ouvert, puis les
 plus récemment modifié d'abord (R-LIB-58). La liste est relue à chaque ouverture d'un dossier ou d'une page.
 
 - En attente : « Chargement des documents… »
+- Sous le nom du dossier, « Nouveau document », qui ouvre le
+  [formulaire](../bibliotheque/ecrans.md#formulaire-dun-nouveau-document)
+- Chaque titre est un lien vers la [lecture du document](../bibliotheque/ecrans.md#lecture-dun-document), d'où « Retour au
+  dossier » revient à la même page
 - Dossier vide : « Ce dossier est vide. », puis « Un titre seul suffit pour créer un premier document. »
 - Dossier que la campagne n'a pas : « Ce dossier est introuvable. Il n'existe pas, ou vous n'y avez pas accès. »
 - Lecture en échec : « Haversack ne répond pas pour l'instant. Réessayez dans un instant. », avec « Réessayer », qui

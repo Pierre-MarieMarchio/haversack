@@ -6,10 +6,11 @@ description: Ce que le MJ voit et peut faire dans la navigation par dossiers, l'
 
 # Bibliothèque : écrans
 
-Aucun de ces écrans n'est codé. La [vue campagne](../espaces/ecrans.md#vue-campagne) ouvre déjà un dossier et liste les
-titres de ses documents par pages ; créer, ouvrir et ranger un document sont à coder. Trois écrans, tous côté MJ, en
-préparation. Ce qu'ils partagent avec les autres est dans [l'interface](../../reference/interface.md). Un joueur lit les
-documents dans la vue joueur, décrite par la feature sessions, sans jamais voir les dossiers (AR-03).
+Aucun de ces trois écrans n'est codé. La [vue campagne](../espaces/ecrans.md#vue-campagne) ouvre déjà un dossier, liste
+les titres de ses documents par pages, et [crée un document](#formulaire-dun-nouveau-document), qui s'ouvre
+[en lecture](#lecture-dun-document) ; écrire dans un document et le ranger sont à coder. Les trois écrans sont tous côté
+MJ, en préparation. Ce qu'ils partagent avec les autres est dans [l'interface](../../reference/interface.md). Un joueur
+lit les documents dans la vue joueur, décrite par la feature sessions, sans jamais voir les dossiers (AR-03).
 
 ## Navigation par dossiers
 
@@ -67,6 +68,54 @@ Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `P
 (R-LOC-34).
 
 **Après le MVP** : réordonner les dossiers par glisser-déposer.
+
+## Formulaire d'un nouveau document
+
+Le bouton « Nouveau document » est sous le nom du dossier ouvert, que le dossier soit vide ou non. Il ouvre une fenêtre
+(R-LIB-44). Un dossier que la campagne n'a pas ne le montre pas.
+
+**Textes livrés**
+
+- Titre de la fenêtre : « Nouveau document », puis « Dans le dossier Personnages. », avec le nom du dossier ouvert
+- Champ « Titre » ; boutons « Annuler » et « Créer »
+- Sans titre : sous le champ, « Donnez un titre à votre document pour continuer. »
+- Titre trop long : sous le champ, « 500 caractères au plus. » ; les espaces du début et de la fin ne comptent pas
+  (R-LIB-01)
+- Document de trop : « Cette campagne a atteint sa limite de 2 000 documents. Ce document n'a pas été créé. », pour le
+  refus `document.limitReached` ; l'API ne l'oppose pas encore (R-LIB-62)
+- Création en échec, quelle qu'en soit l'autre cause : « La création n'a pas abouti. Votre titre est conservé — vous
+  pouvez réessayer. »
+
+**Comportement**
+
+- À l'ouverture, le curseur est dans « Titre » ; fermée par « Annuler » ou Échap, la fenêtre rend le focus au bouton
+- Chaque ouverture part d'un champ vide, sans message
+- Après un refus, la fenêtre reste ouverte et la saisie reste ; on peut renvoyer. Deux envois du même formulaire ne
+  créent qu'un document
+- Réussite : la fenêtre se ferme et le document s'ouvre en lecture. « Précédent » ramène au dossier
+- La fenêtre fermée pendant l'envoi n'annule pas la création : le document ne s'ouvre pas, la liste du dossier ouvert est
+  relue et les nombres des dossiers aussi. Il en va de même si un autre dossier est ouvert avant la réponse : la fenêtre
+  se ferme, et le document n'est pas ouvert
+- L'écran quitté avant la réponse, rien ne se passe
+
+## Lecture d'un document
+
+Un document se lit à `/spaces/<spaceId>/documents/<documentId>`, pour une personne connectée. Il ne se modifie pas
+encore : l'[éditeur de document](#éditeur-de-document) prendra sa place.
+
+**Textes livrés**
+
+- Titre : celui du document une fois lu ; d'ici là, « Haversack », caché à la vue et lu par un lecteur d'écran
+- En attente : « Chargement du document… »
+- Document lu : « Ce document est vide pour l'instant. »
+- Document que la campagne n'a pas : « Ce document est introuvable. Il n'existe pas, ou vous n'y avez pas accès. »
+- Lecture en échec : « Haversack ne répond pas pour l'instant. Réessayez dans un instant. », avec « Réessayer », qui
+  relit le même document et place le focus sur le titre
+- Une fois le document lu, « Retour au dossier » : son dossier, à la page de la liste d'où l'on vient, ou la première si
+  l'écran s'ouvre autrement
+- Tant que le document n'est pas lu, introuvable ou en échec : « Retour à la campagne »
+
+**Accessibilité** : le focus va sur le titre quand le document est lu.
 
 ## Éditeur de document
 

@@ -8,6 +8,7 @@ import { SESSION_PORT, type RestoreOutcome, type SessionPort } from './core/sess
 import { SessionStore } from './core/session/stores/session.store';
 import { LIBRARY_PORT, type LibraryPort } from './features/library/ports/library.port';
 import { SPACES_PORT, type SpacesPort } from './features/spaces/ports/spaces.port';
+import { DocumentView } from './pages/document/document';
 import { Home } from './pages/home/home';
 import { NewSpace } from './pages/new-space/new-space';
 import { SignIn } from './pages/sign-in/sign-in';
@@ -41,6 +42,8 @@ async function open(url: string, ...restores: RestoreOutcome[]) {
   const library: LibraryPort = {
     listFolders: () => Promise.resolve({ status: 'unavailable' }),
     listDocuments: () => Promise.resolve({ status: 'unavailable' }),
+    createDocument: () => Promise.resolve({ status: 'failed' }),
+    readDocument: () => Promise.resolve({ status: 'unavailable' }),
   };
   TestBed.configureTestingModule({
     providers: [
@@ -135,6 +138,18 @@ describe('the routes of the app', () => {
 
   it('open the sign-in page for a person who asks for a folder without being signed in', async () => {
     const { harness } = await open('/spaces/a-space/folders/a-folder', 'signedOut');
+
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(SignIn);
+  });
+
+  it('open the document named by the address for a person who is signed in', async () => {
+    const { harness } = await open('/spaces/a-space/documents/a-document', 'signedIn');
+
+    expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(DocumentView);
+  });
+
+  it('open the sign-in page for a person who asks for a document without being signed in', async () => {
+    const { harness } = await open('/spaces/a-space/documents/a-document', 'signedOut');
 
     expect(harness.routeDebugElement?.componentInstance).toBeInstanceOf(SignIn);
   });

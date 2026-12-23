@@ -1,6 +1,7 @@
 @if (folder(); as folder) {
   <h2 #title tabindex="-1">{{ folder.name }}</h2>
 }
+<ng-content />
 <!-- A screen reader announces what changes in a live region, not what a region holds when it appears. -->
 <div class="hidden-from-sight" role="status">
   @if (status() === 'found') {
@@ -25,7 +26,9 @@
       <!-- Safari's VoiceOver can stop reading as a list one whose bullets are removed. -->
       <ul role="list">
         @for (document of store.entities(); track document.id) {
-          <li uiCard>{{ document.title }}</li>
+          <li uiCard>
+            <a [routerLink]="documentLink()(spaceId(), document.id)" [state]="{ page: page() }">{{ document.title }}</a>
+          </li>
         }
       </ul>
       <app-page-links [page]="page()" [totalPages]="store.totalPages()" />

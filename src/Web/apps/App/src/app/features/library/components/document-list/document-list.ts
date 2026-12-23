@@ -1,4 +1,5 @@
 import { Component, computed, effect, ElementRef, inject, input, untracked, viewChild } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { Button, Card, EmptyState, Loading, Message } from '@haversack/ui';
 import { unavailableMessage } from '../../../../shared/texts/unavailable-message';
 import type { Folder } from '../../models/folder.model';
@@ -6,7 +7,7 @@ import { DocumentsStore } from '../../stores/documents.store';
 import { PageLinks } from '../page-links/page-links';
 
 @Component({
-  imports: [Button, Card, EmptyState, Loading, Message, PageLinks],
+  imports: [Button, Card, EmptyState, Loading, Message, PageLinks, RouterLink],
   selector: 'app-document-list',
   styleUrl: './document-list.css',
   templateUrl: './document-list.html',
@@ -16,6 +17,7 @@ export class DocumentList {
   /** Null when the space has no such folder. */
   readonly folder = input.required<Folder | null>();
   readonly page = input.required<number>();
+  readonly documentLink = input.required<(spaceId: string, documentId: string) => string[]>();
 
   protected readonly store = inject(DocumentsStore);
   protected readonly status = computed(() => (this.folder() === null ? 'notFound' : this.store.status()));

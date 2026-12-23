@@ -16,7 +16,18 @@ function pageOfDocuments(items: unknown[]) {
   return { items, page: 2, pageSize: 20, totalCount: 22, totalPages: 2, hasNextPage: false, nextCursor: null };
 }
 
+const createPath = '/api/v1/spaces/a-space/documents';
+const documentPath = `${createPath}/aria`;
+
+const document = { id: 'aria', folderId: 'characters', title: 'Aria', createdAt: '2026-12-21T10:00:00Z', lastModifiedAt: null };
+const created: Answer = () => json(201, document);
+const inProgress: Answer = () => json(409, { code: 'idempotency.inProgress' });
+
 const networkFailure: Answer = () => new TypeError('Failed to fetch');
+
+function inTurn(...answers: Answer[]): Answer {
+  return () => (answers.shift() ?? networkFailure)();
+}
 
 describe('OnlineLibrary', () => {
   let api: FakeApi;
@@ -119,5 +130,112 @@ describe('OnlineLibrary', () => {
 
     expect(outcome).toEqual({ status: 'unavailable' });
     expect(api.seen).toHaveLength(1);
+  });
+
+  describe('createDocument', () => {
+    const create = () => library.createDocument('a-space', 'characters', 'Aria', 'a-key');
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setTimeout'] });
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('posts the title and the folder under the idempotency key', async () => {
+      api.answer(createPath, created);
+
+      await create();
+
+      const [request] = api.seen;
+      expect(request.method).toBe('POST');
+      expect(request.headers.get('Idempotency-Key')).toBe('a-key');
+      expect(await request.json()).toEqual({ folderId: 'characters', title: 'Aria' });
+    });
+
+    it('gives the id of the document it created', async () => {
+      api.answer(createPath, created);
+
+      const outcome = await create();
+
+      expect(outcome).toEqual({ status: 'created', documentId: 'aria' });
+    });
+
+    it('says that the limit is reached, without asking again', async () => {
+      api.answer(createPath, () => json(409, { code: 'document.limitReached' }));
+
+      const outcome = await create();
+
+      expect(outcome).toEqual({ status: 'limitReached' });
+      expect(api.seen).toHaveLength(1);
+    });
+
+    it.each<[string, Answer]>([
+      ['a network failure', networkFailure],
+      ['a refused input', () => json(400, { code: 'request.validationFailed' })],
+      ['a folder the space does not have', () => json(404, { code: 'folder.notFound' })],
+      ['a limit that could not be checked in time', () => json(409, { code: 'document.limitBusy' })],
+      ['a key used for something else', () => json(409, { code: 'idempotency.keyReused' })],
+      ['a server error', () => json(500, { code: 'unexpected' })],
+      ['a success that is no document', () => new Response('<html></html>', { status: 200 })],
+      ['a success that holds no document', () => json(201, {})],
+    ])('has failed, without asking again, on %s', async (_name, answer) => {
+      api.answer(createPath, answer);
+
+      const outcome = await create();
+
+      expect(outcome).toEqual({ status: 'failed' });
+      expect(api.seen).toHaveLength(1);
+    });
+
+    it('asks again under the same key while the first request is still running', async () => {
+      api.answer(createPath, inTurn(inProgress, created));
+
+      const creating = create();
+      await vi.advanceTimersByTimeAsync(1000);
+
+      expect(await creating).toEqual({ status: 'created', documentId: 'aria' });
+      expect(api.seen.map((request) => request.headers.get('Idempotency-Key'))).toEqual(['a-key', 'a-key']);
+    });
+  });
+
+  describe('readDocument', () => {
+    it('gives the title and the folder of the document', async () => {
+      api.answer(documentPath, () => json(200, document));
+
+      const outcome = await library.readDocument('a-space', 'aria');
+
+      expect(outcome).toEqual({ status: 'found', document: { id: 'aria', folderId: 'characters', title: 'Aria' } });
+      expect(api.to(documentPath).map((request) => request.method)).toEqual(['GET']);
+    });
+
+    it.each<[string, Answer]>([
+      ['a document the space does not have', () => json(404, { code: 'document.notFound' })],
+      ['a space that is not the caller’s', () => json(404, { code: 'space.notFound' })],
+      ['the empty identifier', () => json(400, { code: 'request.validationFailed' })],
+    ])('finds nothing on %s', async (_name, answer) => {
+      api.answer(documentPath, answer);
+
+      const outcome = await library.readDocument('a-space', 'aria');
+
+      expect(outcome).toEqual({ status: 'notFound' });
+    });
+
+    it.each<[string, Answer]>([
+      ['a network failure', networkFailure],
+      ['another bad request', () => new Response('<html>Bad Request</html>', { status: 400 })],
+      ['a session that ended', () => json(401, { code: 'auth.unauthorized' })],
+      ['too many requests', () => json(429, { code: 'rateLimit.exceeded' })],
+      ['a server error', () => json(500, { code: 'unexpected' })],
+      ['a success that is no document', () => new Response('<html></html>', { status: 200 })],
+      ['a success that holds no document', () => json(200, {})],
+    ])('is unavailable on %s', async (_name, answer) => {
+      api.answer(documentPath, answer);
+
+      const outcome = await library.readDocument('a-space', 'aria');
+
+      expect(outcome).toEqual({ status: 'unavailable' });
+    });
   });
 });

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { signedInGuard, signedInMatch } from './core/session/guards/signed-in.guard';
 import { developmentRoutes } from './development.routes';
+import { DocumentView } from './pages/document/document';
 import { FolderView } from './pages/folder/folder';
 import { Home } from './pages/home/home';
 import { NewSpace } from './pages/new-space/new-space';
@@ -21,5 +22,6 @@ export const routes: Routes = [
     component: SpaceView,
     children: [{ path: 'folders/:folderId', component: FolderView }],
   },
+  { path: 'spaces/:spaceId/documents/:documentId', canActivate: [signedInGuard], component: DocumentView },
   ...developmentRoutes,
 ];

@@ -91,4 +91,67 @@ describe('FoldersStore', () => {
     answer(found(factions));
     await loading;
   });
+
+  it('reads the folders again behind those shown, which stay until the answer', async () => {
+    await store.load('brumes');
+    const answer = heldAnswer();
+
+    const refreshing = store.refresh();
+
+    expect(store.status()).toBe('found');
+    expect(store.entities()).toEqual([characters]);
+    answer({ status: 'found', folders: [{ ...characters, documentCount: 4 }, factions] });
+    await refreshing;
+    expect(listFolders.mock.calls).toEqual([['brumes'], ['brumes']]);
+    expect(store.entities()).toEqual([{ ...characters, documentCount: 4 }, factions]);
+  });
+
+  it.each(['notReady', 'unavailable'] as const)('keeps the folders shown when reading them again is %s', async (status) => {
+    await store.load('brumes');
+    listFolders.mockResolvedValue({ status });
+
+    await store.refresh();
+
+    expect(listFolders).toHaveBeenCalledTimes(2);
+    expect(store.status()).toBe('found');
+    expect(store.entities()).toEqual([characters]);
+  });
+
+  it('does not let an earlier refresh undo a later one', async () => {
+    await store.load('brumes');
+    const answerForFirst = heldAnswer();
+    listFolders.mockResolvedValueOnce(found(factions));
+
+    const first = store.refresh();
+    await store.refresh();
+    answerForFirst(found(characters));
+    await first;
+
+    expect(store.entities()).toEqual([factions]);
+  });
+
+  it('does not let a refresh put back the folders of a space left', async () => {
+    await store.load('brumes');
+    const answer = heldAnswer();
+    listFolders.mockResolvedValueOnce(found(factions));
+
+    const refreshing = store.refresh();
+    await store.load('cendres');
+    answer(found(characters));
+    await refreshing;
+
+    expect(store.entities()).toEqual([factions]);
+  });
+
+  it('does not cut short a reading under way', async () => {
+    const answer = heldAnswer();
+    const loading = store.load('brumes');
+
+    await store.refresh();
+    answer(found(characters));
+    await loading;
+
+    expect(store.status()).toBe('found');
+    expect(store.entities()).toEqual([characters]);
+  });
 });

@@ -28,6 +28,22 @@ export const FoldersStore = signalStore(
 
         patchState(store, setAllEntities(outcome.status === 'found' ? [...outcome.folders] : []), { status: outcome.status });
       },
+      /** Reads the same folders again without emptying the screen: a failure leaves those shown. */
+      async refresh(): Promise<void> {
+        const spaceId = store.spaceId();
+
+        // A reading under way brings them anyway, and a new generation would drop its answer.
+        if (spaceId === null || store.status() !== 'found') {
+          return;
+        }
+
+        const asked = ++generation;
+        const outcome = await port.listFolders(spaceId);
+
+        if (asked === generation && outcome.status === 'found') {
+          patchState(store, setAllEntities([...outcome.folders]));
+        }
+      },
     };
   }),
 );

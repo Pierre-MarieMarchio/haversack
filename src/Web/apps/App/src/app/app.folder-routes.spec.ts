@@ -5,10 +5,17 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { routes } from './app.routes';
 import { SESSION_PORT, type SessionPort } from './core/session/ports/session.port';
 import type { Folder } from './features/library/models/folder.model';
-import { LIBRARY_PORT, type LibraryPort, type ListFoldersOutcome } from './features/library/ports/library.port';
+import {
+  LIBRARY_PORT,
+  type CreateDocumentOutcome,
+  type LibraryPort,
+  type ListFoldersOutcome,
+} from './features/library/ports/library.port';
 import { SPACES_PORT, type SpacesPort } from './features/spaces/ports/spaces.port';
+import { DocumentView } from './pages/document/document';
 import { FolderView } from './pages/folder/folder';
 import { SpaceView } from './pages/space/space';
+import { addModalMethods } from '../testing/dialog';
 
 const notes: Folder = { id: 'notes', name: 'Notes', isUnsorted: false, documentCount: 1 };
 const players: Folder = { id: 'players', name: 'Joueurs', isUnsorted: false, documentCount: 1 };
@@ -38,7 +45,11 @@ async function open(address: string) {
   const listDocuments = vi.fn<LibraryPort['listDocuments']>((_, folderId) =>
     Promise.resolve({ status: 'found', documents: [{ id: folderId, title: `in ${folderId}` }], page: 1, totalPages: 1, totalCount: 1 }),
   );
-  const library: LibraryPort = { listFolders, listDocuments };
+  const createDocument = vi.fn<LibraryPort['createDocument']>(() => Promise.resolve({ status: 'created', documentId: 'aria' }));
+  const readDocument = vi.fn<LibraryPort['readDocument']>((_, documentId) =>
+    Promise.resolve({ status: 'found', document: { id: documentId, folderId: 'notes', title: 'Aria' } }),
+  );
+  const library: LibraryPort = { listFolders, listDocuments, createDocument, readDocument };
   TestBed.configureTestingModule({
     providers: [
       { provide: SESSION_PORT, useValue: session },
@@ -57,18 +68,53 @@ async function open(address: string) {
   const router = TestBed.inject(Router);
   const all = (selector: string) => harness.fixture.debugElement.queryAll(By.css(selector));
 
+  const root = () => harness.fixture.nativeElement as HTMLElement;
+  const click = async (selector: string, text: string) => {
+    const found = [...root().querySelectorAll<HTMLElement>(selector)].find((element) => element.textContent.trim() === text);
+    if (found === undefined) {
+      throw new Error(`No ${selector} « ${text} »`);
+    }
+    found.click();
+    await settle();
+  };
+
   return {
     settle,
+    click,
     listFolders,
     listDocuments,
+    createDocument,
+    readDocument,
+    root,
+    documentView: () => harness.routeDebugElement?.componentInstance as unknown,
+    windowIsOpen: () => root().querySelector('dialog')?.open,
+    send: async (title: string) => {
+      await click('button', 'Nouveau document');
+      const field = root().querySelector('input');
+      if (field === null) {
+        throw new Error('No title field');
+      }
+      field.value = title;
+      field.dispatchEvent(new Event('input'));
+      await click('button', 'Créer');
+    },
+    holdCreation: () => {
+      let answer: (outcome: CreateDocumentOutcome) => void = () => undefined;
+      createDocument.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+      return async () => {
+        answer({ status: 'created', documentId: 'aria' });
+        await settle();
+      };
+    },
     address: () => router.url,
+    replaced: () => router.lastSuccessfulNavigation()?.extras.replaceUrl === true,
     spaceView: () => harness.routeDebugElement?.componentInstance as unknown,
     folderView: () => harness.fixture.debugElement.query(By.directive(FolderView)).componentInstance as unknown,
     folderLink: (name: string) =>
       all('a')
         .map((link) => link.nativeElement as HTMLAnchorElement)
         .filter((link) => link.textContent === name),
-    heading: () => all('app-document-list h2').map((title) => (title.nativeElement as HTMLElement).textContent),
+    heading: () => all('app-document-list > h2').map((title) => (title.nativeElement as HTMLElement).textContent),
     titles: () => all('app-document-list [uiCard]').map((card) => (card.nativeElement as HTMLElement).textContent),
     go: async (url: string) => {
       await harness.navigateByUrl(url);
@@ -121,5 +167,94 @@ describe('a folder opened in the view of its space', () => {
     ]);
     expect(heading()).toEqual(['Factions']);
     expect(titles()).toEqual(['in factions']);
+  });
+});
+
+describe('a document created and read from the folder opened', () => {
+  beforeAll(addModalMethods);
+
+  it('opens the new document at its own address, then comes back to the first page of its folder', async () => {
+    const { address, replaced, documentView, send, click, listFolders, listDocuments, createDocument } = await open(
+      '/spaces/brumes/folders/notes',
+    );
+
+    await send('Aria');
+
+    expect(createDocument).toHaveBeenCalledExactlyOnceWith('brumes', 'notes', 'Aria', expect.any(String));
+    expect(address()).toBe('/spaces/brumes/documents/aria');
+    expect(replaced()).toBe(false);
+    expect(documentView()).toBeInstanceOf(DocumentView);
+    expect(document.querySelector('main h1')?.textContent).toBe('Aria');
+
+    await click('a', 'Retour au dossier');
+
+    expect(address()).toBe('/spaces/brumes/folders/notes');
+    expect(listFolders).toHaveBeenCalledTimes(2);
+    expect(listDocuments).toHaveBeenCalledTimes(2);
+  });
+
+  it('opens a document from its title, then comes back to the page left', async () => {
+    const { address, click, listDocuments } = await open('/spaces/brumes/folders/notes?page=2');
+    listDocuments.mockResolvedValue({ status: 'found', documents: [], page: 2, totalPages: 2, totalCount: 21 });
+
+    await click('app-document-list li a', 'in notes');
+    expect(address()).toBe('/spaces/brumes/documents/notes');
+
+    await click('a', 'Retour au dossier');
+
+    expect(address()).toBe('/spaces/brumes/folders/notes?page=2');
+  });
+
+  it('opens nothing once the window closed, and reads the folder and the counts again without emptying the screen', async () => {
+    const { address, send, click, holdCreation, listFolders, listDocuments, folderLink } = await open(
+      '/spaces/brumes/folders/notes',
+    );
+    const answer = holdCreation();
+    await send('Aria');
+    await click('button', 'Annuler');
+    const [link] = folderLink('Joueurs');
+    listFolders.mockReturnValueOnce(new Promise(() => undefined));
+
+    await answer();
+
+    expect(address()).toBe('/spaces/brumes/folders/notes');
+    expect(listDocuments.mock.calls).toEqual([
+      ['brumes', 'notes', 1],
+      ['brumes', 'notes', 1],
+    ]);
+    expect(listFolders.mock.calls).toEqual([['brumes'], ['brumes']]);
+    expect(folderLink('Joueurs')[0]).toBe(link);
+  });
+
+  it('opens nothing once another folder is open, closes the window and reads the counts again', async () => {
+    const { address, go, send, holdCreation, windowIsOpen, listFolders, listDocuments } = await open(
+      '/spaces/brumes/folders/notes',
+    );
+    const answer = holdCreation();
+    await send('Aria');
+    await go('/spaces/brumes/folders/players');
+
+    await answer();
+
+    expect(address()).toBe('/spaces/brumes/folders/players');
+    expect(windowIsOpen()).toBe(false);
+    expect(listFolders).toHaveBeenCalledTimes(2);
+    expect(listDocuments.mock.calls).toEqual([
+      ['brumes', 'notes', 1],
+      ['brumes', 'players', 1],
+    ]);
+  });
+
+  it('does nothing of an answer that comes once the folder is left', async () => {
+    const { address, go, send, holdCreation, listFolders, listDocuments } = await open('/spaces/brumes/folders/notes');
+    const answer = holdCreation();
+    await send('Aria');
+    await go('/spaces/brumes/documents/brom');
+
+    await answer();
+
+    expect(address()).toBe('/spaces/brumes/documents/brom');
+    expect(listFolders).toHaveBeenCalledOnce();
+    expect(listDocuments).toHaveBeenCalledOnce();
   });
 });

@@ -1,0 +1,19 @@
+<button uiButton (click)="open()" i18n>Nouveau document</button>
+<form [formRoot]="documentForm">
+  <ui-dialog heading="Nouveau document" i18n-heading [(open)]="isOpen">
+    <p i18n>Dans le dossier {{ folder().name }}.</p>
+    @switch (store.status()) {
+      @case ('limitReached') {
+        <ui-message tone="danger" i18n>Cette campagne a atteint sa limite de 2 000 documents. Ce document n'a pas été créé.</ui-message>
+      }
+      @case ('failed') {
+        <ui-message tone="danger" i18n>La création n'a pas abouti. Votre titre est conservé — vous pouvez réessayer.</ui-message>
+      }
+    }
+    <ui-field label="Titre" i18n-label [error]="errorOf(documentForm.title)">
+      <input uiControl type="text" [formField]="documentForm.title" />
+    </ui-field>
+    <button uiButton variant="secondary" (click)="isOpen.set(false)" i18n>Annuler</button>
+    <button uiButton type="submit" i18n>Créer</button>
+  </ui-dialog>
+</form>

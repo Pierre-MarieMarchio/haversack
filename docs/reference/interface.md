@@ -17,7 +17,8 @@ Une vue change de mode, elle ne se recharge pas. Ce principe sert NFR-PERF-01, N
 Un écart, tant qu'une mesure ne demande pas mieux : le [tableau de bord](../features/espaces/ecrans.md#tableau-de-bord)
 relit sa liste à chaque ouverture, avec son message d'attente, et la
 [vue campagne](../features/espaces/ecrans.md#vue-campagne) la liste d'un dossier à chaque ouverture d'un dossier ou d'une
-page.
+page, et tout ce qu'elle montre au retour d'un document, dont la
+[lecture](../features/bibliotheque/ecrans.md#lecture-dun-document) le relit à chaque ouverture.
 Le [ticket T7](https://github.com/Pierre-MarieMarchio/haversack/issues/15) mesure ce parcours.
 
 ## Ossature
@@ -411,7 +412,7 @@ Ce qui entoure tous les écrans et n'est décrit qu'ici, sauf renvoi.
 | État de synchronisation | Avec un compte | Signale l'attente et la reprise sans couvrir la vue session ni bloquer la saisie (NFR-OFF-04, NFR-OFF-05) |
 | Serveur injoignable | Avec un compte, à l'ouverture | Le dit et propose « Réessayer ». Ne déconnecte pas |
 | Reconnexion | Avec un compte, quand la connexion prend fin | Une fenêtre au-dessus de l'écran, sans perdre la saisie (R-ACC-23) |
-| Messages | Partout | Sous le champ pour une saisie refusée ; dans la page, avec « Réessayer », pour un chargement en échec ; dans la page, la saisie gardée, pour l'envoi d'un formulaire en échec ; en notification pour le résultat d'une action. Le texte dit « vous » |
+| Messages | Partout | Sous le champ pour une saisie refusée ; dans la page, avec « Réessayer », pour un chargement en échec ; dans la page ou la fenêtre du formulaire, la saisie gardée, pour l'envoi d'un formulaire en échec ; en notification pour le résultat d'une action. Le texte dit « vous » |
 | Accessibilité | Partout | Un titre `h1` sur chaque écran, visible ou caché à la vue ; focus toujours visible, ordre du clavier qui suit l'écran, changements annoncés sans action (NFR-ACC-01, NFR-ACC-02) |
 | Recherche | Toute surface du MJ dans un espace ouvert, et en tête de la vue joueur (UC-14 A4) | Dans la feature recherche |
 | Bandeaux du mode local | Toute surface du MJ, sans compte | Deux bandeaux séparés, dans la feature mode local |

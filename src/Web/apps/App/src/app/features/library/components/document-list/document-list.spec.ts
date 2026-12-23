@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Component } from '@angular/core';
+import { provideRouter, Router } from '@angular/router';
 import type { Folder } from '../../models/folder.model';
 import { LIBRARY_PORT, type LibraryPort, type ListDocumentsOutcome } from '../../ports/library.port';
 import { DocumentsStore } from '../../stores/documents.store';
@@ -22,6 +23,9 @@ const waiting = 'Chargement des documents…';
 const notFound = "Ce dossier est introuvable. Il n'existe pas, ou vous n'y avez pas accès.";
 const failure = "Haversack ne répond pas pour l'instant. Réessayez dans un instant.";
 
+@Component({ template: '' })
+class Elsewhere {}
+
 interface Shown {
   readonly folder?: Folder | null;
   readonly page?: number;
@@ -33,11 +37,12 @@ async function show({ folder = characters, page = 1 }: Shown, ...answers: (ListD
     listDocuments.mockReturnValueOnce(Promise.resolve(answer));
   }
   const library: Pick<LibraryPort, 'listDocuments'> = { listDocuments };
-  TestBed.configureTestingModule({ providers: [DocumentsStore, { provide: LIBRARY_PORT, useValue: library }, provideRouter([])] });
+  TestBed.configureTestingModule({ providers: [DocumentsStore, { provide: LIBRARY_PORT, useValue: library }, provideRouter([{ path: '**', component: Elsewhere }])] });
   const fixture = TestBed.createComponent(DocumentList);
   fixture.componentRef.setInput('spaceId', 'brumes');
   fixture.componentRef.setInput('folder', folder);
   fixture.componentRef.setInput('page', page);
+  fixture.componentRef.setInput('documentLink', (spaceId: string, documentId: string) => ['/documents', spaceId, documentId]);
   await fixture.whenStable();
   const element = fixture.nativeElement as HTMLElement;
 
@@ -71,12 +76,27 @@ describe('DocumentList', () => {
     expect(titles()).toEqual([]);
   });
 
-  it('shows the titles in the order received, none of them to click', async () => {
+  it('shows the titles in the order received, each a link to its document', async () => {
     const { element, titles, loading } = await show({}, found());
 
     expect(titles()).toEqual(['Aria', 'Brom']);
-    expect(element.querySelectorAll('a, button')).toHaveLength(0);
+    expect([...element.querySelectorAll('li > a')].map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Aria', '/documents/brumes/aria'],
+      ['Brom', '/documents/brumes/brom'],
+    ]);
+    expect(element.querySelectorAll('button')).toHaveLength(0);
     expect(loading()).toBeUndefined();
+  });
+
+  it('gives the page left to the screen a title opens', async () => {
+    const { element } = await show({ page: 2 }, found(2, 2, 22));
+    const router = TestBed.inject(Router);
+
+    element.querySelector<HTMLAnchorElement>('li > a')?.click();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(router.url).toBe('/documents/brumes/aria');
+    expect(router.lastSuccessfulNavigation()?.extras.state).toEqual({ page: 2 });
   });
 
   it('says that the folder is empty', async () => {

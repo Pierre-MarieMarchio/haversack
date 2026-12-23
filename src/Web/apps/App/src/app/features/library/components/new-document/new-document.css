@@ -1,0 +1,12 @@
+:host {
+  justify-self: start;
+}
+
+p {
+  margin: 0 0 var(--space-m);
+  overflow-wrap: anywhere;
+}
+
+ui-message {
+  margin-block-end: var(--space-m);
+}

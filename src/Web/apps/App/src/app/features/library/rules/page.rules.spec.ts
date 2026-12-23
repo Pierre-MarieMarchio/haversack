@@ -14,6 +14,10 @@ describe('pageOfAddress', () => {
   ])('reads %o as the page %i', (value, page) => {
     expect(pageOfAddress(value)).toBe(page);
   });
+
+  it.each(['10001', '99999999999', '1e30'])('reads %o, too far for the API to take, as a page it takes', (value) => {
+    expect(pageOfAddress(value)).toBe(10_000);
+  });
 });
 
 describe('pageParams', () => {

@@ -2,7 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import type { Folder } from '../../features/library/models/folder.model';
-import { LIBRARY_PORT, type LibraryPort, type ListFoldersOutcome } from '../../features/library/ports/library.port';
+import {
+  LIBRARY_PORT,
+  type LibraryPort,
+  type ListDocumentsOutcome,
+  type ListFoldersOutcome,
+} from '../../features/library/ports/library.port';
 import { DocumentsStore } from '../../features/library/stores/documents.store';
 import { FoldersStore } from '../../features/library/stores/folders.store';
 import { FolderView } from './folder';
@@ -27,9 +32,16 @@ function present<T>(value: T | null | undefined, what: string): T {
   return value;
 }
 
-async function open(address: string, { folders = found, holds = pagesOf } = {}) {
+type Holds = (folderId: string, page: number) => ListDocumentsOutcome;
+
+interface Served {
+  readonly folders?: ListFoldersOutcome;
+  readonly holds?: Holds;
+}
+
+async function open(address: string, { folders = found, holds = pagesOf }: Served = {}) {
   const listDocuments = vi.fn<LibraryPort['listDocuments']>((_, folderId, page) => Promise.resolve(holds(folderId, page)));
-  const library: LibraryPort = { listFolders: () => Promise.resolve(folders), listDocuments };
+  const library: Pick<LibraryPort, 'listFolders' | 'listDocuments'> = { listFolders: () => Promise.resolve(folders), listDocuments };
   TestBed.configureTestingModule({
     providers: [
       { provide: LIBRARY_PORT, useValue: library },
@@ -111,6 +123,17 @@ describe('FolderView', () => {
     expect(listDocuments).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['a folder that lists documents', 'characters', pagesOf],
+    ['an empty folder', 'notes', (): ListDocumentsOutcome => ({ status: 'found', documents: [], page: 1, totalPages: 0, totalCount: 0 })],
+  ])('offers a new document under the name of %s', async (_, folderId, holds) => {
+    const { page, readFolders } = await open(`/spaces/brumes/folders/${folderId}`, { holds });
+
+    await readFolders();
+
+    expect(page().querySelector('h2 ~ app-new-document button')?.textContent.trim()).toBe('Nouveau document');
+  });
+
   it('follows the address from one folder to another, without being made again', async () => {
     const { harness, go, titles, page, readFolders } = await open('/spaces/brumes/folders/characters');
     await readFolders();
@@ -159,6 +182,17 @@ describe('FolderView', () => {
 
     expect(address()).toBe('/spaces/brumes/folders/characters?page=3');
     expect(replaced()).toBe(true);
+    expect(titles()).toEqual(['characters, page 3']);
+  });
+
+  it('leads to the last page from a page too large for the API, which refuses such a number', async () => {
+    const { address, titles, readFolders } = await open('/spaces/brumes/folders/characters?page=99999999999', {
+      holds: (folderId, page) => (page < 2 ** 31 ? pagesOf(folderId, page) : { status: 'unavailable' }),
+    });
+
+    await readFolders();
+
+    expect(address()).toBe('/spaces/brumes/folders/characters?page=3');
     expect(titles()).toEqual(['characters, page 3']);
   });
 
