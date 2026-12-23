@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc --project tsconfig.json",
     "journeys": "playwright test",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "measure": "node src/measure-long-document.ts"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

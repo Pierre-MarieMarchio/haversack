@@ -1,0 +1,257 @@
+{
+  "measuredAt": "2026-12-23T17:47:29.123Z",
+  "commit": "2ada7a5607cea5d99a77a472f504fa33eb538e09",
+  "uncommittedChanges": false,
+  "browser": "Chromium 161.0.8219.4",
+  "system": "linux 7.0.0-56-generic x64",
+  "cache": "empty",
+  "profiles": {
+    "desktop": {
+      "name": "desktop",
+      "processorSlowdown": 1
+    },
+    "slow": {
+      "name": "slow",
+      "processorSlowdown": 4,
+      "kilobitsPerSecond": 512
+    }
+  },
+  "pages": [
+    {
+      "app": "App",
+      "path": "/",
+      "profile": "desktop",
+      "summary": {
+        "requests": {
+          "median": 6,
+          "lowest": 6,
+          "highest": 6
+        },
+        "bytes": {
+          "median": 174954,
+          "lowest": 174954,
+          "highest": 174954
+        },
+        "elements": {
+          "median": 22,
+          "lowest": 22,
+          "highest": 22
+        },
+        "loadMilliseconds": {
+          "median": 45,
+          "lowest": 42,
+          "highest": 47
+        }
+      },
+      "passes": [
+        {
+          "requests": 6,
+          "bytes": 174954,
+          "elements": 22,
+          "loadMilliseconds": 47
+        },
+        {
+          "requests": 6,
+          "bytes": 174954,
+          "elements": 22,
+          "loadMilliseconds": 44
+        },
+        {
+          "requests": 6,
+          "bytes": 174954,
+          "elements": 22,
+          "loadMilliseconds": 42
+        },
+        {
+          "requests": 6,
+          "bytes": 174954,
+          "elements": 22,
+          "loadMilliseconds": 46
+        },
+        {
+          "requests": 6,
+          "bytes": 174954,
+          "elements": 22,
+          "loadMilliseconds": 45
+        }
+      ]
+    },
+    {
+      "app": "App",
+      "path": "/",
+      "profile": "slow",
+      "summary": {
+        "requests": {
+          "median": 6,
+          "lowest": 6,
+          "highest": 6
+        },
+        "bytes": {
+          "median": 174954,
+          "lowest": 174954,
+          "highest": 174954
+        },
+        "elements": {
+          "median": 22,
+          "lowest": 22,
+          "highest": 22
+        },
+        "loadMilliseconds": {
+          "median": 2649,
+          "lowest": 2648,
+          "highest": 2654
+        }
+      },
+      "passes": [
+        {
+          "requests": 6,
+          "bytes": 174954,
+          "elements": 22,
+          "loadMilliseconds": 2649
+        },
+        {
+          "requests": 6,
+          "bytes": 174954,
+          "elements": 22,
+          "loadMilliseconds": 2649
+        },
+        {
+          "requests": 6,
+          "bytes": 174954,
+          "elements": 22,
+          "loadMilliseconds": 2649
+        },
+        {
+          "requests": 6,
+          "bytes": 174954,
+          "elements": 22,
+          "loadMilliseconds": 2654
+        },
+        {
+          "requests": 6,
+          "bytes": 174954,
+          "elements": 22,
+          "loadMilliseconds": 2648
+        }
+      ]
+    },
+    {
+      "app": "Landing",
+      "path": "/",
+      "profile": "desktop",
+      "summary": {
+        "requests": {
+          "median": 5,
+          "lowest": 5,
+          "highest": 5
+        },
+        "bytes": {
+          "median": 284174,
+          "lowest": 284174,
+          "highest": 284174
+        },
+        "elements": {
+          "median": 19,
+          "lowest": 19,
+          "highest": 19
+        },
+        "loadMilliseconds": {
+          "median": 39,
+          "lowest": 38,
+          "highest": 40
+        }
+      },
+      "passes": [
+        {
+          "requests": 5,
+          "bytes": 284174,
+          "elements": 19,
+          "loadMilliseconds": 39
+        },
+        {
+          "requests": 5,
+          "bytes": 284174,
+          "elements": 19,
+          "loadMilliseconds": 40
+        },
+        {
+          "requests": 5,
+          "bytes": 284174,
+          "elements": 19,
+          "loadMilliseconds": 39
+        },
+        {
+          "requests": 5,
+          "bytes": 284174,
+          "elements": 19,
+          "loadMilliseconds": 38
+        },
+        {
+          "requests": 5,
+          "bytes": 284174,
+          "elements": 19,
+          "loadMilliseconds": 40
+        }
+      ]
+    },
+    {
+      "app": "Landing",
+      "path": "/",
+      "profile": "slow",
+      "summary": {
+        "requests": {
+          "median": 5,
+          "lowest": 5,
+          "highest": 5
+        },
+        "bytes": {
+          "median": 284174,
+          "lowest": 284174,
+          "highest": 284174
+        },
+        "elements": {
+          "median": 19,
+          "lowest": 19,
+          "highest": 19
+        },
+        "loadMilliseconds": {
+          "median": 4314,
+          "lowest": 4313,
+          "highest": 4359
+        }
+      },
+      "passes": [
+        {
+          "requests": 5,
+          "bytes": 284174,
+          "elements": 19,
+          "loadMilliseconds": 4314
+        },
+        {
+          "requests": 5,
+          "bytes": 284174,
+          "elements": 19,
+          "loadMilliseconds": 4328
+        },
+        {
+          "requests": 5,
+          "bytes": 284174,
+          "elements": 19,
+          "loadMilliseconds": 4313
+        },
+        {
+          "requests": 5,
+          "bytes": 284174,
+          "elements": 19,
+          "loadMilliseconds": 4359
+        },
+        {
+          "requests": 5,
+          "bytes": 284174,
+          "elements": 19,
+          "loadMilliseconds": 4314
+        }
+      ]
+    }
+  ]
+}

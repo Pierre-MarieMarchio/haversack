@@ -4,6 +4,7 @@ import { expect, test } from '../src/account.ts';
 import { openNewCampaign } from '../src/campaign.ts';
 import { tabTo } from '../src/keyboard.ts';
 import { openDocumentCreation } from '../src/new-document.ts';
+import { editorOf } from '../src/writing.ts';
 
 function creationRequests(page: Page): Request[] {
   const sent: Request[] = [];
@@ -26,6 +27,12 @@ async function expectRefused(page: Page, message: string): Promise<void> {
   await expect(page.getByText(message)).toBeVisible();
   await expect(field).toBeFocused();
   await expectNoAccessibilityViolations(page);
+}
+
+// Empty, the document that opens takes the cursor in its text.
+async function expectOpened(page: Page, title: string): Promise<void> {
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+  await expect(editorOf(page)).toBeFocused();
 }
 
 test('a document without a title, or with one of 501 characters, is refused under the field, which takes the focus, and nothing is sent', async ({ page, account }) => {
@@ -53,7 +60,7 @@ test('a document without a title, or with one of 501 characters, is refused unde
   await page.keyboard.press('End');
   await page.keyboard.press('Backspace');
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { level: 1, name: tooLong.slice(0, 500) })).toBeFocused();
+  await expectOpened(page, tooLong.slice(0, 500));
   expect(sent, 'the one request is that of the title once shortened').toHaveLength(1);
 });
 
@@ -86,6 +93,6 @@ test('a creation refused for the limit, then one that fails, say so and keep the
   }
 
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { level: 1, name: 'La Dame des brumes' })).toBeFocused();
+  await expectOpened(page, 'La Dame des brumes');
   expect(keys).toEqual([expect.any(String), keys[0], keys[0]]);
 });

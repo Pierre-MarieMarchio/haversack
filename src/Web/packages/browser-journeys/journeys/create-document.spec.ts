@@ -5,9 +5,16 @@ import { app } from '../src/apps.ts';
 import { openNewCampaign } from '../src/campaign.ts';
 import { tabTo } from '../src/keyboard.ts';
 import { closeWithEscape, openDocumentCreation } from '../src/new-document.ts';
+import { editorOf } from '../src/writing.ts';
 
 const { origin } = app('App');
 const title = 'La Dame des brumes';
+
+async function expectEmptyAndReadyToWrite(page: Page): Promise<void> {
+  await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
+  await expect(editorOf(page)).toBeFocused();
+  await expect(editorOf(page).locator('p')).toHaveAttribute('data-placeholder', "Écrivez ici. Votre texte s'enregistre tout seul.");
+}
 
 async function createAndRead(page: Page, spaceId: string): Promise<string> {
   await page.keyboard.type(title);
@@ -18,8 +25,7 @@ async function createAndRead(page: Page, spaceId: string): Promise<string> {
   const { id } = (await (await answered).json()) as { id: string };
 
   await expect(page).toHaveURL(`${origin}/spaces/${spaceId}/documents/${id}`);
-  await expect(page.getByRole('heading', { level: 1, name: title })).toBeFocused();
-  await expect(page.getByText("Ce document est vide pour l'instant.")).toBeVisible();
+  await expectEmptyAndReadyToWrite(page);
   await expectNoAccessibilityViolations(page);
   return id;
 }
@@ -64,7 +70,7 @@ test('a game master creates a document in the open folder, which opens at its ow
 
   await tabTo(page, documents.first());
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { level: 1, name: title })).toBeFocused();
+  await expectEmptyAndReadyToWrite(page);
 
   let answer = (): void => undefined;
   const answered = new Promise<void>((resolve) => (answer = resolve));
@@ -73,11 +79,10 @@ test('a game master creates a document in the open folder, which opens at its ow
     await route.continue();
   });
   await page.reload();
-  await expect(page.getByRole('status')).toHaveText('Chargement du document…');
+  await expect(page.getByRole('status').filter({ hasText: 'Chargement du document' })).toHaveText('Chargement du document…');
   await expectNoAccessibilityViolations(page);
   answer();
 
-  await expect(page.getByRole('heading', { level: 1, name: title })).toBeFocused();
-  await expect(page.getByText("Ce document est vide pour l'instant.")).toBeVisible();
+  await expectEmptyAndReadyToWrite(page);
   await expect(page).toHaveURL(`${origin}/spaces/${spaceId}/documents/${second}`);
 });

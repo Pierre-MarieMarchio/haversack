@@ -3,6 +3,7 @@ import { expectNoAccessibilityViolations } from '../src/accessibility.ts';
 import { expect, test } from '../src/account.ts';
 import { openNewCampaign } from '../src/campaign.ts';
 import { tabTo } from '../src/keyboard.ts';
+import { editorOf } from '../src/writing.ts';
 
 const documents = Array.from({ length: 45 }, (_, index) => ({ id: randomUUID(), title: `Indice ${String(index + 1)}` }));
 
@@ -16,7 +17,12 @@ test('the documents of a folder are read page by page, the page in the address a
   const { folderAddress } = await openNewCampaign(page, account);
   await page.route('**/api/v1/spaces/*/documents/*', (route) => {
     const read = documents.find(({ id }) => route.request().url().endsWith(id));
-    return route.fulfill({ json: { ...read, folderId: folderAddress.split('/').at(-1) } });
+    // With a text: an empty document would take the focus from its title to the editor, once that is loaded.
+    const blocks = [{ type: 'TEXT', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Un indice.' }] }] }];
+    return route.fulfill({
+      headers: { ETag: '"1"' },
+      json: { ...read, folderId: folderAddress.split('/').at(-1), contentFormat: 1, blocks },
+    });
   });
 
   const folderTitle = page.getByRole('heading', { level: 2, name: 'Personnages' });
@@ -56,7 +62,10 @@ test('the documents of a folder are read page by page, the page in the address a
   await tabTo(page, page.getByRole('link', { name: 'Indice 21', exact: true }));
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { level: 1, name: 'Indice 21' })).toBeFocused();
-  await tabTo(page, page.getByRole('link', { name: 'Retour au dossier' }));
+  await expect(editorOf(page)).toHaveText('Un indice.');
+  await expect(page.getByRole('heading', { level: 1, name: 'Indice 21' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('link', { name: 'Retour au dossier' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expectPage(`${folderAddress}?page=2`, 2, 'Indice 21', 20);
 

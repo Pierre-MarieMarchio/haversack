@@ -6,8 +6,10 @@ description: Ce que le projet mesure et avec quel outil, le premier relevé du s
 
 # Mesures
 
-**Haversack n'est pas encore mesuré.** Les deux relevés portent sur la page d'exemple d'Angular, la même dans les
-deux apps. Ils servent de point de départ technique, pas de résultat du produit. Aucun progrès n'est donc démontré.
+**Aucun parcours d'Haversack n'est encore mesuré.** Les deux premiers relevés portent sur la page d'exemple d'Angular,
+la même dans les deux apps : un point de départ technique, pas un résultat du produit. L'accueil de l'App et l'écran d'un
+document ont depuis [leur ligne](#relevés-suivants) et [le jeu long](#le-jeu-long), sans relevé avant et après une
+optimisation. Aucun progrès n'est donc démontré.
 
 ## Relevé du 15 décembre 2026
 
@@ -86,13 +88,13 @@ pèsent le plus : un bon résultat ici ne suffit donc pas.
 
 ### Les jeux de données
 
-Trois jeux fictifs, à écrire. Les tailles partent de l'usage d'un MJ, deux à trois pages par séance et cinq à vingt
+Trois jeux fictifs ; seul le jeu long est écrit. Les tailles partent de l'usage d'un MJ, deux à trois pages par séance et cinq à vingt
 séances par campagne, élargi par hypothèse. Les entretiens diront s'il faut les changer.
 
 | Jeu | Contenu | Sert à |
 |---|---|---|
 | Courant | 20 séances de 3 pages, avec fiches et lieux : 10 dossiers, 200 documents | Tout relevé avant et après une optimisation |
-| Long | Un document de 60 pages, 289 Kio d'après un essai sur un texte fictif | La frappe, et la limite de 1 Mio (R-LIB-45) |
+| Long | Un document de 60 pages, 259 Kio de contenu, et le même allongé jusqu'à près de 1 Mio (`src/Web/packages/browser-journeys/src/long-document.ts`) | La frappe, et la limite de 1 Mio (R-LIB-45) |
 | Plafond | 200 dossiers et 2 000 documents (R-LIB-62) | Les listes, la recherche et l'import, avant l'ouverture au public |
 
 Une page compte 500 mots.
@@ -109,8 +111,8 @@ Une page compte 500 mots.
 Aucun outil ne mesure toute l'empreinte. Le lien entre les octets et les impacts se fait dans l'analyse.
 
 **État** : l'outil est intégré. À chaque passage, la chaîne pèse le premier chargement de chaque app et refuse un dépassement
-([fonctionnement](../../../guides/tester.md#le-smoke-test-du-navigateur)). Il ne sait pas encore jouer un parcours : les écrans
-n'existent pas.
+([fonctionnement](../../../guides/tester.md#le-smoke-test-du-navigateur)). Le [jeu long](#le-jeu-long) a son script, lancé à
+la main. Aucun ne joue encore le parcours de UF1.
 
 ## Relevés suivants
 
@@ -121,15 +123,54 @@ Une ligne par campagne. **Ne jamais remplacer une ancienne ligne.**
 | 15 décembre 2026 | Non noté | Landing, page d'exemple, une passe | 4 | 297,8 ko | 48 | 0 sur 6 | Premier relevé |
 | 15 décembre 2026 | `16a3268` | Landing, page d'exemple, cinq passes, deux profils | 4 | 297,8 ko | 48 | 0 sur 6 | Aucun : même page, autre outil |
 | 15 décembre 2026 | `16a3268` | App, page d'exemple, cinq passes, deux profils | 4 | 97,6 ko | 47 | 0 sur 6 | Premier relevé daté d'un commit |
+| 23 décembre 2026 | `2ada7a5` | App, accueil sans compte, cinq passes, deux profils ([fichier](../../../../src/Web/packages/browser-smoke/measurements/2026-12-23T1747-2ada7a5.json)) | 6 | 175,0 ko | 22 | Non comptées | Plus la page d'exemple. L'éditeur n'y est pas chargé |
+| 23 décembre 2026 | `2ada7a5` | App, écran d'un document de 60 pages, trois ouvertures à cache vide, deux profils | 8 | 353,5 ko | 1 372 | Non comptées | Premier relevé de cet écran. L'éditeur est chargé à part : 135 ko tels que nginx les sert |
+| 23 décembre 2026 | `2ada7a5` | Le même écran, avec un document de près de 1 Mio | 8 | 525,9 ko | 5 243 | Non comptées | Le document reçu passe de 59 à 232 ko |
 | À faire | | UF1, avant optimisation | | | | | |
 | À faire | | UF1, après optimisation | | | | | |
 
 Comparer seulement deux relevés faits avec le même parcours, le même profil et le même jeu de données. Si la version du
 navigateur change, refaire l'ancien relevé.
 
+## Le jeu long
+
+Relevé du 23 décembre 2026, sur `2ada7a5`, avec Chromium 161 sans interface sous Linux, en 1920 × 1080, sur la machine de
+développement
+([fichier](../../../../src/Web/packages/browser-journeys/measurements/2026-12-23T1746-2ada7a5.json)). « Lent » ralentit le
+processeur quatre fois et limite le réseau à 512 kbit/s. Une frappe va de la touche à la première tâche qui suit l'image
+suivante : l'attente de cette image en fait partie, environ 17 ms à 60 images par seconde.
+
+| Mesure | 60 pages, bureau | 60 pages, lent | Près de 1 Mio, bureau | Près de 1 Mio, lent |
+|---|---|---|---|---|
+| Envoyé à chaque enregistrement | 266 ko | 266 ko | 1 044 ko | 1 044 ko |
+| Document reçu, compressé | 59 ko | 59 ko | 232 ko | 232 ko |
+| Ouverture à cache vide, texte lisible (médiane de trois) | 0,10 s | 3,8 s | 0,29 s | 7,2 s |
+| Ouverture à cache vide, éditeur prêt | 0,16 s | 5,9 s | 0,47 s | 9,2 s |
+| Frappe au début (médiane et pire de 50) | 17 et 18 ms | 20 et 31 ms | 18 et 20 ms | 41 et 77 ms |
+| Frappe au milieu | 17 et 18 ms | 20 et 22 ms | 18 et 19 ms | 42 et 54 ms |
+| Frappe à la fin | 17 et 18 ms | 19 et 19 ms | 18 et 18 ms | 42 et 49 ms |
+| Frappe dans une liste, au milieu | 18 et 19 ms | 21 et 24 ms | 22 et 23 ms | **56** et 68 ms |
+| Durée de la requête d'enregistrement | 17 ms | 4,2 s | 41 ms | 16,4 s |
+
+Au-delà de 1 Mio, le serveur répond `413` `document.tooLarge`, l'écran donne la limite et le texte reste.
+
+- **La frappe dans une liste passe 50 ms** en médiane sur un processeur lent et près de 1 Mio : 56 à 59 ms sur trois
+  passages. Au début, au milieu et à la fin, la médiane a été de 41 à 58 ms sur ces mêmes passages. Rien n'est optimisé.
+- **Où part le temps**, sur 200 frappes de ce cas, fonctions chronométrées une à une : la borne des 5 niveaux de liste
+  (`tooDeepItem`, qui situe chaque élément de liste du document à chaque frappe) prend 15 ms par frappe ; la barre,
+  4 ms en moyenne, et bien plus dans une liste, où « Augmenter le retrait » refait le même contrôle ; le retrait des
+  caractères que la base ne garde pas, 2 ms ; la lecture de la page en blocs, 0,6 ms. Ensemble, environ 22 des 24 ms de
+  script d'une frappe. Le reste de la frappe est ProseMirror, Angular et l'affichage, non séparés.
+- **L'enregistrement part sans compression.** Près de 1 Mio, il prend 16 s à 512 kbit/s. L'App abandonne au bout de
+  30 s : sous environ 280 kbit/s en envoi, un tel document ne s'enregistrerait plus.
+
+Le script, `pnpm --filter "*browser-journeys" measure` depuis `src/Web`, demande une pile démarrée, dont il lit les ports
+comme les parcours, avec [les limites de débit relevées](../../../guides/tester.md#les-parcours-dans-un-navigateur). Il
+écrit un fichier par relevé et dure environ deux minutes.
+
 ## Pas encore mesuré
 
-Le processeur, la mémoire, l'énergie, l'API, la seconde visite, un vrai réseau lent, un appareil ancien, la vue session et la vue
+Le processeur hors de la frappe, la mémoire, l'énergie, l'API, la seconde visite, un vrai réseau lent, un appareil ancien, la vue session et la vue
 du joueur.
 
 ## Premiers axes d'amélioration

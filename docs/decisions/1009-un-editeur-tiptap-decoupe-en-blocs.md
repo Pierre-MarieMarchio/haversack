@@ -48,8 +48,9 @@ tirés au hasard.
 - L'identifiant d'un bloc change quand le texte se redécoupe : rien ne doit pointer vers lui. Un lien vers un passage
   demandera un repère dans le texte.
 - Tiptap et ProseMirror ont eu trois failles publiées en 2026, toutes corrigées : leurs mises à jour ne s'attendent pas.
-- Le poids de l'éditeur s'ajoute à l'ouverture en écriture, pas au premier chargement. Construit pour la production, il
-  pèse 97 ko compressés, à part ; l'écran qui l'emploie ajoute 8 ko au premier chargement.
+- Le poids de l'éditeur s'ajoute à l'ouverture en écriture, pas au premier chargement. Il est à part, et pèse 135 ko tels
+  que nginx les sert, qui compresse au niveau le plus faible ([mesures](../reference/dossier-projet/ecoconception/mesures.md#relevés-suivants)) ;
+  la construction l'estime à 97 ko. L'écran qui l'emploie ajoute, selon la même estimation, 8 ko au premier chargement.
 
 ## À revoir quand
 

@@ -58,7 +58,7 @@ Aucun entretien n'a eu lieu. Les hypothèses H1 à H5 restent à vérifier.
 
 | Point | Quand | Où va le résultat |
 |---|---|---|
-| Un vrai long scénario tient-il dans 1 Mio ? | [Ticket T5](https://github.com/Pierre-MarieMarchio/haversack/issues/13) | [R-LIB-45](../../features/bibliotheque/regles.md) |
+| Un vrai long scénario tient-il dans 1 Mio ? Un fictif de 60 pages en prend [le quart](ecoconception/mesures.md#le-jeu-long) | Au premier vrai scénario écrit | [R-LIB-45](../../features/bibliotheque/regles.md) |
 | Poids et coût du parcours UF1, avant et après optimisation | Tickets [T7](https://github.com/Pierre-MarieMarchio/haversack/issues/15) et [T8](https://github.com/Pierre-MarieMarchio/haversack/issues/16) | [Mesures](ecoconception/mesures.md#relevés-suivants) |
 | Taille de la machine d'OVH | Epic 3, par un essai de charge, avec les chiffres publiés par OVH | [Déploiement](dossier-d-architecture.md#déploiement) |
 | Intervalles et repli du canal en direct | Epic 8 | [Temps réel](../../architecture/temps-reel.md) |
