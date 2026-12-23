@@ -169,6 +169,14 @@ d'architecture et les décisions 1008 et 1009.
 | L'application dit « vous » | [Messages](../docs/reference/interface.md#châssis-commun) | Le ton des textes déjà écrits |
 | Le logo, la palette et la police attendent l'ouverture au public | [Identité visuelle](../docs/reference/interface.md#identité-visuelle) | Le style se change sans toucher aux composants |
 
+## Choix du 23 décembre
+
+Décidés par le porteur.
+
+| Choix | Règles | Pourquoi |
+|---|---|---|
+| Une liste de documents, celle d'un dossier comme celle d'une recherche, a des pages numérotées : ni suite qui s'ajoute, ni défilement infini | RB-14-10 | Une suite qui s'ajoute, comme un défilement infini, est une pagination cachée |
+
 ## Choix techniques
 
 Validés le 15 décembre. Les solutions écartées et leurs raisons sont dans les décisions liées.

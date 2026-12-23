@@ -4,12 +4,12 @@ using Haversack.Domain.Features.Library.Model.ValueObjects;
 
 namespace Haversack.Domain.Features.Library.Model.Entities;
 
-public sealed class Folder : AuditableAggregateRoot<Guid>
+public sealed class Folder : AuditableAggregateRoot<FolderId>
 {
     public const int NameMaxLength = 200;
 
     private Folder(
-        Guid id,
+        FolderId id,
         Guid spaceId,
         string name,
         FolderOrigin? origin,
@@ -34,7 +34,7 @@ public sealed class Folder : AuditableAggregateRoot<Guid>
         ArgumentNullException.ThrowIfNull(starter);
 
         return new(
-            Guid.CreateVersion7(),
+            FolderId.New(),
             spaceId,
             RequireName(starter.Name),
             starter.Origin,
@@ -46,20 +46,13 @@ public sealed class Folder : AuditableAggregateRoot<Guid>
         Guid spaceId,
         string name,
         FolderOrigin? origin,
-        int? order)
-    {
-        if (id == Guid.Empty)
-        {
-            throw new DomainException("A stored folder must have an id.");
-        }
-
-        return new(
-            id,
+        int? order) =>
+        new(
+            FolderId.Create(id),
             spaceId,
             name,
             origin,
             order);
-    }
 
     private static string RequireName(string value)
     {

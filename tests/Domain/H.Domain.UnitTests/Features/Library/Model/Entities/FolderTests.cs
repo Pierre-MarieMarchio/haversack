@@ -18,7 +18,7 @@ public sealed class FolderTests
     {
         var folder = Folder.CreateInitial(_spaceId, new StarterFolder(FolderOrigin.Notes, "  Notes  ", 4));
 
-        folder.Id.ShouldNotBe(Guid.Empty);
+        folder.Id.Value.ShouldNotBe(Guid.Empty);
         folder.SpaceId.ShouldBe(_spaceId);
         folder.Name.ShouldBe("Notes");
         folder.Origin.ShouldBe(FolderOrigin.Notes);

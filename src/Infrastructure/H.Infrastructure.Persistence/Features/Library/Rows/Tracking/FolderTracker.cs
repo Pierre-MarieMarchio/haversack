@@ -6,4 +6,4 @@ using Haversack.Infrastructure.Persistence.Features.Library.Rows.Models;
 namespace Haversack.Infrastructure.Persistence.Features.Library.Rows.Tracking;
 
 internal sealed class FolderTracker(IFolderMapper mapper)
-    : AggregateTracker<Folder, FolderRecord>(record => record.Version, mapper.WriteTo);
+    : KeyedAggregateTracker<Folder, FolderRecord>(folder => folder.Id.Value, record => record.Version, mapper.WriteTo);

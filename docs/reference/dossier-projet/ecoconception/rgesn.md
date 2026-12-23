@@ -78,7 +78,7 @@ la simplicité ou la confidentialité.
 | N° | Priorité | Critère, résumé | Applicable | État | Preuve ou manque |
 |---|---|---|---|---|---|
 | 4.1 | Prioritaire | Pas de lecture automatique | Oui | Non écrit | Aucune vidéo ni son dans les fiches lues, mais aucune règle ne l'interdit |
-| 4.2 | Prioritaire | Pas de défilement infini | Oui | Prévu en partie | Recherche par pages, à la demande : [Recherche : règles, « Filtre et présentation »](../../../features/recherche/regles.md#filtre-et-présentation). Pas de règle générale |
+| 4.2 | Prioritaire | Pas de défilement infini | Oui | Prévu en partie | Recherche par pages numérotées : [Recherche : règles, « Filtre et présentation »](../../../features/recherche/regles.md#filtre-et-présentation). Pas de règle générale |
 | 4.3 | Recommandé | Parcours de navigation optimisé | Oui | Prévu | Durées cibles : [Stratégie de test et de recette, « Accessibilité et performance »](../strategie-de-test.md#accessibilité-et-performance) |
 | 4.4 | Recommandé | Choix d'activer un service tiers | Oui | Prévu | Google est un choix de la personne : [Comptes : domaine, « Entrer avec Google »](../../../features/comptes/domaine.md#entrer-avec-google) |
 | 4.5 | Modéré | Composants natifs | Oui | Absent | [Interface, « Identité visuelle »](../../interface.md#identité-visuelle) : rien n'est décidé |

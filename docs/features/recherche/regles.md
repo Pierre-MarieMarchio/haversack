@@ -41,7 +41,7 @@ R-SEA-02 demande donc [un titre simplifié](domaine.md#ce-que-la-base-doit-offri
 |---|---|---|---|
 | RB-14-05 | Le filtre de type s'ajoute à la recherche par titre. Il ne lève aucune règle de visibilité. | US-14-02 | à coder |
 | RB-14-06 | Les types proposés sont ceux de l'espace ouvert. | US-14-02 | à coder |
-| RB-14-10 | Les résultats arrivent par pages : les premiers d'abord, la suite à la demande. | US-14-03 | à coder |
+| RB-14-10 | Les résultats arrivent par pages numérotées, une page à la fois : ni suite qui s'ajoute, ni défilement infini. | US-14-03 | à coder |
 | R-SEA-09 | Les résultats sont regroupés par type. Un document sans type est dans « Sans type ». | UC-14 | à coder |
 
 Au MVP, seul le MJ a ce filtre (R-LIB-58).

@@ -29,7 +29,8 @@ Couvre : UC-14, US-14-01, US-14-02, NFR-PERF-04, NFR-ACC-01, NFR-ACC-02, AR-07, 
 - Taper une partie du titre → les résultats suivent la frappe, sans valider (UC-14).
 - Choisir un type → la liste se réduit aussitôt (UC-14 A2).
 - Choisir un résultat → le document s'ouvre dans l'éditeur et la zone se ferme (UC-14).
-- Demander la suite → les résultats suivants s'ajoutent (RB-14-10).
+- Choisir « Précédente », un numéro de page ou « Suivante » → les résultats de cette page remplacent ceux affichés.
+  Ces commandes ne sont là que s'il y a plus d'une page (RB-14-10).
 - Fermer la zone → l'écran est tel qu'il était.
 
 **États**

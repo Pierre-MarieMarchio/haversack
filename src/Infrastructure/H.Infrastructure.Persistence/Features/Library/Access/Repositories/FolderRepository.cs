@@ -39,7 +39,7 @@ internal sealed class FolderRepository(
     {
         ArgumentNullException.ThrowIfNull(aggregate);
 
-        if (Tracker.FindRecord(aggregate.Id) is not { } record)
+        if (Tracker.FindRecord(aggregate.Id.Value) is not { } record)
         {
             return;
         }

@@ -86,6 +86,10 @@ le tracker écrit chaque agrégat vivant sur sa ligne, saute celui que le scope 
 laquelle l'agrégat a été lu : une écriture concurrente est donc un conflit. `AggregateTrackerFlushTests` tient
 ce flush, et `SharedInstanceRegistrationTests` l'instance unique.
 
+`AggregateTracker` sert un agrégat identifié par un `Guid`. Quand l'identifiant de l'agrégat a son propre type, comme
+`FolderId`, le tracker dérive de `KeyedAggregateTracker`, à qui est aussi donnée la façon de lire cet identifiant en
+`Guid` : la ligne, elle, garde un `Guid`. `KeyedAggregateTrackerTests` le tient.
+
 Le mapper est total dans un sens : tout ce qui est stocké devient donc de l'état du domaine. Sur une ligne
 suivie, il écrit les colonnes du domaine et laisse la version et les marques d'audit tranquilles : c'est donc
 le diff d'EF lui-même qui décide quoi écrire. Un mapper qui oublie une propriété perd des données sans rien

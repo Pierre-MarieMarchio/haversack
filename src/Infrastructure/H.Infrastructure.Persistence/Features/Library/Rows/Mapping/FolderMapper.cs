@@ -28,7 +28,7 @@ internal sealed class FolderMapper : IFolderMapper
 
         return new FolderRecord
         {
-            Id = aggregate.Id,
+            Id = aggregate.Id.Value,
             SpaceId = aggregate.SpaceId,
             Name = aggregate.Name,
             Origin = aggregate.Origin,

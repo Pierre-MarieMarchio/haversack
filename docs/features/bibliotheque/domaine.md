@@ -56,9 +56,9 @@ Scène avec révélations
 
 ## Agrégats
 
-Dans la feature, chaque objet aura son type d'identifiant : le compilateur refusera un dossier à la place d'un document.
-Aujourd'hui, le dossier, seul objet, a un `Guid`. Ce qui vient d'une autre feature reste un `Guid`, car aucune ne
-référence les types d'une autre.
+Dans la feature, chaque objet a son type d'identifiant : le compilateur refusera un dossier à la place d'un document.
+Le dossier, seul objet codé, a un `FolderId`, jamais vide ; sa ligne et les réponses de l'API portent un `Guid`. Ce qui
+vient d'une autre feature reste un `Guid`, car aucune ne référence les types d'une autre.
 
 ```mermaid
 classDiagram
@@ -604,7 +604,7 @@ template.
 
 | Index | Sert à |
 |---|---|
-| `Documents` : `FolderId`, date de modification, lignes `ACTIVE` | Ouvrir un dossier, le plus récemment modifié d'abord (R-LIB-58) |
+| `Documents` : `SpaceId`, `FolderId`, date de modification, `Id` | Ouvrir un dossier, le plus récemment modifié d'abord (R-LIB-58), et compter les documents d'un dossier et de l'espace |
 | `Documents` : `SpaceId`, `TypeId`, lignes `ACTIVE` | Lister les scénarios ou les fiches de personnage d'un espace |
 | `Documents` : `SearchTitle` en trigrammes, lignes `ACTIVE` | Chercher une partie de titre. Demande l'extension `pg_trgm` |
 | `Documents` : `TrashedAt`, lignes `TRASHED` | Vider la corbeille |
@@ -616,7 +616,7 @@ template.
 `Documents` et `Folders` se citent mutuellement, par le dossier et par le modèle. `TemplateId` est donc vidé
 avant d'effacer les documents d'un espace, puis ses dossiers.
 
-Les index sur `Documents` commencent par l'espace ou le dossier, et non par un propriétaire : un document
+L'index derrière un champ triable de `Documents` commence par l'espace, et non par un propriétaire : un document
 appartient à un espace, pas à un compte.
 
 ## Après le MVP

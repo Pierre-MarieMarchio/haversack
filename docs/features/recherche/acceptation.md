@@ -232,8 +232,10 @@ Fonctionnalité: Rechercher depuis la vue session
   Scénario: Les résultats arrivent par pages
     Étant donné que plus de documents correspondent qu'une page n'en contient
     Quand le MJ lance la recherche
-    Alors la première page s'affiche
-    Et le MJ peut demander la suite sans voir deux fois le même document
+    Alors la première page s'affiche, avec les numéros des pages
+    Quand il choisit la page 2
+    Alors la page 2 remplace la première
+    Et aucun document de la première page n'y figure
 ```
 
 ## Accès direct par identifiant

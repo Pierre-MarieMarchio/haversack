@@ -170,9 +170,10 @@ Pourquoi « lu par son joueur » dans R-LIB-51 : « privé MJ » serait faux, et
 joueur lirait.
 
 Les règles d'épinglage (RB-08-08b, RB-08-08c, RB-08-09 à RB-08-11) sont dans la feature sessions. Au MVP,
-personne ne peut choisir `PLAYER_PRIVATE` : cette visibilité attend les notes de joueur. Sa protection est
-codée et testée dès le départ. Personne n'écrit non plus dans l'espace d'un autre : R-LIB-33 et R-LIB-34
-n'auront d'effet qu'après le MVP, pour la même raison.
+personne ne peut choisir `PLAYER_PRIVATE` : cette visibilité attend les notes de joueur. Sa protection reste due :
+elle arrive avec le partage, au [ticket T56](https://github.com/Pierre-MarieMarchio/haversack/issues/64). Personne
+n'écrit non plus dans l'espace d'un autre : R-LIB-33 et R-LIB-34 n'auront d'effet qu'après le MVP, pour la même
+raison.
 
 ## Corbeille
 
