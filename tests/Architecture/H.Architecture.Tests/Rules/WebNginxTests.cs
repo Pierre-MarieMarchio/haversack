@@ -26,6 +26,12 @@ public sealed class WebNginxTests
         RegexOptions.CultureInvariant | RegexOptions.Multiline,
         TimeSpan.FromSeconds(1));
 
+    // nginx reads a variable written $name or ${name}.
+    private static readonly Regex _requestBody = new(
+        @"\$\{?request_body",
+        RegexOptions.CultureInvariant,
+        TimeSpan.FromSeconds(1));
+
     [Theory]
     [InlineData("assets/index-BWx3k_9a.js", true)]
     [InlineData("assets/index-a1-b2_c3.css", true)]
@@ -86,6 +92,18 @@ public sealed class WebNginxTests
                 expected,
                 $"{RepositoryTree.Relative(file)} must set client_max_body_size to the smallest whole number of MiB that covers FilesOptionsValidator.MaxApiUploadMaxBytes plus FilesController's _framingBytes: the API, not nginx, answers a refusal.");
         }
+    }
+
+    [Fact]
+    public void NoConfiguration_NamesTheBodyOfARequest()
+    {
+        var files = Configurations().ToList();
+
+        files.ShouldNotBeEmpty("No nginx.conf was found, so this rule would check nothing.");
+
+        files.Where(file => _requestBody.IsMatch(File.ReadAllText(file))).Select(RepositoryTree.Relative).ShouldBeEmpty(
+            "A body carries what must stay out of every log, a password or a searched text: no nginx.conf names "
+            + "$request_body, which is how a log_format would write it.");
     }
 
     private static long ConstantOf(Type type, string name) =>

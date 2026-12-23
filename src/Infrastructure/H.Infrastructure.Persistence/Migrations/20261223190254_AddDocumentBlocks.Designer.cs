@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace Haversack.Infrastructure.Persistence.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261223144342_AddDocumentBlocks")]
+    [Migration("20261223190254_AddDocumentBlocks")]
     partial class AddDocumentBlocks
     {
         /// <inheritdoc />
@@ -259,6 +259,12 @@ namespace Haversack.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid?>("LastModifiedBy")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("SearchTitle")
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text")
+                        .HasComputedColumnSql("library.simplify_title(\"Title\")", true);
 
                     b.Property<Guid>("SpaceId")
                         .HasColumnType("uuid");

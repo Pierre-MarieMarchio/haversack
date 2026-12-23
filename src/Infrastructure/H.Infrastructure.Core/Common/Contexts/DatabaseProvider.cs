@@ -107,6 +107,18 @@ public static class DatabaseProvider
         return property.HasComputedColumnSql($"COALESCE({quoted})", stored: true);
     }
 
+    public static PropertyBuilder<TProperty> IsStoredResultOf<TProperty>(
+        this PropertyBuilder<TProperty> property,
+        string function,
+        string column)
+    {
+        ArgumentNullException.ThrowIfNull(property);
+        ArgumentException.ThrowIfNullOrWhiteSpace(function);
+        ArgumentException.ThrowIfNullOrWhiteSpace(column);
+
+        return property.HasComputedColumnSql($"{function}(\"{column}\")", stored: true);
+    }
+
     public static PropertyBuilder<string> IsJson(this PropertyBuilder<string> property)
     {
         ArgumentNullException.ThrowIfNull(property);

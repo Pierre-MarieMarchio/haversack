@@ -6,8 +6,9 @@ description: Retrouver un document d'un espace par son titre, en préparation co
 
 # Recherche
 
-**Rien de ce que décrit cette page n'est codé.** Elle résume la feature recherche (UC-14) ; le détail est
-dans les pages du dossier.
+**L'API cherche un document par son titre, pour le propriétaire de l'espace seul, et la vue campagne comme l'écran d'un
+document portent la barre et la zone de résultats.** Le filtre de type, la recherche en session, les pages de résultats et
+le mode local restent à coder. Cette page résume la feature recherche (UC-14) ; le détail est dans les pages du dossier.
 
 | Page | Elle répond à |
 |---|---|
@@ -37,17 +38,26 @@ porte.
 
 ## Utilisation
 
-Aucune route n'existe encore. La liste suivra [le contrat HTTP](../architecture/api-http.md) : filtres
-typés, page et total.
+`POST /api/v1/spaces/{spaceId}/search` rend les 20 premiers documents dont le titre contient le texte, et leur total
+([référence](../reference/api.md#search)). Le texte est dans le corps, pour les raisons que dit
+[le contrat HTTP](../architecture/api-http.md#tri-et-filtres). Les filtres et les pages sont à coder.
 
 ## Réglages
 
-Rien à régler. La taille d'une page et la longueur du texte cherché sont des constantes du code.
+Rien à régler. Le nombre de résultats rendus et la longueur du texte cherché sont des constantes du code.
 
 ## Tests
 
-À écrire avec le code : un test par scénario de [l'acceptation](recherche/acceptation.md), et les cas
-d'accès direct par identifiant.
+`SearchServiceTests` et `SearchInputPolicyTests` tiennent qui cherche et quel texte est accepté ; `SearchTests`, ce que
+la route trouve, répond, refuse et n'écrit pas dans les journaux ; `ForeignRecordTests`, l'espace d'un autre ;
+`SimplifiedTitleTests` et `SearchTitleMigrationTests`, le titre simplifié. `RequestLogRedactionTests` tient qu'aucun
+contexte de base de l'API ne journalise les valeurs de ses paramètres SQL, et `WebNginxTests`, qu'aucun `nginx.conf` ne
+nomme `$request_body`, le corps d'une requête ; il ne lit pas le journal. Dans le front, les specs de la feature
+`search`, de la vue d'un espace et de celle d'un document tiennent ce que l'écran envoie et montre. Les
+[parcours](../guides/tester.md#les-parcours-dans-un-navigateur)
+`src/Web/packages/browser-journeys/journeys/search.spec.ts` et
+`src/Web/packages/browser-journeys/journeys/search-failure.spec.ts` jouent la recherche au clavier, depuis les deux
+écrans.
 
 ## Décisions
 

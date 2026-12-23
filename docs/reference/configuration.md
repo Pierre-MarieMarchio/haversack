@@ -464,7 +464,7 @@ avec un validateur.
 | HTTP sortant | 10 s par tentative, 30 s en tout, 3 nouvelles tentatives pour les verbes sûrs | `AddOutboundHttp`, [Mécanismes partagés](../architecture/mecanismes-partages.md#http-sortant) |
 | `Cache-Control` sur les lectures | `private, no-cache` | `CacheHeaderExtensions` |
 | Contrôles de disponibilité | la base de données, l'état d'arrêt | `HealthEndpoints` |
-| Plus long `search` | 100 caractères | `SearchTerm.MaxLength` |
+| Plus long `search`, et plus long `text` de la recherche dans un espace | 100 caractères | `SearchTerm.MaxLength` |
 | Plus long curseur | 512 caractères | `Cursor.MaxEncodedLength` |
 | Taille de page, champs de tri | par feature | l'`ICollectionPolicy` de chaque feature |
 | Jeton de rafraîchissement | 32 octets aléatoires, empreinte SHA-256 | `RefreshTokenIssuer` |

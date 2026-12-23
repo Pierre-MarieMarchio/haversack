@@ -10,14 +10,16 @@ import { appConfig } from './app.config';
 import { OnlineSession } from './core/session/online/online-session';
 import { SESSION_PORT, type SessionPort } from './core/session/ports/session.port';
 import { LIBRARY_PORT, type LibraryPort, type SaveContentOutcome } from './features/library/ports/library.port';
+import { SEARCH_PORT, type SearchOutcome, type SearchPort } from './features/search/ports/search.port';
 import { SPACES_PORT, type SpacesPort } from './features/spaces/ports/spaces.port';
 
 const folderAddress = '/spaces/brumes/folders/notes';
 const ariaAddress = '/spaces/brumes/documents/aria';
 const bromAddress = '/spaces/brumes/documents/brom';
+const drakonAddress = '/spaces/brumes/documents/drakon';
 const spaceAddress = '/spaces/brumes';
 
-const texts: Readonly<Record<string, string>> = { aria: 'Elfe', brom: 'Nain' };
+const texts: Readonly<Record<string, string>> = { aria: 'Elfe', brom: 'Nain', drakon: 'Feu' };
 const textOf = (value: string) => textContent([{ type: 'paragraph', content: [{ type: 'text', text: value }] }]);
 
 function reading(documentId: string, content = textOf(texts[documentId]), version = '"1"', title = documentId) {
@@ -27,6 +29,12 @@ function reading(documentId: string, content = textOf(texts[documentId]), versio
     version,
   };
 }
+
+const resultsOf = (...titles: string[]): SearchOutcome => ({
+  status: 'found',
+  results: titles.map((title) => ({ id: title, title, lastChangedAt: '2026-12-22T10:00:00Z' })),
+  totalCount: titles.length,
+});
 
 /** With `server`, the library is the one the app configures, asking it. */
 async function open(server?: FakeApi) {
@@ -52,14 +60,18 @@ async function open(server?: FakeApi) {
   );
   const readDocument = vi.fn<LibraryPort['readDocument']>((_, documentId) => Promise.resolve(reading(documentId)));
   const saveContent = vi.fn<LibraryPort['saveContent']>(() => Promise.resolve({ status: 'saved', version: '"2"' }));
+  const createDocument = vi.fn<LibraryPort['createDocument']>(() =>
+    Promise.resolve({ status: 'created', documentId: 'drakon' }),
+  );
   const library: LibraryPort = {
     listFolders: () =>
       Promise.resolve({ status: 'found', folders: [{ id: 'notes', name: 'Notes', isUnsorted: false, documentCount: 1 }] }),
     listDocuments,
-    createDocument: () => Promise.resolve({ status: 'failed' }),
+    createDocument,
     readDocument,
     saveContent,
   };
+  const searchTitles = vi.fn<SearchPort['searchTitles']>(() => Promise.resolve(resultsOf('brom')));
   TestBed.configureTestingModule({
     deferBlockBehavior: DeferBlockBehavior.Playthrough,
     // The app's own providers, for the router as it is set up, with the server faked.
@@ -67,6 +79,7 @@ async function open(server?: FakeApi) {
       appConfig.providers,
       { provide: SESSION_PORT, useValue: session },
       { provide: SPACES_PORT, useValue: spaces },
+      { provide: SEARCH_PORT, useValue: { searchTitles } },
       server === undefined
         ? { provide: LIBRARY_PORT, useValue: library }
         : { provide: OnlineSession, useValue: new OnlineSession({ baseUrl: 'http://site.test', fetch: server.fetch }) },
@@ -90,11 +103,13 @@ async function open(server?: FakeApi) {
     // The rendering an answer schedules at the very end of this time.
     await vi.advanceTimersByTimeAsync(10);
   };
-  const click = async (name: string) => {
+  const control = (name: string) =>
     found(
       [...screen.querySelectorAll<HTMLElement>('a, button')].find((candidate) => candidate.textContent.trim() === name),
       `« ${name} »`,
-    ).click();
+    );
+  const click = async (name: string) => {
+    control(name).click();
     await pass();
   };
   const dialog = () => found(screen.querySelector<HTMLDialogElement>('app-leave-dialog dialog'), 'window');
@@ -104,8 +119,32 @@ async function open(server?: FakeApi) {
     saveContent,
     readDocument,
     listDocuments,
+    createDocument,
+    searchTitles,
     pass,
     click,
+    // A browser gives the focus to what is pressed, which `click` alone does not.
+    press: async (name: string) => {
+      control(name).focus();
+      await click(name);
+    },
+    search: async (text: string) => {
+      const bar = found(screen.querySelector<HTMLInputElement>('input[type="search"]'), 'search bar');
+      bar.value = text;
+      bar.dispatchEvent(new Event('input'));
+      bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await pass();
+    },
+    chooseResult: async () => {
+      const result = found(screen.querySelector<HTMLAnchorElement>('section li a'), 'result');
+      result.focus();
+      result.click();
+      await pass();
+    },
+    zone: () => screen.querySelector('section'),
+    results: () => [...screen.querySelectorAll('section li a')].map((link) => link.textContent),
+    focused: () => document.activeElement,
+    heading: () => screen.querySelector('main h1'),
     address: () => router.url,
     shownAddress: () => TestBed.inject(Location).path(),
     go: async (address: string) => {
@@ -705,5 +744,176 @@ describe('leaving a document', () => {
     await page.click('Rester');
     expectTheSameEditor();
     expect(editor.can().undo()).toBe(true);
+  });
+});
+
+async function chooseAResult(page: Screen) {
+  await page.search('br');
+  await page.chooseResult();
+}
+
+async function createFromTheSearch(page: Screen) {
+  page.searchTitles.mockResolvedValueOnce(resultsOf());
+  await page.search('drakon');
+  await page.press('Créer « drakon »');
+  // Closed, a browser's window gives the focus back to what opened it: left there here.
+  await page.click('Créer');
+}
+
+async function askForTheFolders(page: Screen) {
+  page.searchTitles.mockResolvedValueOnce({ status: 'failed' });
+  await page.search('br');
+  await page.press('Ouvrir les dossiers');
+}
+
+describe('a search from a document being written', () => {
+  beforeAll(addModalMethods);
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('keeps the same editor, its text and its undo while the results open, come, fail and close', async () => {
+    const page = await open();
+    await page.type('a');
+    const [element, editor] = [page.editorElement(), page.editor()];
+    const expectTheSameEditor = () => {
+      expect(page.editorElement()).toBe(element);
+      expect(page.editor()).toBe(editor);
+      expect(page.text()).toBe('aElfe');
+    };
+    let answer: (outcome: SearchOutcome) => void = () => undefined;
+    page.searchTitles.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+
+    await page.search('br');
+    expect(page.zone()).not.toBeNull();
+    expectTheSameEditor();
+
+    answer(resultsOf('brom'));
+    await page.pass();
+    expect(page.results()).toEqual(['brom']);
+    expectTheSameEditor();
+
+    page.searchTitles.mockResolvedValueOnce({ status: 'failed' });
+    await page.search('bro');
+    expectTheSameEditor();
+
+    await page.click('Fermer');
+    expect(page.zone()).toBeNull();
+    expectTheSameEditor();
+    editor.commands.undo();
+    expect(page.text()).toBe('Elfe');
+  });
+
+  it('neither leaves, asks nor makes the editor again when the result chosen is the document open', async () => {
+    const page = await open();
+    page.saveContent.mockResolvedValue({ status: 'failed' });
+    page.searchTitles.mockResolvedValueOnce(resultsOf('aria'));
+    await page.type('a');
+    const [element, editor] = [page.editorElement(), page.editor()];
+
+    await page.search('ar');
+    await page.chooseResult();
+
+    expect(page.saveContent).not.toHaveBeenCalled();
+    expect(page.windows()).toBe(0);
+    expect(page.editorElement()).toBe(element);
+    expect(page.editor()).toBe(editor);
+    expect(page.text()).toBe('aElfe');
+    expect(page.focused()).toBe(page.heading());
+  });
+
+  describe.each([
+    ['a result is chosen', chooseAResult, bromAddress, 'main h1'],
+    // Its button stays in the results, which are asked for again: the focus goes to their title.
+    ['a document is created from the search', createFromTheSearch, drakonAddress, 'section h2'],
+    ['the folders are asked for after a failed search', askForTheFolders, folderAddress, 'main h1'],
+  ])('when %s with a text not sent yet', (_departure, depart, destination, focusedOnStaying) => {
+    it('sends it to this document before leaving, and Back comes to this document again', async () => {
+      const page = await open();
+      const answer = page.heldAnswer();
+      await page.type('a');
+
+      await depart(page);
+
+      expect(page.saveContent).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', textOf('aElfe'), '"1"', expect.any(AbortSignal));
+      expect(page.address()).toBe(ariaAddress);
+      expect(page.readDocument).toHaveBeenCalledOnce();
+      await answer({ status: 'saved', version: '"2"' });
+      expect(page.address()).toBe(destination);
+      await page.browserBack();
+      expect(page.address()).toBe(ariaAddress);
+      expect(page.shownAddress()).toBe(ariaAddress);
+    });
+
+    it(`asks when it cannot be sent, and « Rester » keeps the text, the focus on « ${focusedOnStaying} »`, async () => {
+      const page = await open();
+      page.saveContent.mockResolvedValue({ status: 'failed' });
+      await page.type('a');
+      const editor = page.editor();
+
+      await depart(page);
+      expect(page.isAsking()).toBe(true);
+      expect(page.windows()).toBe(1);
+      await page.click('Rester');
+
+      expect(page.address()).toBe(ariaAddress);
+      expect(page.editor()).toBe(editor);
+      expect(page.text()).toBe('aElfe');
+      expect(page.windows()).toBe(0);
+      expect(page.focused()).toBe(page.screen.querySelector(focusedOnStaying));
+      await page.browserBack();
+      await page.click('Partir et perdre la saisie');
+      expect(page.address()).toBe(folderAddress);
+      expect(page.shownAddress()).toBe(folderAddress);
+    });
+
+    it('asks when it cannot be sent, and « Partir » goes where it was asked, having created one document at most', async () => {
+      const page = await open();
+      page.saveContent.mockResolvedValue({ status: 'failed' });
+      await page.type('a');
+
+      await depart(page);
+      await page.click('Partir et perdre la saisie');
+
+      expect(page.address()).toBe(destination);
+      expect(page.windows()).toBe(0);
+      expect(page.createDocument).toHaveBeenCalledTimes(destination === drakonAddress ? 1 : 0);
+    });
+  });
+
+  it('shows the document created as a result when « Rester » keeps the screen, rather than offer to create it again', async () => {
+    const page = await open();
+    page.saveContent.mockResolvedValue({ status: 'failed' });
+    await page.type('a');
+    await createFromTheSearch(page);
+    page.searchTitles.mockResolvedValueOnce(resultsOf('drakon'));
+
+    await page.click('Rester');
+
+    expect(page.results()).toEqual(['drakon']);
+    expect(page.screen.textContent).not.toContain('Créer « drakon »');
+    expect(page.createDocument).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the history right when Back is refused on a document reached from a result', async () => {
+    const page = await open();
+    await chooseAResult(page);
+    await vi.waitFor(() => editorIn(page.screen));
+    page.saveContent.mockResolvedValue({ status: 'failed' });
+    await page.type('b');
+
+    await page.browserBack();
+    await page.click('Rester');
+    expect(page.address()).toBe(bromAddress);
+    expect(page.shownAddress()).toBe(bromAddress);
+
+    await page.browserBack();
+    await page.click('Partir et perdre la saisie');
+    expect(page.address()).toBe(ariaAddress);
+    await vi.waitFor(() => editorIn(page.screen));
+    await page.browserBack();
+    expect(page.address()).toBe(folderAddress);
   });
 });

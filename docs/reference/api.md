@@ -132,6 +132,14 @@ Under `/api/v1/spaces/{spaceId}`. Au MVP, pour le propriétaire de l'espace seul
 | GET, HEAD | `/documents/{documentId}` | 200 | Le titre, le dossier, les dates, `contentFormat` et `blocks`, dans l'ordre, chacun avec son `type` et son `content`, avec l'`ETag` ; `404` `document.notFound` pour un document qui n'est pas de l'espace. |
 | PUT | `/documents/{documentId}/content` | 204 | `If-Match` requis. `contentFormat`, à `1`, et `blocks`, dans l'ordre, chacun avec son `type`, `TEXT`, et son `content` ; la liste remplace tous les blocs, et `[]` vide le document. Répond sans corps, avec le nouvel `ETag`. Une propriété inconnue, un contenu hors de la liste fermée ou plus de 1 000 blocs : `400` ; plus de 1 Mio de contenu : `413` `document.tooLarge` ; `404` `document.notFound` pour un document qui n'est pas de l'espace. Le corps a 1 Mio et 64 Kio au plus. |
 
+### Search
+
+Under `/api/v1/spaces/{spaceId}`. Au MVP, pour le propriétaire de l'espace seul.
+
+| Method | Route | Success | Notes |
+|---|---|---|---|
+| POST | `/search` | 200 | `text`, la partie de titre cherchée, 100 caractères au plus sans les espaces des bords. Rend `results`, les 20 premiers documents par titre, chacun avec `id`, `title` et `lastChangedAt`, et `totalCount`, le nombre de ceux qui correspondent. `400` `request.validationFailed` sur `text` s'il est vide, trop long, contient U+0000, ou s'il n'en reste rien une fois simplifié ; `404` `space.notFound` pour un espace absent ou à un autre appelant. Ni `Idempotency-Key`, ni `If-Match` : rien n'est écrit. |
+
 ## Error codes
 
 Brancher sur le `code` d'un refus, jamais sur son `detail`.

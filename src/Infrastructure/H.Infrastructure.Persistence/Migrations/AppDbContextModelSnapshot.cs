@@ -257,6 +257,12 @@ namespace Haversack.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("LastModifiedBy")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("SearchTitle")
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("text")
+                        .HasComputedColumnSql("library.simplify_title(\"Title\")", true);
+
                     b.Property<Guid>("SpaceId")
                         .HasColumnType("uuid");
 

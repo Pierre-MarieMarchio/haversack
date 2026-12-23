@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SESSION_PORT, type RestoreOutcome, type SessionPort } from '../../core/session/ports/session.port';
@@ -8,7 +8,10 @@ import { Frame } from './frame';
 @Component({ imports: [Frame], template: '<app-frame><p>Inside</p></app-frame>' })
 class Host {}
 
-async function show(outcome: RestoreOutcome) {
+@Component({ imports: [Frame], template: '<app-frame isWide />' })
+class WideHost {}
+
+async function show(outcome: RestoreOutcome, host: Type<unknown> = Host) {
   const port: SessionPort = {
     restore: () => Promise.resolve(outcome),
     signIn: () => Promise.resolve('signedIn'),
@@ -18,7 +21,7 @@ async function show(outcome: RestoreOutcome) {
   TestBed.configureTestingModule({ providers: [{ provide: SESSION_PORT, useValue: port }, provideRouter([])] });
   await TestBed.inject(SessionStore).restore();
 
-  const fixture = TestBed.createComponent(Host);
+  const fixture = TestBed.createComponent(host);
   await fixture.whenStable();
   return fixture.nativeElement as HTMLElement;
 }
@@ -28,6 +31,15 @@ describe('Frame', () => {
     const page = await show('signedOut');
 
     expect(page.querySelector('main')?.textContent).toBe('Inside');
+  });
+
+  it.each([
+    ['for a screen that asks', WideHost, true],
+    ['for no other', Host, false],
+  ])('is wide %s', async (_, host, isWide) => {
+    const page = await show('signedIn', host);
+
+    expect(page.querySelector('app-frame')?.classList.contains('wide')).toBe(isWide);
   });
 
   it('links a signed-in person to the profile, outside the content', async () => {

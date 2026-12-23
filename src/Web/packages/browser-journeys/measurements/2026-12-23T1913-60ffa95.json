@@ -1,0 +1,336 @@
+{
+  "measuredAt": "2026-12-23T19:13:52.432Z",
+  "commit": "60ffa95e9f435869b0407700a7bbf1866371a35a",
+  "uncommittedChanges": true,
+  "browser": "Chromium 161.0.8219.4",
+  "system": "linux 7.0.0-56-generic x64",
+  "cache": "empty at each opening",
+  "profiles": [
+    {
+      "name": "desktop",
+      "processorSlowdown": 1
+    },
+    {
+      "name": "slow",
+      "processorSlowdown": 4,
+      "kilobitsPerSecond": 512
+    }
+  ],
+  "keystrokes": 50,
+  "results": [
+    {
+      "document": "60 pages",
+      "profile": "desktop",
+      "contentBytes": 265480,
+      "opening": {
+        "requests": 8,
+        "bytes": 357664,
+        "elements": 1385,
+        "documentBytes": 59319,
+        "textShownMilliseconds": {
+          "median": 111.6,
+          "highest": 145.7
+        },
+        "editorShownMilliseconds": {
+          "median": 185.4,
+          "highest": 198.6
+        }
+      },
+      "typing": {
+        "start": {
+          "keystrokeMilliseconds": {
+            "median": 17.3,
+            "highest": 18.4
+          },
+          "mainThreadMillisecondsPerKeystroke": {
+            "task": 3.2,
+            "script": 0.8,
+            "style": 0,
+            "layout": 0.2
+          }
+        },
+        "middle": {
+          "keystrokeMilliseconds": {
+            "median": 17.4,
+            "highest": 18.2
+          },
+          "mainThreadMillisecondsPerKeystroke": {
+            "task": 3.2,
+            "script": 0.7,
+            "style": 0,
+            "layout": 0.3
+          }
+        },
+        "end": {
+          "keystrokeMilliseconds": {
+            "median": 17,
+            "highest": 17.1
+          },
+          "mainThreadMillisecondsPerKeystroke": {
+            "task": 2.7,
+            "script": 0.6,
+            "style": 0,
+            "layout": 0.3
+          }
+        },
+        "middleList": {
+          "keystrokeMilliseconds": {
+            "median": 17.4,
+            "highest": 18
+          },
+          "mainThreadMillisecondsPerKeystroke": {
+            "task": 3.4,
+            "script": 0.6,
+            "style": 0,
+            "layout": 0.2
+          }
+        }
+      },
+      "save": {
+        "milliseconds": 28,
+        "bodyBytes": 265737
+      }
+    },
+    {
+      "document": "60 pages",
+      "profile": "slow",
+      "contentBytes": 265480,
+      "opening": {
+        "requests": 8,
+        "bytes": 357666,
+        "elements": 1385,
+        "documentBytes": 59322,
+        "textShownMilliseconds": {
+          "median": 3851.8,
+          "highest": 3913.7
+        },
+        "editorShownMilliseconds": {
+          "median": 5929.7,
+          "highest": 5996.3
+        }
+      },
+      "typing": {
+        "start": {
+          "keystrokeMilliseconds": {
+            "median": 19.8,
+            "highest": 27.8
+          },
+          "mainThreadMillisecondsPerKeystroke": {
+            "task": 9.7,
+            "script": 2.8,
+            "style": 0,
+            "layout": 0.7
+          }
+        },
+        "middle": {
+          "keystrokeMilliseconds": {
+            "median": 20.1,
+            "highest": 22.9
+          },
+          "mainThreadMillisecondsPerKeystroke": {
+            "task": 10,
+            "script": 2.4,
+            "style": 0,
+            "layout": 0.9
+          }
+        },
+        "end": {
+          "keystrokeMilliseconds": {
+            "median": 18.4,
+            "highest": 19.1
+          },
+          "mainThreadMillisecondsPerKeystroke": {
+            "task": 9.1,
+            "script": 1.9,
+            "style": 0,
+            "layout": 0.6
+          }
+        },
+        "middleList": {
+          "keystrokeMilliseconds": {
+            "median": 20.1,
+            "highest": 22.1
+          },
+          "mainThreadMillisecondsPerKeystroke": {
+            "task": 10,
+            "script": 2,
+            "style": 0,
+            "layout": 0.7
+          }
+        }
+      },
+      "save": {
+        "milliseconds": 4195,
+        "bodyBytes": 265737
+      }
+    },
+    {
+      "document": "near 1 MiB",
+      "profile": "desktop",
+      "contentBytes": 1044237,
+      "opening": {
+        "requests": 8,
+        "bytes": 530122,
+        "elements": 5256,
+        "documentBytes": 231778,
+        "textShownMilliseconds": {
+          "median": 280.2,
+          "highest": 310.7
+        },
+        "editorShownMilliseconds": {
+          "median": 462,
+          "highest": 533.9
+        }
+      },
+      "typing": {
+        "start": {
+          "keystrokeMilliseconds": {
+            "median": 17.9,
+            "highest": 20.5
+          },
+          "mainThreadMillisecondsPerKeystroke": {
+            "task": 7.3,
+            "script": 1.2,
+            "style": 0,
+            "layout": 0.5
+          }
+        },
+        "middle": {
+          "keystrokeMilliseconds": {
+            "median": 18,
+            "highest": 18.5
+          },
+          "mainThreadMillisecondsPerKeystroke": {
+            "task": 7.5,
+            "script": 1.1,
+            "style": 0,
+            "layout": 0.5
+          }
+        },
+        "end": {
+          "keystrokeMilliseconds": {
+            "median": 17.7,
+            "highest": 18.4
+          },
+          "mainThreadMillisecondsPerKeystroke": {
+            "task": 7.4,
+            "script": 1.1,
+            "style": 0,
+            "layout": 0.5
+          }
+        },
+        "middleList": {
+          "keystrokeMilliseconds": {
+            "median": 18.1,
+            "highest": 19.6
+          },
+          "mainThreadMillisecondsPerKeystroke": {
+            "task": 7.6,
+            "script": 1.1,
+            "style": 0,
+            "layout": 0.5
+          }
+        }
+      },
+      "save": {
+        "milliseconds": 43,
+        "bodyBytes": 1044494
+      },
+      "overflow": {
+        "status": 413,
+        "problem": {
+          "type": "https://haversack.example/problems/document.tooLarge",
+          "title": "Payload too large",
+          "status": 413,
+          "detail": "The content of a document cannot exceed 1048576 bytes.",
+          "code": "document.tooLarge",
+          "traceId": "0HNR1523VCUPF:00000001"
+        }
+      }
+    },
+    {
+      "document": "near 1 MiB",
+      "profile": "slow",
+      "contentBytes": 1044237,
+      "opening": {
+        "requests": 8,
+        "bytes": 530121,
+        "elements": 5256,
+        "documentBytes": 231778,
+        "textShownMilliseconds": {
+          "median": 7137.9,
+          "highest": 7263.7
+        },
+        "editorShownMilliseconds": {
+          "median": 9213,
+          "highest": 9298.2
+        }
+      },
+      "typing": {
+        "start": {
+          "keystrokeMilliseconds": {
+            "median": 28.2,
+            "highest": 62.4
+          },
+          "mainThreadMillisecondsPerKeystroke": {
+            "task": 29.3,
+            "script": 5.5,
+            "style": 0,
+            "layout": 1.8
+          }
+        },
+        "middle": {
+          "keystrokeMilliseconds": {
+            "median": 29.1,
+            "highest": 44.1
+          },
+          "mainThreadMillisecondsPerKeystroke": {
+            "task": 29.5,
+            "script": 4.8,
+            "style": 0,
+            "layout": 1.9
+          }
+        },
+        "end": {
+          "keystrokeMilliseconds": {
+            "median": 28.5,
+            "highest": 41.9
+          },
+          "mainThreadMillisecondsPerKeystroke": {
+            "task": 28.6,
+            "script": 4.7,
+            "style": 0,
+            "layout": 1.9
+          }
+        },
+        "middleList": {
+          "keystrokeMilliseconds": {
+            "median": 29.6,
+            "highest": 42
+          },
+          "mainThreadMillisecondsPerKeystroke": {
+            "task": 30.1,
+            "script": 4.9,
+            "style": 0,
+            "layout": 2.4
+          }
+        }
+      },
+      "save": {
+        "milliseconds": 16367,
+        "bodyBytes": 1044494
+      },
+      "overflow": {
+        "status": 413,
+        "problem": {
+          "type": "https://haversack.example/problems/document.tooLarge",
+          "title": "Payload too large",
+          "status": 413,
+          "detail": "The content of a document cannot exceed 1048576 bytes.",
+          "code": "document.tooLarge",
+          "traceId": "0HNR1523VCUQ1:00000001"
+        }
+      }
+    }
+  ]
+}

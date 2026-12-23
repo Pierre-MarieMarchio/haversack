@@ -6,7 +6,9 @@ description: Qui cherche un document dans un espace, dans quelle situation, et c
 
 # Recherche : besoin
 
-Rien n'est codé. Cette page décrit UC-14, ses stories (US-UC-14) et son parcours UJ-UC-14.
+L'API cherche un document par son titre, pour le propriétaire de l'espace, et la vue campagne comme l'écran d'un document
+portent sa barre. Le filtre de type, la recherche en session et celle d'un joueur ne sont pas codés. Cette page décrit UC-14, ses stories (US-UC-14) et
+son parcours UJ-UC-14.
 
 ## UC-14 — Rechercher rapidement une information
 

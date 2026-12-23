@@ -127,6 +127,7 @@ Une ligne par campagne. **Ne jamais remplacer une ancienne ligne.**
 | 23 décembre 2026 | `2ada7a5` | App, accueil sans compte, cinq passes, deux profils ([fichier](../../../../src/Web/packages/browser-smoke/measurements/2026-12-23T1747-2ada7a5.json)) | 6 | 175,0 ko | 22 | Non comptées | Plus la page d'exemple. L'éditeur n'y est pas chargé |
 | 23 décembre 2026 | `2ada7a5` | App, écran d'un document de 60 pages, trois ouvertures à cache vide, deux profils | 8 | 353,5 ko | 1 372 | Non comptées | Premier relevé de cet écran. L'éditeur est chargé à part : 135 ko tels que nginx les sert |
 | 23 décembre 2026 | `2ada7a5` | Le même écran, avec un document de près de 1 Mio | 8 | 525,9 ko | 5 243 | Non comptées | Le document reçu passe de 59 à 232 ko |
+| 23 décembre 2026 | `60ffa95` fusionné avec `4889107`, avant le commit | App, écran d'un document avec la barre de recherche, jeu de 60 pages puis de près de 1 Mio ([fichier](../../../../src/Web/packages/browser-journeys/measurements/2026-12-23T1913-60ffa95.json)) | 8 | 357,7 ko, et 530,1 ko près de 1 Mio | 1 385, et 5 256 près de 1 Mio | Non comptées | La recherche ajoute 4,2 ko et 13 éléments au jeu de 60 pages. Près de 1 Mio, processeur lent : texte lisible en 7,1 s, éditeur prêt en 9,2 s, frappe dans une liste à 30 ms en médiane |
 | À faire | | UF1, avant optimisation | | | | | |
 | À faire | | UF1, après optimisation | | | | | |
 

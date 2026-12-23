@@ -20,9 +20,9 @@ résumés : la fiche officielle fait foi. Un critère n'est validé que si tous 
 |---|---|---|
 | Fait en partie | Du code ou une configuration répond au fond. La preuve demandée manque | 2 |
 | Décidé | Une décision écrite répond au fond. Sa justification dans une déclaration manque | 2 |
-| Prévu | Écrit dans une règle, pas codé | 7 |
+| Prévu | Écrit dans une règle, pas codé | 6 |
 | Prévu en partie | La règle écrite ne couvre qu'une partie de la fiche | 5 |
-| Partiel | Une partie existe, une autre manque | 14 |
+| Partiel | Une partie existe, une autre manque | 15 |
 | Non écrit | Vrai aujourd'hui parce que la fonction n'existe pas, sans règle qui le garantisse | 2 |
 | Absent | Rien de trouvé dans les pages lues | 31 |
 | **Applicables** | | **63** |
@@ -85,7 +85,7 @@ la simplicité ou la confidentialité.
 | 4.6 | Recommandé | Vidéo, son et animation utiles seulement | Oui | Non écrit | Même situation que 4.1 |
 | 4.7 | Modéré | Choix le plus sobre entre texte, image, son, vidéo | Oui | Prévu en partie | Le produit est surtout du texte ; pas d'image en mode local : [Mode local : domaine, « Limites du mode local au MVP »](../../../features/mode-local/domaine.md#limites-du-mode-local-au-mvp) |
 | 4.8 | Modéré | Nombre de polices limité | Oui | Absent | [Interface, « Identité visuelle »](../../interface.md#identité-visuelle) : polices à choisir. Celles des maquettes viennent de Google et n'engagent rien |
-| 4.9 | Modéré | Requêtes limitées pendant la saisie | Oui | Prévu en partie | Pause de frappe avant recherche : [Recherche : besoin, « Séquence de recherche »](../../../features/recherche/besoin.md#séquence-de-recherche). Sa durée n'est pas fixée. L'enregistrement automatique part deux secondes après la dernière frappe, et sans attendre quand le document est quitté ou que l'onglet est caché ([R-LIB-49](../../../features/bibliotheque/regles.md)) |
+| 4.9 | Modéré | Requêtes limitées pendant la saisie | Oui | Partiel | La recherche part 250 ms après la dernière touche : [Recherche : écrans, « Ce qui est livré »](../../../features/recherche/ecrans.md#ce-qui-est-livré). L'enregistrement automatique part deux secondes après la dernière frappe, et sans attendre quand le document est quitté ou que l'onglet est caché ([R-LIB-49](../../../features/bibliotheque/regles.md)) |
 | 4.10 | Modéré | Format de saisie annoncé | Oui | Prévu en partie | Contrôles simples dans le navigateur : [Spécifications techniques, « Principes propres à Haversack »](../specifications-techniques.md#principes-propres-à-haversack) |
 | 4.11 | Modéré | Poids et formats de fichier annoncés avant l'envoi | Oui | Absent | Le serveur limite ([Fichiers, « Catégories et visibilité »](../../../features/fichiers.md#catégories-et-visibilité)) ; aucune règle d'écran trouvée |
 | 4.12 | Recommandé | Fonction à fort impact signalée | Oui | Absent | Rien trouvé |

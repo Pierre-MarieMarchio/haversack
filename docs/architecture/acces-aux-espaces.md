@@ -7,12 +7,12 @@ description: Comment Haversack décide qui peut lire ou modifier une ressource d
 # Accès aux espaces
 
 **Seul l'accès du propriétaire à son espace est codé.** Un compte crée un espace, le relit, liste les siens et les
-dossiers de chacun, crée un document, le relit et liste ceux d'un dossier. La lecture d'un espace, celle de ses
-dossiers, la création, la lecture et la liste des documents passent par le port `ISpaceAccess`, qui met `ownerId` dans
-sa requête, et la requête de la liste des espaces porte `ownerId` elle aussi. La requête d'un document, comme celle
-d'une liste de documents, porte ensuite son espace. L'espace d'un autre répond `404`, comme un espace absent, et n'entre
-ni dans la liste ni dans son total. Il n'y a encore ni appartenance, ni invité, ni filtre
-de visibilité, qui arrive avec le [ticket T56](https://github.com/Pierre-MarieMarchio/haversack/issues/64) :
+dossiers de chacun, crée un document, le relit, liste ceux d'un dossier et cherche un document par son titre. La lecture
+d'un espace, celle de ses dossiers, la création, la lecture, la liste et la recherche des documents passent par le port
+`ISpaceAccess`, qui met `ownerId` dans sa requête, et la requête de la liste des espaces porte `ownerId` elle aussi. La
+requête d'un document, comme celle d'une liste de documents, porte ensuite son espace. L'espace d'un autre répond `404`,
+comme un espace absent, et n'entre ni dans la liste ni dans son total. Il n'y a encore ni appartenance, ni invité, ni
+filtre de visibilité, qui arrive avec le [ticket T56](https://github.com/Pierre-MarieMarchio/haversack/issues/64) :
 `SpaceCaller`, le reste de `SpaceGrant` et la feature sessions restent à écrire. La page fixe la règle que leur code
 devra suivre. Les mots du domaine sont ceux du [glossaire](../reference/glossaire.md).
 
@@ -83,8 +83,8 @@ Un document se lit si les deux couches disent oui.
 Une feature en atteint une autre par ses ports ou ses événements, jamais par ses tables
 ([features et ports](modules-et-frontieres.md#les-features-se-rencontrent-par-des-ports-et-des-événements)). La feature
 espaces possède les appartenances et les accès invités : elle déclare donc le port, et sa
-persistance l'implémente. Les features bibliothèque, sessions et recherche le prennent dans leurs handlers, et le
-canal en direct, dans sessions, s'en sert aussi, comme le montre
+persistance l'implémente. Les features bibliothèque et sessions le prennent dans leurs handlers, la recherche dans son
+service, et le canal en direct, dans sessions, s'en sert aussi, comme le montre
 [le guide](../guides/appeler-une-autre-feature.md#un-port-de-lecture).
 
 Aujourd'hui, `FindAsync` reçoit l'identifiant du compte à la place d'un `SpaceCaller`, et `SpaceGrant` ne porte que le
@@ -283,6 +283,9 @@ ses compteurs ignorent aussi les éléments cachés.
 Le test d'architecture `SpaceAccessTests` vérifie que tout autre use case portant sur un espace prend le port : son
 message porte un `SpaceId`, ou une donnée d'une feature dont un agrégat en porte un. Qu'il l'appelle, le test unitaire
 de son handler le prouve.
+
+Ce test ne lit que les handlers. Le service d'une feature de forme simple qui porte sur un espace, comme
+`SearchService`, lui échappe : son test unitaire tient seul l'appel au port, ici `SearchServiceTests`.
 
 ## Les cas d'accès direct par identifiant
 

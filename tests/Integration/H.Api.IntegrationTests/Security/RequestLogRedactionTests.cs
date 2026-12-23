@@ -3,6 +3,11 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Haversack.Api.Features.Auth.Contracts.Requests;
 using Haversack.Api.IntegrationTests.Infrastructure;
+using Haversack.Infrastructure.Auth.Common.Contexts;
+using Haversack.Infrastructure.Persistence.Common.Contexts;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 using Xunit;
 
@@ -72,6 +77,27 @@ public sealed class RequestLogRedactionTests(ApiFixture fixture) : IntegrationTe
             written.Where(record => record.Carries(name, StringComparison.OrdinalIgnoreCase))
                 .ShouldBeEmpty($"A log entry mentions '{name}'.");
         }
+    }
+
+    // With it on, Entity Framework writes the value of each parameter beside the command, which the levels of
+    // appsettings.Development.json log: an email address, a searched text.
+    [Fact]
+    public async Task NoDatabaseContext_LogsTheValuesOfItsSqlParameters()
+    {
+        await using var scope = Fixture.Factory.Services.CreateAsyncScope();
+        var contexts = scope.ServiceProvider.GetServices<DbContextOptions>()
+            .Select(options => options.ContextType)
+            .Distinct()
+            .Select(type => (DbContext)scope.ServiceProvider.GetRequiredService(type))
+            .ToList();
+
+        var measured = contexts.Select(context => context.GetType()).ToList();
+        measured.ShouldContain(typeof(AppDbContext));
+        measured.ShouldContain(typeof(AuthDbContext));
+        contexts
+            .Where(context => context.GetService<IDbContextOptions>().FindExtension<CoreOptionsExtension>()!.IsSensitiveDataLoggingEnabled)
+            .Select(context => context.GetType().Name)
+            .ShouldBeEmpty("A database context logs the values of its parameters.");
     }
 
     [Fact]

@@ -1,8 +1,10 @@
-import { inject } from '@angular/core';
-import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
+import { computed, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { removeAllEntities, setAllEntities, withEntities } from '@ngrx/signals/entities';
 import type { Folder } from '../models/folder.model';
 import { LIBRARY_PORT } from '../ports/library.port';
+import { folderAddress } from '../rules/folder.rules';
 
 interface FoldersState {
   readonly spaceId: string | null;
@@ -12,6 +14,18 @@ interface FoldersState {
 export const FoldersStore = signalStore(
   withEntities<Folder>(),
   withState<FoldersState>({ spaceId: null, status: 'loading' }),
+  withComputed(({ entities, spaceId }, router = inject(Router)) => ({
+    /** Null while the address names none of the folders held, those of another space included. */
+    openFolder: computed(() => {
+      const url = router.lastSuccessfulNavigation()?.finalUrl;
+      const path = url && router.serializeUrl(url).split(/[?#]/, 1)[0];
+      const heldSpaceId = spaceId();
+
+      return (
+        entities().find(({ id }) => heldSpaceId !== null && folderAddress(heldSpaceId, id).join('/') === path) ?? null
+      );
+    }),
+  })),
   withMethods((store, port = inject(LIBRARY_PORT)) => {
     let generation = 0;
 

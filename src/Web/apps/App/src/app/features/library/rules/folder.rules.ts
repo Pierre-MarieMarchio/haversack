@@ -5,3 +5,7 @@ export function visibleFolders(folders: readonly Folder[]): readonly Folder[] {
 
   return shown.length === 0 ? folders : shown;
 }
+
+export function folderAddress(spaceId: string, folderId: string): string[] {
+  return ['/spaces', spaceId, 'folders', folderId];
+}

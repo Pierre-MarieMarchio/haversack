@@ -11,6 +11,7 @@ import {
   type LibraryPort,
   type ListFoldersOutcome,
 } from './features/library/ports/library.port';
+import { SEARCH_PORT, type SearchPort } from './features/search/ports/search.port';
 import { SPACES_PORT, type SpacesPort } from './features/spaces/ports/spaces.port';
 import { DocumentView } from './pages/document/document';
 import { FolderView } from './pages/folder/folder';
@@ -55,11 +56,13 @@ async function open(address: string) {
   );
   const saveContent: LibraryPort['saveContent'] = () => Promise.resolve({ status: 'failed' });
   const library: LibraryPort = { listFolders, listDocuments, createDocument, readDocument, saveContent };
+  const search: SearchPort = { searchTitles: () => Promise.resolve({ status: 'failed' }) };
   TestBed.configureTestingModule({
     providers: [
       { provide: SESSION_PORT, useValue: session },
       { provide: SPACES_PORT, useValue: spaces },
       { provide: LIBRARY_PORT, useValue: library },
+      { provide: SEARCH_PORT, useValue: search },
       provideRouter(routes),
     ],
   });
@@ -95,7 +98,7 @@ async function open(address: string) {
     windowIsOpen: () => root().querySelector('dialog')?.open,
     send: async (title: string) => {
       await click('button', 'Nouveau document');
-      const field = root().querySelector('input');
+      const field = root().querySelector<HTMLInputElement>('dialog input');
       if (field === null) {
         throw new Error('No title field');
       }
@@ -177,6 +180,32 @@ describe('a folder opened in the view of its space', () => {
 
 describe('a document created and read from the folder opened', () => {
   beforeAll(addModalMethods);
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  // The native element focuses the first element of the window that can take it, and gives the focus back on closing:
+  // only a browser does either, so this holds what it starts from.
+  it('opens the window from the focused button, the title first in it, and keeps the button to come back to', async () => {
+    const atOpening: (Element | null)[] = [];
+    vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(function (this: HTMLDialogElement) {
+      atOpening.push(document.activeElement, this.querySelector('input, button, select, textarea, a[href], [tabindex]'));
+      this.open = true;
+    });
+    const { root, click, windowIsOpen } = await open('/spaces/brumes/folders/notes');
+    const button = root().querySelector<HTMLButtonElement>('app-document-list > button');
+
+    button?.focus();
+    await click('button', 'Nouveau document');
+
+    expect(atOpening).toEqual([button, root().querySelector('dialog input')]);
+
+    await click('button', 'Annuler');
+
+    expect(windowIsOpen()).toBe(false);
+    expect(button?.isConnected).toBe(true);
+  });
 
   it('opens the new document at its own address, then comes back to the first page of its folder', async () => {
     const { address, replaced, documentView, send, click, listFolders, listDocuments, createDocument } = await open(
@@ -261,5 +290,25 @@ describe('a document created and read from the folder opened', () => {
     expect(address()).toBe('/spaces/brumes/documents/brom');
     expect(listFolders).toHaveBeenCalledOnce();
     expect(listDocuments).toHaveBeenCalledOnce();
+  });
+});
+
+describe('the folders asked for from a document', () => {
+  it('opens the folder of the document, the focus on « Dossiers »', async () => {
+    const { address, click, root, settle } = await open('/spaces/brumes/documents/aria');
+    const bar = root().querySelector<HTMLInputElement>('input[type="search"]');
+    if (bar === null) {
+      throw new Error('No search bar');
+    }
+    bar.value = 'ar';
+    bar.dispatchEvent(new Event('input'));
+    bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settle();
+
+    await click('button', 'Ouvrir les dossiers');
+
+    expect(address()).toBe('/spaces/brumes/folders/notes');
+    expect(document.activeElement).toBe(root().querySelector('app-folder-list h2'));
+    expect(document.activeElement?.textContent).toBe('Dossiers');
   });
 });

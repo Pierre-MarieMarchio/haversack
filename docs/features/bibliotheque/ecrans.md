@@ -73,11 +73,14 @@ Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `P
 ## Formulaire d'un nouveau document
 
 Le bouton « Nouveau document » est sous le nom du dossier ouvert, que le dossier soit vide ou non. Il ouvre une fenêtre
-(R-LIB-44). Un dossier que la campagne n'a pas ne le montre pas.
+(R-LIB-44). Un dossier que la campagne n'a pas ne le montre pas. Une [recherche sans
+résultat](../recherche/ecrans.md#ce-qui-est-livré) ouvre la même fenêtre, le titre cherché déjà rempli, dans le dossier
+ouvert ou, depuis un document, dans celui de ce document.
 
 **Textes livrés**
 
-- Titre de la fenêtre : « Nouveau document », puis « Dans le dossier Personnages. », avec le nom du dossier ouvert
+- Titre de la fenêtre : « Nouveau document », puis « Dans le dossier Personnages. », avec le nom du dossier où le
+  document sera créé
 - Champ « Titre » ; boutons « Annuler » et « Créer »
 - Sans titre : sous le champ, « Donnez un titre à votre document pour continuer. »
 - Titre trop long : sous le champ, « 500 caractères au plus. » ; les espaces du début et de la fin ne comptent pas
@@ -90,13 +93,16 @@ Le bouton « Nouveau document » est sous le nom du dossier ouvert, que le dossi
 **Comportement**
 
 - À l'ouverture, le curseur est dans « Titre » ; fermée par « Annuler » ou Échap, la fenêtre rend le focus au bouton
-- Chaque ouverture part d'un champ vide, sans message
+  qui l'a ouverte
+- Chaque ouverture part sans message : d'un champ vide par « Nouveau document », du titre cherché depuis la recherche
 - Après un refus, la fenêtre reste ouverte et la saisie reste ; on peut renvoyer. Deux envois du même formulaire ne
   créent qu'un document
-- Réussite : la fenêtre se ferme et le document s'ouvre dans l'éditeur. « Précédent » ramène au dossier
+- Réussite : la fenêtre se ferme et le document s'ouvre dans l'éditeur. « Précédent » ramène à l'écran d'où l'on vient,
+  le dossier ou le document
 - La fenêtre fermée pendant l'envoi n'annule pas la création : le document ne s'ouvre pas, la liste du dossier ouvert est
   relue et les nombres des dossiers aussi. Il en va de même si un autre dossier est ouvert avant la réponse : la fenêtre
-  se ferme, et le document n'est pas ouvert
+  se ferme, et le document n'est pas ouvert. Depuis un document, l'écran reste tel quel, et la recherche affichée est
+  redemandée
 - L'écran quitté avant la réponse, rien ne se passe
 
 ## Écran d'un document
@@ -109,7 +115,8 @@ sa barre](#la-page-de-texte-et-sa-barre).
 
 - Titre : celui du document une fois lu ; d'ici là, « Haversack », caché à la vue et lu par un lecteur d'écran
 - En attente du document, puis de l'éditeur pour un document vide : « Chargement du document… »
-- État du texte, sous le titre : « Enregistrement… », « Enregistré », « Non enregistré »
+- Une fois le document lu, sous son titre, la [barre de recherche](../recherche/ecrans.md#ce-qui-est-livré)
+- État du texte, sous la barre de recherche, avec le texte : « Enregistrement… », « Enregistré », « Non enregistré »
 - Sous l'état, tant que le texte n'est pas enregistré, le message de la cause :
   - trop lourd : « Ce document dépasse 1 Mio : il n'est pas enregistré. Votre texte reste à l'écran. » ;
   - changé ailleurs : « Ce document a changé ailleurs. Votre texte n'est pas enregistré : copiez-le, puis rechargez la
@@ -139,6 +146,12 @@ sa barre](#la-page-de-texte-et-sa-barre).
 - Si le texte n'a pas pu être enregistré, la fenêtre de départ s'ouvre. « Rester » ou Échap ne change rien : ni
   l'adresse, ni le texte, ni « Annuler ». Un second départ, avant que le premier soit réglé, le remplace : il n'y a
   qu'une fenêtre, et « Partir et perdre la saisie » suit le dernier
+- La [recherche](../recherche/ecrans.md#ce-qui-est-livré) ne touche ni à l'éditeur ni à « Annuler ». Choisir un autre
+  résultat, « Ouvrir les dossiers » et créer un document depuis elle sont des départs comme les autres ; choisir le
+  document déjà ouvert n'en est pas un
+- Le document est créé avant que celui-ci soit quitté : après « Rester », il existe sans être ouvert, et la recherche,
+  redemandée, le montre au lieu de proposer de le créer encore
+- Si ce qui avait le focus s'est refermé avec la recherche, « Rester » le met sur le titre
 - Un départ attend 30 secondes au plus pour tout ce qui reste à envoyer, un conflit et sa relecture compris ; un second
   départ pendant l'attente ne la prolonge pas. Passé ce délai, la fenêtre s'ouvre sans couper l'envoi en route, et
   « Rester » le laisse aboutir

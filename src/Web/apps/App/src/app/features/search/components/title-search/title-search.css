@@ -1,0 +1,105 @@
+:host,
+.columns,
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-l);
+}
+
+/* The frame is wider than the content: what is left beside it stays free for the zone. */
+.columns {
+  grid-template-columns: minmax(0, var(--size-content));
+}
+
+search {
+  max-inline-size: var(--size-content);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-s);
+}
+
+ui-field {
+  flex: 1 1 12rem;
+}
+
+/* « Effacer la recherche » already does it, under a name a screen reader can say. */
+input::-webkit-search-cancel-button {
+  display: none;
+}
+
+section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-m);
+  overflow-wrap: anywhere;
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--text-size-title);
+}
+
+p {
+  margin: 0;
+}
+
+ul {
+  display: grid;
+  gap: var(--space-m);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-touch-target);
+}
+
+li p {
+  color: var(--color-text-muted);
+  font-size: var(--text-size-small);
+}
+
+.failure {
+  color: var(--color-text-danger);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s);
+}
+
+/* The window, not the container: the frame caps the content, and keeps room beside it for this zone. */
+@media (width > 48rem) {
+  .with-zone {
+    grid-template-columns: minmax(0, var(--size-content)) min(var(--size-zone), 45%);
+    align-items: start;
+  }
+
+  section,
+  .with-zone .content {
+    grid-row: 1;
+  }
+
+  section {
+    grid-column: 2;
+  }
+
+  .with-zone .content {
+    grid-column: 1;
+  }
+}

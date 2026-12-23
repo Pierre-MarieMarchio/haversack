@@ -35,9 +35,11 @@ async function show(...answers: (CreateDocumentOutcome | Promise<CreateDocumentO
   TestBed.configureTestingModule({ providers: [NewDocumentStore, { provide: LIBRARY_PORT, useValue: library }] });
   const emitted = vi.fn<(document: CreatedDocument) => void>();
   const folder = signal(characters);
-  const fixture = TestBed.createComponent(NewDocument, {
-    bindings: [inputBinding('spaceId', () => 'brumes'), inputBinding('folder', folder), outputBinding('created', emitted)],
-  });
+  const make = () =>
+    TestBed.createComponent(NewDocument, {
+      bindings: [inputBinding('spaceId', () => 'brumes'), inputBinding('folder', folder), outputBinding('created', emitted)],
+    });
+  const fixture = make();
   await fixture.whenStable();
   const element = fixture.nativeElement as HTMLElement;
 
@@ -58,6 +60,7 @@ async function show(...answers: (CreateDocumentOutcome | Promise<CreateDocumentO
 
   return {
     fixture,
+    make,
     element,
     createDocument,
     emitted,
@@ -67,7 +70,10 @@ async function show(...answers: (CreateDocumentOutcome | Promise<CreateDocumentO
     title,
     settle,
     press,
-    open: () => press('Nouveau document'),
+    open: async (initialTitle?: string) => {
+      TestBed.inject(NewDocumentStore).open(initialTitle);
+      await settle();
+    },
     cancel: () => press('Annuler'),
     submit: () => press('Créer'),
     enter: async (text: string) => {
@@ -96,10 +102,10 @@ describe('NewDocument', () => {
     vi.restoreAllMocks();
   });
 
-  it('shows one button, its window closed', async () => {
+  it('shows nothing but its window, closed', async () => {
     const { element, dialog } = await show();
 
-    expect([...element.querySelectorAll('button')].filter((button) => button.closest('dialog') === null)).toHaveLength(1);
+    expect([...element.querySelectorAll('button')].filter((button) => button.closest('dialog') === null)).toHaveLength(0);
     expect(dialog().open).toBe(false);
   });
 
@@ -121,23 +127,35 @@ describe('NewDocument', () => {
     expect(dialog().querySelector('p:not(.error)')?.textContent).toBe('Dans le dossier Notes.');
   });
 
-  // The native element focuses the first element of the window that can take it, and gives the focus back on closing:
-  // only a browser does either, so this holds what it starts from.
-  it('opens its window from the focused button, the title first in it', async () => {
-    const atOpening: (Element | null)[] = [];
-    vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(function (this: HTMLDialogElement) {
-      atOpening.push(document.activeElement, this.querySelector('input, button, select, textarea, a[href], [tabindex]'));
-      this.open = true;
-    });
-    const { open, button, title } = await show();
+  it('opens with the title asked for, and empty at the next opening without one', async () => {
+    const { open, cancel, submit, dialog, title, createDocument } = await show(failed);
 
+    await open('Aria');
+
+    expect(dialog().open).toBe(true);
+    expect(title().value).toBe('Aria');
+
+    await submit();
+    expect(createDocument).toHaveBeenCalledExactlyOnceWith('brumes', 'characters', 'Aria', expect.any(String));
+
+    await cancel();
     await open();
 
-    expect(atOpening).toEqual([button('Nouveau document'), title()]);
+    expect(title().value).toBe('');
   });
 
-  it('closes its window on « Annuler » by the native closing, the button still there', async () => {
-    const { open, cancel, dialog, button, createDocument } = await show();
+  it('stays closed when it is made after an opening', async () => {
+    const { open, make } = await show();
+    await open('Aria');
+
+    const later = make();
+    await later.whenStable();
+
+    expect((later.nativeElement as HTMLElement).querySelector('dialog')?.open).toBe(false);
+  });
+
+  it('closes its window on « Annuler » by the native closing', async () => {
+    const { open, cancel, dialog, createDocument } = await show();
     await open();
     const close = vi.spyOn(HTMLDialogElement.prototype, 'close');
 
@@ -145,7 +163,6 @@ describe('NewDocument', () => {
 
     expect(dialog().open).toBe(false);
     expect(close).toHaveBeenCalledOnce();
-    expect(button('Nouveau document').isConnected).toBe(true);
     expect(createDocument).not.toHaveBeenCalled();
   });
 

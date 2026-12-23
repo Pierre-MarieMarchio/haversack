@@ -162,6 +162,13 @@ La mise en page a trois tailles : étroite, moyenne et large. Grand écran et ta
 bord](../features/espaces/ecrans.md#tableau-de-bord) fixe la borne entre moyenne et large à `48rem` : une colonne jusque-là,
 deux au-delà. La borne entre étroite et moyenne attend le premier écran qui en aura besoin.
 
+- Le cadre commun à tous les écrans plafonne le contenu à `48rem`, centré. Un écran qui montre une zone à côté de son
+  contenu, comme la vue d'une campagne et l'écran d'un document avec la [zone de
+  résultats](../features/recherche/ecrans.md#ce-qui-est-livré), le lui demande, et son plafond est la somme de trois
+  rôles, `--size-content`, `--space-l` pour l'écart et `--size-zone`, soit `74rem`, zone ouverte ou fermée : le contenu
+  garde à gauche ses `48rem` au plus, et l'ouverture ne déplace rien au-dessus de lui. Quand la fenêtre n'a pas la place
+  des deux colonnes, seul le contenu se resserre. À `48rem` de fenêtre et en dessous, la zone se place avant le contenu,
+  qu'elle pousse sans le recouvrir.
 - Un composant s'adapte à la largeur de son conteneur, pas à celle de l'écran : un panneau étroit peut s'ouvrir sur un
   grand écran.
 - La mise en page d'un écran entier suit la fenêtre, car le cadre plafonne le contenu : passé cette largeur, celle du
@@ -185,6 +192,7 @@ Les navigateurs pris en charge sont la liste par défaut d'Angular, qui avance a
 | Les défauts d'accessibilité qu'une machine peut voir, dans les deux thèmes | axe, dans les [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) |
 | La page des composants est complète, et jamais livrée | `src/Web/apps/App/src/dev/ui-page/ui-page.spec.ts` et `src/Web/packages/browser-smoke/smoke/apps.spec.ts` |
 | Le tableau de bord sur une colonne jusqu'à `48rem`, sur deux au-delà | le parcours `src/Web/packages/browser-journeys/journeys/space-list.spec.ts` |
+| Ouvrir la zone de résultats ne déplace ni n'élargit la barre, le titre et l'en-tête, et la barre et le titre ont la largeur du contenu | le parcours `src/Web/packages/browser-journeys/journeys/search.spec.ts` |
 | Dans la vue d'une campagne, un nom sans espace plus large que la fenêtre passe à la ligne | le parcours `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` |
 | Une case ou un interrupteur se touche sur 44 px, et un contrôle désactivé se voit | `src/Web/packages/browser-smoke/smoke/components.spec.ts` |
 | L'usage au clavier | un parcours : axe ne le voit pas |

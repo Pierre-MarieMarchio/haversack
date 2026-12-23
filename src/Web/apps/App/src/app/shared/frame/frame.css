@@ -1,7 +1,16 @@
+/* A screen that shows something beside its content is wider all along: nothing moves when that opens. */
+:host {
+  --_max-inline-size: var(--size-content);
+}
+
+:host(.wide) {
+  --_max-inline-size: calc(var(--size-content) + var(--space-l) + var(--size-zone));
+}
+
 header {
   display: flex;
   justify-content: flex-end;
-  max-inline-size: 48rem;
+  max-inline-size: var(--_max-inline-size);
   margin: 0 auto;
   padding: var(--space-m) var(--space-l) 0;
 }
@@ -9,7 +18,7 @@ header {
 main {
   display: grid;
   gap: var(--space-l);
-  max-inline-size: 48rem;
+  max-inline-size: var(--_max-inline-size);
   margin: 0 auto;
   padding: var(--space-l);
 }

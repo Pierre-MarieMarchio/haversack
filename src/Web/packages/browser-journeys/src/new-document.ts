@@ -15,5 +15,5 @@ export async function closeWithEscape(page: Page): Promise<void> {
 export async function openDocumentCreation(page: Page): Promise<void> {
   await tabTo(page, page.getByRole('button', { name: 'Nouveau document' }));
   await page.keyboard.press('Enter');
-  await expect(page.getByLabel('Titre')).toBeFocused();
+  await expect(page.getByLabel('Titre', { exact: true })).toBeFocused();
 }

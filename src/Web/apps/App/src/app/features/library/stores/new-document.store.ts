@@ -5,11 +5,12 @@ import { LIBRARY_PORT, type CreateDocumentOutcome } from '../ports/library.port'
 interface NewDocumentState {
   /** Counts the openings of the form: each one is a send of its own. */
   readonly opening: number;
+  readonly initialTitle: string;
   readonly status: 'idle' | 'sending' | 'limitReached' | 'failed';
 }
 
 export const NewDocumentStore = signalStore(
-  withState<NewDocumentState>({ opening: 0, status: 'idle' }),
+  withState<NewDocumentState>({ opening: 0, initialTitle: '', status: 'idle' }),
   withMethods((store, port = inject(LIBRARY_PORT)) => {
     let attempt: { readonly content: string; readonly idempotencyKey: string } | undefined;
 
@@ -24,9 +25,9 @@ export const NewDocumentStore = signalStore(
     }
 
     return {
-      open(): void {
+      open(title = ''): void {
         attempt = undefined;
-        patchState(store, { opening: store.opening() + 1, status: 'idle' });
+        patchState(store, { opening: store.opening() + 1, initialTitle: title, status: 'idle' });
       },
       /** Answers `undefined`, and sends nothing, while this opening is already sending. */
       async create(spaceId: string, folderId: string, title: string): Promise<CreateDocumentOutcome | undefined> {

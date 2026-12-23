@@ -7,8 +7,9 @@ import { editorOf, expectSaved, isContentSave, nextSave, openNewDocument } from 
 
 const back = (page: Page) => page.getByRole('link', { name: 'Retour au dossier' });
 
-// The link stands before the title, which is out of the tab order, and the bar between it and the text.
+// The link stands before the title, which is out of the tab order; the search then the bar stand between it and the text.
 async function leaveByLink(page: Page): Promise<void> {
+  await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Shift+Tab');
   await expect(back(page)).toBeFocused();

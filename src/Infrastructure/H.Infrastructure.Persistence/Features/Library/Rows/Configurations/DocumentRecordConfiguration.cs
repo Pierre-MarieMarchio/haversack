@@ -33,6 +33,10 @@ internal sealed class DocumentRecordConfiguration : IEntityTypeConfiguration<Doc
             .HasMaxLength(Document.TitleMaxLength)
             .IsRequired();
 
+        builder.Property(record => record.SearchTitle)
+            .IsStoredResultOf("library.simplify_title", nameof(DocumentRecord.Title))
+            .IsRequired();
+
         builder.Property(record => record.Visibility)
             .HasConversion(visibility => VisibilityNames.Of(visibility), name => VisibilityNames.Parse(name))
             .HasMaxLength(VisibilityNames.MaxLength)

@@ -10,6 +10,7 @@ import {
 } from '../../features/library/ports/library.port';
 import { DocumentsStore } from '../../features/library/stores/documents.store';
 import { FoldersStore } from '../../features/library/stores/folders.store';
+import { NewDocumentStore } from '../../features/library/stores/new-document.store';
 import { FolderView } from './folder';
 
 const characters: Folder = { id: 'characters', name: 'Personnages', isUnsorted: false, documentCount: 41 };
@@ -45,18 +46,26 @@ async function open(address: string, { folders = found, holds = pagesOf }: Serve
   TestBed.configureTestingModule({
     providers: [
       { provide: LIBRARY_PORT, useValue: library },
-      provideRouter([{ path: 'spaces/:spaceId/folders/:folderId', component: FolderView, providers: [FoldersStore] }]),
+      provideRouter([
+        {
+          path: 'spaces/:spaceId/folders/:folderId',
+          component: FolderView,
+          providers: [FoldersStore, DocumentsStore, NewDocumentStore],
+        },
+      ]),
     ],
   });
   const harness = await RouterTestingHarness.create(address);
   const router = TestBed.inject(Router);
   const store = harness.routeDebugElement?.injector.get(FoldersStore);
   const documents = harness.routeDebugElement?.injector.get(DocumentsStore);
+  const newDocument = present(harness.routeDebugElement?.injector.get(NewDocumentStore), 'store of the window');
   const page = () => present(harness.routeNativeElement, 'page');
 
   return {
     harness,
     documents,
+    newDocument,
     go: async (url: string) => {
       await harness.navigateByUrl(url);
       await harness.fixture.whenStable();
@@ -131,7 +140,18 @@ describe('FolderView', () => {
 
     await readFolders();
 
-    expect(page().querySelector('h2 ~ app-new-document button')?.textContent.trim()).toBe('Nouveau document');
+    expect(page().querySelector('h2 ~ button')?.textContent.trim()).toBe('Nouveau document');
+  });
+
+  it('asks for the window of a new document, with no title, on its button', async () => {
+    const { page, newDocument, readFolders } = await open('/spaces/brumes/folders/characters');
+    await readFolders();
+    const before = newDocument.opening();
+
+    page().querySelector<HTMLButtonElement>('h2 ~ button')?.click();
+
+    expect(newDocument.opening()).not.toBe(before);
+    expect(newDocument.initialTitle()).toBe('');
   });
 
   it('follows the address from one folder to another, without being made again', async () => {

@@ -6,7 +6,11 @@ description: Les scénarios qui prouvent que la recherche fait ce qui est demand
 
 # Recherche : acceptation
 
-Aucun de ces scénarios n'a encore de test. Les repères `@` relient chaque scénario à sa story, à ses
+Côté API, `SearchTests` prouve ce que la route trouve et refuse ; les scénarios qui passent par l'écran ont des specs
+dans le front pour la vue campagne et pour l'écran d'un document. Les parcours
+`src/Web/packages/browser-journeys/journeys/search.spec.ts` et
+`src/Web/packages/browser-journeys/journeys/search-failure.spec.ts` jouent au clavier, depuis ces deux écrans, le titre
+qui correspond, plus de 20 documents, aucun titre avec la création, et l'échec. Les repères `@` relient chaque scénario à sa story, à ses
 [règles](regles.md) et à son cas de recette.
 
 ## US-14-01 — Rechercher un document par titre
@@ -48,6 +52,49 @@ Fonctionnalité: Rechercher un document par titre
     Étant donné que l'espace ouvert contient "Taxe de 10 %" et "Taxe de 10 pièces"
     Quand le MJ saisit "10 %"
     Alors seul "Taxe de 10 %" apparaît dans les résultats
+
+  @US-14-01 @R-SEA-03
+  Scénario: L'apostrophe courbe vaut la droite
+    Étant donné que l'espace ouvert contient le lieu "L’auberge du Pont"
+    Quand le MJ saisit "l'auberge"
+    Alors "L’auberge du Pont" apparaît dans les résultats
+
+  @US-14-01 @R-SEA-02
+  Scénario: Un document créé avant la recherche se trouve
+    Étant donné que le document "Forêt des Cœurs" a été créé avant que la recherche existe
+    Quand le MJ saisit "foret"
+    Alors "Forêt des Cœurs" apparaît dans les résultats
+
+  @US-14-01
+  Scénario: Plus de 20 documents correspondent
+    Étant donné que 23 titres de l'espace ouvert contiennent "Garde"
+    Quand le MJ saisit "Garde"
+    Alors les 20 premiers par titre s'affichent
+    Et le total affiché est 23
+    Et l'écran invite à préciser la recherche
+
+  @US-14-01 @R-SEA-05
+  Plan du scénario: L'API refuse un texte vide ou trop long
+    Quand une recherche part avec <texte>
+    Alors la réponse est 400
+
+    Exemples:
+      | texte                      |
+      | un texte vide              |
+      | un texte de 101 caractères |
+
+  @US-14-01
+  Scénario: L'écran n'envoie pas un texte trop long
+    Quand le MJ saisit 101 caractères
+    Alors l'écran affiche "100 caractères au plus."
+    Et aucune recherche ne part
+
+  @US-14-01 @R-SEA-03
+  Scénario: Il ne reste rien du texte une fois simplifié
+    Quand le MJ saisit "¨"
+    Alors la réponse est 400
+    Et l'écran affiche "Aucun titre ne correspond" et "Modifiez votre saisie."
+    Et il ne propose pas de créer un document
 
   @US-14-01 @CR-UC14-03
   Scénario: Aucun titre ne correspond

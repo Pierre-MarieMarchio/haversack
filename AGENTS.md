@@ -104,7 +104,7 @@ dotnet cleanarch remove feature <Features>   # reports; --apply removes it, once
   the application, and only a host references the infrastructure modules.
 - [Project layout](docs/reference/organisation-du-projet.md): the project, folder and name of each file.
 - [Feature shapes](docs/architecture/formes-d-une-feature.md): an aggregate when the feature has rules that
-  protect a state, a service over a store otherwise; size does not enter into it.
+  protect a state, a service otherwise, over its store or only other features' ports; size does not enter into it.
 - [Modules and boundaries](docs/architecture/modules-et-frontieres.md): how features meet.
 - [HTTP API](docs/architecture/api-http.md): the contract every endpoint offers.
 - A registration, an anonymous endpoint, a folder word, a domain event or a project joins a list a

@@ -10,14 +10,14 @@ Une part est codée : l'agrégat `Folder` avec `Id`, `SpaceId`, `Name`, `Order`,
 `Folders` avec les colonnes de ces champs, de l'audit et de la version, la réaction à `SpaceCreated`, la liste des
 dossiers d'un espace, et les deux passages qui créent les dossiers manquants et effacent le contenu des espaces
 disparus. S'y ajoutent l'agrégat `Document` avec `Id`, `SpaceId`, `FolderId`, `Title`, `Visibility`, dont la seule
-valeur est `GM_ONLY`, et `Create(space, folder, title)`, la table `Documents`, la création d'un document, dans la limite
-de documents d'un espace, sa lecture, la liste des documents d'un dossier par pages et le nombre de documents de chaque
-dossier. Le contenu est codé pour les blocs `TEXT` seuls : `ContentFormat`, `ReplaceBlocks`, la grammaire de leurs
-nœuds, la table `DocumentBlocks`, la lecture, qui les rend, et la route qui les remplace tous. L'App écrit un document et
-l'enregistre deux secondes après la dernière frappe et quand on le quitte. Dossiers et documents
-s'effacent avec les espaces d'un compte supprimé. Le reste, dont les types, les autres types de bloc, les liens, les
-tags, la corbeille, l'auteur et `CanBeReadBy`, est prévu : les noms anglais de cette page fixent le vocabulaire, le code
-les confirmera. Ce qui est permis ou refusé est dans les [règles](regles.md).
+valeur est `GM_ONLY`, et `Create(space, folder, title)`, la table `Documents` avec son titre simplifié, `SearchTitle`,
+que la base calcule, la création d'un document, dans la limite de documents d'un espace, sa lecture, la liste des
+documents d'un dossier par pages et le nombre de documents de chaque dossier. Le contenu est codé pour les blocs `TEXT`
+seuls : `ContentFormat`, `ReplaceBlocks`, la grammaire de leurs nœuds, la table `DocumentBlocks`, la lecture, qui les
+rend, et la route qui les remplace tous. L'App écrit un document et l'enregistre deux secondes après la dernière frappe
+et quand on le quitte. Dossiers et documents s'effacent avec les espaces d'un compte supprimé. Le reste, dont les types,
+les autres types de bloc, les liens, les tags, la corbeille, l'auteur et `CanBeReadBy`, est prévu : les noms anglais de
+cette page fixent le vocabulaire, le code les confirmera. Ce qui est permis ou refusé est dans les [règles](regles.md).
 
 ## Le modèle documentaire
 
@@ -364,7 +364,7 @@ Le navigateur n'envoie jamais une image droit au stockage : `connect-src 'self'`
 | Lister et vérifier les dossiers | sessions, pour la vue du MJ | Les dossiers de l'espace, et les documents de l'un d'eux. Réservé au MJ |
 | Vérifier un scénario | sessions, pour en associer un à une session | Ce document est-il un `SCENARIO` de cet espace, hors corbeille ? |
 | Documents et dossiers existants | sessions et espaces, pour leur passage de rattrapage | Parmi une liste d'identifiants, ceux qui existent encore, corbeille comprise |
-| Chercher par titre | recherche | Les documents que ce lecteur voit |
+| Chercher par titre, `IDocumentTitleQueries` | recherche | Les documents d'un espace dont le titre contient un texte : les premiers par titre et leur total. Seul le MJ cherche aujourd'hui ; la visibilité entrera dans la requête avec les autres lecteurs |
 | Lire tout le contenu d'un espace | espaces, pour l'export (RB-01-16) | Dossiers, documents, blocs et liens, sans les `PLAYER_PRIVATE` d'autrui ni la corbeille. L'export est un ZIP, avec les images jointes (R-LOC-14) |
 | Importer le contenu d'un espace local | espaces, pour la [migration](../mode-local/domaine.md#import-dun-espace) | La correspondance entre les identifiants locaux et les nouveaux, ou toutes les raisons du refus |
 | Effacer le contenu d'espaces | espaces, à la suppression d'un compte et, à coder, quand sa corbeille arrive à échéance. Le port `ISpaceContentErasure` est commun à toutes les features qui ont du contenu | Les dossiers et les documents sont effacés ; les liens et les fichiers image ne le sont pas encore |
@@ -591,7 +591,7 @@ erDiagram
         uuid FolderId FK
         uuid TypeId FK "nullable"
         varchar Title "500"
-        varchar SearchTitle "sans casse ni accents"
+        text SearchTitle "calculé du titre"
         int ContentFormat "version du format des blocs"
         jsonb Properties "nullable"
         varchar Visibility "GM_ONLY par défaut"
@@ -628,11 +628,12 @@ les partages déjà faits.
 `Folders` et `Documents` portent aussi les dates et auteurs d'audit, et la version de la ligne, fournis par le
 template.
 
+`SearchTitle` n'a pas d'index : [la recherche](../recherche/domaine.md#ce-que-la-base-doit-offrir) dit pourquoi.
+
 | Index | Sert à |
 |---|---|
 | `Documents` : `SpaceId`, `FolderId`, date de modification, `Id` | Ouvrir un dossier, le plus récemment modifié d'abord (R-LIB-58), et compter les documents d'un dossier et de l'espace |
 | `Documents` : `SpaceId`, `TypeId`, lignes `ACTIVE` | Lister les scénarios ou les fiches de personnage d'un espace |
-| `Documents` : `SearchTitle` en trigrammes, lignes `ACTIVE` | Chercher une partie de titre. Demande l'extension `pg_trgm` |
 | `Documents` : `TrashedAt`, lignes `TRASHED` | Vider la corbeille |
 | `Documents` : `AuthorId`, lignes `PLAYER_PRIVATE` | Effacer les données d'un compte |
 | `DocumentBlocks` : la clé, `DocumentId` et `Order` | Lire un document, et R-LIB-47 |
