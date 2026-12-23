@@ -914,6 +914,7 @@ describe('a search from a document being written', () => {
     it('saves the text first, then opens the window of the new document, which leads to it', async () => {
       const page = await writeAndSearch();
       const answer = page.heldAnswer();
+      const showModal = vi.spyOn(HTMLDialogElement.prototype, 'showModal');
 
       await askToCreate(page);
 
@@ -921,10 +922,13 @@ describe('a search from a document being written', () => {
       expect(page.windows()).toBe(0);
       await answer({ status: 'saved', version: '"2"' });
       expect(page.isCreating()).toBe(true);
+      expect(showModal).toHaveBeenCalledOnce();
       expect(page.createDocument).not.toHaveBeenCalled();
       await page.click('Créer');
       expect(page.address()).toBe(drakonAddress);
       expect(page.windows()).toBe(0);
+      expect(page.searchTitles).toHaveBeenCalledOnce();
+      showModal.mockRestore();
       await page.browserBack();
       expect(page.address()).toBe(ariaAddress);
     });
