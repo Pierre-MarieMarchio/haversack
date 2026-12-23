@@ -2,6 +2,7 @@
 using Haversack.Domain.Core.Common.Events;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 
 namespace Haversack.Infrastructure.Core.Common.Saving.DomainEvents;
@@ -100,7 +101,7 @@ public sealed class DomainEventDispatchSaveChangesInterceptor(
             return;
         }
 
-        await DetachCommittedTransactionAsync(eventData.Context, eventData.TransactionId, cancellationToken);
+        await DisposeCommittedTransactionAsync(eventData.Context, eventData.TransactionId);
         await PublishAsync(committed);
     }
 
@@ -146,19 +147,19 @@ public sealed class DomainEventDispatchSaveChangesInterceptor(
         return Task.CompletedTask;
     }
 
-    private static async Task DetachCommittedTransactionAsync(
-        DbContext? context,
-        Guid transactionId,
-        CancellationToken cancellationToken)
+    // Disposing returns the connection to the pool before the consumers ask for their own; detaching would not.
+    private static async Task DisposeCommittedTransactionAsync(DbContext? context, Guid transactionId)
     {
-        if (context?.Database.CurrentTransaction?.TransactionId == transactionId)
+        if (context?.Database.CurrentTransaction is { } transaction && transaction.TransactionId == transactionId)
         {
-            await context.Database.UseTransactionAsync(null, cancellationToken);
+            await transaction.DisposeAsync();
         }
     }
 
     private async Task PublishAsync(List<PendingEvent> pendingEvents)
     {
+        AmbientExecutionStrategy.Suspend();
+
         foreach (var domainEvent in pendingEvents.Select(pending => pending.Event))
         {
             try
@@ -225,6 +226,15 @@ public sealed class DomainEventDispatchSaveChangesInterceptor(
             + "committed. The commit stands and the remaining events are still published, but this "
             + "event did not reach that consumer and will not be retried.",
             domainEvent.GetType().Name);
+
+    // A strategy started inside another one never retries, and a consumer must keep its own retry. Only a
+    // subclass of ExecutionStrategy can reach the ambient one. Its caller must stay async, which hands the
+    // ambient strategy back on return.
+    private abstract class AmbientExecutionStrategy(ExecutionStrategyDependencies dependencies)
+        : ExecutionStrategy(dependencies, 0, TimeSpan.Zero)
+    {
+        public static void Suspend() => Current = null;
+    }
 
     private sealed record PendingEvent(DbContext Context, IDomainEventSource Source, IDomainEvent Event);
 
