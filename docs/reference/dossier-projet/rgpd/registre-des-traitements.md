@@ -35,7 +35,7 @@ Les durées et les effacements sont détaillés dans
 | PR-09 | Recontacter un MJ volontaire | Aucune donnée | — | — | Non prévu : l'application ne demande aucune adresse de contact |
 | PR-10 | Héberger ce que le MJ écrit sur d'autres personnes | Personnes décrites : texte libre | Haversack serait sous-traitant du MJ, à valider | Vie de l'espace | Prévu |
 | PR-11 | Détecter et comprendre les attaques sur les comptes | Titulaire ou visiteur : identifiant du compte, adresse IP, navigateur, heure | Intérêt légitime, à valider | 90 jours, même après la suppression du compte | Fait |
-| PR-12 | Enregistrer le contenu de la personne | MJ et joueurs : espaces, documents, sessions, fichiers, trace des imports | Exécution du contrat, à valider | Vie du compte ou de l'espace ; 30 jours en corbeille | Fichiers, espaces, titres et texte des documents faits (le texte par l'API seule), le reste prévu |
+| PR-12 | Enregistrer le contenu de la personne | MJ et joueurs : espaces, documents, sessions, fichiers, trace des imports | Exécution du contrat, à valider | Vie du compte ou de l'espace ; 30 jours en corbeille | Fichiers, espaces, titres et texte des documents faits, le reste prévu |
 | PR-13 | Répondre aux demandes de droits | Demandeur : message, nom, espace, dates | Obligation légale, à valider | À décider | Prévu, [procédure](procedure-droits-invites.md) |
 | PR-14 | Prévenir les membres actifs d'un espace effacé avec le compte de son propriétaire (R-SPA-45) | Membre : adresse e-mail, langue | À valider | Le temps de l'envoi | Prévu |
 | PR-15 | Prévenir, puis effacer un compte resté 24 mois sans connexion | Titulaire : adresse e-mail, langue, date de la dernière connexion | À valider | 30 jours après l'e-mail, sauf connexion. À valider | Prévu |

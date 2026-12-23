@@ -1,0 +1,36 @@
+@if (isKnown()) {
+  @defer (on immediate) {
+    <p class="writing-state">
+      @if (writing.status() === 'saving') {
+        <span i18n>Enregistrement…</span>
+      }
+      <!-- Out of sight while saving, with what it last said: a screen reader speaks only when that changes. -->
+      <span role="status" [class.hidden-from-sight]="writing.status() === 'saving'">
+        @if (wasKept()) {
+          <ng-container i18n>Enregistré</ng-container>
+        } @else {
+          <ng-container i18n>Non enregistré</ng-container>
+        }
+      </span>
+    </p>
+    <app-document-editor #editor [content]="document().content" (written)="writing.write($event)" (ready)="announceEditor(editor)" />
+  } @placeholder {
+    @if (isEmpty()) {
+      <ui-loading label="Chargement du document…" i18n-label />
+    } @else {
+      <app-document-reader [blocks]="document().content.blocks" />
+    }
+  } @error {
+    <ui-message tone="danger">
+      <span i18n>L'éditeur n'a pas pu s'ouvrir. Vous pouvez lire le document, ou réessayer.</span>
+      <button uiButton variant="secondary" (click)="retry()" i18n>Réessayer</button>
+    </ui-message>
+    <app-document-reader [blocks]="document().content.blocks" />
+  }
+} @else {
+  <ui-message>
+    <span i18n>Ce document vient d'une version plus récente d'Haversack. Rechargez la page pour le modifier.</span>
+    <button uiButton variant="secondary" (click)="reload()" i18n>Recharger</button>
+  </ui-message>
+  <app-document-reader [blocks]="document().content.blocks" />
+}

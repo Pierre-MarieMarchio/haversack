@@ -12,11 +12,11 @@ déconnecter (l'accueil, la connexion, le tableau de bord et le profil), et deux
 adaptateur en ligne, ses quatre stores, `NewSpaceStore`, `OpenSpaceStore`, `SpaceListStore` et `SpaceLimitStore`, la
 liste des espaces et le compteur de la limite, que le tableau de bord montre, la création d'un espace, qu'il ouvre, et
 la vue d'un espace. `library` montre dans cette vue les dossiers, avec leur nombre de documents, et la liste par pages
-de ceux du dossier ouvert, y crée un document, et en lit un sur son propre écran : son port, son adaptateur en ligne,
+de ceux du dossier ouvert, y crée un document, et en écrit un sur son propre écran : son port, son adaptateur en ligne,
 ses stores `FoldersStore`, `DocumentsStore`, `NewDocumentStore`, `OpenDocumentStore` et `DocumentWritingStore`, et les
 règles qui cachent « Non classés », choisissent les pages et passent d'une page d'écriture à ses blocs. Elle a aussi
 `DocumentEditor`, avec sa barre `FormattingBar`, seuls à importer Tiptap, et `DocumentReader`, qui montre des blocs sans
-lui. Aucun écran n'emploie encore `DocumentWritingStore` ni ces trois composants. La vue d'un espace fournit
+lui. L'écran d'un document ne charge l'éditeur, par `@defer`, qu'à l'ouverture d'un document. La vue d'un espace fournit
 `FoldersStore`, que lit l'écran du dossier, son écran enfant. Le reste de la page fixe les règles que le code de l'App
 devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans [Front web](../features/front-web.md) ; ses
 couleurs, ses composants et ses tailles sont dans [le système de design](systeme-de-design.md).
@@ -141,7 +141,7 @@ définitive avant son ouverture : en changer ferait perdre l'accès aux données
 | `/spaces/new` | la création d'un espace, réservée à une personne connectée : sinon la connexion s'ouvre |
 | `/spaces/<spaceId>` | la vue d'un espace, réservée à une personne connectée : sinon la connexion s'ouvre |
 | `/spaces/<spaceId>/folders/<folderId>` | un dossier ouvert dans la vue de son espace |
-| `/spaces/<spaceId>/documents/<documentId>` | un document en lecture, réservé à une personne connectée : sinon la connexion s'ouvre |
+| `/spaces/<spaceId>/documents/<documentId>` | un document, qui s'y écrit, réservé à une personne connectée : sinon la connexion s'ouvre |
 
 - Les adresses sont en anglais, comme le code : `/spaces/<spaceId>/documents/<documentId>`.
 - Un espace local et un espace en ligne ont la même forme d'adresse. Le store choisit la source.

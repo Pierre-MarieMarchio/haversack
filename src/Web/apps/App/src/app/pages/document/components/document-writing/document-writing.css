@@ -1,0 +1,10 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+}
+
+.writing-state {
+  margin: 0;
+  color: var(--color-text-muted);
+}

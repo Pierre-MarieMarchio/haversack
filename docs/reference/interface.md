@@ -17,8 +17,8 @@ Une vue change de mode, elle ne se recharge pas. Ce principe sert NFR-PERF-01, N
 Un écart, tant qu'une mesure ne demande pas mieux : le [tableau de bord](../features/espaces/ecrans.md#tableau-de-bord)
 relit sa liste à chaque ouverture, avec son message d'attente, et la
 [vue campagne](../features/espaces/ecrans.md#vue-campagne) la liste d'un dossier à chaque ouverture d'un dossier ou d'une
-page, et tout ce qu'elle montre au retour d'un document, dont la
-[lecture](../features/bibliotheque/ecrans.md#lecture-dun-document) le relit à chaque ouverture.
+page, et tout ce qu'elle montre au retour d'un document, dont
+[l'écran](../features/bibliotheque/ecrans.md#écran-dun-document) le relit à chaque ouverture.
 Le [ticket T7](https://github.com/Pierre-MarieMarchio/haversack/issues/15) mesure ce parcours.
 
 ## Ossature

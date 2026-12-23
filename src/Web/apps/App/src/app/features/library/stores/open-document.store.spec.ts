@@ -128,4 +128,17 @@ describe('OpenDocumentStore', () => {
     expect(store.document()).toEqual(brom);
     expect(store.version()).toBe('"9"');
   });
+
+  it.each([
+    [found(brom, '"2"'), true],
+    [{ status: 'notFound' } as const, true],
+    [{ status: 'unavailable' } as const, false],
+  ])('says whether the server answers, from %o, and leaves what is open as it is', async (answer, isAnswering) => {
+    await store.open('brumes', 'aria');
+    readDocument.mockClear().mockResolvedValue(answer);
+
+    await expect(store.isServerAnswering()).resolves.toBe(isAnswering);
+    expect(readDocument).toHaveBeenCalledExactlyOnceWith('brumes', 'aria');
+    expect([store.status(), store.document(), store.version()]).toEqual(['found', aria, '"1"']);
+  });
 });

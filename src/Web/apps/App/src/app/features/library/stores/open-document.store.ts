@@ -34,6 +34,19 @@ export const OpenDocumentStore = signalStore(
             : { status: outcome.status },
         );
       },
+      /** Reads the open document again, only to know whether the server answers: nothing kept here changes. */
+      async isServerAnswering(): Promise<boolean> {
+        const spaceId = store.spaceId();
+        const document = store.document();
+
+        if (spaceId === null || document === null) {
+          return false;
+        }
+
+        const outcome = await port.readDocument(spaceId, document.id);
+
+        return outcome.status !== 'unavailable';
+      },
       /** Answers `undefined` once another document took the place of this one. */
       versionOf(documentId: string): string | undefined {
         return store.document()?.id === documentId ? (store.version() ?? undefined) : undefined;

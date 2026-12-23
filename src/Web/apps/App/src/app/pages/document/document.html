@@ -10,7 +10,12 @@
       <ui-loading label="Chargement du document…" i18n-label />
     }
     @case ('found') {
-      <p i18n>Ce document est vide pour l'instant.</p>
+      @if (store.document(); as document) {
+        <!-- By identifier: nothing promises that a loading state is rendered between two documents. -->
+        @for (opened of [document]; track opened.id) {
+          <app-document-writing [document]="opened" (emptyEditorReady)="takeCursor($event)" />
+        }
+      }
     }
     @case ('notFound') {
       <ui-message i18n>Ce document est introuvable. Il n'existe pas, ou vous n'y avez pas accès.</ui-message>

@@ -6,13 +6,12 @@ description: Ce que le MJ voit et peut faire dans la navigation par dossiers, l'
 
 # Bibliothèque : écrans
 
-Aucun de ces trois écrans n'est codé. La [vue campagne](../espaces/ecrans.md#vue-campagne) ouvre déjà un dossier, liste
-les titres de ses documents par pages, et [crée un document](#formulaire-dun-nouveau-document), qui s'ouvre
-[en lecture](#lecture-dun-document) ; écrire dans un document et le ranger sont à coder. Les trois écrans sont tous côté
-MJ, en préparation. La [page de texte de l'éditeur](#la-page-de-texte-et-sa-barre), sa barre et le composant qui montre
-des blocs en lecture sont codés, sans qu'aucun écran les pose encore. Ce qu'ils partagent avec les autres est dans
-[l'interface](../../reference/interface.md). Un joueur lit les documents dans la vue joueur, décrite par la feature
-sessions, sans jamais voir les dossiers (AR-03).
+La [vue campagne](../espaces/ecrans.md#vue-campagne) ouvre déjà un dossier, liste les titres de ses documents par pages,
+et [crée un document](#formulaire-dun-nouveau-document), qui s'écrit sur [son écran](#écran-dun-document). De ces trois
+écrans, seul l'[éditeur de document](#éditeur-de-document) est codé en partie ; ranger un document, le reste de la
+navigation par dossiers et l'éditeur de scénario sont à coder. Les trois écrans sont tous côté MJ, en préparation. Ce
+qu'ils partagent avec les autres est dans [l'interface](../../reference/interface.md). Un joueur lit les documents dans la
+vue joueur, décrite par la feature sessions, sans jamais voir les dossiers (AR-03).
 
 ## Navigation par dossiers
 
@@ -94,22 +93,27 @@ Le bouton « Nouveau document » est sous le nom du dossier ouvert, que le dossi
 - Chaque ouverture part d'un champ vide, sans message
 - Après un refus, la fenêtre reste ouverte et la saisie reste ; on peut renvoyer. Deux envois du même formulaire ne
   créent qu'un document
-- Réussite : la fenêtre se ferme et le document s'ouvre en lecture. « Précédent » ramène au dossier
+- Réussite : la fenêtre se ferme et le document s'ouvre dans l'éditeur. « Précédent » ramène au dossier
 - La fenêtre fermée pendant l'envoi n'annule pas la création : le document ne s'ouvre pas, la liste du dossier ouvert est
   relue et les nombres des dossiers aussi. Il en va de même si un autre dossier est ouvert avant la réponse : la fenêtre
   se ferme, et le document n'est pas ouvert
 - L'écran quitté avant la réponse, rien ne se passe
 
-## Lecture d'un document
+## Écran d'un document
 
-Un document se lit à `/spaces/<spaceId>/documents/<documentId>`, pour une personne connectée. Il ne se modifie pas
-encore : l'[éditeur de document](#éditeur-de-document) prendra sa place.
+Un document s'ouvre à `/spaces/<spaceId>/documents/<documentId>`, pour une personne connectée, et s'y écrit. De
+l'[éditeur de document](#éditeur-de-document), il a le titre, sans le modifier, et le contenu, avec la [page de texte et
+sa barre](#la-page-de-texte-et-sa-barre).
 
 **Textes livrés**
 
 - Titre : celui du document une fois lu ; d'ici là, « Haversack », caché à la vue et lu par un lecteur d'écran
-- En attente : « Chargement du document… »
-- Document lu : « Ce document est vide pour l'instant. »
+- En attente du document, puis de l'éditeur pour un document vide : « Chargement du document… »
+- État du texte, sous le titre : « Enregistrement… », « Enregistré », « Non enregistré »
+- Contenu plus récent que l'App : « Ce document vient d'une version plus récente d'Haversack. Rechargez la page pour le
+  modifier. », avec « Recharger »
+- Éditeur non chargé : « L'éditeur n'a pas pu s'ouvrir. Vous pouvez lire le document, ou réessayer. », avec
+  « Réessayer »
 - Document que la campagne n'a pas : « Ce document est introuvable. Il n'existe pas, ou vous n'y avez pas accès. »
 - Lecture en échec : « Haversack ne répond pas pour l'instant. Réessayez dans un instant. », avec « Réessayer », qui
   relit le même document et place le focus sur le titre
@@ -117,7 +121,23 @@ encore : l'[éditeur de document](#éditeur-de-document) prendra sa place.
   l'écran s'ouvre autrement
 - Tant que le document n'est pas lu, introuvable ou en échec : « Retour à la campagne »
 
-**Accessibilité** : le focus va sur le titre quand le document est lu.
+**Comportement**
+
+- L'éditeur est chargé à part, quand un document s'ouvre. En attendant, un document qui a du texte se lit
+- Le texte part deux secondes après la dernière frappe (R-LIB-49). Quitter l'écran avant ce délai perd la dernière
+  saisie : l'enregistrement au départ est à coder, comme les messages d'un envoi en échec et son « Réessayer »
+- Un contenu plus récent que l'App se lit sans se modifier : l'éditeur n'est pas chargé et rien n'est envoyé (R-LIB-61).
+  « Recharger » recharge la page
+- L'éditeur non chargé laisse lire. Son « Réessayer » vérifie que le serveur répond, puis recharge la page ; sans réponse,
+  le message et la lecture restent
+- D'un document à un autre, rien ne passe : ni la saisie en attente, ni un envoi refusé, ni « Annuler »
+
+**Accessibilité**
+
+- À l'ouverture, le focus va sur le titre. Pour un document vide, le curseur passe ensuite dans le texte, dès que
+  l'éditeur est là, sauf si le focus a été mis ailleurs. Ni un enregistrement ni un titre relu ne le déplacent
+- Un lecteur d'écran n'annonce que « Enregistré » et « Non enregistré », quand l'un remplace l'autre : une pause
+  d'écriture suivie d'un envoi réussi ne dit rien
 
 ## Éditeur de document
 

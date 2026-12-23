@@ -25,6 +25,22 @@ interface Modifiers {
   readonly keyCode?: number;
 }
 
+export function editorIn(element: ParentNode) {
+  const page = found(element.querySelector<HTMLElement & { readonly editor: Editor }>('.tiptap'), 'page of text');
+
+  return { page, editor: page.editor };
+}
+
+export function typeInto(editor: Editor, text: string): void {
+  for (const character of text) {
+    const { from, to } = editor.state.selection;
+    const insert = () => editor.state.tr.insertText(character, from, to);
+    if (!editor.view.someProp('handleTextInput', (handle) => handle(editor.view, from, to, character, insert))) {
+      editor.view.dispatch(insert());
+    }
+  }
+}
+
 /** The real editor on a page, with what a writer does to it. */
 export async function openPage(blocks: readonly ContentBlock[] = []) {
   const written = vi.fn<(content: DocumentContent) => void>();
@@ -35,17 +51,10 @@ export async function openPage(blocks: readonly ContentBlock[] = []) {
   });
   await fixture.whenStable();
   const element = fixture.nativeElement as HTMLElement;
-  const page = found(element.querySelector<HTMLElement & { readonly editor: Editor }>('.tiptap'), 'page of text');
-  const { editor } = page;
+  const { page, editor } = editorIn(element);
 
   const type = (text: string) => {
-    for (const character of text) {
-      const { from, to } = editor.state.selection;
-      const insert = () => editor.state.tr.insertText(character, from, to);
-      if (!editor.view.someProp('handleTextInput', (handle) => handle(editor.view, from, to, character, insert))) {
-        editor.view.dispatch(insert());
-      }
-    }
+    typeInto(editor, text);
   };
 
   /** False when the editor keeps the key for itself. */

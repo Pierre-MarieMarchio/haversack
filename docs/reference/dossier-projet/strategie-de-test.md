@@ -61,7 +61,7 @@ Ces tests jouent le rôle de l'attaquant.
 | Rejouer un jeton de rafraîchissement | Toutes les sessions du compte sont terminées | Fait |
 | Apprendre si une adresse a un compte | Réponses identiques | Fait |
 | Occuper l'adresse d'autrui avant lui | Aucun compte sans preuve de l'adresse | Fait |
-| Glisser un script dans un document | Contenu refusé, aucun script exécuté | Le refus du serveur et la politique du navigateur sont faits ; l'App est prévue |
+| Glisser un script dans un document | Contenu refusé, aucun script exécuté | Fait : le refus du serveur, la politique du navigateur, et l'App à la lecture et au collage |
 | Falsifier un fichier de migration | Auteur, propriétaire et identifiants ignorés, espace refusé en entier s'il est invalide | Prévu |
 | Appeler l'API depuis le mode local | Aucune requête | Prévu |
 
