@@ -59,10 +59,14 @@ export class DocumentView {
     // Not with the document: most readings search nothing.
     effect(() => {
       const spaceId = this.spaceId();
-      const isSearching = this.search.askedText() !== null;
+      // The text and not only that there is one: each new one gives a failed reading another try.
+      const askedText = this.search.askedText();
 
       untracked(() => {
-        if (isSearching && this.folders.spaceId() !== spaceId) {
+        const status = this.folders.status();
+        const hasFailed = status === 'unavailable' || status === 'notReady';
+
+        if (askedText !== null && (this.folders.spaceId() !== spaceId || hasFailed)) {
           void this.folders.load(spaceId);
         }
       });

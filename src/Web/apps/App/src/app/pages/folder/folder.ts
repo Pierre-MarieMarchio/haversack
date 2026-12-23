@@ -34,18 +34,17 @@ export class FolderView {
 
   protected readonly documentLink = documentAddress;
   protected readonly spaceId = computed(() => this.params()['spaceId'] as string);
-  private readonly folderId = computed(() => this.params()['folderId'] as string);
   protected readonly page = computed(() => pageOfAddress(this.queryParams().get('page')));
   protected readonly areFoldersRead = computed(
     () => this.folders.status() === 'found' && this.folders.spaceId() === this.spaceId(),
   );
-  protected readonly folder = computed(() => this.folders.entities().find(({ id }) => id === this.folderId()) ?? null);
+  protected readonly folder = this.folders.openFolder;
 
   constructor() {
     effect(() => {
       const isTooFar =
         this.documents.status() === 'beyondLast' &&
-        this.documents.folderId() === this.folderId() &&
+        this.documents.folderId() === this.folder()?.id &&
         this.documents.page() === this.page();
 
       if (isTooFar) {

@@ -4,7 +4,7 @@
 }
 
 :host(.wide) {
-  --_max-inline-size: 74rem;
+  --_max-inline-size: calc(var(--size-content) + var(--space-l) + var(--size-zone));
 }
 
 header {

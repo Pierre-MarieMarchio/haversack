@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import type { Folder } from '../models/folder.model';
 import { LIBRARY_PORT, type LibraryPort, type ListFoldersOutcome } from '../ports/library.port';
 import { FoldersStore } from './folders.store';
@@ -23,7 +24,9 @@ describe('FoldersStore', () => {
   beforeEach(() => {
     listFolders.mockReset().mockResolvedValue(found(characters));
     const library: Pick<LibraryPort, 'listFolders'> = { listFolders };
-    TestBed.configureTestingModule({ providers: [FoldersStore, { provide: LIBRARY_PORT, useValue: library }] });
+    TestBed.configureTestingModule({
+      providers: [FoldersStore, { provide: LIBRARY_PORT, useValue: library }, provideRouter([{ path: '**', children: [] }])],
+    });
     store = TestBed.inject(FoldersStore);
   });
 
@@ -153,5 +156,40 @@ describe('FoldersStore', () => {
 
     expect(store.status()).toBe('found');
     expect(store.entities()).toEqual([characters]);
+  });
+
+  it.each([
+    ['its own', '/spaces/brumes/folders/characters', characters],
+    ['its second page', '/spaces/brumes/folders/characters?page=2', characters],
+    ['that of an unknown folder', '/spaces/brumes/folders/elsewhere', null],
+    ['that of a folder of another space', '/spaces/cendres/folders/characters', null],
+    ['that of a document', '/spaces/brumes/documents/characters', null],
+    ['that of the space alone', '/spaces/brumes', null],
+  ])('holds the folder the address names as open, the address being %s', async (_, address, open) => {
+    await store.load('brumes');
+
+    await TestBed.inject(Router).navigateByUrl(address);
+
+    expect(store.openFolder()).toEqual(open);
+  });
+
+  it('has no open folder left once the address leaves it', async () => {
+    await store.load('brumes');
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/spaces/brumes/folders/characters');
+    expect(store.openFolder()).toEqual(characters);
+
+    await router.navigateByUrl('/spaces/brumes/documents/aria');
+
+    expect(store.openFolder()).toBeNull();
+  });
+
+  it('has its open folder as soon as the folders the address names are read', async () => {
+    await TestBed.inject(Router).navigateByUrl('/spaces/brumes/folders/characters');
+    expect(store.openFolder()).toBeNull();
+
+    await store.load('brumes');
+
+    expect(store.openFolder()).toEqual(characters);
   });
 });

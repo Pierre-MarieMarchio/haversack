@@ -159,10 +159,11 @@ deux au-delà. La borne entre étroite et moyenne attend le premier écran qui e
 
 - Le cadre commun à tous les écrans plafonne le contenu à `48rem`, centré. Un écran qui montre une zone à côté de son
   contenu, comme la vue d'une campagne et l'écran d'un document avec la [zone de
-  résultats](../features/recherche/ecrans.md#ce-qui-est-livré), le lui demande, et son plafond est de `74rem`, zone
-  ouverte ou fermée : le contenu garde à gauche ses `48rem` au plus, et l'ouverture ne déplace rien au-dessus de lui.
-  Quand la fenêtre n'a pas la place des deux colonnes, seul le contenu se resserre. À `48rem` de fenêtre et en dessous,
-  la zone se place avant le contenu, qu'elle pousse sans le recouvrir.
+  résultats](../features/recherche/ecrans.md#ce-qui-est-livré), le lui demande, et son plafond est la somme de trois
+  rôles, `--size-content`, `--space-l` pour l'écart et `--size-zone`, soit `74rem`, zone ouverte ou fermée : le contenu
+  garde à gauche ses `48rem` au plus, et l'ouverture ne déplace rien au-dessus de lui. Quand la fenêtre n'a pas la place
+  des deux colonnes, seul le contenu se resserre. À `48rem` de fenêtre et en dessous, la zone se place avant le contenu,
+  qu'elle pousse sans le recouvrir.
 - Un composant s'adapte à la largeur de son conteneur, pas à celle de l'écran : un panneau étroit peut s'ouvrir sur un
   grand écran.
 - La mise en page d'un écran entier suit la fenêtre, car le cadre plafonne le contenu : passé cette largeur, celle du

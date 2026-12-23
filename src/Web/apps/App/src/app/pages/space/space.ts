@@ -1,4 +1,4 @@
-import { afterRenderEffect, Component, computed, effect, inject, viewChild } from '@angular/core';
+import { afterRenderEffect, Component, effect, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { Button, Loading, Message } from '@haversack/ui';
@@ -35,16 +35,7 @@ export class SpaceView {
   private readonly documents = inject(DocumentsStore);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  /** The folder the address names, once the folders of its space are read. */
-  protected readonly openFolder = computed(() => {
-    // Neither snapshot read below is a signal: this one changes with each address reached.
-    this.router.lastSuccessfulNavigation();
-    const folderId = this.route.firstChild?.snapshot.params['folderId'] as string | undefined;
-
-    return this.folders.spaceId() === this.spaceId()
-      ? (this.folders.entities().find(({ id }) => id === folderId) ?? null)
-      : null;
-  });
+  protected readonly openFolder = this.folders.openFolder;
 
   constructor() {
     this.focusFoldersIfAsked();

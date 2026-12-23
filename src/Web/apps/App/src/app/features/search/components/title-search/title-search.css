@@ -86,7 +86,7 @@ li p {
 /* The window, not the container: the frame caps the content, and keeps room beside it for this zone. */
 @media (width > 48rem) {
   .with-zone {
-    grid-template-columns: minmax(0, var(--size-content)) min(24.5rem, 45%);
+    grid-template-columns: minmax(0, var(--size-content)) min(var(--size-zone), 45%);
     align-items: start;
   }
 

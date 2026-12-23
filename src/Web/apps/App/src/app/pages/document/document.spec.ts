@@ -313,6 +313,44 @@ describe('a search from a document', () => {
     expect(listFolders).toHaveBeenCalledExactlyOnceWith('brumes');
   });
 
+  it.each(['unavailable', 'notReady'] as const)(
+    'reads the folders again at the next text searched after a reading %s, and offers the creation',
+    async (status) => {
+      const { page, search, searchTitles, listFolders } = await open(aria);
+      listFolders.mockResolvedValueOnce({ status });
+      searchTitles.mockResolvedValue(nothingFound);
+      await search('dra');
+      expect(listFolders).toHaveBeenCalledOnce();
+
+      await search('drakon');
+
+      expect(listFolders.mock.calls).toEqual([['brumes'], ['brumes']]);
+      expect(page().querySelector('ui-empty-state button')?.textContent.trim()).toBe('Créer « drakon »');
+    },
+  );
+
+  it('reads nothing once the bar is emptied after a failed reading, and reads again for the same text searched anew', async () => {
+    const { search, listFolders, press } = await open(aria);
+    listFolders.mockResolvedValueOnce({ status: 'unavailable' });
+    await search('br');
+
+    await press('Effacer la recherche');
+    expect(listFolders).toHaveBeenCalledOnce();
+    await search('br');
+
+    expect(listFolders).toHaveBeenCalledTimes(2);
+  });
+
+  it('asks for no other reading of the folders while one is under way', async () => {
+    const { listFolders, search } = await open(aria);
+    listFolders.mockReturnValueOnce(new Promise(() => undefined));
+
+    await search('br');
+    await search('bro');
+
+    expect(listFolders).toHaveBeenCalledExactlyOnceWith('brumes');
+  });
+
   it('searches, and reads the folders of, the space of the document the address passes to', async () => {
     const { harness, listFolders, search, searchTitles, settle } = await open(aria, found('cora', 'Cora'));
     await search('br');
