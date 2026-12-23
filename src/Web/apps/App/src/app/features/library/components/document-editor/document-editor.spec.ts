@@ -18,6 +18,16 @@ const numbers = (start: number, ...content: ContentNode[]): ContentNode => ({
   content,
 });
 
+const marked = (text: string, ...types: string[]): ContentNode => ({
+  type: 'text',
+  text,
+  marks: types.map((type) => ({ type })),
+});
+const line = (...content: (string | ContentNode)[]): ContentNode => ({
+  type: 'paragraph',
+  content: content.map((part) => (typeof part === 'string' ? { type: 'text', text: part } : part)),
+});
+
 /** `levels` bulleted lists, one in the other, each with one item named after its level. */
 function nested(levels: number, last: readonly ContentNode[] = [], from = 1): ContentNode {
   const rest = from === levels ? last : [nested(levels, last, from + 1)];
@@ -364,6 +374,44 @@ describe('DocumentEditor', () => {
       ]);
     });
 
+    const lines = '<span style="display: block">Aria</span><span style="display: block">Brom</span>';
+    it.each<[string, string, readonly ContentNode[]]>([
+      ['shown on two lines', `<h1>${lines}</h1>`, [title(1, 'Aria'), title(1, 'Brom')]],
+      ['copied from here', `<h3 data-level="2">${lines}</h3>`, [title(2, 'Aria'), title(2, 'Brom')]],
+      [
+        'laid out in a row, its anchor first',
+        '<h2 style="display: flex"><a>#</a><span>Aria</span></h2>',
+        [title(2, '#'), title(2, 'Aria')],
+      ],
+      ['made of paragraphs', '<h2><p>Aria</p><p>Brom</p></h2>', [title(2, 'Aria'), title(2, 'Brom')]],
+      [
+        'around a list, which stays one',
+        '<h2>Aria<ul><li>Brom</li></ul>Cyr</h2>',
+        [title(2, 'Aria'), bullets(item(paragraph('Brom'))), title(2, 'Cyr')],
+      ],
+      ['that shows a picture beside its words', '<h2 style="display: flex"><img><span>Aria</span></h2>', [title(2, 'Aria')]],
+    ])('makes a title of every line of a title %s', async (_name, html, expected) => {
+      const { pasteHtml, nodes } = await openPage();
+
+      pasteHtml(html);
+
+      expect(nodes()).toEqual(expected);
+    });
+
+    it('keeps the italic a style writes around a block, and the blanks it keeps', async () => {
+      const { pasteHtml, nodes } = await openPage();
+
+      pasteHtml(
+        '<span style="font-style: italic"><div>Aria</div></span>' +
+          '<span style="white-space: pre-wrap"><div>Brom   Cyr</div></span>',
+      );
+
+      expect(nodes()).toEqual([
+        { type: 'paragraph', content: [{ type: 'text', text: 'Aria', marks: [{ type: 'italic' }] }] },
+        paragraph('Brom   Cyr'),
+      ]);
+    });
+
     it('keeps the bold of an inline element on the blocks it holds', async () => {
       const { pasteHtml, nodes } = await openPage();
 
@@ -580,6 +628,113 @@ describe('DocumentEditor', () => {
       target.pasteHtml(copied);
 
       expect(target.nodes()).toEqual(content);
+    });
+  });
+
+  describe('a copy from another application', () => {
+    const docs = (body: string) =>
+      `<meta charset='utf-8'><b style="font-weight:normal;" id="docs-internal-guid-1f0e9c2a-7fff-4b1d">` +
+      `${body}</b><br class="Apple-interchange-newline">`;
+    const run = (text: string, weight = 400, style = 'normal') =>
+      `<span style="font-size:11pt;font-family:Arial,sans-serif;color:#000000;background-color:transparent;` +
+      `font-weight:${String(weight)};font-style:${style};font-variant:normal;text-decoration:none;` +
+      `vertical-align:baseline;white-space:pre-wrap;">${text}</span>`;
+    const spaced = 'dir="ltr" style="line-height:1.38;margin-top:0pt;margin-bottom:0pt;"';
+    const paragraphOfDocs = (runs: string) => `<p ${spaced}>${runs}</p>`;
+    const itemOfDocs = (level: number, text: string) =>
+      `<li dir="ltr" style="list-style-type:disc;font-size:11pt;white-space:pre;" aria-level="${String(level)}">` +
+      `<p ${spaced} role="presentation">${run(text)}</p></li>`;
+
+    const word = (body: string) =>
+      `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">\r\n` +
+      `<head>\r\n<meta http-equiv=Content-Type content="text/html; charset=utf-8">\r\n` +
+      `<!--[if gte mso 9]><xml><o:OfficeDocumentSettings><o:AllowPNG/>` +
+      `</o:OfficeDocumentSettings></xml><![endif]-->\r\n` +
+      `<style>\r\n<!--\r\np.MsoNormal {margin:0cm; font-size:11.0pt;}\r\n-->\r\n</style>\r\n</head>\r\n` +
+      `<body lang=FR style='tab-interval:35.4pt'>\r\n<!--StartFragment-->\r\n\r\n${body}\r\n\r\n` +
+      `<!--EndFragment-->\r\n</body>\r\n</html>`;
+
+    const libreOffice = (body: string) =>
+      `<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">\n<html>\n<head>\n` +
+      `\t<meta http-equiv="content-type" content="text/html; charset=utf-8"/>\n\t<title></title>\n` +
+      `\t<style type="text/css">\n\t\tp { margin-bottom: 0.25cm; line-height: 115% }\n` +
+      `\t\th1.western { font-family: "Liberation Sans", sans-serif }\n\t</style>\n</head>\n` +
+      `<body lang="fr-FR" dir="ltr">\n${body}\n</body>\n</html>`;
+    const spacedByLibreOffice = 'style="line-height: 100%; margin-bottom: 0cm"';
+
+    it.each<[string, string, readonly ContentNode[]]>([
+      [
+        'Google Docs, its titles and styled words',
+        docs(
+          `<h1 dir="ltr" style="line-height:1.38;margin-top:20pt;margin-bottom:6pt;">${run('Aria')}</h1>` +
+            paragraphOfDocs(run('Une ') + run('elfe', 700) + run(' très ') + run('discrète', 400, 'italic')) +
+            `<br />` +
+            paragraphOfDocs(run('Cyr', 700, 'italic')) +
+            `<br />` +
+            `<h2 dir="ltr" style="line-height:1.38;margin-top:18pt;margin-bottom:6pt;">${run('Brom')}</h2>`,
+        ),
+        [
+          title(1, 'Aria'),
+          line('Une ', marked('elfe', 'bold'), ' très ', marked('discrète', 'italic')),
+          line(marked('Cyr', 'bold', 'italic')),
+          paragraph(),
+          title(2, 'Brom'),
+        ],
+      ],
+      [
+        'Google Docs, a list in a list',
+        docs(
+          `<ul style="margin-top:0;margin-bottom:0;padding-inline-start:48px;">${itemOfDocs(1, 'Aria')}` +
+            `<ul style="margin-top:0;margin-bottom:0;padding-inline-start:48px;">${itemOfDocs(2, 'Brom')}</ul>` +
+            `${itemOfDocs(1, 'Cyr')}</ul>`,
+        ),
+        [bullets(item(paragraph('Aria'), bullets(item(paragraph('Brom')))), item(paragraph('Cyr')))],
+      ],
+      [
+        'Word',
+        word(
+          `<h1>Aria<o:p></o:p></h1>\r\n\r\n` +
+            `<p class=MsoNormal>Une <b>elfe</b> très <i>discrète</i><o:p></o:p></p>\r\n\r\n` +
+            `<p class=MsoNormal><o:p>&nbsp;</o:p></p>\r\n\r\n` +
+            `<p class=MsoNormal><span style='mso-bidi-font-weight:bold'>Brom</span> et <b\r\n` +
+            `style='mso-bidi-font-weight:normal'><span style='color:red'>Cyr</span></b><o:p></o:p></p>\r\n\r\n` +
+            `<p class=MsoNormal><!--[if gte vml 1]><v:shape id="x"/><![endif]-->` +
+            `<![if !vml]><![endif]>Dara<o:p></o:p></p>`,
+        ),
+        [
+          title(1, 'Aria'),
+          line('Une ', marked('elfe', 'bold'), ' très ', marked('discrète', 'italic')),
+          paragraph('\u00a0'),
+          line('Brom et ', marked('Cyr', 'bold')),
+          paragraph('Dara'),
+        ],
+      ],
+      [
+        'LibreOffice',
+        libreOffice(
+          `<h1 class="western">Aria</h1>\n` +
+            `<p ${spacedByLibreOffice}>Une <b>elfe</b> très <i>discrète</i></p>\n` +
+            `<p ${spacedByLibreOffice}><br/>\n\n</p>\n` +
+            `<ul>\n\t<li><p ${spacedByLibreOffice}>Brom</p>\n\t<ul>\n` +
+            `\t\t<li><p ${spacedByLibreOffice}><i><b>Cyr</b></i></p>\n` +
+            `\t</ul>\n\t<li><p ${spacedByLibreOffice}>Dara</p>\n</ul>`,
+        ),
+        [
+          title(1, 'Aria'),
+          line('Une ', marked('elfe', 'bold'), ' très ', marked('discrète', 'italic')),
+          paragraph(),
+          bullets(
+            item(paragraph('Brom'), bullets(item(line(marked('Cyr', 'bold', 'italic'))))),
+            item(paragraph('Dara')),
+          ),
+        ],
+      ],
+    ])('keeps the titles, lists and marks of %s', async (_name, html, expected) => {
+      const { pasteHtml, nodes } = await openPage();
+
+      pasteHtml(html);
+
+      expect(nodes()).toEqual(expected);
     });
   });
 

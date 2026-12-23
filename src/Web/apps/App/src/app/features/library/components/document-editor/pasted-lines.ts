@@ -9,6 +9,9 @@ const blockTags =
   'figcaption, figure, footer, form, header, hgroup, hr, legend, main, menu, nav, search, section, summary, table, ' +
   'tbody, td, tfoot, th, thead, tr';
 
+// What text-schema reads as a title: h1 and h2, and the h3 a title of level 2 is copied as.
+const titles = 'h1, h2, h3[data-level="2"]';
+
 // Between the tags of these, blanks only lay the source out.
 const listsAndTables = 'ul, ol, table, colgroup, thead, tbody, tfoot, tr';
 
@@ -60,7 +63,8 @@ function isLaidOutAsABlock(element: HTMLElement): boolean {
   const isAnItem = /flex|grid/.test(element.parentElement?.style.display ?? '');
 
   return (
-    isAnItem || (display === '' ? element.matches(blockTags) : /^(block|flex|grid|list-item|table|flow-root)/.test(display))
+    isAnItem ||
+    (display === '' ? element.matches(blockTags) : /^(block|flex|grid|list-item|table|flow-root)/.test(display))
   );
 }
 
@@ -68,7 +72,7 @@ function makeDiv(element: HTMLElement): void {
   const div = element.ownerDocument.createElement('div');
   div.setAttribute('style', element.getAttribute('style') ?? '');
   // An inline element stays, inside its div: it may carry the bold or the italic.
-  const held = element.matches(`p, ${blockTags}`) ? [...element.childNodes] : [element];
+  const held = element.matches(`p, ${titles}, ${blockTags}`) ? [...element.childNodes] : [element];
   element.replaceWith(div);
   for (const node of held) {
     div.append(node);
@@ -88,8 +92,18 @@ function pushDown(inline: Element, parent: Element): void {
   }
 }
 
-function takeApart(inline: Element): void {
-  pushDown(inline, inline);
+// What the editor reads of an inline element: a mark, or blanks to keep.
+const isRead = ({ tagName, style }: HTMLElement) =>
+  /^(B|STRONG|I|EM)$/.test(tagName) ||
+  `${style.fontWeight}${style.fontStyle}` !== '' ||
+  style.whiteSpace.startsWith('pre');
+
+function takeApart(inline: HTMLElement): void {
+  // Only what is read is copied around the content of each block: copying every level of nested elements would freeze
+  // the page.
+  if (isRead(inline)) {
+    pushDown(inline, inline);
+  }
   while (inline.firstChild !== null) {
     inline.before(inline.firstChild);
   }
@@ -104,8 +118,8 @@ function makeDivs(pasted: Document): void {
       element.replaceChildren();
     }
     const isABlock = element.matches(blocks);
-    // Parsed again, a paragraph is cut in two by the block it holds.
-    const isCutInTwo = element.tagName === 'P' && element.querySelector(blocks) !== null;
+    // Parsed again, a paragraph is cut in two by the block it holds, or by the title its line is made.
+    const isCutInTwo = element.tagName === 'P' && (element.querySelector(blocks) ?? element.closest(titles)) !== null;
     if (isCutInTwo || (!isABlock && isLaidOutAsABlock(element))) {
       makeDiv(element);
     }
@@ -156,6 +170,26 @@ function giveEveryLineItsBlock(pasted: Document): void {
   }
 }
 
+/** A title holds text alone: each of its lines is made one. A list item cannot start with one, so a list stays. */
+function titleEveryLine(pasted: Document): void {
+  for (const line of pasted.querySelectorAll(blocks)) {
+    const around = line.parentElement?.closest(`li, ol, ul, ${titles}`);
+    const isText = !line.matches(`li, ol, ul, ${titles}`) && !hasABlockChild(line) && !blank.test(line.textContent);
+    if (isText && around?.matches(titles) === true) {
+      const title = around.cloneNode(false) as Element;
+      while (line.firstChild !== null) {
+        title.append(line.firstChild);
+      }
+      line.append(title);
+    }
+  }
+  for (const title of pasted.querySelectorAll<HTMLElement>(titles)) {
+    if (hasABlockChild(title)) {
+      makeDiv(title);
+    }
+  }
+}
+
 /** ProseMirror drops a line break it has no node for: each is made here what the page it comes from shows. */
 export function withLines(html: string): string {
   const pasted = new DOMParser().parseFromString(html, 'text/html');
@@ -184,6 +218,7 @@ export function withLines(html: string): string {
       br.remove();
     }
   }
+  titleEveryLine(pasted);
 
   return pasted.body.innerHTML;
 }
