@@ -6,7 +6,7 @@
     @if (store.status() === 'failed') {
       <ui-message tone="danger">
         @if (store.reachedLimit(); as limit) {
-          {{ limitReachedMessage(limit) }}
+          <app-limit-reached-message [limit]="limit" />
         } @else {
           <ng-container i18n>La création n'a pas abouti. Vos informations sont conservées — vous pouvez réessayer.</ng-container>
         }

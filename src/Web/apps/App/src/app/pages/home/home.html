@@ -4,13 +4,11 @@
     @if (limitStore.spaceLimit(); as spaceLimit) {
       <p>
         <span aria-hidden="true">{{ spaceLimit.active }} / {{ spaceLimit.limit }}</span>
-        <span class="hidden-from-sight">
-          @if (spaceLimit.active > 1) {
-            <ng-container i18n>{{ spaceLimit.active }} campagnes ou one-shots actifs sur {{ spaceLimit.limit }}</ng-container>
-          } @else {
-            <ng-container i18n>{{ spaceLimit.active }} campagne ou one-shot actif sur {{ spaceLimit.limit }}</ng-container>
-          }
-        </span>
+        <span class="hidden-from-sight" i18n>{spaceLimit.active, plural,
+          =0 {0 campagne ou one-shot actif sur {{ spaceLimit.limit }}}
+          =1 {1 campagne ou one-shot actif sur {{ spaceLimit.limit }}}
+          other {{{ spaceLimit.active }} campagnes ou one-shots actifs sur {{ spaceLimit.limit }}}
+        }</span>
       </p>
     }
     <a uiButton [routerLink]="limitStore.reached() ? '/' : '/spaces/new'" (click)="creationAsked.set(true)" i18n
@@ -20,7 +18,7 @@
   <div class="limit-explanation" role="status">
     @if (limitStore.spaceLimit(); as spaceLimit) {
       @if (creationAsked() && limitStore.reached()) {
-        <ui-message>{{ limitReachedMessage(spaceLimit.limit) }}</ui-message>
+        <ui-message><app-limit-reached-message [limit]="spaceLimit.limit" /></ui-message>
       }
     }
   </div>

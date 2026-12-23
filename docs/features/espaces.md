@@ -80,8 +80,9 @@ POST /api/v1/spaces
 
 Dans l'App, `src/Web/apps/App/src/app/features/spaces/` porte le port `SpacesPort`, son adaptateur `OnlineSpaces`, les
 stores `NewSpaceStore`, `OpenSpaceStore`, `SpaceListStore` et `SpaceLimitStore` ([les données du
-front](../architecture/front.md#les-données)) et le formulaire `SpaceForm`. Le [tableau de
-bord](espaces/ecrans.md#tableau-de-bord), à `/`, montre la liste et le compteur de la limite. L'écran `/spaces/new`
+front](../architecture/front.md#les-données)), le formulaire `SpaceForm` et le message de la limite,
+`LimitReachedMessage`. Le [tableau de bord](espaces/ecrans.md#tableau-de-bord), à `/`, montre la liste et le compteur
+de la limite. L'écran `/spaces/new`
 montre le formulaire ([ses textes et ses états](espaces/ecrans.md#création-dun-espace)), et `/spaces/<spaceId>` ouvre un
 espace ([la vue campagne](espaces/ecrans.md#vue-campagne)).
 
