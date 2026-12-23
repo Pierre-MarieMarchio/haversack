@@ -1,23 +1,22 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Button } from '@haversack/ui';
 import { DocumentList } from '../../features/library/components/document-list/document-list';
-import { NewDocument } from '../../features/library/components/new-document/new-document';
-import type { CreatedDocument } from '../../features/library/models/document.model';
 import { pageOfAddress, pageParams } from '../../features/library/rules/page.rules';
 import { DocumentsStore } from '../../features/library/stores/documents.store';
 import { FoldersStore } from '../../features/library/stores/folders.store';
 import { NewDocumentStore } from '../../features/library/stores/new-document.store';
 
 @Component({
-  imports: [DocumentList, NewDocument],
-  providers: [DocumentsStore, NewDocumentStore],
+  imports: [Button, DocumentList],
   selector: 'app-folder-view',
+  styleUrl: './folder.css',
   template: `
     @if (areFoldersRead()) {
       <app-document-list [spaceId]="spaceId()" [folder]="folder()" [page]="page()" [documentLink]="documentLink">
-        @if (folder(); as folder) {
-          <app-new-document [spaceId]="spaceId()" [folder]="folder" (created)="showCreated($event)" />
+        @if (folder()) {
+          <button uiButton (click)="newDocument.open()" i18n>Nouveau document</button>
         }
       </app-document-list>
     }
@@ -28,6 +27,7 @@ export class FolderView {
   private readonly router = inject(Router);
   private readonly folders = inject(FoldersStore);
   private readonly documents = inject(DocumentsStore);
+  protected readonly newDocument = inject(NewDocumentStore);
   private readonly params = toSignal(this.route.params, { requireSync: true });
   private readonly queryParams = toSignal(this.route.queryParamMap, { requireSync: true });
 
@@ -52,21 +52,6 @@ export class FolderView {
         void this.router.navigate([], { relativeTo: this.route, queryParams: pageParams(lastPage), replaceUrl: true });
       }
     });
-  }
-
-  protected showCreated({ documentId, folderId, isAwaited }: CreatedDocument): void {
-    const isFolderOpen = folderId === this.folderId();
-
-    if (isAwaited && isFolderOpen) {
-      void this.router.navigate(documentAddress(this.spaceId(), documentId));
-      return;
-    }
-
-    if (isFolderOpen) {
-      void this.documents.load(this.spaceId(), folderId, this.page());
-    }
-
-    void this.folders.refresh();
   }
 }
 

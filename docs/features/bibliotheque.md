@@ -106,9 +106,9 @@ avec eux, et que le passage de maintenance efface ceux d'un espace disparu. Dans
 retard ne remplace pas celle d'un autre espace, d'un autre dossier, d'une autre page, d'un autre document ou d'une autre
 ouverture du formulaire, R-LIB-22, les pages de la liste, ce que le formulaire refuse et garde, sa clé d'idempotence, le
 focus, les annonces et les textes montrés ; celles de `src/Web/apps/App/src/app/pages/folder`, de
-`src/Web/apps/App/src/app/pages/space` et de `src/Web/apps/App/src/app/pages/document`, ce que l'adresse ouvre, et
-`src/Web/apps/App/src/app/app.folder-routes.spec.ts`, le passage d'un dossier à un document et son retour. Dans un
-navigateur, au clavier et contrôlés par axe, le parcours
+`src/Web/apps/App/src/app/pages/space` et de `src/Web/apps/App/src/app/pages/document`, ce que l'adresse ouvre et ce
+qui suit une création, et `src/Web/apps/App/src/app/app.folder-routes.spec.ts`, le passage d'un dossier à un document et
+son retour. Dans un navigateur, au clavier et contrôlés par axe, le parcours
 `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` montre les dossiers d'une campagne neuve, et
 `src/Web/packages/browser-journeys/journeys/folders-unavailable.spec.ts` leur lecture en échec et leur liste vide ;
 `src/Web/packages/browser-journeys/journeys/create-document.spec.ts` crée un document et le relit,

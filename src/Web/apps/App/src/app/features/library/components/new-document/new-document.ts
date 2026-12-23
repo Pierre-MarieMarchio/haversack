@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
+import { Component, DestroyRef, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { form, FormField, FormRoot, required, validate, type FieldTree } from '@angular/forms/signals';
 import { Button, Dialog, Field, FieldControl, Message } from '@haversack/ui';
 import type { CreatedDocument } from '../../models/document.model';
@@ -48,14 +48,26 @@ export class NewDocument {
     },
   );
 
-  protected open(): void {
-    this.store.open();
-    this.documentForm().reset({ title: '' });
-    this.isOpen.set(true);
+  constructor() {
+    // This window can be made after an opening, once its folder is there again: that one is not for it.
+    const openingBefore = this.store.opening();
+
+    effect(() => {
+      if (this.store.opening() !== openingBefore) {
+        untracked(() => {
+          this.showForm();
+        });
+      }
+    });
   }
 
   protected errorOf(field: FieldTree<string>): string | undefined {
     return field().touched() ? field().errors()[0]?.message : undefined;
+  }
+
+  private showForm(): void {
+    this.documentForm().reset({ title: this.store.initialTitle() });
+    this.isOpen.set(true);
   }
 
   private async send(): Promise<void> {

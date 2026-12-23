@@ -5,9 +5,17 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { SESSION_PORT, type SessionPort } from '../../core/session/ports/session.port';
 import { SessionStore } from '../../core/session/stores/session.store';
 import type { Folder as LibraryFolder } from '../../features/library/models/folder.model';
-import { LIBRARY_PORT, type LibraryPort, type ListFoldersOutcome } from '../../features/library/ports/library.port';
+import {
+  LIBRARY_PORT,
+  type CreateDocumentOutcome,
+  type LibraryPort,
+  type ListFoldersOutcome,
+} from '../../features/library/ports/library.port';
+import { DocumentsStore } from '../../features/library/stores/documents.store';
+import { NewDocumentStore } from '../../features/library/stores/new-document.store';
 import { SPACES_PORT, type ReadSpaceOutcome, type SpacesPort } from '../../features/spaces/ports/spaces.port';
 import { SpaceView } from './space';
+import { addModalMethods } from '../../../testing/dialog';
 
 @Component({ template: '' })
 class Main {}
@@ -67,7 +75,15 @@ async function openAt(
   };
   const spaces: Pick<SpacesPort, 'read'> = { read };
   const listFolders = vi.fn<LibraryPort['listFolders']>(folders);
-  const library: Pick<LibraryPort, 'listFolders'> = { listFolders };
+  const listDocuments = vi.fn<LibraryPort['listDocuments']>((_, __, page) =>
+    Promise.resolve({ status: 'found', documents: [], page, totalPages: 3, totalCount: 41 }),
+  );
+  const createDocument = vi.fn<LibraryPort['createDocument']>(() => Promise.resolve({ status: 'created', documentId: 'aria' }));
+  const library: Pick<LibraryPort, 'listFolders' | 'listDocuments' | 'createDocument'> = {
+    listFolders,
+    listDocuments,
+    createDocument,
+  };
   TestBed.configureTestingModule({
     providers: [
       { provide: SESSION_PORT, useValue: session },
@@ -77,6 +93,7 @@ async function openAt(
         { path: '', pathMatch: 'full', component: Main },
         { path: 'elsewhere', component: Main, canActivate: [() => leaving] },
         { path: 'spaces/:spaceId', component: SpaceView, children: [{ path: 'folders/:folderId', component: Folder }] },
+        { path: 'spaces/:spaceId/documents/:documentId', component: Main },
       ]),
     ],
   });
@@ -90,6 +107,8 @@ async function openAt(
   return {
     read,
     listFolders,
+    listDocuments,
+    createDocument,
     harness,
     page,
     go: async (url: string) => {
@@ -257,5 +276,134 @@ describe('SpaceView', () => {
 
     expect(address()).toBe('/spaces/cendres/folders/factions');
     expect(harness.routeDebugElement?.componentInstance).toBe(first);
+  });
+});
+
+describe('a document created from the view of its space', () => {
+  beforeAll(addModalMethods);
+
+  async function openNotes() {
+    const view = await openAt('/spaces/brumes/folders/notes', foldersOf, found);
+    const { harness, page } = view;
+    const injector = present(harness.routeDebugElement, 'view').injector;
+    const settle = () => harness.fixture.whenStable();
+    const press = async (text: string) => {
+      present(
+        [...page().querySelectorAll('button')].find((button) => button.textContent.trim() === text),
+        `button « ${text} »`,
+      ).click();
+      await settle();
+    };
+
+    return {
+      ...view,
+      press,
+      dialog: () => page().querySelector('dialog'),
+      list: async (folderId: string, pageAsked = 1) => {
+        await injector.get(DocumentsStore).load('brumes', folderId, pageAsked);
+        await settle();
+      },
+      ask: async (title: string) => {
+        injector.get(NewDocumentStore).open(title);
+        await settle();
+      },
+      holdCreation: () => {
+        let answer: (outcome: CreateDocumentOutcome) => void = () => undefined;
+        view.createDocument.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+        return async () => {
+          answer({ status: 'created', documentId: 'aria' });
+          await settle();
+        };
+      },
+    };
+  }
+
+  it('offers its window for the folder the address names, under its name', async () => {
+    const { ask, dialog } = await openNotes();
+
+    await ask('Aria');
+
+    expect(dialog()?.open).toBe(true);
+    expect(dialog()?.querySelector('p')?.textContent).toBe('Dans le dossier Notes.');
+  });
+
+  it('offers no window at the address of an unknown folder, and offers it again on the way back', async () => {
+    const { go, list, dialog } = await openNotes();
+    await list('notes');
+
+    await go('/spaces/brumes/folders/elsewhere');
+    expect(dialog()).toBeNull();
+
+    await go('/spaces/brumes/folders/notes');
+    expect(dialog()).not.toBeNull();
+  });
+
+  // The folders of the space left stay in the store until those of the space reached are asked for: a window made for
+  // one of them would be gone again before the screen is stable, so every node added is looked at.
+  it('never makes a window for a folder of the space left', async () => {
+    const cendres: ReadSpaceOutcome = { status: 'found', space: { id: 'cendres', name: 'Les Cendres' } };
+    const { go, list, page, dialog, read, harness } = await openNotes();
+    await list('notes');
+    let answer: (outcome: ReadSpaceOutcome) => void = () => undefined;
+    read.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    await go('/spaces/cendres/folders/notes');
+    const added: Node[] = [];
+    const observer = new MutationObserver((records) => {
+      added.push(...records.flatMap((record) => [...record.addedNodes]));
+    });
+    observer.observe(page(), { childList: true, subtree: true });
+
+    answer(cendres);
+    await new Promise((resolve) => setTimeout(resolve));
+    await harness.fixture.whenStable();
+    observer.disconnect();
+
+    expect(page().querySelector('main h1')?.textContent).toBe('Les Cendres');
+    expect(added.map((node) => node.nodeName)).not.toContain('APP-NEW-DOCUMENT');
+    expect(dialog()).toBeNull();
+  });
+
+  it('opens the awaited document of the folder open', async () => {
+    const { list, ask, press, createDocument, address } = await openNotes();
+    await list('notes');
+    await ask('Aria');
+
+    await press('Créer');
+
+    expect(createDocument).toHaveBeenCalledExactlyOnceWith('brumes', 'notes', 'Aria', expect.any(String));
+    expect(address()).toBe('/spaces/brumes/documents/aria');
+  });
+
+  it('reads the page shown and the counts again for a document no longer awaited', async () => {
+    const { list, ask, press, holdCreation, listDocuments, listFolders, address } = await openNotes();
+    await list('notes', 2);
+    await ask('Aria');
+    const answer = holdCreation();
+    await press('Créer');
+    await press('Annuler');
+
+    await answer();
+
+    expect(address()).toBe('/spaces/brumes/folders/notes');
+    expect(listDocuments.mock.calls).toEqual([
+      ['brumes', 'notes', 2],
+      ['brumes', 'notes', 2],
+    ]);
+    expect(listFolders).toHaveBeenCalledTimes(2);
+  });
+
+  it('reads the counts alone once the address names another folder', async () => {
+    const { go, list, ask, press, holdCreation, listDocuments, listFolders, address } = await openNotes();
+    await list('notes');
+    await ask('Aria');
+    const answer = holdCreation();
+    await press('Créer');
+    await go('/spaces/brumes/folders/players');
+
+    await answer();
+
+    expect(address()).toBe('/spaces/brumes/folders/players');
+    expect(listDocuments.mock.calls).toEqual([['brumes', 'notes', 1]]);
+    expect(listFolders).toHaveBeenCalledTimes(2);
   });
 });

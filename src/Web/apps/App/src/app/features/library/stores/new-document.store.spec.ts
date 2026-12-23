@@ -109,6 +109,15 @@ describe('NewDocumentStore', () => {
     expect(keys()[1]).not.toBe(keys()[0]);
   });
 
+  it('holds the title of each opening, empty when none is given', () => {
+    store.open('Aria');
+    expect(store.initialTitle()).toBe('Aria');
+
+    store.open();
+
+    expect(store.initialTitle()).toBe('');
+  });
+
   it('gives an answer of an earlier opening back without letting it touch the next one', async () => {
     const answerForFirst = heldAnswer();
     const answerForSecond = heldAnswer();

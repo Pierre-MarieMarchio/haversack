@@ -14,10 +14,11 @@ liste des espaces et le compteur de la limite, que le tableau de bord montre, la
 la vue d'un espace. `library` montre dans cette vue les dossiers, avec leur nombre de documents, et la liste par pages de
 ceux du dossier ouvert, y crée un document, et en lit un sur son propre écran : son port, son adaptateur en ligne, ses
 stores `FoldersStore`, `DocumentsStore`, `NewDocumentStore` et `OpenDocumentStore`, et les règles qui cachent « Non
-classés » et choisissent les pages. La vue d'un espace fournit `FoldersStore`, que lit l'écran du dossier, son écran
-enfant. Le reste de la page fixe les règles que le code de l'App devra suivre. Comment l'App tourne à côté de l'API et
-l'appelle est dans [Front web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans [le
-système de design](systeme-de-design.md).
+classés » et choisissent les pages. La vue d'un espace fournit `FoldersStore`, `DocumentsStore` et `NewDocumentStore`,
+que lit l'écran du dossier, son écran enfant, et porte la fenêtre « Nouveau document » : `NewDocumentStore` l'ouvre,
+avec le titre qu'on lui donne. Le reste de la page fixe les règles que le code de l'App devra suivre. Comment l'App
+tourne à côté de l'API et l'appelle est dans [Front web](../features/front-web.md) ; ses couleurs, ses composants et ses
+tailles sont dans [le système de design](systeme-de-design.md).
 
 Une règle vaut partout : prendre la dernière version stable d'Angular et de ses paquets, jamais une API marquée
 expérimentale.

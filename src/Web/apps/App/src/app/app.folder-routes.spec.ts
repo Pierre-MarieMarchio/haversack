@@ -173,6 +173,32 @@ describe('a folder opened in the view of its space', () => {
 describe('a document created and read from the folder opened', () => {
   beforeAll(addModalMethods);
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  // The native element focuses the first element of the window that can take it, and gives the focus back on closing:
+  // only a browser does either, so this holds what it starts from.
+  it('opens the window from the focused button, the title first in it, and keeps the button to come back to', async () => {
+    const atOpening: (Element | null)[] = [];
+    vi.spyOn(HTMLDialogElement.prototype, 'showModal').mockImplementation(function (this: HTMLDialogElement) {
+      atOpening.push(document.activeElement, this.querySelector('input, button, select, textarea, a[href], [tabindex]'));
+      this.open = true;
+    });
+    const { root, click, windowIsOpen } = await open('/spaces/brumes/folders/notes');
+    const button = root().querySelector<HTMLButtonElement>('app-document-list > button');
+
+    button?.focus();
+    await click('button', 'Nouveau document');
+
+    expect(atOpening).toEqual([button, root().querySelector('dialog input')]);
+
+    await click('button', 'Annuler');
+
+    expect(windowIsOpen()).toBe(false);
+    expect(button?.isConnected).toBe(true);
+  });
+
   it('opens the new document at its own address, then comes back to the first page of its folder', async () => {
     const { address, replaced, documentView, send, click, listFolders, listDocuments, createDocument } = await open(
       '/spaces/brumes/folders/notes',

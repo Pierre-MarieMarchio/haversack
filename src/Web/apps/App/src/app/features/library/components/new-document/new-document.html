@@ -1,4 +1,3 @@
-<button uiButton (click)="open()" i18n>Nouveau document</button>
 <form [formRoot]="documentForm">
   <ui-dialog heading="Nouveau document" i18n-heading [(open)]="isOpen">
     <p i18n>Dans le dossier {{ folder().name }}.</p>

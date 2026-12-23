@@ -1,5 +1,6 @@
+/* Out of the flow: among the items of a grid, even a closed window would add a gap. */
 :host {
-  justify-self: start;
+  position: absolute;
 }
 
 p {
