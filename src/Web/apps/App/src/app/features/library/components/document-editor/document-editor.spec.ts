@@ -384,6 +384,39 @@ describe('DocumentEditor', () => {
         '<div>Aria</div><div><br></div><div>Brom</div>',
         [paragraph('Aria'), paragraph(), paragraph('Brom')],
       ],
+      ...[
+        ['alone in an inline element of its div', '<div><span><br></span></div>'],
+        ['alone in inline elements one in another', '<div><span><b><i><br></i></b></span></div>'],
+        ['alone in a quote', '<blockquote><br></blockquote>'],
+        ['alone in a section', '<section><br></section>'],
+        ['alone in a preformatted block', '<pre>\n\n</pre>'],
+        ['alone between two divs', '<br>'],
+        ['that a return makes between two divs', '<span style="white-space: pre-wrap">\n</span>'],
+      ].map<[string, string, readonly ContentNode[]]>(([name, between]) => [
+        name,
+        `<div>Aria</div>${between}<div>Brom</div>`,
+        [paragraph('Aria'), paragraph(), paragraph('Brom')],
+      ]),
+      [
+        'that a style makes between inline elements',
+        '<p><span style="display: block">Aria</span><a style="display: block">Brom</a>Cyr</p>',
+        [paragraph('Aria'), paragraph('Brom'), paragraph('Cyr')],
+      ],
+      [
+        'that a style makes around an element of a list item',
+        '<ul><li>Aria<span style="display: flex">Brom</span></li></ul>',
+        [bullets(item(paragraph('Aria'), paragraph('Brom')))],
+      ],
+      [
+        'alone in a title, which stays one',
+        '<p>Aria</p><h1><br></h1><p>Brom</p>',
+        [paragraph('Aria'), { type: 'heading', attrs: { level: 1 } }, paragraph('Brom')],
+      ],
+      [
+        'that ends a section',
+        '<section>Aria<br></section><section>Brom</section>',
+        [paragraph('Aria'), paragraph('Brom')],
+      ],
       ['before a nested block', '<div>Aria<br><div>Brom</div></div>', [paragraph('Aria'), paragraph('Brom')]],
       ['before a line of one hard space', '<p>Aria<br>&nbsp;</p>', [paragraph('Aria'), paragraph('\u00a0')]],
       ['of a preformatted block', '<pre>Aria\nBrom</pre>', [paragraph('Aria'), paragraph('Brom')]],
@@ -421,6 +454,8 @@ describe('DocumentEditor', () => {
       ['a blank', '<p>Aria<br>\n</p>'],
       ['a comment', '<p>Aria<br><!--EndFragment--></p>'],
       ['the end of the inline element around it', '<p><span>Aria<br></span> </p>'],
+      ['an inline element that holds nothing', '<div>Aria<br><span><b></b> </span></div>'],
+      ['nothing, in a cell beside it', '<table><tr><td>Aria</td><td><br></td></tr></table>'],
     ])('adds no empty paragraph for a line break followed by %s alone', async (_name, html) => {
       const { pasteHtml, nodes } = await openPage();
 
@@ -448,11 +483,19 @@ describe('DocumentEditor', () => {
       const { pasteHtml, nodes } = await openPage();
 
       pasteHtml(
-        '<div style="white-space: pre-wrap">\n<ul>\n<li>Aria</li>\n</ul>\n' +
-          '<table>\n<tbody>\n<tr>\n<td>Brom</td>\n</tr>\n</tbody>\n</table>\n</div>',
+        '<div style="white-space: pre-wrap"><ul>\n\n<li>Aria</li>\n\n  <li>Brom</li></ul>' +
+          '<ol>\n\n<li>Cyr</li>\n\n</ol><table>\n\n<colgroup>\n\n<col>\n\n</colgroup>\n\n' +
+          '<thead>\n\n<tr>\n\n<th>Dara</th></tr></thead>\n\n<tbody>\n\n  <tr>\n\n<td>Elfe</td>\n\n</tr>' +
+          '\n\n</tbody>\n\n<tfoot>\n\n<tr><td>Fen</td></tr></tfoot></table></div>',
       );
 
-      expect(nodes()).toEqual([bullets(item(paragraph('Aria'))), paragraph('Brom')]);
+      expect(nodes()).toEqual([
+        bullets(item(paragraph('Aria')), item(paragraph('Brom'))),
+        numbers(1, item(paragraph('Cyr'))),
+        paragraph('Dara'),
+        paragraph('Elfe'),
+        paragraph('Fen'),
+      ]);
     });
 
     it('keeps a page copied from the editor as it was', async () => {

@@ -9,8 +9,17 @@ const lineBreak = '\u2028';
 // U+0000 and half a surrogate pair: the server refuses the whole document for one of them.
 const takenOut = /\0|\p{Cs}|\u2028/gu;
 
+// What a browser lays out as a block, of what a clipboard may hold.
 const blocks =
-  'body, p, div, h1, h2, h3, h4, h5, h6, ul, ol, li, table, thead, tbody, tfoot, tr, td, th, pre, blockquote';
+  'address, article, aside, blockquote, body, caption, dd, div, dl, dt, fieldset, figcaption, figure, footer, ' +
+  'form, h1, h2, h3, h4, h5, h6, header, hgroup, hr, li, main, nav, ol, p, pre, section, table, tbody, td, ' +
+  'tfoot, th, thead, tr, ul';
+
+// Between the tags of these, blanks only lay the source out.
+const listsAndTables = 'ul, ol, table, colgroup, thead, tbody, tfoot, tr';
+
+// HTML's own blanks only: a hard space fills a line.
+const blank = /^[ \t\n\f\r]*$/;
 
 /** The nearest `white-space` written on the way up decides, as on the page the text comes from. */
 function keepsLineBreaks(element: Element | null): boolean {
@@ -34,6 +43,11 @@ function breakPreformattedLines(pasted: Document): void {
   }
 
   for (const text of texts.filter((candidate) => keepsLineBreaks(candidate.parentElement))) {
+    // Not even left there: ProseMirror would make items and paragraphs of them.
+    if (text.parentElement?.matches(listsAndTables) === true && blank.test(text.data)) {
+      text.remove();
+      continue;
+    }
     // One line at a time: the lines of a long text, spread into one call, overflow the stack.
     for (const [index, line] of text.data.split('\n').entries()) {
       if (index > 0) {
@@ -45,43 +59,69 @@ function breakPreformattedLines(pasted: Document): void {
   }
 }
 
-// HTML's own blanks only: a hard space fills a line.
-const blank = /^[ \t\n\f\r]*$/;
+function isUnseen(node: ChildNode): boolean {
+  if (node instanceof Element) {
+    return !node.matches(`br, ${blocks}`) && [...node.childNodes].every(isUnseen);
+  }
 
-const isUnseen = (node: ChildNode) =>
-  node.nodeType === Node.COMMENT_NODE || (node.nodeType === Node.TEXT_NODE && blank.test(node.textContent ?? ''));
+  return node.nodeType !== Node.TEXT_NODE || blank.test(node.textContent ?? '');
+}
 
-function shownAfter(node: ChildNode): ChildNode | null {
-  let next = node.nextSibling;
-  while (next !== null && isUnseen(next)) {
-    next = next.nextSibling;
+function shownBeside(node: ChildNode, side: 'previousSibling' | 'nextSibling'): ChildNode | null {
+  let beside = node[side];
+  while (beside !== null && isUnseen(beside)) {
+    beside = beside[side];
   }
   const parent = node.parentElement;
 
-  return next === null && parent !== null && !parent.matches(blocks) ? shownAfter(parent) : next;
+  return beside === null && parent !== null && !parent.matches(blocks) ? shownBeside(parent, side) : beside;
+}
+
+const isOnTheSameLine = (node: ChildNode | null) =>
+  node !== null && !(node instanceof Element && node.matches(`br, ${blocks}`));
+
+// A style can give an inline element lines of its own, and ProseMirror would run its text into what is beside it.
+function breakAroundStyledBlocks(pasted: Document): void {
+  for (const element of pasted.body.querySelectorAll<HTMLElement>('[style]:not(br)')) {
+    const isLaidOutAsABlock = /^(block|flex|grid|list-item|table)$/.test(element.style.display);
+    if (isLaidOutAsABlock && !element.matches(blocks)) {
+      if (isOnTheSameLine(shownBeside(element, 'previousSibling'))) {
+        element.before(pasted.createElement('br'));
+      }
+      if (isOnTheSameLine(shownBeside(element, 'nextSibling'))) {
+        element.after(pasted.createElement('br'));
+      }
+    }
+  }
 }
 
 function endsItsLine(br: Element): boolean {
-  const next = shownAfter(br);
+  const next = shownBeside(br, 'nextSibling');
 
   return next === null || (next instanceof Element && next.matches(blocks));
 }
 
-// ProseMirror makes no paragraph of an empty div.
-function isAloneInADiv(br: Element): boolean {
-  const div = br.parentElement;
+/**
+ * For a break that ends its line: true when it has the line to itself and ProseMirror would not show it. It shows an
+ * empty paragraph or title; a cell shares its line with its row; two paragraphs are spaced already.
+ */
+function isAnEmptyLine(br: Element): boolean {
+  const beside = [shownBeside(br, 'previousSibling'), shownBeside(br, 'nextSibling')];
 
-  return div?.tagName === 'DIV' && [...div.childNodes].every((node) => node === br || isUnseen(node));
+  return beside.every((side) => side === null)
+    ? br.closest(blocks)?.matches('p, h1, h2, h3, h4, h5, h6, td, th') === false
+    : beside.every((side) => side instanceof HTMLDivElement);
 }
 
 /** ProseMirror drops a line break it has no node for, and runs the cells of a table together. */
 function withLines(html: string): string {
   const pasted = new DOMParser().parseFromString(html, 'text/html');
   breakPreformattedLines(pasted);
+  breakAroundStyledBlocks(pasted);
   for (const br of pasted.querySelectorAll('br')) {
     if (!endsItsLine(br)) {
       br.replaceWith(lineBreak);
-    } else if (isAloneInADiv(br)) {
+    } else if (isAnEmptyLine(br)) {
       br.replaceWith(pasted.createElement('p'));
     } else {
       // Left in place, ProseMirror would read a space after preformatted text, and an empty item between two items.
