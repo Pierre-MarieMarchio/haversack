@@ -17,7 +17,7 @@ const toSpace = ['Retour à la campagne', '/spaces/brumes'];
 const toFolder = ['Retour au dossier', '/spaces/brumes/folders/characters'];
 
 function found(id: string, title: string): ReadDocumentOutcome {
-  return { status: 'found', document: { id, folderId: 'characters', title } };
+  return { status: 'found', document: { id, folderId: 'characters', title, content: { format: 1, blocks: [] } }, version: '"1"' };
 }
 
 const aria = found('aria', 'Aria');

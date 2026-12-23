@@ -45,6 +45,7 @@ async function open(url: string, ...restores: RestoreOutcome[]) {
     listDocuments: () => Promise.resolve({ status: 'unavailable' }),
     createDocument: () => Promise.resolve({ status: 'failed' }),
     readDocument: () => Promise.resolve({ status: 'unavailable' }),
+    saveContent: () => Promise.resolve({ status: 'failed' }),
   };
   TestBed.configureTestingModule({
     providers: [

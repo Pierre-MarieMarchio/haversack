@@ -7,6 +7,7 @@ export {
   type ApiClientOptions,
   type ApiResult,
 } from './client.ts';
+export { entityTag } from './entity-tag.ts';
 export type { components, operations, paths } from './generated/schema.ts';
 export {
   ApiError,

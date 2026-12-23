@@ -18,12 +18,30 @@ function pageOfDocuments(items: unknown[]) {
 
 const createPath = '/api/v1/spaces/a-space/documents';
 const documentPath = `${createPath}/aria`;
+const contentPath = `${documentPath}/content`;
 
-const document = { id: 'aria', folderId: 'characters', title: 'Aria', createdAt: '2026-12-21T10:00:00Z', lastModifiedAt: null };
+const blocks = [{ type: 'TEXT', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Elfe' }] }] }];
+const document = {
+  id: 'aria',
+  folderId: 'characters',
+  title: 'Aria',
+  contentFormat: 1,
+  blocks,
+  createdAt: '2026-12-21T10:00:00Z',
+  lastModifiedAt: null,
+};
 const created: Answer = () => json(201, document);
 const inProgress: Answer = () => json(409, { code: 'idempotency.inProgress' });
 
 const networkFailure: Answer = () => new TypeError('Failed to fetch');
+
+function tagged(response: Response, tag: string): Response {
+  response.headers.set('ETag', tag);
+  return response;
+}
+
+const readable: Answer = () => tagged(json(200, document), '"7"');
+const saved: Answer = () => tagged(new Response(null, { status: 204 }), '"8"');
 
 function inTurn(...answers: Answer[]): Answer {
   return () => (answers.shift() ?? networkFailure)();
@@ -201,13 +219,25 @@ describe('OnlineLibrary', () => {
   });
 
   describe('readDocument', () => {
-    it('gives the title and the folder of the document', async () => {
-      api.answer(documentPath, () => json(200, document));
+    it('gives the title, the folder, the content and the version of the document', async () => {
+      api.answer(documentPath, readable);
 
       const outcome = await library.readDocument('a-space', 'aria');
 
-      expect(outcome).toEqual({ status: 'found', document: { id: 'aria', folderId: 'characters', title: 'Aria' } });
+      expect(outcome).toEqual({
+        status: 'found',
+        document: { id: 'aria', folderId: 'characters', title: 'Aria', content: { format: 1, blocks } },
+        version: '"7"',
+      });
       expect(api.to(documentPath).map((request) => request.method)).toEqual(['GET']);
+    });
+
+    it('reads a content format the API writes as text', async () => {
+      api.answer(documentPath, () => tagged(json(200, { ...document, contentFormat: '1' }), '"7"'));
+
+      const outcome = await library.readDocument('a-space', 'aria');
+
+      expect(outcome).toMatchObject({ document: { content: { format: 1 } } });
     });
 
     it.each<[string, Answer]>([
@@ -230,12 +260,77 @@ describe('OnlineLibrary', () => {
       ['a server error', () => json(500, { code: 'unexpected' })],
       ['a success that is no document', () => new Response('<html></html>', { status: 200 })],
       ['a success that holds no document', () => json(200, {})],
+      ['a document without its version', () => json(200, document)],
     ])('is unavailable on %s', async (_name, answer) => {
       api.answer(documentPath, answer);
 
       const outcome = await library.readDocument('a-space', 'aria');
 
       expect(outcome).toEqual({ status: 'unavailable' });
+    });
+  });
+
+  describe('saveContent', () => {
+    const content = { format: 1, blocks };
+    const save = () => library.saveContent('a-space', 'aria', content, '"7"');
+
+    it('puts the format and the blocks under the version they were written from', async () => {
+      api.answer(contentPath, saved);
+
+      await save();
+
+      const [request] = api.seen;
+      expect(request.method).toBe('PUT');
+      expect(request.headers.get('If-Match')).toBe('"7"');
+      expect(await request.json()).toEqual({ contentFormat: 1, blocks });
+    });
+
+    it('gives the new version of the document', async () => {
+      api.answer(contentPath, saved);
+
+      const outcome = await save();
+
+      expect(outcome).toEqual({ status: 'saved', version: '"8"' });
+    });
+
+    it('sends back the strong form of a version a proxy weakened', async () => {
+      api.answer(documentPath, () => tagged(json(200, document), 'W/"7"'));
+      api.answer(contentPath, () => tagged(new Response(null, { status: 204 }), 'W/"8"'));
+      const read = await library.readDocument('a-space', 'aria');
+      const version = read.status === 'found' ? read.version : '';
+
+      const outcome = await library.saveContent('a-space', 'aria', content, version);
+
+      expect(api.to(contentPath).map((request) => request.headers.get('If-Match'))).toEqual(['"7"']);
+      expect(outcome).toEqual({ status: 'saved', version: '"8"' });
+    });
+
+    it.each<[string, string, Answer]>([
+      ['a version no longer current', 'conflict', () => json(412, { code: 'precondition.failed' })],
+      ['a write lost to another', 'conflict', () => json(409, { code: 'concurrency.conflict' })],
+      ['blocks written by another at once', 'conflict', () => json(409, { code: 'uniqueness.conflict' })],
+      ['a document above the limit', 'tooLarge', () => json(413, { code: 'document.tooLarge' })],
+      ['a request above the limit of the server', 'tooLarge', () => json(413, { code: 'request.tooLarge' })],
+      ['a request a proxy finds too large', 'tooLarge', () => new Response('<html></html>', { status: 413 })],
+      ['a refused content', 'refused', () => json(400, { code: 'request.validationFailed' })],
+      ['a session that ended', 'refused', () => json(401, { code: 'auth.unauthorized' })],
+      ['a document the space does not have', 'refused', () => json(404, { code: 'document.notFound' })],
+      ['a space that is not the caller’s', 'refused', () => json(404, { code: 'space.notFound' })],
+      ['a version left out', 'refused', () => json(428, { code: 'precondition.required' })],
+      ['too many requests', 'refused', () => json(429, { code: 'rateLimit.exceeded' })],
+      ['a network failure', 'failed', networkFailure],
+      ['a server error', 'failed', () => json(500, { code: 'unexpected' })],
+      ['a server that cannot answer for now', 'failed', () => json(503, { code: 'unexpected' })],
+      ['a proxy that lost the server', 'failed', () => new Response('<html></html>', { status: 502 })],
+      ['a success without a new version', 'failed', () => new Response(null, { status: 204 })],
+      ['a success the server does not give', 'failed', () => tagged(json(200, {}), '"8"')],
+    ])('takes %s as %s, without asking again', async (_name, status, answer) => {
+      api.answer(contentPath, answer);
+
+      const outcome = await save();
+
+      expect(outcome).toEqual({ status });
+      expect(api.seen).toHaveLength(1);
     });
   });
 });

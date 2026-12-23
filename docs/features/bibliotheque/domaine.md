@@ -228,7 +228,7 @@ l'application : le domaine ne lit pas de JSON. Il n'admet que ce que l'éditeur 
 
 Un tableau de nœuds vide, une autre propriété, une clé écrite deux fois et une sixième liste imbriquée sont refusés, comme
 un texte que la base ne sait pas garder, U+0000 ou une moitié de paire (`StorableText`). Les exemples acceptés et refusés
-sont dans `src/Web/apps/App/src/testing/document-contents.json`.
+sont dans `src/Web/apps/App/src/testing/document-contents.json`, que lisent les tests du serveur et ceux de l'App.
 
 ### De l'éditeur aux blocs
 

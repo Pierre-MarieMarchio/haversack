@@ -47,9 +47,14 @@ async function open(address: string) {
   );
   const createDocument = vi.fn<LibraryPort['createDocument']>(() => Promise.resolve({ status: 'created', documentId: 'aria' }));
   const readDocument = vi.fn<LibraryPort['readDocument']>((_, documentId) =>
-    Promise.resolve({ status: 'found', document: { id: documentId, folderId: 'notes', title: 'Aria' } }),
+    Promise.resolve({
+      status: 'found',
+      document: { id: documentId, folderId: 'notes', title: 'Aria', content: { format: 1, blocks: [] } },
+      version: '"1"',
+    }),
   );
-  const library: LibraryPort = { listFolders, listDocuments, createDocument, readDocument };
+  const saveContent: LibraryPort['saveContent'] = () => Promise.resolve({ status: 'failed' });
+  const library: LibraryPort = { listFolders, listDocuments, createDocument, readDocument, saveContent };
   TestBed.configureTestingModule({
     providers: [
       { provide: SESSION_PORT, useValue: session },

@@ -1,11 +1,13 @@
-import { isProblemDetails, type ApiClient } from '@haversack/api-client';
+import { entityTag, isProblemDetails, type ApiClient } from '@haversack/api-client';
 import { retryWhileInProgress } from '../../../core/idempotency/online/retry-while-in-progress';
+import type { ContentNode, DocumentContent } from '../models/document.model';
 import type {
   CreateDocumentOutcome,
   LibraryPort,
   ListDocumentsOutcome,
   ListFoldersOutcome,
   ReadDocumentOutcome,
+  SaveContentOutcome,
 } from '../ports/library.port';
 
 export class OnlineLibrary implements LibraryPort {
@@ -91,14 +93,59 @@ export class OnlineLibrary implements LibraryPort {
       .GET('/api/v1/spaces/{spaceId}/documents/{documentId}', { params: { path: { spaceId, documentId } } })
       .catch(() => undefined);
     const data = answer?.data;
+    const version = answer === undefined ? undefined : entityTag(answer.response);
 
-    if (data?.id !== undefined) {
-      return { status: 'found', document: { id: data.id, folderId: data.folderId, title: data.title } };
+    if (data?.id !== undefined && version !== undefined) {
+      const content = {
+        format: Number(data.contentFormat),
+        // The API's schema leaves a content open: isKnownContent says whether it has this shape.
+        blocks: data.blocks.map((block) => ({ type: block.type, content: block.content as readonly ContentNode[] })),
+      };
+
+      return {
+        status: 'found',
+        document: { id: data.id, folderId: data.folderId, title: data.title, content },
+        version,
+      };
     }
 
     return answer !== undefined && namesNoDocument(answer.response.status, answer.error)
       ? { status: 'notFound' }
       : { status: 'unavailable' };
+  }
+
+  async saveContent(
+    spaceId: string,
+    documentId: string,
+    { format, blocks }: DocumentContent,
+    version: string,
+  ): Promise<SaveContentOutcome> {
+    const answer = await this.api
+      .PUT('/api/v1/spaces/{spaceId}/documents/{documentId}/content', {
+        params: { path: { spaceId, documentId } },
+        body: { contentFormat: format, blocks: [...blocks] },
+        headers: { 'If-Match': version },
+      })
+      .catch(() => undefined);
+    const newVersion = answer?.response.status === 204 ? entityTag(answer.response) : undefined;
+
+    if (newVersion !== undefined) {
+      return { status: 'saved', version: newVersion };
+    }
+
+    const status = answer?.response.status;
+
+    switch (status) {
+      case 409:
+      case 412:
+        return { status: 'conflict' };
+      case 413:
+        return { status: 'tooLarge' };
+      case undefined:
+        return { status: 'failed' };
+      default:
+        return { status: status >= 400 && status < 500 ? 'refused' : 'failed' };
+    }
   }
 }
 

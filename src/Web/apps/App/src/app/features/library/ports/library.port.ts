@@ -1,5 +1,5 @@
 import { InjectionToken } from '@angular/core';
-import type { DocumentSummary, LibraryDocument } from '../models/document.model';
+import type { DocumentContent, DocumentSummary, LibraryDocument } from '../models/document.model';
 import type { Folder } from '../models/folder.model';
 
 export type ListFoldersOutcome =
@@ -24,15 +24,26 @@ export type CreateDocumentOutcome =
   | { readonly status: 'failed' };
 
 export type ReadDocumentOutcome =
-  | { readonly status: 'found'; readonly document: LibraryDocument }
+  | { readonly status: 'found'; readonly document: LibraryDocument; readonly version: string }
   | { readonly status: 'notFound' }
   | { readonly status: 'unavailable' };
+
+export type SaveContentOutcome =
+  | { readonly status: 'saved'; readonly version: string }
+  | { readonly status: 'conflict' }
+  | { readonly status: 'tooLarge' }
+  /** The server answered that it kept nothing. */
+  | { readonly status: 'refused' }
+  /** Whether the server kept it is unknown. */
+  | { readonly status: 'failed' };
 
 export interface LibraryPort {
   listFolders(spaceId: string): Promise<ListFoldersOutcome>;
   listDocuments(spaceId: string, folderId: string, page: number): Promise<ListDocumentsOutcome>;
   createDocument(spaceId: string, folderId: string, title: string, idempotencyKey: string): Promise<CreateDocumentOutcome>;
   readDocument(spaceId: string, documentId: string): Promise<ReadDocumentOutcome>;
+  /** `version` is the one the content was written from: another one stored means a conflict, and nothing changes. */
+  saveContent(spaceId: string, documentId: string, content: DocumentContent, version: string): Promise<SaveContentOutcome>;
 }
 
 export const LIBRARY_PORT = new InjectionToken<LibraryPort>('LibraryPort');

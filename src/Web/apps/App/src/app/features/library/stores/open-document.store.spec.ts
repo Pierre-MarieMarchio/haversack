@@ -3,11 +3,12 @@ import type { LibraryDocument } from '../models/document.model';
 import { LIBRARY_PORT, type LibraryPort, type ReadDocumentOutcome } from '../ports/library.port';
 import { OpenDocumentStore } from './open-document.store';
 
-const aria: LibraryDocument = { id: 'aria', folderId: 'characters', title: 'Aria' };
-const brom: LibraryDocument = { id: 'brom', folderId: 'characters', title: 'Brom' };
+const content = { format: 1, blocks: [] };
+const aria: LibraryDocument = { id: 'aria', folderId: 'characters', title: 'Aria', content };
+const brom: LibraryDocument = { id: 'brom', folderId: 'characters', title: 'Brom', content };
 
-function found(document: LibraryDocument): ReadDocumentOutcome {
-  return { status: 'found', document };
+function found(document: LibraryDocument, version = '"1"'): ReadDocumentOutcome {
+  return { status: 'found', document, version };
 }
 
 describe('OpenDocumentStore', () => {
@@ -66,5 +67,65 @@ describe('OpenDocumentStore', () => {
     await openingAria;
 
     expect(store.document()).toEqual(brom);
+  });
+
+  it('keeps the space and the version of the document beside it', async () => {
+    await store.open('brumes', 'aria');
+
+    expect(store.spaceId()).toBe('brumes');
+    expect(store.version()).toBe('"1"');
+    expect(store.versionOf('aria')).toBe('"1"');
+    expect(store.versionOf('brom')).toBeUndefined();
+  });
+
+  it('has no version while another document is being read, nor once it is not found', async () => {
+    await store.open('brumes', 'aria');
+    const answer = heldAnswer();
+
+    const opening = store.open('brumes', 'brom');
+
+    expect(store.version()).toBeNull();
+    answer({ status: 'notFound' });
+    await opening;
+    expect(store.version()).toBeNull();
+  });
+
+  it('keeps a newer version, the document itself untouched', async () => {
+    await store.open('brumes', 'aria');
+    const held = store.document();
+
+    store.keepVersion('aria', '"2"');
+
+    expect(store.version()).toBe('"2"');
+    expect(store.document()).toBe(held);
+  });
+
+  it('keeps the title read with a newer version', async () => {
+    await store.open('brumes', 'aria');
+
+    store.keepVersion('aria', '"2"', 'Aria l’ancienne');
+
+    expect(store.version()).toBe('"2"');
+    expect(store.document()).toEqual({ ...aria, title: 'Aria l’ancienne' });
+  });
+
+  it('leaves the document untouched when the title read is the one it holds', async () => {
+    await store.open('brumes', 'aria');
+    const held = store.document();
+
+    store.keepVersion('aria', '"2"', 'Aria');
+
+    expect(store.document()).toBe(held);
+  });
+
+  it('takes nothing of a document that another one, opened meanwhile, replaced', async () => {
+    await store.open('brumes', 'aria');
+    readDocument.mockResolvedValueOnce(found(brom, '"9"'));
+    await store.open('brumes', 'brom');
+
+    store.keepVersion('aria', '"2"', 'Aria l’ancienne');
+
+    expect(store.document()).toEqual(brom);
+    expect(store.version()).toBe('"9"');
   });
 });
