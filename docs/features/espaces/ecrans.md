@@ -105,8 +105,8 @@ Maquette : [création d'un espace](../../../conception/ux/maquettes/sv2-entree-e
 Couvre : UC-02, US-02-01. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 
 Le formulaire est codé à `/spaces/new`, et « Nouvelle campagne » y mène depuis le [tableau de bord](#tableau-de-bord).
-La [vue campagne](#vue-campagne) qu'il ouvre ne montre encore que le nom de l'espace et ceux de ses dossiers ; la
-limite et le mode local sont à coder.
+La [vue campagne](#vue-campagne) qu'il ouvre ne montre encore que le nom de l'espace et ceux de ses dossiers. Le mode
+local est à coder.
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
@@ -133,8 +133,11 @@ limite et le mode local sont à coder.
 - Envoi en cours : un second envoi est ignoré. Si la personne quitte l'écran avant la réponse, l'espace ne s'ouvre pas.
 - Erreur : « La création n'a pas abouti. Vos informations sont conservées — vous pouvez réessayer. » La saisie
   reste (E2).
-- Limite atteinte depuis l'ouverture du formulaire : le serveur refuse, avec le
-  [message du tableau de bord](#tableau-de-bord) ; la saisie reste.
+- Limite atteinte depuis l'ouverture du formulaire, par exemple dans un autre onglet : le serveur refuse, et le
+  [message du tableau de bord](#tableau-de-bord), avec la limite du compte, prend la place et le ton de celui de
+  l'erreur. La saisie reste et peut être renvoyée : si une place s'est libérée, l'espace est créé.
+- Nombre de la limite : l'App le lit après le refus. Le formulaire reste en cours d'envoi jusqu'à la réponse, et aucun
+  message ne s'affiche avant elle. S'il ne peut pas être lu, c'est le message de l'erreur qui s'affiche.
 
 **Accessibilité** : quitter un champ en erreur annonce le message sans déplacer le focus (NFR-ACC-02). Un envoi refusé
 place le focus sur le premier champ en erreur ([les formulaires](../../architecture/front.md#les-formulaires)).

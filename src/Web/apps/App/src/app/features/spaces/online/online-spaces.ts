@@ -17,12 +17,16 @@ export class OnlineSpaces implements SpacesPort {
   async create(draft: SpaceDraft, idempotencyKey: string): Promise<CreateSpaceOutcome> {
     let answer = await this.post(draft, idempotencyKey);
 
-    for (let retry = 0; retry < retriesWhileInProgress && isInProgress(answer?.error); retry++) {
+    for (let retry = 0; retry < retriesWhileInProgress && hasCode(answer?.error, 'idempotency.inProgress'); retry++) {
       await pause(retryDelayInMilliseconds);
       answer = await this.post(draft, idempotencyKey);
     }
 
-    return answer?.data === undefined ? { status: 'unavailable' } : { status: 'created', spaceId: answer.data.id };
+    if (answer?.data !== undefined) {
+      return { status: 'created', spaceId: answer.data.id };
+    }
+
+    return hasCode(answer?.error, 'space.limitReached') ? { status: 'limitReached' } : { status: 'unavailable' };
   }
 
   async read(spaceId: string): Promise<ReadSpaceOutcome> {
@@ -66,13 +70,13 @@ function toSpaceSummaries({ id, name, type }: components['schemas']['SpaceSummar
   return type === 'CAMPAIGN' || type === 'ONE_SHOT' ? [{ id, name, type }] : [];
 }
 
-function isInProgress(error: unknown): boolean {
-  return isProblemDetails(error) && error.code === 'idempotency.inProgress';
+function hasCode(error: unknown, code: string): boolean {
+  return isProblemDetails(error) && error.code === code;
 }
 
 // The API answers 400, and not 404, to the empty identifier.
 function namesNoSpace(status: number, error: unknown): boolean {
-  return status === 404 || (status === 400 && isProblemDetails(error) && error.code === 'request.validationFailed');
+  return status === 404 || (status === 400 && hasCode(error, 'request.validationFailed'));
 }
 
 function pause(milliseconds: number): Promise<void> {

@@ -5,6 +5,7 @@ import { SpaceForm } from '../../features/spaces/components/space-form/space-for
 import type { SpaceDraft } from '../../features/spaces/models/space.model';
 import { NewSpaceStore } from '../../features/spaces/stores/new-space.store';
 import { Frame } from '../../shared/frame/frame';
+import { limitReachedMessage } from '../../shared/texts/limit-reached-message';
 
 @Component({
   imports: [Frame, Message, RouterLink, SpaceForm],
@@ -15,6 +16,7 @@ import { Frame } from '../../shared/frame/frame';
 })
 export class NewSpace {
   protected readonly store = inject(NewSpaceStore);
+  protected readonly limitReachedMessage = limitReachedMessage;
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 

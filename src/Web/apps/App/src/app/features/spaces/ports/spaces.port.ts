@@ -3,6 +3,7 @@ import type { Space, SpaceDraft, SpaceLimit, SpaceSummary } from '../models/spac
 
 export type CreateSpaceOutcome =
   | { readonly status: 'created'; readonly spaceId: string }
+  | { readonly status: 'limitReached' }
   | { readonly status: 'unavailable' };
 
 export type ReadSpaceOutcome =

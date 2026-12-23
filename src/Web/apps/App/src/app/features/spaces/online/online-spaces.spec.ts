@@ -72,6 +72,8 @@ describe('OnlineSpaces', () => {
       ['a network failure', networkFailure],
       ['a refused input', () => json(400, { code: 'request.validationFailed' })],
       ['a key used for something else', () => json(409, { code: 'idempotency.keyReused' })],
+      ['a limit held busy by another creation', () => json(409, { code: 'space.limitBusy' })],
+      ['another conflict', () => json(409, { code: 'uniqueness.conflict' })],
       ['too many requests', () => json(429, { code: 'rateLimit.exceeded' })],
       ['a server error', () => json(500, { code: 'unexpected' })],
       ['a proxy with no API behind it', () => new Response('<html>Bad Gateway</html>', { status: 502 })],
@@ -82,6 +84,15 @@ describe('OnlineSpaces', () => {
       const outcome = await spaces.create(draft, 'a-key');
 
       expect(outcome).toEqual({ status: 'unavailable' });
+      expect(api.seen).toHaveLength(1);
+    });
+
+    it('says that the limit is reached when the API refuses the space for it', async () => {
+      api.answer(spacesPath, () => json(409, { code: 'space.limitReached' }));
+
+      const outcome = await spaces.create(draft, 'a-key');
+
+      expect(outcome).toEqual({ status: 'limitReached' });
       expect(api.seen).toHaveLength(1);
     });
 
