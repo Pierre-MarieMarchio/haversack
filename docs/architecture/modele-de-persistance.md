@@ -59,10 +59,16 @@ verrou de quota du propriétaire n'ouvre aucune connexion à lui : c'est un verr
 connexion du pool de la transaction qui vérifie le quota et insère le fichier. La stratégie d'exécution
 retente cette transaction en entier : une première tentative fait le commit de tout ce que la requête avait
 préparé, et une nouvelle tentative part d'un change tracker vide et de trackers d'agrégats vides
-(`OwnerQuotaLockTransactionTests`). Un enregistrement de fichier est construit une seule fois, avant la
-première tentative : une nouvelle tentative après un commit dont l'accusé de réception s'est perdu rencontre
-donc sa propre ligne. L'appelant est refusé, par le quota ou par un `409` `uniqueness.conflict`, et la ligne,
-`pending` et inconnue de l'appelant, part avec les enregistrements abandonnés.
+(`OwnerQuotaLockTransactionTests`).
+
+Quand l'accusé de réception du commit se perd, la transaction demande à la base ce qu'est devenue la
+tentative, dont elle a noté le numéro, par `pg_xact_status`. Validée, le travail n'est pas rejoué : son
+résultat est rendu, puis une sauvegarde hors transaction publie ses événements. Annulée, le travail est
+retenté. Tant qu'elle est en cours, la transaction attend derrière le verrou puis relit : une attente dépassée
+n'est pas ici un refus, puisque l'écriture peut être acquise. Une tentative finie se lit sans verrou, et
+n'attend donc pas le porteur suivant. `UnacknowledgedCommitTests` tient ces cas. Si la base ne répond à aucune
+de ces questions, ou si la requête est annulée pendant qu'elles se posent, l'appelant reçoit une erreur alors
+que l'écriture est peut-être acquise.
 
 ## Les lignes ne sont pas les agrégats
 
@@ -212,8 +218,9 @@ lieu d'un commit dont elle n'a pas eu de nouvelles. Une insertion répond alors 
 mise à jour ou une suppression `concurrency.conflict`, bien que l'écriture soit acquise ; un client qui relit
 après le `409` la voit. C'est une limite connue, pas un comportement voulu : distinguer les deux demanderait
 une ligne écrite par chaque transaction et recherchée en cas de doute, ce qu'une unité de travail générique ne
-peut pas se permettre pour un cas si rare. Une opération qui doit savoir porte sa propre vérification, comme
-le fait la rotation du jeton de rafraîchissement avec le `verifySucceeded` d'EF.
+peut pas se permettre pour un cas si rare. Une opération qui doit savoir porte sa propre vérification, avec le
+`verifySucceeded` d'EF, comme le font la rotation du jeton de rafraîchissement et le travail fait sous le
+verrou de quota.
 `LostCommitAcknowledgementTests` tient la limite : une correction le change donc en même temps que ce
 paragraphe.
 

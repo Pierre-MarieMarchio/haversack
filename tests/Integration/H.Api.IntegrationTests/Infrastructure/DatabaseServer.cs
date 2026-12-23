@@ -33,6 +33,9 @@ public sealed class DatabaseServer(string database) : IAsyncDisposable
     internal static string SessionsSql(string applicationName) =>
         $"SELECT count(*) FROM pg_stat_activity WHERE usename = current_user AND application_name = '{applicationName}'";
 
+    internal static string LockWaitersSql =>
+        "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' AND NOT granted";
+
     internal static Exception TransientFault() =>
         new NpgsqlException("Injected: the connection was lost.", new TimeoutException());
 

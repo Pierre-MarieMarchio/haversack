@@ -53,6 +53,7 @@ public static class PersistenceModule
         services.AddSystemClock();
 
         services.TryAddSingleton<ILeaderLease, LeaderLease>();
+        services.TryAddScoped<TransactionLock>();
 
         services.AddContextUnitOfWork<AppDbContext>();
         services.AddSavingInterceptors();
