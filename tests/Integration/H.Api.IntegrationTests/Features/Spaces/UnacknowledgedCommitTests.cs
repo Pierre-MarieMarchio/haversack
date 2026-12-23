@@ -157,6 +157,19 @@ public sealed class UnacknowledgedCommitTests(ApiFixture fixture) : IntegrationT
         await Should.ThrowAsync<OperationCanceledException>(() => creation.WaitAsync(_cap, TestToken));
     }
 
+    [Fact]
+    public async Task ARequestCancelledOnceTheCommitIsConfirmed_StillPublishesItsEvent()
+    {
+        var fault = new LostCommitAcknowledgement("Spaces");
+        using var request = CancellationTokenSource.CreateLinkedTokenSource(TestToken);
+        await using var host = HostWith([.. fault.Interceptors, new CancelOnceTheStatusIsRead(request)]);
+
+        var space = await CreateUnderTheLockAsync(host, request: request.Token);
+
+        request.IsCancellationRequested.ShouldBeTrue();
+        await ShouldBeTheOnlySpaceAsync(host, space);
+    }
+
     private WebApplicationFactory<Program> HostWith(IInterceptor[] interceptors) =>
         Fixture.Factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(
             services => services.ConfigureDbContext<AppDbContext>(options => options.AddInterceptors(interceptors))));
@@ -231,6 +244,22 @@ public sealed class UnacknowledgedCommitTests(ApiFixture fixture) : IntegrationT
                 $"""SELECT COUNT(*) FROM library."Folders" WHERE "SpaceId" = '{spaceId}'""",
                 TestToken))
             .ShouldBe(5);
+    }
+
+    private sealed class CancelOnceTheStatusIsRead(CancellationTokenSource request) : DbCommandInterceptor
+    {
+        public override async ValueTask<InterceptionResult> DataReaderClosingAsync(
+            DbCommand command,
+            DataReaderClosingEventData eventData,
+            InterceptionResult result)
+        {
+            if (command.CommandText.Contains("pg_xact_status", StringComparison.Ordinal))
+            {
+                await request.CancelAsync();
+            }
+
+            return result;
+        }
     }
 
     private sealed class StatusReadsInProgress(int times) : DbCommandInterceptor

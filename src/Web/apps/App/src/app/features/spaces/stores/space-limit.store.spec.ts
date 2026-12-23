@@ -37,16 +37,18 @@ describe('SpaceLimitStore', () => {
   });
 
   it.each([
-    [0, false],
-    [2, false],
-    [3, true],
-    [4, true],
-  ])('holds %i active spaces out of 3, the limit reached: %s', async (active, reached) => {
-    readLimit.mockResolvedValue(read(active));
+    [0, 3, false],
+    [2, 3, false],
+    [3, 3, true],
+    [4, 3, true],
+    [3, 5, false],
+    [2, 2, true],
+  ])('holds %i active spaces out of %i, the limit reached: %s', async (active, limit, reached) => {
+    readLimit.mockResolvedValue(read(active, limit));
 
     await store.load();
 
-    expect(store.spaceLimit()).toEqual({ active, limit: 3 });
+    expect(store.spaceLimit()).toEqual({ active, limit });
     expect(store.reached()).toBe(reached);
   });
 

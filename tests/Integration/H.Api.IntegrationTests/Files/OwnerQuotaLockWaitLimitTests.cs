@@ -14,7 +14,7 @@ namespace Haversack.Api.IntegrationTests.Files;
 public sealed class OwnerQuotaLockWaitLimitTests(ApiFixture fixture) : IntegrationTestBase(fixture)
 {
     [Fact]
-    public async Task TheWaitLimit_EndsWithTheTransaction_OnTheConnectionThatTookTheLock()
+    public async Task TheWaitLimit_OfTenSeconds_EndsWithTheTransaction_OnTheConnectionThatTookTheLock()
     {
         await using var scope = Fixture.Factory.Services.CreateAsyncScope();
         var database = scope.ServiceProvider.GetRequiredService<AppDbContext>().Database;
@@ -22,12 +22,13 @@ public sealed class OwnerQuotaLockWaitLimitTests(ApiFixture fixture) : Integrati
         await database.OpenConnectionAsync(TestToken);
         string before = await LockTimeoutAsync(database);
 
-        await scope.ServiceProvider.GetRequiredService<IOwnerQuotaLock>().RunExclusivelyAsync(
+        string during = await scope.ServiceProvider.GetRequiredService<IOwnerQuotaLock>().RunExclusivelyAsync(
             UserId.Create(Guid.CreateVersion7()),
             FileCategory.Create("document"),
-            _ => Task.FromResult(0),
+            _ => LockTimeoutAsync(database),
             TestToken);
 
+        during.ShouldBe("10s");
         (await LockTimeoutAsync(database)).ShouldBe(before, "the connection goes on serving queries after the lock's transaction.");
     }
 

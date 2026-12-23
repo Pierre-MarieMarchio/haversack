@@ -221,13 +221,20 @@ describe('Home', () => {
   });
 
   it.each([
-    [0, '0 / 3', '0 campagne ou one-shot actif sur 3'],
-    [1, '1 / 3', '1 campagne ou one-shot actif sur 3'],
-    [2, '2 / 3', '2 campagnes ou one-shots actifs sur 3'],
-    [3, '3 / 3', '3 campagnes ou one-shots actifs sur 3'],
-    [4, '4 / 3', '4 campagnes ou one-shots actifs sur 3'],
-  ])('shows %i active spaces as « %s », read « %s », between the title and the link', async (active, shown, spoken) => {
-    const { all, counter } = await openWithLimits([read(active)], listed);
+    [0, 3, '0 / 3', '0 campagne ou one-shot actif sur 3'],
+    [1, 3, '1 / 3', '1 campagne ou one-shot actif sur 3'],
+    [2, 3, '2 / 3', '2 campagnes ou one-shots actifs sur 3'],
+    [3, 3, '3 / 3', '3 campagnes ou one-shots actifs sur 3'],
+    [4, 3, '4 / 3', '4 campagnes ou one-shots actifs sur 3'],
+    [1, 5, '1 / 5', '1 campagne ou one-shot actif sur 5'],
+    [2, 5, '2 / 5', '2 campagnes ou one-shots actifs sur 5'],
+  ])('shows %i active spaces out of %i as « %s », read « %s », between the title and the link', async (
+    active,
+    limit,
+    shown,
+    spoken,
+  ) => {
+    const { all, counter } = await openWithLimits([read(active, limit)], listed);
 
     expect(all('main > header > *').map((child) => child.tagName)).toEqual(['H1', 'P', 'A']);
     expect(counter()).toEqual([
@@ -259,6 +266,7 @@ describe('Home', () => {
 
     expect(TestBed.inject(Router).url).toBe('/');
     expect(link.getAttribute('href')).toBe('/');
+    expect(link.hasAttribute('aria-disabled')).toBe(false);
     expect(newSpace()).toBe(link);
     expect(document.activeElement).toBe(link);
     expect(limitRegion()).toBe(region);
@@ -308,6 +316,12 @@ describe('Home', () => {
     const { page, counter } = await openWithLimits([read(2)], unavailable);
 
     expect(page.querySelector('[role="alert"] span')?.textContent).toBe(failure);
+    expect(counter()[0]?.text).toBe('2 / 3');
+  });
+
+  it('shows the counter while the list has not answered', async () => {
+    const { counter } = await openWithLimits([read(2)], unanswered);
+
     expect(counter()[0]?.text).toBe('2 / 3');
   });
 

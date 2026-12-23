@@ -99,36 +99,29 @@ public sealed class SpaceLimitTests(ApiFixture fixture) : IntegrationTestBase(fi
     public async Task WhileTheAccountsLockIsHeldPastTheWaitLimit_TheCreationAnswers409LimitBusy_AndWritesNothing()
     {
         var (client, _, session) = await SignInAsync();
-        await using var scope = Fixture.Factory.Services.CreateAsyncScope();
-        var taken = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var holder = scope.ServiceProvider.GetRequiredService<ISpaceLimitLock>().RunExclusivelyAsync(
-            UserId.Create(session.UserId),
-            async token =>
-            {
-                taken.SetResult();
-                await release.Task.WaitAsync(token);
 
-                return 0;
-            },
-            TestToken);
-
-        try
+        await WhileTheLockIsHeldAsync(session.UserId, async () =>
         {
-            await taken.Task.WaitAsync(_cap, TestToken);
-
             using var response = await PostSpaceAsync(client).WaitAsync(_cap, TestToken);
 
             response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
             (await ApiJson.ReadProblemAsync(response, TestToken)).Code.ShouldBe("space.limitBusy");
             (await CountSpacesOfAsync(session.UserId)).ShouldBe(0);
-        }
-        finally
-        {
-            release.SetResult();
-        }
+        });
+    }
 
-        await holder;
+    [Fact]
+    public async Task WhileAnotherAccountsLockIsHeld_TheCreationAnswers201()
+    {
+        var (_, _, held) = await SignInAsync("held");
+        var (other, _, _) = await SignInAsync("other");
+
+        await WhileTheLockIsHeldAsync(held.UserId, async () =>
+        {
+            using var response = await PostSpaceAsync(other).WaitAsync(_cap, TestToken);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        });
     }
 
     [Fact]
@@ -255,6 +248,37 @@ public sealed class SpaceLimitTests(ApiFixture fixture) : IntegrationTestBase(fi
         {
             await CreatedSpaceAsync(await PostSpaceAsync(client));
         }
+    }
+
+    private async Task WhileTheLockIsHeldAsync(Guid ownerId, Func<Task> act)
+    {
+        await using var scope = Fixture.Factory.Services.CreateAsyncScope();
+        var taken = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Task holder = scope.ServiceProvider.GetRequiredService<ISpaceLimitLock>().RunExclusivelyAsync(
+            UserId.Create(ownerId),
+            async token =>
+            {
+                taken.SetResult();
+                await release.Task.WaitAsync(token);
+
+                return 0;
+            },
+            TestToken);
+
+        try
+        {
+            await taken.Task.WaitAsync(_cap, TestToken);
+            await act();
+        }
+        finally
+        {
+            release.SetResult();
+            // The holder ends before its scope is disposed, without replacing the failure of an assertion.
+            await holder.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        }
+
+        await holder;
     }
 
     private WebApplicationFactory<Program> HostWith(Action<IServiceCollection> configure) =>

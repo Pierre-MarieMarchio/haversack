@@ -8,8 +8,8 @@ const created: CreateSpaceOutcome = { status: 'created', spaceId: 'a-space' };
 const unavailable: CreateSpaceOutcome = { status: 'unavailable' };
 const limitReached: CreateSpaceOutcome = { status: 'limitReached' };
 
-function limitOf(limit: number): ReadSpaceLimitOutcome {
-  return { status: 'read', spaceLimit: { active: limit, limit } };
+function limitOf(limit: number, active = limit): ReadSpaceLimitOutcome {
+  return { status: 'read', spaceLimit: { active, limit } };
 }
 
 describe('NewSpaceStore', () => {
@@ -58,9 +58,13 @@ describe('NewSpaceStore', () => {
     expect(store.status()).toBe('idle');
   });
 
-  it.each([3, 5])('has failed on a limit of %i once the creation is refused for it', async (limit) => {
+  it.each([
+    [3, 3],
+    [3, 4],
+    [5, 5],
+  ])('has failed on a limit of %i, with %i active spaces, once the creation is refused for it', async (limit, active) => {
     create.mockResolvedValueOnce(limitReached);
-    readLimit.mockResolvedValueOnce(limitOf(limit));
+    readLimit.mockResolvedValueOnce(limitOf(limit, active));
 
     const outcome = await store.create(draft);
 
