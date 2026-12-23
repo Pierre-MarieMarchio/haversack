@@ -23,7 +23,7 @@ class Screen {}
       (foldersAsked)="foldersAsks = foldersAsks + 1"
       (resultChosen)="chosen.push($event)"
     >
-      <article>The content of the screen</article>
+      <article>The content of the screen<textarea></textarea></article>
     </app-title-search>
   `,
 })
@@ -148,6 +148,45 @@ describe('TitleSearch', () => {
     expect(order).toEqual(['INPUT', 'SECTION', 'ARTICLE']);
     expect(textOf(zone()?.querySelector('h2'))).toBe('Résultats de la recherche');
     expect(zone()?.getAttribute('aria-labelledby')).toBe(zone()?.querySelector('h2')?.id);
+  });
+
+  it('never takes the content of the screen out of the page during a search, nor loses what was typed in it', async () => {
+    let answer: (outcome: SearchOutcome) => void = () => undefined;
+    searchTitles.mockReturnValueOnce(new Promise((resolve) => (answer = resolve))).mockResolvedValue({ status: 'failed' });
+    const { page, zone, wait, search, key, press, titles, announced } = await show();
+    const field = present(page.querySelector('textarea'), 'field in the content');
+    field.value = 'Not sent yet';
+    // The focus tells a node taken out and put back from one that stayed.
+    field.focus();
+    const expectSameField = () => {
+      expect(page.querySelector('textarea')).toBe(field);
+      expect(field.value).toBe('Not sent yet');
+    };
+
+    await search('ar');
+    expect(zone()).not.toBeNull();
+    expectSameField();
+    expect(document.activeElement).toBe(field);
+
+    answer(found([aria]));
+    await wait();
+    expect(titles()).toEqual(['Aria']);
+    expectSameField();
+    expect(document.activeElement).toBe(field);
+
+    await search('arr');
+    expect(announced()).toBe(failure);
+    expectSameField();
+    expect(document.activeElement).toBe(field);
+
+    await press('Fermer');
+    expect(zone()).toBeNull();
+    expectSameField();
+
+    await key('Enter');
+    await press('Effacer la recherche');
+    expect(zone()).toBeNull();
+    expectSameField();
   });
 
   it('searches 250 ms after the last key', async () => {
