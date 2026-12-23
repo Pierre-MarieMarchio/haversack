@@ -12,6 +12,8 @@ interface SearchState {
   readonly shown: 'nothing' | 'found' | 'nothingToSearch' | 'failed';
   readonly shownText: string;
   readonly totalCount: number;
+  /** Since the last clearing. */
+  readonly sentCount: number;
 }
 
 const noSearch: SearchState = {
@@ -21,6 +23,7 @@ const noSearch: SearchState = {
   shown: 'nothing',
   shownText: '',
   totalCount: 0,
+  sentCount: 0,
 };
 
 export const SearchStore = signalStore(
@@ -32,7 +35,12 @@ export const SearchStore = signalStore(
 
     async function send(spaceId: string, text: string): Promise<void> {
       const asked = ++generation;
-      patchState(store, { askedText: text, isSearching: true, shown: store.shown() === 'failed' ? 'nothing' : store.shown() });
+      patchState(store, {
+        askedText: text,
+        sentCount: store.sentCount() + 1,
+        isSearching: true,
+        shown: store.shown() === 'failed' ? 'nothing' : store.shown(),
+      });
 
       const outcome = await port.searchTitles(spaceId, text);
 

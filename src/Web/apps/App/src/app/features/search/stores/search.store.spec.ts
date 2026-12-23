@@ -217,4 +217,24 @@ describe('SearchStore', () => {
     expect(searchTitles).not.toHaveBeenCalled();
     expect(store.isOpen()).toBe(false);
   });
+
+  it('counts each search sent, of the same text too, and none that sends nothing', async () => {
+    searchTitles.mockResolvedValueOnce({ status: 'failed' });
+    await search('ar');
+    await search('ar');
+    await store.refresh('brumes');
+    expect(store.sentCount()).toBe(3);
+
+    await search('ar');
+
+    expect(store.sentCount()).toBe(3);
+  });
+
+  it('counts from nothing again once cleared', async () => {
+    await search('ar');
+
+    store.clear();
+
+    expect(store.sentCount()).toBe(0);
+  });
 });

@@ -329,6 +329,21 @@ describe('a search from a document', () => {
     },
   );
 
+  it.each(['Réessayer', 'Entrée'])(
+    'reads the folders again when %s sends the failed search once more, and then offers the creation',
+    async (way) => {
+      const { page, search, searchTitles, listFolders, press } = await open(aria);
+      listFolders.mockResolvedValueOnce({ status: 'unavailable' });
+      searchTitles.mockResolvedValueOnce({ status: 'failed' }).mockResolvedValue(nothingFound);
+      await search('drakon');
+
+      await (way === 'Entrée' ? search('drakon') : press(way));
+
+      expect(listFolders.mock.calls).toEqual([['brumes'], ['brumes']]);
+      expect(page().querySelector('ui-empty-state button')?.textContent.trim()).toBe('Créer « drakon »');
+    },
+  );
+
   it('reads nothing once the bar is emptied after a failed reading, and reads again for the same text searched anew', async () => {
     const { search, listFolders, press } = await open(aria);
     listFolders.mockResolvedValueOnce({ status: 'unavailable' });
