@@ -234,6 +234,11 @@ client compose est un planificateur de requêtes, une surface d'injection et une
 projet aurait alors à sa charge. Un nouveau filtre est un nouveau paramètre et son test. La recherche en texte
 libre s'exécute dans la base, avec `%`, `_` et `\` échappés.
 
+Une exception : le texte cherché dans un espace voyage dans le corps de `POST /api/v1/spaces/{spaceId}/search`, et non
+dans l'adresse. Il peut révéler une intrigue, et une adresse s'écrit dans les journaux, ceux de nginx compris. La route
+n'est pas une collection : elle rend les 20 premiers résultats et leur total, sans page à demander
+([la recherche](../features/recherche/domaine.md#confidentialité)).
+
 ### Pagination par décalage
 
 `page` et `pageSize` répondent `totalCount` et `totalPages`, dont a besoin une interface à numéros de page. Le

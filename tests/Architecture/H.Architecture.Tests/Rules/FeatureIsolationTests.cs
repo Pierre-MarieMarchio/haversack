@@ -1,4 +1,8 @@
 ﻿using System.Reflection;
+using Haversack.Architecture.Tests.Composition.Probes.Shapes.Counter.Ports.CounterQueries;
+using Haversack.Architecture.Tests.Composition.Probes.Shapes.Counter.Services;
+using Haversack.Architecture.Tests.Composition.Probes.Shapes.Lookup.Services;
+using Haversack.Architecture.Tests.Composition.Probes.Shapes.Lookup.UseCases;
 using Haversack.Architecture.Tests.Fixtures;
 using NetArchTest.Rules;
 using Shouldly;
@@ -21,6 +25,8 @@ public sealed class FeatureIsolationTests
     private const string _portsSegment = "Ports";
 
     private const string _eventsSegment = "Events";
+
+    private const string _probeShapes = "Haversack.Architecture.Tests.Composition.Probes.Shapes";
 
     [Fact]
     public void AFeatureOfTheApplicationProject_ReachesAnotherOnlyThroughItsPortsAndEvents()
@@ -112,7 +118,8 @@ public sealed class FeatureIsolationTests
 
         application
             .Except(persistence, StringComparer.Ordinal)
-            .ShouldBeEmpty("A feature has application code but no persistence folder, so it is not a subject.");
+            .Intersect(domain, StringComparer.Ordinal)
+            .ShouldBeEmpty("A feature of the domain has no persistence folder, so it is not a subject.");
 
         persistence
             .Except(application, StringComparer.Ordinal)
@@ -127,45 +134,46 @@ public sealed class FeatureIsolationTests
     }
 
     [Fact]
-    public void AFeatureWithoutADomainFolder_IsAServiceOverAStore()
+    public void AFeatureWithoutADomainFolder_IsAServiceOverPorts()
     {
         var withoutDomain = FeaturesIn(ArchitectureAssemblies.Application, _applicationFeatures)
             .Except(FeaturesIn(ArchitectureAssemblies.Domain, _domainFeatures), StringComparer.Ordinal);
+        var stored = FeaturesIn(ArchitectureAssemblies.Persistence, _persistenceFeatures);
 
-        List<string> offenders = [];
-
-        foreach (string feature in withoutDomain)
-        {
-            var types = ArchitectureAssemblies.Application.GetTypes()
-                .Where(type => type.Namespace?.StartsWith($"{_applicationFeatures}.{feature}.", StringComparison.Ordinal) == true)
-                .ToList();
-
-            bool Holds(string segment) =>
-                types.Any(type => type.Namespace!.Split('.').Contains(segment, StringComparer.Ordinal));
-
-            if (!Holds("Services"))
-            {
-                offenders.Add($"{feature}: has no domain folder and no Services/, so nothing offers its operations");
-            }
-
-            if (Holds("UseCases"))
-            {
-                offenders.Add($"{feature}: has no domain folder and still declares use cases; one use case per operation is the rich shape");
-            }
-
-            if (!types.Any(type => type is { IsInterface: true, IsPublic: true }
-                && (type.Name.EndsWith("Store", StringComparison.Ordinal)
-                    || type.Name.EndsWith("Queries", StringComparison.Ordinal))
-                && type.Namespace!.Split('.').Contains(_portsSegment, StringComparer.Ordinal)))
-            {
-                offenders.Add($"{feature}: has no domain folder and declares no Store or Queries port for its storage");
-            }
-        }
+        string[] offenders =
+        [
+            .. withoutDomain.SelectMany(feature => DefectsWithoutADomain(
+                _applicationFeatures,
+                feature,
+                [.. ArchitectureAssemblies.Application.GetTypes().Where(type =>
+                    type.Namespace?.StartsWith($"{_applicationFeatures}.{feature}.", StringComparison.Ordinal) == true)],
+                stored.Contains(feature, StringComparer.Ordinal))),
+        ];
 
         offenders.ShouldBeEmpty(
-            "A feature may omit its domain folder only while it is a service over its storage ports: no "
-            + "rules protect a state, so there is no aggregate to hold and no use case to split the "
-            + "service into.");
+            "A feature may omit its domain folder only while it is a service over ports: no rules protect a "
+            + "state, so there is no aggregate to hold and no use case to split the service into. It reads and "
+            + "writes its own storage through ports it declares, or, storing nothing, it reads another "
+            + "feature through that feature's Queries port.");
+    }
+
+    [Fact]
+    public void TheRuleOnFeaturesWithoutADomain_IsSensitive_AndRefusesEachShapeItForbids()
+    {
+        Type[] storingNothing = [typeof(LookupService)];
+        Type[] storingItsOwn = [typeof(CounterService), typeof(ICounterQueries)];
+
+        DefectsWithoutADomain(_probeShapes, "Lookup", storingNothing, isStored: false).ShouldBeEmpty();
+        DefectsWithoutADomain(_probeShapes, "Counter", storingItsOwn, isStored: true).ShouldBeEmpty();
+
+        DefectsWithoutADomain(_probeShapes, "Counter", storingItsOwn, isStored: false)
+            .ShouldBe(["Counter: has no domain folder, stores nothing and takes no Queries port of another feature"]);
+        DefectsWithoutADomain(_probeShapes, "Lookup", storingNothing, isStored: true)
+            .ShouldBe(["Lookup: has no domain folder and declares no Store or Queries port for its storage"]);
+        DefectsWithoutADomain(_probeShapes, "Lookup", [.. storingNothing, typeof(LookupHandler)], isStored: false)
+            .ShouldBe(["Lookup: has no domain folder and still declares use cases; one use case per operation is the rich shape"]);
+        DefectsWithoutADomain(_probeShapes, "Lookup", [typeof(LookupHandler)], isStored: false)
+            .ShouldContain("Lookup: has no domain folder and no Services/, so nothing offers its operations");
     }
 
     [Fact]
@@ -190,6 +198,56 @@ public sealed class FeatureIsolationTests
                 + "forbidding those namespaces to them must fail. It did not, which means the "
                 + "dependency matching is inert.");
     }
+
+    private static IEnumerable<string> DefectsWithoutADomain(
+        string featuresNamespace,
+        string feature,
+        IReadOnlyList<Type> types,
+        bool isStored)
+    {
+        bool Holds(string segment) =>
+            types.Any(type => type.Namespace!.Split('.').Contains(segment, StringComparer.Ordinal));
+
+        if (!Holds("Services"))
+        {
+            yield return $"{feature}: has no domain folder and no Services/, so nothing offers its operations";
+        }
+
+        if (Holds("UseCases"))
+        {
+            yield return $"{feature}: has no domain folder and still declares use cases; one use case per operation is the rich shape";
+        }
+
+        if (isStored && !DeclaresAStoragePort(types))
+        {
+            yield return $"{feature}: has no domain folder and declares no Store or Queries port for its storage";
+        }
+
+        if (!isStored && !TakesTheQueriesOfAnotherFeature(featuresNamespace, feature, types))
+        {
+            yield return $"{feature}: has no domain folder, stores nothing and takes no Queries port of another feature";
+        }
+    }
+
+    private static bool DeclaresAStoragePort(IEnumerable<Type> types) =>
+        types.Any(type => type is { IsInterface: true, IsPublic: true }
+            && (type.Name.EndsWith("Store", StringComparison.Ordinal)
+                || type.Name.EndsWith("Queries", StringComparison.Ordinal))
+            && IsSurface(type.Namespace!, _portsSegment));
+
+    private static bool TakesTheQueriesOfAnotherFeature(
+        string featuresNamespace,
+        string feature,
+        IEnumerable<Type> types) =>
+        types
+            .SelectMany(type => type.GetConstructors())
+            .SelectMany(constructor => constructor.GetParameters())
+            .Select(parameter => parameter.ParameterType)
+            .Any(port => port.IsInterface
+                && port.Name.EndsWith("Queries", StringComparison.Ordinal)
+                && port.Namespace!.StartsWith(featuresNamespace + ".", StringComparison.Ordinal)
+                && !port.Namespace.StartsWith($"{featuresNamespace}.{feature}.", StringComparison.Ordinal)
+                && IsSurface(port.Namespace, _portsSegment));
 
     private static List<string> Violations(
         Assembly assembly,

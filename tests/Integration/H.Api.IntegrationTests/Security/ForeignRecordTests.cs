@@ -21,6 +21,7 @@ public sealed class ForeignRecordTests(ApiFixture fixture) : IntegrationTestBase
         ["DELETE api/v{version:apiVersion}/auth/sessions/{sessionId:guid}"] = "A session is read through the list alone.",
         ["POST api/v{version:apiVersion}/auth/passkeys/{credentialId}/remove"] = "A passkey is read through the list alone.",
         ["POST api/v{version:apiVersion}/spaces/{spaceId:guid}/documents"] = "A document is created under its space, whose version it does not change.",
+        ["POST api/v{version:apiVersion}/spaces/{spaceId:guid}/search"] = "A search writes nothing: it is a POST so that no address carries the searched text.",
     };
 
     [Fact]

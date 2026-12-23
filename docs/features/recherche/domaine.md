@@ -6,8 +6,9 @@ description: Comment la recherche interroge les autres features, dans quel ordre
 
 # Recherche : domaine
 
-Seul [le titre simplifié](#ce-que-la-base-doit-offrir) est codé, dans la bibliothèque. La recherche elle-même ne
-l'est pas : les noms de types ci-dessous sont des esquisses, à fixer avec le code.
+Sont codés [le titre simplifié](#ce-que-la-base-doit-offrir), dans la bibliothèque, et la recherche par titre dans
+l'API, pour le MJ. Les sessions, le type, la visibilité, les pages et le mode local ne le sont pas : ce que la page en
+dit est la cible.
 
 ## Ce que la feature possède
 
@@ -22,6 +23,8 @@ Aucun agrégat, aucune table, aucun événement. Un résultat est une vue d'un d
 | Visibilité | Montrée au MJ seulement |
 | Lié à la session | Vrai s'il vient en tête. Donné au MJ seulement (RB-14-08) |
 | Date de modification | Aide à reconnaître le bon document |
+
+Aujourd'hui, un résultat porte l'identifiant, le titre et la date du dernier changement.
 
 ## Ports demandés
 
@@ -44,11 +47,20 @@ La recherche n'offre aucun port et ne reçoit aucun événement. Elle lit trois 
 - **Les documents reliés au scénario** sont retrouvés par la bibliothèque, qui possède les liens.
 - **Pas de jointure entre sessions et bibliothèque** : les identifiants passent en paramètre.
 
+Ce tableau dit la cible. Aujourd'hui, `SearchService`, derrière `ISearchService`, contrôle le texte
+(`SearchInputPolicy`), puis l'appelant, demande à espaces par `ISpaceAccess` s'il est le MJ, et lit les titres par
+`IDocumentTitleQueries`, de la bibliothèque. Ce port reçoit l'espace, le texte et le nombre voulu, et rend
+`TitleMatches` : les premiers documents et le total. Il rend `null` quand il ne reste rien du texte une fois simplifié,
+et la recherche répond alors `400` sur `text`.
+
 ## Ordre et pages
 
 1. Pour le MJ, les documents liés à la session, si la recherche en vient.
 2. Puis le type, dans l'ordre des types fournis, « Sans type » à la fin.
 3. Puis le titre, et l'identifiant pour départager.
+
+Aujourd'hui, seul le troisième critère est codé, sur le titre simplifié ; l'API rend les 20 premiers résultats et le
+total.
 
 La pagination est par numéro de page. Le mode curseur du template n'accepte qu'un critère de tri, qui ne
 peut pas être vide : il ne convient ni au groupement, ni à un type absent
@@ -58,7 +70,7 @@ peut pas être vide : il ne convient ni au groupement, ni à un type absent
 
 Une comparaison sans casse ni accents, hors de l'alphabet anglais aussi (R-SEA-02). La bibliothèque garde pour cela
 une colonne `SearchTitle`, que PostgreSQL calcule du titre par la fonction `library.simplify_title`. Le texte cherché
-passera par la même fonction. Le mode local en aura une jumelle dans le navigateur, testée par les mêmes exemples.
+passe par la même fonction. Le mode local en aura une jumelle dans le navigateur, testée par les mêmes exemples.
 
 La fonction, dans l'ordre : décompose le texte (NFKD), le met en minuscules, retire les accents et les caractères
 invisibles, écrit des lettres simples, puis retire les espaces des bords.
@@ -107,12 +119,18 @@ Aucun index ne sert cette colonne. Mesuré le 23 décembre 2026 avec 2 000 docum
 trigrammes (`pg_trgm`) ne gagne rien : un mot courant prend 0,68 ms sans lui et 9,8 ms avec, un mot absent 0,36 ms
 dans les deux cas.
 
+Le texte simplifié est cherché n'importe où dans `SearchTitle`. `%`, `_` et `\` sont pris tels quels, et un « ％ »
+pleine chasse, que la simplification écrit « % », n'est pas un joker non plus. Un texte dont il ne reste rien n'est pas
+cherché : tous les titres le contiendraient.
+
 Le texte cherché fait 100 caractères au plus, limite du template
-([constantes](../../reference/configuration.md#non-configurable)).
+([constantes](../../reference/configuration.md#non-configurable)), comptés sans les espaces des bords. Un texte vide,
+plus long, ou qui contient U+0000, que PostgreSQL refuse, répond `400`.
 
 ## Confidentialité
 
-Le texte cherché peut révéler une intrigue. Il n'est pas écrit dans les journaux.
+Le texte cherché peut révéler une intrigue. Il voyage dans le corps d'un `POST`, jamais dans l'adresse, aucun message
+d'erreur ne le recopie, et il n'est pas écrit dans les journaux.
 
 ## En mode local
 

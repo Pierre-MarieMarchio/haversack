@@ -34,8 +34,13 @@ chaque méthode du store et des requêtes le nomme. Le store charge la ligne du 
 changement, et `IUnitOfWork` en fait le commit. Quand la feature garde une version, le store compare
 l'`If-Match` de l'appelant à la ligne, et la base refuse une écriture dont la version a bougé entre-temps.
 
-`FeatureIsolationTests.AFeatureWithoutADomainFolder_IsAServiceOverAStore` tient la forme : une feature ne peut
-se passer de son dossier du domaine que tant qu'elle est un service sur ses ports de stockage, sans use case.
+Une feature qui ne stocke rien et ne fait que lire prend la même forme, sans store, sans port de stockage ni dossier
+de persistance : son service lit les autres features par leurs ports. `Search` est ainsi.
+
+`FeatureIsolationTests.AFeatureWithoutADomainFolder_IsAServiceOverPorts` tient la forme : une feature ne peut se passer
+de son dossier du domaine que tant qu'elle est un service, sans use case. Avec un dossier de persistance, elle déclare
+son port de stockage, un store ou un port de requêtes ; sans lui, une de ses classes prend le port de requêtes d'une
+autre feature.
 
 ## La forme riche
 

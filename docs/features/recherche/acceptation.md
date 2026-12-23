@@ -6,7 +6,8 @@ description: Les scénarios qui prouvent que la recherche fait ce qui est demand
 
 # Recherche : acceptation
 
-Aucun de ces scénarios n'a encore de test. Les repères `@` relient chaque scénario à sa story, à ses
+Côté API, `SearchTests` prouve ce que la route trouve et refuse ; les scénarios qui passent par l'écran n'ont pas encore
+de test. Les repères `@` relient chaque scénario à sa story, à ses
 [règles](regles.md) et à son cas de recette.
 
 ## US-14-01 — Rechercher un document par titre
