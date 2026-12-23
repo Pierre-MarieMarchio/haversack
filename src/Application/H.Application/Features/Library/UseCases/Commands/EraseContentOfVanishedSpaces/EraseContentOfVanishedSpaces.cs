@@ -7,24 +7,24 @@ using Haversack.Application.Features.Spaces.Ports.SpaceDirectory;
 using Mediator;
 using Microsoft.Extensions.Logging;
 
-namespace Haversack.Application.Features.Library.UseCases.Commands.EraseFoldersOfVanishedSpaces;
+namespace Haversack.Application.Features.Library.UseCases.Commands.EraseContentOfVanishedSpaces;
 
-public sealed record EraseFoldersOfVanishedSpacesCommand : ICommand<Result<int>>;
+public sealed record EraseContentOfVanishedSpacesCommand : ICommand<Result<int>>;
 
-public sealed class EraseFoldersOfVanishedSpacesCommandHandler(
+public sealed class EraseContentOfVanishedSpacesCommandHandler(
     IFolderQueries queries,
     ISpaceDirectory spaces,
     IIsolatedRegistrationRunner isolation,
     ILeaderLease lease,
-    ILogger<EraseFoldersOfVanishedSpacesCommandHandler> logger)
-    : ICommandHandler<EraseFoldersOfVanishedSpacesCommand, Result<int>>
+    ILogger<EraseContentOfVanishedSpacesCommandHandler> logger)
+    : ICommandHandler<EraseContentOfVanishedSpacesCommand, Result<int>>
 {
     internal const int SpacesPerPage = 500;
 
-    private const string _leaseName = "haversack.library.erase-folders-of-vanished-spaces";
+    private const string _leaseName = "haversack.library.erase-content-of-vanished-spaces";
 
     public async ValueTask<Result<int>> Handle(
-        EraseFoldersOfVanishedSpacesCommand command,
+        EraseContentOfVanishedSpacesCommand command,
         CancellationToken cancellationToken)
     {
         int erased = 0;

@@ -11,7 +11,7 @@ public sealed class LibraryJobsTests
 {
     [Theory]
     [InlineData("CreateMissingStarterFoldersEnabled", "missing starter folders")]
-    [InlineData("EraseFoldersOfVanishedSpacesEnabled", "folders of vanished spaces")]
+    [InlineData("EraseContentOfVanishedSpacesEnabled", "content of vanished spaces")]
     public void ASwitch_TurnsItsOwnPassOff_AndNoOther(string key, string pass)
     {
         var passes = PassesWith(new Dictionary<string, string?> { [$"Jobs:Maintenance:{key}"] = "false" });
@@ -22,7 +22,7 @@ public sealed class LibraryJobsTests
     [Fact]
     public void BothPasses_RunUnlessSwitchedOff() =>
         PassesWith([]).ShouldBe(
-            [("missing starter folders", true), ("folders of vanished spaces", true)],
+            [("missing starter folders", true), ("content of vanished spaces", true)],
             ignoreOrder: true);
 
     private static List<(string Label, bool Enabled)> PassesWith(Dictionary<string, string?> settings)

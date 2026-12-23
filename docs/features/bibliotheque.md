@@ -76,6 +76,7 @@ Chacun parcourt tout, en lisant les espaces par lots de 500 : ce qui est déjà 
 les espaces disparus parmi ceux que nomment les dossiers, car un document a toujours un dossier de son espace, et il en
 efface un seul à la fois, ce qui borne les documents chargés ensemble. Un espace dont les dossiers ne peuvent pas être
 créés, ou dont le contenu ne peut pas être effacé, est journalisé et repris au passage suivant, sans arrêter les autres.
+Le nombre que rend le second compte les dossiers et les documents effacés.
 
 La suppression d'un compte efface les dossiers et les documents avec ses espaces, dans le même enregistrement : si l'un
 échoue, tout reste, et le balayage des données des comptes supprimés recommence.
@@ -84,16 +85,16 @@ La suppression d'un compte efface les dossiers et les documents avec ses espaces
 
 Chacun des deux passages a son interrupteur, sous
 [`Jobs:Maintenance`](../reference/configuration.md#jobsmaintenance) : `CreateMissingStarterFoldersEnabled` et
-`EraseFoldersOfVanishedSpacesEnabled`. Un réglage est prévu : la durée de la corbeille, 30 jours.
+`EraseContentOfVanishedSpacesEnabled`. Un réglage est prévu : la durée de la corbeille, 30 jours.
 
 ## Tests
 
 `StarterFolderConcurrencyTests` et `StarterFolderServiceTests` tiennent qu'un espace reçoit un seul jeu de dossiers,
 `FolderFieldTests` ce que la route des dossiers répond et refuse, leurs comptes compris, et `ListFoldersTests` qui peut
 lire. `FolderRepairPassTests` tient ce que les deux passages réparent sur la base, `CreateMissingStarterFoldersTests` et
-`EraseFoldersOfVanishedSpacesTests` leurs lots et leur bail, `LibraryErasureServiceTests` ce qu'un effacement retire, et
-`LibraryJobsTests` leurs interrupteurs. `DocumentTests` tient ce qu'est un document, `DocumentPlacementServiceTests` son
-dossier, `CreateDocumentTests` et `GetDocumentTests` qui l'atteint, et `DocumentFieldTests` ce que ces deux routes
+`EraseContentOfVanishedSpacesTests` leurs lots et leur bail, `LibraryErasureServiceTests` ce qu'un effacement retire et
+compte, et `LibraryJobsTests` leurs interrupteurs. `DocumentTests` tient ce qu'est un document,
+`DocumentPlacementServiceTests` son dossier, `CreateDocumentTests` et `GetDocumentTests` qui l'atteint, et `DocumentFieldTests` ce que ces deux routes
 répondent, refusent et écrivent, et que la base refuse de supprimer un dossier qui porte un document.
 `SpaceDocumentLimitPolicyTests` tient la limite de documents, `DocumentRegistrationServiceTests` ce qui se fait sous le
 verrou, et `DocumentLimitTests` la limite contre la base, deux créations simultanées comprises. `ListDocumentsTests`

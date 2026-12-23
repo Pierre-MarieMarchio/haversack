@@ -20,7 +20,7 @@ public sealed class LibraryErasureServiceTests
     private static CancellationToken TestToken => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task TheDocumentsAndFoldersOfTheSpaces_AreRemovedInOneSave_AndTheFoldersCounted()
+    public async Task TheDocumentsAndFoldersOfTheSpaces_AreRemovedInOneSave_AndAllCounted()
     {
         Guid[] spaceIds = [Guid.CreateVersion7(), Guid.CreateVersion7()];
         Folder[] folders = [.. spaceIds.Select(FolderOf)];
@@ -30,7 +30,7 @@ public sealed class LibraryErasureServiceTests
 
         var removed = await Service().EraseAsync(spaceIds, TestToken);
 
-        removed.ShouldBe(2);
+        removed.ShouldBe(5);
         _documents.Received(1).Remove(documents[0]);
         _documents.Received(1).Remove(documents[1]);
         _documents.Received(1).Remove(documents[2]);

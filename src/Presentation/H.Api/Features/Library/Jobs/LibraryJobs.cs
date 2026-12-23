@@ -1,7 +1,7 @@
 ﻿using Haversack.Api.Common.Jobs;
 using Haversack.Api.Features.Maintenance.Jobs;
 using Haversack.Application.Features.Library.UseCases.Commands.CreateMissingStarterFolders;
-using Haversack.Application.Features.Library.UseCases.Commands.EraseFoldersOfVanishedSpaces;
+using Haversack.Application.Features.Library.UseCases.Commands.EraseContentOfVanishedSpaces;
 using Microsoft.Extensions.Options;
 
 namespace Haversack.Api.Features.Library.Jobs;
@@ -23,10 +23,10 @@ internal sealed class LibraryJobs : IFeatureJobs
             provider => provider.GetRequiredService<IOptions<LibraryJobsOptions>>()
                 .Value.CreateMissingStarterFoldersEnabled);
 
-        services.AddMaintenanceTask<EraseFoldersOfVanishedSpacesCommand>(
-            "folders of vanished spaces",
+        services.AddMaintenanceTask<EraseContentOfVanishedSpacesCommand>(
+            "content of vanished spaces",
             "Folders and documents of a space that no longer exists stay where they are.",
             provider => provider.GetRequiredService<IOptions<LibraryJobsOptions>>()
-                .Value.EraseFoldersOfVanishedSpacesEnabled);
+                .Value.EraseContentOfVanishedSpacesEnabled);
     }
 }

@@ -11,11 +11,11 @@ internal sealed class LibraryErasureService(
 {
     public async Task<int> EraseAsync(IReadOnlyList<Guid> spaceIds, CancellationToken cancellationToken = default)
     {
-        int erasedFolders = await RemoveContentOfAsync(spaceIds, cancellationToken);
+        int erased = await RemoveContentOfAsync(spaceIds, cancellationToken);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
-        return erasedFolders;
+        return erased;
     }
 
     public Task PrepareAsync(IReadOnlyList<Guid> spaceIds, CancellationToken cancellationToken = default) =>
@@ -23,19 +23,20 @@ internal sealed class LibraryErasureService(
 
     private async Task<int> RemoveContentOfAsync(IReadOnlyList<Guid> spaceIds, CancellationToken cancellationToken)
     {
-        foreach (var document in await documents.GetForSpacesAsync(spaceIds, cancellationToken))
+        var removedDocuments = await documents.GetForSpacesAsync(spaceIds, cancellationToken);
+
+        foreach (var document in removedDocuments)
         {
             documents.Remove(document);
         }
 
-        var removed = await folders.GetForSpacesAsync(spaceIds, cancellationToken);
+        var removedFolders = await folders.GetForSpacesAsync(spaceIds, cancellationToken);
 
-        foreach (var folder in removed)
+        foreach (var folder in removedFolders)
         {
             folders.Remove(folder);
         }
 
-        // Folders only: the pass that reports this number is named for them.
-        return removed.Count;
+        return removedDocuments.Count + removedFolders.Count;
     }
 }

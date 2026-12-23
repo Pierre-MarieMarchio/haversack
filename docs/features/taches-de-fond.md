@@ -112,7 +112,7 @@ lancent le passage.
 |---|---|
 | `haversack.user-data.sweep-orphaned` | le balayage des données d'utilisateur orphelines |
 | `haversack.files.inspect-deposited`, `haversack.files.purge-abandoned`, `haversack.files.reclaim-orphans` | les trois passages des fichiers |
-| `haversack.library.create-missing-starter-folders`, `haversack.library.erase-folders-of-vanished-spaces` | les deux passages des dossiers |
+| `haversack.library.create-missing-starter-folders`, `haversack.library.erase-content-of-vanished-spaces` | les deux passages de la bibliothèque |
 
 Un bail n'est pas un jeton de clôture (*fencing token*) : le rôle de leader peut se perdre au milieu d'un passage sans
 que le passage le sache. Chaque passage sous bail énonce donc ce que coûte une répétition, et les autres passages sont

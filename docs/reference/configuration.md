@@ -426,11 +426,11 @@ prévenir.
 |---|---|---|---|
 | `CreateMissingStarterFoldersEnabled` | bool | `true` | Une clé de `Jobs:Maintenance`, lue par les options propres à la bibliothèque. Désactivé, un espace resté sans dossiers de départ n'en reçoit pas. |
 
-### `Jobs:Maintenance:EraseFoldersOfVanishedSpacesEnabled`
+### `Jobs:Maintenance:EraseContentOfVanishedSpacesEnabled`
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
-| `EraseFoldersOfVanishedSpacesEnabled` | bool | `true` | Une clé de `Jobs:Maintenance`, lue par les options propres à la bibliothèque. Désactivé, les dossiers et les documents d'un espace disparu restent. |
+| `EraseContentOfVanishedSpacesEnabled` | bool | `true` | Une clé de `Jobs:Maintenance`, lue par les options propres à la bibliothèque. Désactivé, les dossiers et les documents d'un espace disparu restent. |
 
 ### `Jobs:Files`
 

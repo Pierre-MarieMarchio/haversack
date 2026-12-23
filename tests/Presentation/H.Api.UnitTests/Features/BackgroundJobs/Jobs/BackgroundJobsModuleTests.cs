@@ -12,7 +12,7 @@ using Haversack.Application.Features.Files.UseCases.Commands.InspectDepositedFil
 using Haversack.Application.Features.Files.UseCases.Commands.PurgeAbandonedRegistrations;
 using Haversack.Application.Features.Files.UseCases.Commands.ReclaimOrphanedContent;
 using Haversack.Application.Features.Library.UseCases.Commands.CreateMissingStarterFolders;
-using Haversack.Application.Features.Library.UseCases.Commands.EraseFoldersOfVanishedSpaces;
+using Haversack.Application.Features.Library.UseCases.Commands.EraseContentOfVanishedSpaces;
 using Mediator;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -104,7 +104,7 @@ public sealed class BackgroundJobsModuleTests
         var orphaned = Substitute.For<ICommandHandler<ReclaimOrphanedContentCommand, Result<int>>>();
         var inspection = Substitute.For<ICommandHandler<InspectDepositedFilesCommand, Result<int>>>();
         var missingFolders = Substitute.For<ICommandHandler<CreateMissingStarterFoldersCommand, Result<int>>>();
-        var vanishedFolders = Substitute.For<ICommandHandler<EraseFoldersOfVanishedSpacesCommand, Result<int>>>();
+        var vanishedContent = Substitute.For<ICommandHandler<EraseContentOfVanishedSpacesCommand, Result<int>>>();
 
         idempotency.Handle(Arg.Any<PurgeExpiredIdempotencyKeysCommand>(), Arg.Any<CancellationToken>()).Returns(Result.Success(0));
         refreshTokens.Handle(Arg.Any<PurgeExpiredRefreshTokensCommand>(), Arg.Any<CancellationToken>()).Returns(Result.Success(0));
@@ -115,7 +115,7 @@ public sealed class BackgroundJobsModuleTests
         orphaned.Handle(Arg.Any<ReclaimOrphanedContentCommand>(), Arg.Any<CancellationToken>()).Returns(Result.Success(0));
         inspection.Handle(Arg.Any<InspectDepositedFilesCommand>(), Arg.Any<CancellationToken>()).Returns(Result.Success(0));
         missingFolders.Handle(Arg.Any<CreateMissingStarterFoldersCommand>(), Arg.Any<CancellationToken>()).Returns(Result.Success(0));
-        vanishedFolders.Handle(Arg.Any<EraseFoldersOfVanishedSpacesCommand>(), Arg.Any<CancellationToken>()).Returns(Result.Success(0));
+        vanishedContent.Handle(Arg.Any<EraseContentOfVanishedSpacesCommand>(), Arg.Any<CancellationToken>()).Returns(Result.Success(0));
 
         using var host = BuildHost(
             new Dictionary<string, string?>(),
@@ -131,7 +131,7 @@ public sealed class BackgroundJobsModuleTests
                 services.AddScoped(_ => orphaned);
                 services.AddScoped(_ => inspection);
                 services.AddScoped(_ => missingFolders);
-                services.AddScoped(_ => vanishedFolders);
+                services.AddScoped(_ => vanishedContent);
             });
 
         await host.StartAsync(TestContext.Current.CancellationToken);
@@ -147,7 +147,7 @@ public sealed class BackgroundJobsModuleTests
             () => Received(orphaned),
             () => Received(inspection),
             () => Received(missingFolders),
-            () => Received(vanishedFolders),
+            () => Received(vanishedContent),
         ];
 
         await BackgroundServiceProbe.WaitUntilAsync(

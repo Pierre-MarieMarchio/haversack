@@ -180,5 +180,6 @@ Les navigateurs pris en charge sont la liste par défaut d'Angular, qui avance a
 | Les défauts d'accessibilité qu'une machine peut voir, dans les deux thèmes | axe, dans les [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) |
 | La page des composants est complète, et jamais livrée | `src/Web/apps/App/src/dev/ui-page/ui-page.spec.ts` et `src/Web/packages/browser-smoke/smoke/apps.spec.ts` |
 | Le tableau de bord sur une colonne jusqu'à `48rem`, sur deux au-delà | le parcours `src/Web/packages/browser-journeys/journeys/space-list.spec.ts` |
+| Dans la vue d'une campagne, un nom sans espace plus large que la fenêtre passe à la ligne | le parcours `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` |
 | Une case ou un interrupteur se touche sur 44 px, et un contrôle désactivé se voit | `src/Web/packages/browser-smoke/smoke/components.spec.ts` |
 | L'usage au clavier | un parcours : axe ne le voit pas |

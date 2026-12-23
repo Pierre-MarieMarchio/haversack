@@ -5,7 +5,7 @@ using Haversack.Api.Features.Spaces.Contracts.Requests;
 using Haversack.Api.Features.Spaces.Contracts.Responses;
 using Haversack.Api.IntegrationTests.Infrastructure;
 using Haversack.Application.Core.Common.Ports;
-using Haversack.Application.Features.Library.UseCases.Commands.EraseFoldersOfVanishedSpaces;
+using Haversack.Application.Features.Library.UseCases.Commands.EraseContentOfVanishedSpaces;
 using Haversack.Domain.Core.Common.Primitives;
 using Haversack.Domain.Features.Spaces.Model.Entities;
 using Haversack.Domain.Features.Spaces.Model.ValueObjects;
@@ -59,7 +59,7 @@ public sealed class FolderErasureTests(ApiFixture fixture) : IntegrationTestBase
         await Database.ExecuteAsync($"""DELETE FROM spaces."Spaces" WHERE "Id" = '{vanished}'""", TestToken);
         (await CountDocumentsOfAsync(vanished)).ShouldBe(1);
 
-        await EraseFoldersOfVanishedSpacesAsync();
+        await EraseContentOfVanishedSpacesAsync();
 
         (await CountDocumentsOfAsync(vanished)).ShouldBe(0);
         (await CountFoldersOfAsync(vanished)).ShouldBe(0);
@@ -135,12 +135,12 @@ public sealed class FolderErasureTests(ApiFixture fixture) : IntegrationTestBase
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
     }
 
-    private async Task EraseFoldersOfVanishedSpacesAsync()
+    private async Task EraseContentOfVanishedSpacesAsync()
     {
         await using var scope = Fixture.Factory.Services.CreateAsyncScope();
 
         var run = await scope.ServiceProvider.GetRequiredService<ISender>()
-            .Send(new EraseFoldersOfVanishedSpacesCommand(), TestToken);
+            .Send(new EraseContentOfVanishedSpacesCommand(), TestToken);
 
         run.IsSuccess.ShouldBeTrue();
     }

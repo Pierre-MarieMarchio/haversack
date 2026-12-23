@@ -9,7 +9,7 @@ using Haversack.Application.Auth.Features.Sessions.UseCases.Commands.PurgeExpire
 using Haversack.Application.Core.Common.Results;
 using Haversack.Application.Core.Features.Maintenance.UseCases.Commands.PurgeExpiredIdempotencyKeys;
 using Haversack.Application.Features.Library.UseCases.Commands.CreateMissingStarterFolders;
-using Haversack.Application.Features.Library.UseCases.Commands.EraseFoldersOfVanishedSpaces;
+using Haversack.Application.Features.Library.UseCases.Commands.EraseContentOfVanishedSpaces;
 using Haversack.Presentation.Core.Common.Jobs;
 using Mediator;
 using Microsoft.Extensions.Configuration;
@@ -112,10 +112,10 @@ internal static class MaintenanceJobsHarness
         services.AddSingleton(Options.Create(new LibraryJobsOptions
         {
             CreateMissingStarterFoldersEnabled = libraryPassesEnabled,
-            EraseFoldersOfVanishedSpacesEnabled = libraryPassesEnabled,
+            EraseContentOfVanishedSpacesEnabled = libraryPassesEnabled,
         }));
         services.AddScoped(_ => HandlingNothing<CreateMissingStarterFoldersCommand>());
-        services.AddScoped(_ => HandlingNothing<EraseFoldersOfVanishedSpacesCommand>());
+        services.AddScoped(_ => HandlingNothing<EraseContentOfVanishedSpacesCommand>());
         addAuthenticationPurges(services);
         services.AddSingleton(logger ?? NullLogger<MaintenanceBackgroundService>.Instance);
 

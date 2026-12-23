@@ -8,6 +8,7 @@ import { openSpaceCreation } from '../src/new-space.ts';
 import { signInWithKeyboard } from '../src/sign-in.ts';
 
 const { origin } = app('App');
+const nameWiderThanTheWindow = 'LesCendresDeVaelEtLesSentinellesDuPhareQuiVeillentSurLaBaieDesNaufragésEtDesRoisOubliés';
 
 async function expectMainPage(page: Page): Promise<void> {
   await expect(page.getByRole('link', { name: 'Nouvelle campagne' })).toBeVisible();
@@ -19,17 +20,18 @@ test('a game master creates a campaign with its name alone, and it opens at its 
   await signInWithKeyboard(page, account);
   await openSpaceCreation(page);
 
-  await page.keyboard.type('Les Cendres de Vael');
+  await page.keyboard.type(nameWiderThanTheWindow);
   await tabTo(page, page.getByRole('button', { name: 'Créer la campagne' }));
   const firstFolder = firstFolderAddress(page);
   await page.keyboard.press('Enter');
 
-  const title = page.getByRole('heading', { level: 1, name: 'Les Cendres de Vael' });
+  const title = page.getByRole('heading', { level: 1, name: nameWiderThanTheWindow });
   await expect(title).toBeVisible();
   const address = await firstFolder;
   await expect(page).toHaveURL(address);
   await expect(page.getByRole('heading', { level: 2, name: 'Dossiers' })).toBeVisible();
   await expect(page.getByRole('main').getByRole('listitem')).toHaveText(emptyStarterFolders);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   await expectNoAccessibilityViolations(page);
 
   await page.goBack();

@@ -8,5 +8,5 @@ internal sealed class LibraryJobsOptions
 
     public bool CreateMissingStarterFoldersEnabled { get; set; } = true;
 
-    public bool EraseFoldersOfVanishedSpacesEnabled { get; set; } = true;
+    public bool EraseContentOfVanishedSpacesEnabled { get; set; } = true;
 }

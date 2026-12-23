@@ -1,7 +1,7 @@
 ﻿using Haversack.Application.Core.Common.Ports;
 using Haversack.Application.Features.Library.Ports.FolderQueries;
 using Haversack.Application.Features.Library.Services;
-using Haversack.Application.Features.Library.UseCases.Commands.EraseFoldersOfVanishedSpaces;
+using Haversack.Application.Features.Library.UseCases.Commands.EraseContentOfVanishedSpaces;
 using Haversack.Application.Features.Spaces.Ports.SpaceDirectory;
 using Haversack.Application.UnitTests.TestDoubles;
 using Microsoft.Extensions.Logging;
@@ -9,16 +9,16 @@ using NSubstitute;
 using Shouldly;
 using Xunit;
 
-namespace Haversack.Application.UnitTests.Features.Library.UseCases.Commands.EraseFoldersOfVanishedSpaces;
+namespace Haversack.Application.UnitTests.Features.Library.UseCases.Commands.EraseContentOfVanishedSpaces;
 
-public sealed class EraseFoldersOfVanishedSpacesTests
+public sealed class EraseContentOfVanishedSpacesTests
 {
-    private const int _pageSize = EraseFoldersOfVanishedSpacesCommandHandler.SpacesPerPage;
+    private const int _pageSize = EraseContentOfVanishedSpacesCommandHandler.SpacesPerPage;
 
     private readonly IFolderQueries _queries = Substitute.For<IFolderQueries>();
     private readonly ISpaceDirectory _spaces = Substitute.For<ISpaceDirectory>();
     private readonly ILibraryErasureService _erasure = Substitute.For<ILibraryErasureService>();
-    private readonly RecordingLogger<EraseFoldersOfVanishedSpacesCommandHandler> _logger = new();
+    private readonly RecordingLogger<EraseContentOfVanishedSpacesCommandHandler> _logger = new();
     private int _isolatedRuns;
 
     private static CancellationToken TestToken => TestContext.Current.CancellationToken;
@@ -79,7 +79,7 @@ public sealed class EraseFoldersOfVanishedSpacesTests
         });
 
         await Should.ThrowAsync<OperationCanceledException>(() => Handler(new StubLeaderLease())
-            .Handle(new EraseFoldersOfVanishedSpacesCommand(), stopping.Token)
+            .Handle(new EraseContentOfVanishedSpacesCommand(), stopping.Token)
             .AsTask());
 
         batches.ShouldHaveSingleItem().ShouldBe([page[0]]);
@@ -113,12 +113,12 @@ public sealed class EraseFoldersOfVanishedSpacesTests
 
     private async Task<int> RunAsync(StubLeaderLease lease)
     {
-        var run = await Handler(lease).Handle(new EraseFoldersOfVanishedSpacesCommand(), TestToken);
+        var run = await Handler(lease).Handle(new EraseContentOfVanishedSpacesCommand(), TestToken);
 
         return run.Value;
     }
 
-    private EraseFoldersOfVanishedSpacesCommandHandler Handler(StubLeaderLease lease) =>
+    private EraseContentOfVanishedSpacesCommandHandler Handler(StubLeaderLease lease) =>
         new(
             _queries,
             _spaces,
@@ -126,7 +126,7 @@ public sealed class EraseFoldersOfVanishedSpacesTests
             lease,
             _logger);
 
-    private sealed class CountingScopes(EraseFoldersOfVanishedSpacesTests test) : IIsolatedRegistrationRunner
+    private sealed class CountingScopes(EraseContentOfVanishedSpacesTests test) : IIsolatedRegistrationRunner
     {
         public Task<TResult> RunAsync<TService, TResult>(
             int position,
