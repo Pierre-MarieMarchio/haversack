@@ -112,6 +112,13 @@ agrégats et publie donc aussi, tandis que le `SaveChanges()` synchrone est refu
 `SaveChanges()` synchrone sur aucun contexte, et un test d'architecture le tient. Le contexte d'identité n'en attache
 aucun : il n'a ni agrégat ni ligne auditée.
 
+Les événements d'une transaction explicite partent une fois celle-ci validée et libérée : sa connexion retourne au
+pool avant que les consommateurs demandent la leur, sans quoi des requêtes simultanées tiendraient chacune une
+connexion en en attendant une seconde, jusqu'à épuiser le pool. Une connexion que l'appelant avait ouverte lui-même
+reste ouverte, avec sa session. La publication suspend aussi la stratégie d'exécution qui fait tourner la
+transaction : une stratégie lancée dans une autre ne retente rien, et un consommateur garde ainsi sa propre nouvelle
+tentative sur une panne passagère. `EventsOfAnExplicitTransactionTests` tient les trois.
+
 Les marques notent l'acteur que nomme `IAuditActor` : l'appelant dans une requête, personne dans une tâche de
 fond ([Mécanismes partagés](mecanismes-partages.md#appelant-courant-et-acteur-daudit) dit qui répond). Une écriture
 sans auteur stocke null, jamais `Guid.Empty`. Une ligne modifiée qui se déclare `IAuthorless` perd son
