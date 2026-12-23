@@ -33,6 +33,8 @@ public sealed record Error(
     public static Error PreconditionRequired(string code, string message) =>
         new(code, message, ErrorType.PreconditionRequired);
 
+    public static Error TooLarge(string code, string message) => new(code, message, ErrorType.TooLarge);
+
     public bool Equals(Error? other) =>
         other is not null
         && Code == other.Code

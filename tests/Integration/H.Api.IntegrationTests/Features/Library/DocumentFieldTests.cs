@@ -1,6 +1,7 @@
 ﻿using System.Data.Common;
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Haversack.Api.Features.Library.Contracts.Requests;
 using Haversack.Api.Features.Library.Contracts.Responses;
 using Haversack.Api.Features.Spaces.Contracts.Requests;
@@ -27,6 +28,11 @@ public sealed class DocumentFieldTests(ApiFixture fixture) : IntegrationTestBase
         },
         new($"GET {_oneRoute}", GiveTheOwnerADocumentAsync, IsStillThereAsync) { AbsentId = AnAbsentDocument },
         new($"HEAD {_oneRoute}", GiveTheOwnerADocumentAsync, IsStillThereAsync) { AbsentId = AnAbsentDocument },
+        new($"PUT {_oneRoute}/content", GiveTheOwnerADocumentAsync, IsStillEmptyAsync)
+        {
+            AbsentId = AnAbsentDocument,
+            Body = _ => JsonContent.Create(AContent()),
+        },
     ];
 
     [Fact]
@@ -251,6 +257,11 @@ public sealed class DocumentFieldTests(ApiFixture fixture) : IntegrationTestBase
         second.Headers.ETag.ShouldBe(first.Headers.ETag);
     }
 
+    private static SaveDocumentContentRequest AContent() =>
+        new(
+            1,
+            [new("TEXT", JsonElement.Parse("""[{"type":"paragraph","content":[{"type":"text","text":"Alpha"}]}]"""))]);
+
     private static Uri DocumentsOf(Guid spaceId) => new($"{_spacesRoute}/{spaceId}/documents", UriKind.Relative);
 
     private static Uri DocumentOf(Guid spaceId, Guid documentId) =>
@@ -335,12 +346,25 @@ public sealed class DocumentFieldTests(ApiFixture fixture) : IntegrationTestBase
 
     private static async Task<bool> IsStillThereAsync(ForeignRecordScene scene, string id)
     {
-        string[] segments = id.Split('/');
-
-        using var response = await scene.Owner.Client.GetAsync(
-            DocumentOf(Guid.Parse(segments[0]), Guid.Parse(segments[1])),
-            scene.CancellationToken);
+        using var response = await ReadAsOwnerAsync(scene, id);
 
         return response.StatusCode == HttpStatusCode.OK;
+    }
+
+    private static async Task<bool> IsStillEmptyAsync(ForeignRecordScene scene, string id)
+    {
+        using var response = await ReadAsOwnerAsync(scene, id);
+
+        return response.StatusCode == HttpStatusCode.OK
+            && (await ApiJson.ReadAsync<DocumentResponse>(response, scene.CancellationToken)).Blocks.Count == 0;
+    }
+
+    private static Task<HttpResponseMessage> ReadAsOwnerAsync(ForeignRecordScene scene, string id)
+    {
+        string[] segments = id.Split('/');
+
+        return scene.Owner.Client.GetAsync(
+            DocumentOf(Guid.Parse(segments[0]), Guid.Parse(segments[1])),
+            scene.CancellationToken);
     }
 }

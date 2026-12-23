@@ -310,7 +310,7 @@ un proxy la définit ([Derrière un proxy](../guides/deploiement.md#derrière-un
 
 | Key | Type | Default | Notes |
 |---|---|---|---|
-| `MaxRequestBodyBytes` | long | `65536` | 1024–31457280. Au-delà, `413`. `POST /api/v1/files/uploads` prend à la place `Files:ApiUploadMaxBytes` plus 16 Kio. |
+| `MaxRequestBodyBytes` | long | `65536` | 1024–31457280. Au-delà, `413`. `POST /api/v1/files/uploads` prend à la place `Files:ApiUploadMaxBytes` plus 16 Kio, et `PUT /api/v1/spaces/{spaceId}/documents/{documentId}/content` 1 Mio et 64 Kio, sans réglage. |
 
 ### `RequestTimeouts`
 

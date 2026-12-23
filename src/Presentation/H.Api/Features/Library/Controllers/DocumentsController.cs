@@ -1,10 +1,14 @@
-﻿using Haversack.Api.Common.Controllers;
+﻿using System.Text.Json;
+using Haversack.Api.Common.Controllers;
+using Haversack.Api.Common.Hosting;
 using Haversack.Api.Common.Idempotency;
 using Haversack.Api.Features.Library.Contracts.Mapping;
 using Haversack.Api.Features.Library.Contracts.Requests;
 using Haversack.Api.Features.Library.Contracts.Responses;
 using Haversack.Application.Features.Library.UseCases.Commands.CreateDocument;
+using Haversack.Application.Features.Library.UseCases.Commands.SaveDocumentContent;
 using Haversack.Application.Features.Library.UseCases.Queries.GetDocument;
+using Haversack.Domain.Features.Library.Model.Entities;
 using Mediator;
 using Microsoft.AspNetCore.Mvc;
 
@@ -48,5 +52,63 @@ public sealed class DocumentsController(
         var result = DocumentResponseMapping.ToDocumentResponse(outcome);
 
         return CreatedOrProblem(result, nameof(GetDocument), created => new { spaceId, documentId = created.Id });
+    }
+
+    /// <summary>Replaces the whole content of a document, and answers its new <c>ETag</c>.</summary>
+    [HttpPut("{documentId:guid}/content")]
+    [DocumentContentBodyLimit]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
+    [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(ProblemDetails))]
+    [ProducesResponseType(StatusCodes.Status409Conflict, Type = typeof(ProblemDetails))]
+    [ProducesResponseType(StatusCodes.Status412PreconditionFailed, Type = typeof(ProblemDetails))]
+    [ProducesResponseType(StatusCodes.Status428PreconditionRequired, Type = typeof(ProblemDetails))]
+    public async Task<ActionResult> SaveContent(
+        Guid spaceId,
+        Guid documentId,
+        [FromBody] SaveDocumentContentRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        if (ReadPrecondition(out var precondition, out bool requiresExistence) is { } refusal)
+        {
+            return refusal;
+        }
+
+        var command = new SaveDocumentContentCommand(
+            spaceId,
+            documentId,
+            request.ContentFormat,
+            [.. request.Blocks.Select(ToContentBlock)],
+            precondition);
+        var result = RequiringExistence(requiresExistence, await sender.Send(command, cancellationToken));
+
+        return VersionedNoContentOrProblem(result);
+    }
+
+    // A list may hold null, which binding lets through.
+    private static SaveDocumentContentBlock ToContentBlock(DocumentBlockRequest? block) =>
+        new(block?.Type, block is null ? null : TextOf(block.Content));
+
+    // System.Text.Json throws for a content left out, and for one that is not UTF-8, which binding lets through.
+    private static string? TextOf(JsonElement content)
+    {
+        try
+        {
+            return content.GetRawText();
+        }
+        catch (InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    [AttributeUsage(AttributeTargets.Method, Inherited = false)]
+    private sealed class DocumentContentBodyLimitAttribute : RequestBodyLimitAttribute
+    {
+        private const long _framingBytes = 64 * 1024;
+
+        public override long MaxRequestBodyBytes(IServiceProvider services) => Document.ContentMaxBytes + _framingBytes;
     }
 }

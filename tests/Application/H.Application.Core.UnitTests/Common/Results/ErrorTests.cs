@@ -16,6 +16,7 @@ public sealed class ErrorTests
         Error.Conflict("c", "m").Type.ShouldBe(ErrorType.Conflict);
         Error.PreconditionFailed("c", "m").Type.ShouldBe(ErrorType.PreconditionFailed);
         Error.PreconditionRequired("c", "m").Type.ShouldBe(ErrorType.PreconditionRequired);
+        Error.TooLarge("c", "m").Type.ShouldBe(ErrorType.TooLarge);
         Error.InsufficientUserAuthentication("c", "m", TimeSpan.FromMinutes(5)).Type.ShouldBe(ErrorType.Unauthorized);
     }
 
@@ -116,5 +117,6 @@ public sealed class ErrorTests
             ErrorType.Conflict,
             ErrorType.PreconditionFailed,
             ErrorType.PreconditionRequired,
+            ErrorType.TooLarge,
         ]);
 }

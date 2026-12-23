@@ -130,6 +130,7 @@ Under `/api/v1/spaces/{spaceId}`. Au MVP, pour le propriétaire de l'espace seul
 | GET | `/folders/{folderId}/documents` | 200 | Les documents du dossier, paginés par décalage, 20 par page par défaut et 100 au plus ; tri par `lastModifiedAt`, le plus récent d'abord par défaut ; chacun avec son titre et ses dates ; `404` `folder.notFound` pour un dossier qui n'est pas de l'espace. |
 | POST | `/documents` | 201 | `title` et, au choix, `folderId` ; sans lui, le document va dans « Non classés » ; `404` `folder.notFound` pour un dossier qui n'est pas de l'espace. À 2 000 documents dans l'espace, `409` `document.limitReached`. `Idempotency-Key` accepté. Répond comme la lecture d'un document, `blocks` vide. |
 | GET, HEAD | `/documents/{documentId}` | 200 | Le titre, le dossier, les dates, `contentFormat` et `blocks`, dans l'ordre, chacun avec son `type` et son `content`, avec l'`ETag` ; `404` `document.notFound` pour un document qui n'est pas de l'espace. |
+| PUT | `/documents/{documentId}/content` | 204 | `If-Match` requis. `contentFormat`, à `1`, et `blocks`, dans l'ordre, chacun avec son `type`, `TEXT`, et son `content` ; la liste remplace tous les blocs, et `[]` vide le document. Répond sans corps, avec le nouvel `ETag`. Une propriété inconnue, un contenu hors de la liste fermée ou plus de 1 000 blocs : `400` ; plus de 1 Mio de contenu : `413` `document.tooLarge` ; `404` `document.notFound` pour un document qui n'est pas de l'espace. Le corps a 1 Mio et 64 Kio au plus. |
 
 ## Error codes
 
@@ -181,6 +182,7 @@ Brancher sur le `code` d'un refus, jamais sur son `detail`.
 | `space.limitBusy` | 409 | Le verrou de la limite du compte a été tenu plus de 10 secondes ; rien n'est écrit, réessayer |
 | `folder.notFound` | 404 | Un dossier qui n'est pas de l'espace, à la création d'un document ou à la liste de ses documents |
 | `document.notFound` | 404 | Un document qui n'est pas de l'espace |
+| `document.tooLarge` | 413 | Les contenus des blocs envoyés dépassent ensemble 1 Mio, en octets UTF-8, tels que reçus ; rien n'est écrit |
 | `document.limitReached` | 409 | L'espace a déjà 2 000 documents ; rien n'est écrit |
 | `document.limitBusy` | 409 | Le verrou de la limite de documents de l'espace a été attendu plus de 10 secondes ; rien n'est écrit, réessayer |
 
@@ -213,4 +215,4 @@ Brancher sur le `code` d'un refus, jamais sur son `detail`.
 Un enregistrement de passkey dont la vérification échoue répond `request.validationFailed` sur `credential`.
 Un appelant anonyme sur une route inconnue reçoit `401` `auth.required`, pas `404`.
 Sur `POST /api/v1/files/uploads`, `request.tooLarge` s'applique au-delà de `Files:ApiUploadMaxBytes` plus
-16 Kio.
+16 Kio, et sur `PUT /api/v1/spaces/{spaceId}/documents/{documentId}/content`, au-delà de 1 Mio et 64 Kio.

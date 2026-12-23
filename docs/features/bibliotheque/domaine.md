@@ -13,8 +13,8 @@ disparus. S'y ajoutent l'agrégat `Document` avec `Id`, `SpaceId`,
 `FolderId`, `Title`, `Visibility`, dont la seule valeur est `GM_ONLY`, et `Create(space, folder, title)`, la table
 `Documents`, la création d'un document, dans la limite de documents d'un espace, sa lecture, la liste des documents
 d'un dossier par pages et le nombre de documents de chaque dossier. Le contenu est codé pour les blocs `TEXT` seuls :
-`ContentFormat`, `ReplaceBlocks`, la grammaire de leurs nœuds, la table `DocumentBlocks` et la lecture, qui les rend ;
-aucune route ne les écrit encore. Dossiers et documents s'effacent avec les espaces d'un compte supprimé. Le reste, dont
+`ContentFormat`, `ReplaceBlocks`, la grammaire de leurs nœuds, la table `DocumentBlocks`, la lecture, qui les rend, et la
+route qui les remplace tous ; l'éditeur et l'enregistrement automatique restent à coder. Dossiers et documents s'effacent avec les espaces d'un compte supprimé. Le reste, dont
 les types, les autres types de bloc, les liens, les tags, la corbeille, l'auteur et `CanBeReadBy`, est prévu : les noms
 anglais de cette page fixent le vocabulaire, le code les confirmera. Ce qui est permis ou refusé est dans les
 [règles](regles.md).
@@ -481,8 +481,8 @@ le MJ choisit laquelle garder (R-LIB-48). « Garder ma version » renvoie sa sai
 L'éditeur enregistre deux secondes après la dernière frappe, et quand on quitte le document (R-LIB-49). Hors ligne, la
 saisie non envoyée n'est que dans l'onglet : le navigateur avertit avant de le fermer (R-LIB-50).
 
-Enregistrer remplace tous les blocs. La route devra donc accepter un peu plus que 1 Mio (R-LIB-45), et non les 64 Kio
-[par défaut](../../architecture/pipeline-des-requetes.md#taille-du-corps-et-délais).
+Enregistrer remplace tous les blocs. La route accepte donc 1 Mio de contenu (R-LIB-45) et 64 Kio d'enveloppe, et non
+les 64 Kio [par défaut](../../architecture/pipeline-des-requetes.md#taille-du-corps-et-délais).
 
 ### Créer un scénario et ses scènes
 

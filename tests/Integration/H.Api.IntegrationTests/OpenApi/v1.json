@@ -1073,6 +1073,164 @@
         ]
       }
     },
+    "/api/v1/spaces/{spaceId}/documents/{documentId}/content": {
+      "put": {
+        "tags": [
+          "Documents"
+        ],
+        "summary": "Replaces the whole content of a document, and answers its new `ETag`.",
+        "parameters": [
+          {
+            "name": "spaceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "documentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDocumentContentRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDocumentContentRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveDocumentContentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload Too Large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported Media Type",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Precondition Failed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Precondition Required",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/spaces/{spaceId}/folders": {
       "get": {
         "tags": [
@@ -7489,6 +7647,25 @@
         },
         "description": "The proof of a recent sign-in; carries no identity: the account is the authenticated caller's own."
       },
+      "DocumentBlockRequest": {
+        "required": [
+          "type",
+          "content"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "`TEXT`."
+          },
+          "content": {
+            "description": "The nodes of the block; all the contents together hold at most 1 MiB of UTF-8, as sent.",
+            "$ref": "#/components/schemas/JsonElement"
+          }
+        },
+        "additionalProperties": false,
+        "description": "One block of a document: its type, and the tree of nodes it holds."
+      },
       "DocumentBlockResponse": {
         "required": [
           "type",
@@ -8472,6 +8649,33 @@
           }
         },
         "description": "The reset token mailed to the address and the new password, sent in the body as ConfirmEmailChangeRequest is."
+      },
+      "SaveDocumentContentRequest": {
+        "required": [
+          "contentFormat",
+          "blocks"
+        ],
+        "type": "object",
+        "properties": {
+          "contentFormat": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "description": "The format the blocks are written in: `1`, the only one.",
+            "format": "int32"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentBlockRequest"
+            },
+            "description": "At most 1,000, in their order; an empty list empties the document."
+          }
+        },
+        "additionalProperties": false,
+        "description": "The whole content of a document, which replaces the stored one."
       },
       "SecurityEventResponse": {
         "required": [

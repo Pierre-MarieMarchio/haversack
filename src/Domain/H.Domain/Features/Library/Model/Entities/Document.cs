@@ -81,7 +81,7 @@ public sealed class Document : AuditableAggregateRoot<DocumentId>
             throw new DomainException($"A document cannot hold more than {MaxBlocks} blocks.");
         }
 
-        if (blocks.Sum(block => block.Content.SizeInBytes) > ContentMaxBytes)
+        if (!DocumentBlock.FitInOneDocument(blocks))
         {
             throw new DomainException($"The content of a document cannot exceed {ContentMaxBytes} bytes.");
         }

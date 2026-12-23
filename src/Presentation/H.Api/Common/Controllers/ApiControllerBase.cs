@@ -52,6 +52,20 @@ public abstract class ApiControllerBase : ControllerBase
         return Serialised(result.Value.Value);
     }
 
+    protected ActionResult VersionedNoContentOrProblem(Result<uint> version)
+    {
+        ArgumentNullException.ThrowIfNull(version);
+
+        if (version.IsFailure)
+        {
+            return version.Error!.ToActionResult(HttpContext);
+        }
+
+        Response.Headers.ETag = EntityTagMapping.From(version.Value);
+
+        return NoContent();
+    }
+
     protected ActionResult NoContentOrProblem(Result result)
     {
         ArgumentNullException.ThrowIfNull(result);

@@ -6,9 +6,10 @@ description: Les scénarios qui prouvent que documents, scénarios, dossiers et 
 
 # Bibliothèque : acceptation
 
-Deux scénarios d'US-04-01 sont des tests : « Un document sans titre est refusé » (`DocumentTests`, `DocumentFieldTests`
-et le parcours `src/Web/packages/browser-journeys/journeys/create-document-refusal.spec.ts`) et « Un titre sans contenu
-est un brouillon valide » (`DocumentFieldTests`). « Créer un document avec un titre seul » l'est en partie, par le
+Trois scénarios d'US-04-01 sont des tests : « Un document sans titre est refusé » (`DocumentTests`,
+`DocumentFieldTests` et le parcours `src/Web/packages/browser-journeys/journeys/create-document-refusal.spec.ts`), « Un
+titre sans contenu est un brouillon valide » (`DocumentFieldTests`) et « La place d'un bloc est son rang dans le
+document » (`DocumentContentSaveTests`). « Créer un document avec un titre seul » l'est en partie, par le
 parcours `src/Web/packages/browser-journeys/journeys/create-document.spec.ts` : le document s'ouvre en lecture,
 l'éditeur attend le [ticket T5](https://github.com/Pierre-MarieMarchio/haversack/issues/13). Des dossiers de départ d'un
 espace partagé, `FolderFieldTests` tient les noms et leur ordre, et le parcours

@@ -9,6 +9,10 @@ public static class DocumentErrors
         "document.notFound",
         $"No document with id '{documentId}' was found.");
 
+    public static Error TooLarge(int maxBytes) => Error.TooLarge(
+        "document.tooLarge",
+        string.Create(CultureInfo.InvariantCulture, $"The content of a document cannot exceed {maxBytes} bytes."));
+
     public static Error LimitReached(int limit) => Error.Conflict(
         "document.limitReached",
         string.Create(CultureInfo.InvariantCulture, $"This space has reached its limit of {limit} documents."));

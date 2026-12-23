@@ -9,7 +9,7 @@ description: Ce que fera la feature bibliothèque, qui range et protège tous le
 **Une part est codée.** Une campagne ou un one-shot naît avec ses cinq dossiers, une route les liste, la vue campagne
 les montre avec leur nombre de documents et liste ceux du dossier ouvert, deux passages de maintenance les réparent, et
 ils partent avec le compte. Un document se crée avec son titre et se relit, par l'API et dans l'App ; l'API rend aussi
-ses blocs, qu'aucune route n'écrit encore. La feature
+ses blocs et les enregistre, ce que l'App ne fait pas encore. La feature
 bibliothèque gardera le contenu durable d'un espace : documents, dossiers, types et liens. Le reste de cette page et
 celles de son dossier décrivent ce que le code devra faire ; [le domaine](bibliotheque/domaine.md) dit ce qui existe.
 
@@ -51,7 +51,10 @@ l'espace et la visibilité dans sa propre requête. C'est la règle de
 chacun avec son nombre de documents ; `GET /api/v1/spaces/{spaceId}/folders/{folderId}/documents` liste ceux d'un
 dossier par pages, le plus récemment modifié d'abord.
 `POST /api/v1/spaces/{spaceId}/documents` crée un document, dans le dossier demandé ou, sans lui, dans « Non
-classés » ; `GET /api/v1/spaces/{spaceId}/documents/{documentId}` le relit. Au MVP, seul le propriétaire atteint ces
+classés » ; `GET /api/v1/spaces/{spaceId}/documents/{documentId}` le relit, et
+`PUT /api/v1/spaces/{spaceId}/documents/{documentId}/content` remplace tous ses blocs, avec `If-Match` : `400` pour un
+contenu hors de la liste fermée, `413` `document.tooLarge` au-delà de 1 Mio, `412` pour une version dépassée, sans rien
+changer au document. Au MVP, seul le propriétaire atteint ces
 routes ; tout autre appelant reçoit `404`, comme pour un espace absent. Les dossiers resteront à lui seul (R-LIB-36).
 Les autres routes n'existent pas encore ; [la référence de l'API](../reference/api.md) les listera. Les réponses seront
 celles de [l'accès aux espaces](../architecture/acces-aux-espaces.md#404-ou-403) : `404` pour ce que l'appelant ne voit
@@ -100,6 +103,8 @@ compte, et `LibraryJobsTests` leurs interrupteurs. `DocumentTests` tient ce qu'e
 répondent, refusent et écrivent, et que la base refuse de supprimer un dossier qui porte un document.
 `TextBlockPolicyTests` et `StorableTextTests` tiennent ce qu'un bloc de texte admet, et `DocumentContentTests` que les
 blocs se gardent dans leur ordre, changent la version de leur document et se lisent avec lui en une requête.
+`SaveDocumentContentCommandValidatorTests`, `SaveDocumentContentTests` et `DocumentContentSaveTests` tiennent ce que
+l'enregistrement accepte et refuse, et qu'un refus ne change rien ; `DocumentsControllerTests`, sa limite de corps.
 `SpaceDocumentLimitPolicyTests` tient la limite de documents, `DocumentRegistrationServiceTests` ce qui se fait sous le
 verrou, et `DocumentLimitTests` la limite contre la base, deux créations simultanées comprises. `ListDocumentsTests`
 tient qui liste un dossier, `DocumentCollectionPolicyTests` et `DocumentSortMapTests` l'ordre et les tailles de page, et

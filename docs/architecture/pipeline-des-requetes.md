@@ -149,8 +149,10 @@ configuration](../reference/configuration.md).
 
 Un corps fait au plus `RequestLimits:MaxRequestBodyBytes`, 64 Kio par défaut. Un middleware refuse une
 longueur déclarée au-delà avec `413` `request.tooLarge` avant que le corps soit lu, et la limite propre à
-Kestrel, fixée à partir de la même valeur, arrête un corps en morceaux qui n'en déclare aucune. Seul
-l'endpoint d'envoi de fichier relève la limite à `Files:ApiUploadMaxBytes` plus 16 Kio d'enveloppe multipart.
+Kestrel, fixée à partir de la même valeur, arrête un corps en morceaux qui n'en déclare aucune. Deux
+endpoints relèvent la limite : l'envoi de fichier, à `Files:ApiUploadMaxBytes` plus 16 Kio d'enveloppe multipart, et
+l'enregistrement du contenu d'un document, à 1 Mio de contenu (R-LIB-45) plus 64 Kio d'enveloppe JSON, sans
+réglage.
 
 Chaque endpoint tourne sous `RequestTimeouts:Default`, cinq minutes par défaut. Une requête encore sans
 réponse à l'échéance reçoit `504` `request.timeout` ; celle que le client abandonne est journalisée comme `499`

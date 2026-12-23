@@ -228,8 +228,8 @@ Ces scénarios viennent de la règle R-SPA-46, de
 total, et la demande sans compte. Le parcours
 `src/Web/packages/browser-journeys/journeys/space-list.spec.ts` couvre, dans un navigateur et au clavier, la liste (le
 dernier espace créé en tête, le type de chacun, et l'ouverture de l'un d'eux), la liste vide, et la panne que
-« Réessayer » relance. « Trier par dernière modification de l'espace » attend l'écriture d'un document
-([ticket T5](https://github.com/Pierre-MarieMarchio/haversack/issues/13)) et l'archivage
+« Réessayer » relance. `DocumentContentSaveTests` tient qu'enregistrer un document ne change ni la date ni l'ordre des
+espaces ; « Trier par dernière modification de l'espace » attend encore l'archivage
 ([ticket T27](https://github.com/Pierre-MarieMarchio/haversack/issues/35)).
 
 ```gherkin

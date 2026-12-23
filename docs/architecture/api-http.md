@@ -109,7 +109,9 @@ Le contenu a sa route à lui : un enregistrement automatique ne renvoie donc ni 
 
 Une ressource est versionnée quand son stockage garde une version, et une feature y adhère en en gardant une.
 Une ressource versionnée publie sa version comme un `ETag` fort et opaque à chaque lecture d'elle et à chaque
-écriture qui la renvoie. Une collection n'est jamais versionnée.
+écriture qui la renvoie. Une collection n'est jamais versionnée. L'enregistrement du contenu d'un document,
+`PUT /api/v1/spaces/{spaceId}/documents/{documentId}/content`, ne renvoie pas la ressource : il répond `204`, sans
+corps, avec le nouvel `ETag`.
 
 | Requête | Réponse |
 |---|---|
@@ -134,6 +136,9 @@ PUT /api/v1/{resource}/{id}
 If-Match: "AAAABw"
 ```
 
+Quand nginx compresse une réponse de l'API, il affaiblit son étiquette en `W/"…"`, qu'`If-Match` refuse : un client
+renvoie la forme forte, sans le `W/`.
+
 **`Concurrency:IfMatch` vaut `Required`** : une écriture sur une ressource versionnée envoie la version lue, ou `*`.
 Sans cette exigence, une écriture de l'App qui oublierait l'en-tête pourrait écraser un texte sans prévenir, contre
 [R-LIB-48](../features/bibliotheque/regles.md). Le prix : un script doit lire une ressource avant de l'écrire.
@@ -144,7 +149,8 @@ jamais un conflit, puisqu'une nouvelle tentative réappliquerait une décision p
 plus ; [la concurrence](modele-de-persistance.md#concurrence) dit comment la base tranche. `EntityTagMappingTests`
 et `IfMatchPreconditionTests` tiennent le contrat de l'en-tête. À travers la pile, `StoredFilePreconditionTests`
 tient, sur les écritures d'un fichier, le `428` sans l'en-tête, le `412` d'une version dépassée ou inconnue et le
-passage de la version courante comme de `*` ; `ForeignRecordTests` exige le `428` de chaque `POST`, `PUT`, `PATCH` ou
+passage de la version courante comme de `*`, et `DocumentContentSaveTests` le `428`, le `412` et le nouvel `ETag` de
+l'enregistrement d'un document ; `ForeignRecordTests` exige le `428` de chaque `POST`, `PUT`, `PATCH` ou
 `DELETE` qu'une feature déclare avec sa ligne, quand cette ligne publie un `ETag`, et refuse une écriture dont le `GET`
 de la ligne ne répond pas `200`. Seules les écritures d'une liste fermée, chacune avec sa raison, y échappent.
 

@@ -12,10 +12,12 @@ public static class BlockTypeNames
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown block type."),
     };
 
-    public static BlockType Parse(string name) =>
+    public static BlockType? Find(string? name) =>
         Enum.GetValues<BlockType>()
             .Where(type => Of(type) == name)
             .Cast<BlockType?>()
-            .SingleOrDefault()
-        ?? throw new DomainException($"'{name}' is not a block type.");
+            .SingleOrDefault();
+
+    public static BlockType Parse(string name) =>
+        Find(name) ?? throw new DomainException($"'{name}' is not a block type.");
 }

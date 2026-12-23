@@ -15,4 +15,6 @@ public enum ErrorType
     PreconditionFailed,
 
     PreconditionRequired,
+
+    TooLarge,
 }

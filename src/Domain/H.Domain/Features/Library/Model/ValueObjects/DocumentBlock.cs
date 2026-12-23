@@ -1,3 +1,9 @@
-﻿namespace Haversack.Domain.Features.Library.Model.ValueObjects;
+﻿using Haversack.Domain.Features.Library.Model.Entities;
 
-public sealed record DocumentBlock(BlockType Type, BlockContent Content);
+namespace Haversack.Domain.Features.Library.Model.ValueObjects;
+
+public sealed record DocumentBlock(BlockType Type, BlockContent Content)
+{
+    public static bool FitInOneDocument(IEnumerable<DocumentBlock> blocks) =>
+        blocks.Sum(block => block.Content.SizeInBytes) <= Document.ContentMaxBytes;
+}

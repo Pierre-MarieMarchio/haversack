@@ -100,7 +100,7 @@ Le classement suit la méthode STRIDE. « — » : pas de menace notable retenue
 
 | Cas d'abus | Réponse | État |
 |---|---|---|
-| Un joueur change l'identifiant dans une requête | L'accès et la visibilité sont dans la requête à la base. Réponse `404` ([accès aux espaces](../../architecture/acces-aux-espaces.md)) | Fait pour la lecture d'un espace et de ses dossiers, la création, la lecture et la liste des documents ; la visibilité et le reste sont prévus |
+| Un joueur change l'identifiant dans une requête | L'accès et la visibilité sont dans la requête à la base. Réponse `404` ([accès aux espaces](../../architecture/acces-aux-espaces.md)) | Fait pour la lecture d'un espace et de ses dossiers, la création, la lecture, la liste et l'enregistrement du contenu des documents ; la visibilité et le reste sont prévus |
 | Un joueur découvre qu'un document caché existe | Un lien caché est absent, les totaux l'ignorent ([listes](../../architecture/acces-aux-espaces.md#les-listes)) | Prévu |
 | Un invité transmet son lien à toute la table voisine | Le MJ voit chaque accès et peut en révoquer un seul, fermer le lien ou limiter ses utilisations ([règles](../../features/espaces/regles.md#accès-invité)) | Prévu |
 | Quelqu'un récupère un jeton dans une adresse ou un journal | Invité et canal en direct : un cookie `HttpOnly` chacun, réservé à son usage. Le serveur ne garde que l'empreinte du jeton d'un invité ([accès](../../architecture/acces-aux-espaces.md)). Aucun jeton du canal dans l'adresse ([temps réel](../../architecture/temps-reel.md#le-jeton-et-le-navigateur)) | Prévu |
@@ -114,7 +114,7 @@ Le classement suit la méthode STRIDE. « — » : pas de menace notable retenue
 | Un collègue ouvre l'appareil du MJ | Bandeau de confidentialité, invite à créer un compte. Pas de chiffrement | Prévu, limite admise |
 | Une personne importe le travail d'une autre sur un poste partagé | Titres et dates montrés, confirmation exigée aussi par le serveur ([règles](../../features/mode-local/regles.md#migration--confirmer)) | Prévu. Ce n'est pas une preuve d'appartenance |
 | Un fichier de migration prétend venir d'un autre auteur | Le serveur attribue auteur, propriétaire et identifiants | Prévu |
-| Un document contient un script | Arbre de nœuds d'une liste fermée, jamais de HTML, contrôlé des deux côtés ; politique du navigateur stricte | Contrôle prévu, politique faite |
+| Un document contient un script | Arbre de nœuds d'une liste fermée, jamais de HTML, contrôlé des deux côtés ; politique du navigateur stricte | Contrôle du serveur à l'écriture et politique faits, contrôle de l'App prévu |
 | Quelqu'un supprime le compte d'une session laissée ouverte | Preuve d'identité juste avant ([règles](../../features/comptes/regles.md#suppression-du-compte)) | Fait |
 
 ## OWASP Top 10
@@ -125,7 +125,7 @@ Catégories de l'édition 2021.
 |---|---|---|
 | A01 Contrôle d'accès | Refus par défaut ; propriétaire dans la requête ([ADR 0004](../../decisions/0004-la-propriete-est-dans-la-requete.md)) | L'accès par espace, la visibilité, les rôles |
 | A02 Cryptographie | Jetons de rafraîchissement hachés, mots de passe hachés par ASP.NET Core Identity, secrets hors du dépôt | HTTPS au déploiement ; chiffrement des disques avec l'hébergeur ; un certificat (`DataProtection:CertificatePath`), sans lequel les clés qui signent les liens de réinitialisation sont en clair dans la base ([détail](../../guides/deploiement.md#le-trousseau-au-repos)) |
-| A03 Injection | Requêtes paramétrées ; politique qui refuse les scripts en ligne | Contrôle des blocs de contenu |
+| A03 Injection | Requêtes paramétrées ; politique qui refuse les scripts en ligne ; liste fermée des nœuds à l'écriture d'un document | La lecture des blocs sans HTML injecté, dans l'App |
 | A04 Conception | Menaces décrites ici ; frontières vérifiées par des tests | Revoir cette page à chaque nouvelle surface |
 | A05 Configuration | En-têtes, CORS fermé, réglage invalide qui arrête le démarrage | [Liste avant la mise en ligne](../../guides/deploiement.md#avant-la-mise-en-service) |
 | A06 Composants vulnérables | Dépendances figées et auditées à chaque construction | Suivre les alertes |

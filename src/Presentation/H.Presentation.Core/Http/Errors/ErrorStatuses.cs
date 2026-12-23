@@ -14,6 +14,7 @@ public static class ErrorStatuses
         ErrorType.Conflict => StatusCodes.Status409Conflict,
         ErrorType.PreconditionFailed => StatusCodes.Status412PreconditionFailed,
         ErrorType.PreconditionRequired => StatusCodes.Status428PreconditionRequired,
+        ErrorType.TooLarge => StatusCodes.Status413PayloadTooLarge,
         _ => StatusCodes.Status500InternalServerError,
     };
 
@@ -26,6 +27,7 @@ public static class ErrorStatuses
         ErrorType.Conflict => "Conflict",
         ErrorType.PreconditionFailed => "Precondition failed",
         ErrorType.PreconditionRequired => "Precondition required",
+        ErrorType.TooLarge => "Payload too large",
         _ => "Unexpected error",
     };
 }
