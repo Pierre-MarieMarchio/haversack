@@ -1,27 +1,18 @@
 import type { Locator, Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from '../src/accessibility.ts';
-import { expect, test, type Account } from '../src/account.ts';
+import { expect, test } from '../src/account.ts';
 import { app } from '../src/apps.ts';
 import { tabTo } from '../src/keyboard.ts';
+import { boxOf } from '../src/layout.ts';
 import { openSpaceCreation } from '../src/new-space.ts';
 import { signInWithKeyboard } from '../src/sign-in.ts';
+import { createSpace } from '../src/spaces.ts';
 
 const { origin } = app('App');
 const listReading = '**/api/v1/spaces?*';
 
-async function createSpace(page: Page, account: Account, name: string, type: 'CAMPAIGN' | 'ONE_SHOT'): Promise<string> {
-  const headers = { Authorization: `Bearer ${account.accessToken}` };
-  const created = await page.request.post(`${origin}/api/v1/spaces`, { headers, data: { name, type } });
-  expect(created.status(), await created.text()).toBe(201);
-  return ((await created.json()) as { id: string }).id;
-}
-
-async function boxOf(target: Locator) {
-  const box = await target.boundingBox();
-  if (box === null) {
-    throw new Error(`${target.toString()} has no box`);
-  }
-  return box;
+function loadedAnnouncement(page: Page): Locator {
+  return page.getByRole('status').filter({ hasText: 'Espaces chargés' });
 }
 
 async function dashboardAt(page: Page, width: number) {
@@ -56,8 +47,8 @@ test('the dashboard lists a campaign and a one-shot, the last created first, and
   answer();
 
   await expect(page.getByRole('list').getByRole('listitem')).toHaveText([/^Le Phare\s*One-shot$/, /^Les Brumes\s*Campagne$/]);
-  await expect(page.getByRole('status')).toHaveText('Espaces chargés : 2');
-  expect((await page.getByRole('status').boundingBox())?.width).toBeLessThanOrEqual(1);
+  await expect(loadedAnnouncement(page)).toHaveText('Espaces chargés : 2');
+  expect((await loadedAnnouncement(page).boundingBox())?.width).toBeLessThanOrEqual(1);
   await expectNoAccessibilityViolations(page);
 
   await tabTo(page, page.getByRole('link', { name: 'Les Brumes' }));
@@ -91,7 +82,7 @@ test('a new account is told that there is no campaign yet, and goes to create on
   await signInWithKeyboard(page, account);
 
   await expect(page.getByText("Aucune campagne pour l'instant")).toBeVisible();
-  await expect(page.getByRole('status')).toHaveText('Espaces chargés : 0');
+  await expect(loadedAnnouncement(page)).toHaveText('Espaces chargés : 0');
   await openSpaceCreation(page);
 });
 

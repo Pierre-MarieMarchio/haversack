@@ -92,8 +92,8 @@ configuration longue.
 et les parcours `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` et
 `src/Web/packages/browser-journeys/journeys/create-space-refusal.spec.ts` couvrent la création avec un nom seul ou
 tous les champs, le one-shot, le refus sans nom ou d'un texte trop long, et la saisie gardée quand la création échoue.
-`FolderFieldTests` et le parcours `create-space.spec.ts` couvrent les dossiers à la création. La limite et le mode local
-se testeront avec leur code.
+`FolderFieldTests` et le parcours `create-space.spec.ts` couvrent les dossiers à la création. La limite est sous
+[US-02-03](#us-02-03--être-bloqué-et-guidé-à-la-limite). Le mode local se testera avec son code.
 « Être MJ ici et joueur ailleurs » et « Deux campagnes du même nom » n'ont pas encore de test.
 
 ```gherkin
@@ -278,6 +278,14 @@ Fonctionnalité: Liste de ses espaces
 
 En tant que MJ, je veux un message clair quand je ne peux plus créer d'espace, afin de comprendre pourquoi et
 de savoir quoi faire.
+
+`SpaceLimitPolicyTests` et `SpaceLimitTests` couvrent, sur le serveur, le refus du quatrième espace, deux créations en
+même temps et les espaces d'un autre compte, qui ne comptent pas. `src/Web/apps/App/src/app/pages/home/home.spec.ts`,
+`src/Web/apps/App/src/app/pages/new-space/new-space.spec.ts` et le parcours
+`src/Web/packages/browser-journeys/journeys/space-limit.spec.ts` couvrent, dans l'App, « Nouvelle campagne » qui
+explique la limite sans ouvrir le formulaire, et le même message dans un formulaire ouvert avant qu'elle soit atteinte.
+La présentation de l'offre Pro et l'espace personnel à côté du compte se testeront avec leur code, comme « Archiver
+libère une place » et « Aucune limite en mode local ».
 
 ```gherkin
 Fonctionnalité: Limite de 3 espaces partagés actifs

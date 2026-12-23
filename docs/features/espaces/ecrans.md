@@ -74,9 +74,10 @@ dessiné étroit garde le bouton sur la ligne du titre, alors qu'il passe dessou
 - Reprendre une session → la vue session s'ouvre en `LIVE`, sans réglage (UC-06, A5)
 - Ouvrir une session d'invité → la [vue joueur](../sessions/ecrans.md) s'ouvre, avec les mêmes droits (R-SPA-31)
 - Créer, sous la limite → le formulaire de création s'ouvre (UC-02)
-- Créer, à la limite → un message non bloquant s'affiche, et le formulaire ne s'ouvre pas (RB-02-12) : « La limite de
-  3 campagnes ou one-shots actifs est atteinte. Archivez ou supprimez un espace. » Le lien « Voir l'offre Pro » est à
-  côté (AR-21)
+- Créer, à la limite → un message non bloquant s'affiche, et le formulaire ne s'ouvre pas (RB-02-12). Le message visé,
+  une fois qu'archiver ou supprimer libèrent une place, est « La limite de 3 campagnes ou one-shots actifs est atteinte.
+  Archivez ou supprimez un espace. », avec le lien « Voir l'offre Pro » à côté (AR-21). D'ici là, c'est celui des textes
+  livrés, plus haut
 - Lancer ou reprendre la migration d'un espace de l'appareil → la
   [confirmation de migration](../mode-local/ecrans.md) s'ouvre (R-LOC-15)
 - Ouvrir un espace archivé → il s'ouvre en lecture seule ; son propriétaire le désarchive dans ses

@@ -45,12 +45,12 @@ limites ne valent que pour les espaces en ligne.
 
 | Règle | Énoncé | Source | État |
 |---|---|---|---|
-| RB-02-10 | Un compte gratuit a au plus 3 espaces partagés actifs. Le serveur le vérifie. | US-02-03 | à coder |
-| RB-02-12 | À la limite, « Nouvelle campagne » reste actif : il dit que la limite de 3 est atteinte et présente l'offre Pro. Le mode local n'est jamais bloqué. | US-02-03 | à coder |
+| RB-02-10 | Un compte gratuit a au plus 3 espaces partagés actifs. Le serveur le vérifie. | US-02-03 | tenue par `SpaceLimitPolicyTests`, `SpacesOptionsTests`, `CreateSpaceTests`, `SpaceLimitTests` et le parcours `src/Web/packages/browser-journeys/journeys/space-limit.spec.ts` |
+| RB-02-12 | À la limite, « Nouvelle campagne » reste actif : il dit que la limite de 3 est atteinte et présente l'offre Pro. Le mode local n'est jamais bloqué. | US-02-03 | en partie : « Nouvelle campagne » reste actif et dit que la limite est atteinte, sans ouvrir le formulaire, et un formulaire déjà ouvert le dit au refus (`src/Web/apps/App/src/app/pages/home/home.spec.ts`, `src/Web/apps/App/src/app/pages/new-space/new-space.spec.ts` et le parcours `src/Web/packages/browser-journeys/journeys/space-limit.spec.ts`) ; la présentation de l'offre Pro et le mode local sont à coder |
 | RB-02-13 | Un espace archivé ne compte pas. Un espace en corbeille non plus. | US-02-03 | à coder |
 | RB-02-19 | L'espace personnel ne compte jamais, quelle que soit l'offre. | US-02-00 | à coder |
 | RB-02-23 | Désarchiver est refusé si l'espace redevenu actif dépasse la limite. Sinon, archiver, créer puis désarchiver suffirait à la contourner. | UC-02 | à coder |
-| R-SPA-08 | Tout geste qui rend un espace actif passe le même contrôle : créer, désarchiver, restaurer, importer depuis le mode local. Deux demandes simultanées ne peuvent pas passer ensemble. | Domaine | à coder |
+| R-SPA-08 | Tout geste qui rend un espace actif passe le même contrôle : créer, désarchiver, restaurer, importer depuis le mode local. Deux demandes simultanées ne peuvent pas passer ensemble. | Domaine | en partie : la création passe le contrôle, deux demandes simultanées comprises (`CreateSpaceTests`, `SpaceLimitTests`) ; désarchiver, restaurer et importer sont à coder |
 | RB-09-21 | Sur un compte gratuit, une session a au plus 6 joueurs ayant un accès, membres et invités confondus. Le septième est refusé au moment où il demande son accès. | US-09-01 | à coder |
 | R-SPA-42 | Un compte gratuit garde au plus 500 Mo de fichiers déposés, tous ses espaces compris, corbeille comprise. Le texte des documents ne compte pas. Au-delà, un nouveau fichier est refusé ; rien n'est supprimé. Effacer définitivement un document, un espace ou un compte libère la place de ses images. | Décision de décembre 2026 | à coder |
 | R-SPA-09 | Pour RB-09-21, le MJ ne compte pas. Une personne compte une fois, même si elle passe d'invitée à membre. Un accès expiré, révoqué ou retiré ne compte plus. On compte les accès, pas les personnes connectées. | Domaine | à coder |
