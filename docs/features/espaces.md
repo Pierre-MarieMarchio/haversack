@@ -38,8 +38,8 @@ leurs dossiers et leurs documents.
 
 Elle garde aussi la porte des autres features. Celles-ci lui demandent, par le port `ISpaceAccess`, ce que l'appelant
 peut faire dans un espace ([accès aux espaces](../architecture/acces-aux-espaces.md)). Aujourd'hui, la lecture d'un
-espace, celle de ses dossiers, la création, la lecture et la liste des documents passent par ce port, et il ne reconnaît
-que le propriétaire.
+espace, celle de ses dossiers, la création, la lecture, la liste et l'enregistrement du contenu des documents passent par
+ce port, et il ne reconnaît que le propriétaire.
 
 Elle ne contient ni les documents et dossiers (la feature bibliothèque), ni le déroulement des séances (la feature
 sessions), ni les comptes ([Comptes](comptes.md)), ni les noms d'affichage des comptes (la feature

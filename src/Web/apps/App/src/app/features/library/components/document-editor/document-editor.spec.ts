@@ -379,12 +379,97 @@ describe('DocumentEditor', () => {
       ['in a list item', '<ul><li>Aria<br>Brom</li></ul>', [bullets(item(paragraph('Aria'), paragraph('Brom')))]],
       ['that fills an empty line', '<p>Aria</p><p><br></p><p>Brom</p>', [paragraph('Aria'), paragraph(), paragraph('Brom')]],
       ['between two blocks', '<p>Aria</p><br><p>Brom</p>', [paragraph('Aria'), paragraph('Brom')]],
+      [
+        'alone in its div',
+        '<div>Aria</div><div><br></div><div>Brom</div>',
+        [paragraph('Aria'), paragraph(), paragraph('Brom')],
+      ],
+      ['before a nested block', '<div>Aria<br><div>Brom</div></div>', [paragraph('Aria'), paragraph('Brom')]],
+      ['before a line of one hard space', '<p>Aria<br>&nbsp;</p>', [paragraph('Aria'), paragraph('\u00a0')]],
+      ['of a preformatted block', '<pre>Aria\nBrom</pre>', [paragraph('Aria'), paragraph('Brom')]],
+      ['of preformatted code', '<pre><code>Aria\nBrom\n</code></pre>', [paragraph('Aria'), paragraph('Brom')]],
+      ['written for Windows', '<pre>Aria\r\nBrom\r\n</pre>', [paragraph('Aria'), paragraph('Brom')]],
+      [
+        'left empty in a preformatted block',
+        '<pre>Aria\n\n\nBrom</pre>',
+        [paragraph('Aria'), paragraph(), paragraph(), paragraph('Brom')],
+      ],
+      [
+        'of preformatted text in a list item',
+        '<ul><li><pre>Aria\nBrom</pre></li></ul>',
+        [bullets(item(paragraph('Aria'), paragraph('Brom')))],
+      ],
+      ...['pre', 'pre-wrap', 'pre-line', 'break-spaces'].map<[string, string, readonly ContentNode[]]>((kept) => [
+        `under white-space: ${kept}`,
+        `<div style="white-space: ${kept}">Aria\nBrom</div>`,
+        [paragraph('Aria'), paragraph('Brom')],
+      ]),
+      [
+        'a parent keeps, through a child that inherits',
+        '<div style="white-space: pre-wrap"><p><span style="white-space: inherit">Aria\nBrom</span></p></div>',
+        [paragraph('Aria'), paragraph('Brom')],
+      ],
     ])('makes paragraphs of a line break %s', async (_name, html, expected) => {
       const { pasteHtml, nodes } = await openPage();
 
       pasteHtml(html);
 
       expect(nodes()).toEqual(expected);
+    });
+
+    it.each([
+      ['a blank', '<p>Aria<br>\n</p>'],
+      ['a comment', '<p>Aria<br><!--EndFragment--></p>'],
+      ['the end of the inline element around it', '<p><span>Aria<br></span> </p>'],
+    ])('adds no empty paragraph for a line break followed by %s alone', async (_name, html) => {
+      const { pasteHtml, nodes } = await openPage();
+
+      pasteHtml(html);
+
+      expect(nodes()).toEqual([paragraph('Aria')]);
+    });
+
+    it.each([
+      ['ordinary text', '<p>Aria\nBrom</p>'],
+      ['a preformatted block told to collapse', '<pre style="white-space: normal">Aria\nBrom</pre>'],
+      [
+        'a child that collapses under a parent that keeps',
+        '<div style="white-space: pre-wrap"><p style="white-space: nowrap">Aria\nBrom</p></div>',
+      ],
+    ])('leaves as a space the return of %s', async (_name, html) => {
+      const { pasteHtml, nodes } = await openPage();
+
+      pasteHtml(html);
+
+      expect(nodes()).toEqual([paragraph('Aria Brom')]);
+    });
+
+    it('adds nothing for the returns that lay out the tags of a preformatted list or table', async () => {
+      const { pasteHtml, nodes } = await openPage();
+
+      pasteHtml(
+        '<div style="white-space: pre-wrap">\n<ul>\n<li>Aria</li>\n</ul>\n' +
+          '<table>\n<tbody>\n<tr>\n<td>Brom</td>\n</tr>\n</tbody>\n</table>\n</div>',
+      );
+
+      expect(nodes()).toEqual([bullets(item(paragraph('Aria'))), paragraph('Brom')]);
+    });
+
+    it('keeps a page copied from the editor as it was', async () => {
+      const content = [
+        paragraph('  Aria  '),
+        paragraph(),
+        bullets(item(paragraph('Brom'), paragraph())),
+        numbers(3, item(paragraph('Cyr'))),
+        paragraph('Dara'),
+      ];
+      const source = await openPage([{ type: 'TEXT', content }]);
+      const copied = source.editor.view.serializeForClipboard(source.editor.state.doc.slice(0)).dom.innerHTML;
+      const target = await openPage();
+
+      target.pasteHtml(copied);
+
+      expect(target.nodes()).toEqual(content);
     });
   });
 

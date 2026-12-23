@@ -6,10 +6,20 @@ import { editorOf, expectSaved, nextSave, openNewDocument } from '../src/writing
 const nested = (level: number): string =>
   level > 7 ? '' : `<ul><li><p>Niveau ${String(level)}</p>${nested(level + 1)}</li></ul>`;
 
+const laidOut = `<pre><code>Force 12
+Agilité 8
+</code></pre>
+<div style="white-space: pre-wrap">Premier message
+Second message</div>
+<div><br></div>
+<p>Fin<br>
+</p>`;
+
 const pasted = `<h1>Titre collé</h1>
 <p>Un <a href="https://example.invalid/">lien</a> et <strong>du gras</strong><img src="nowhere" onerror="window.hasRun = true"></p>
 <script>window.hasRun = true</script>
 <table><tbody><tr><td>Case A</td><td>Case B</td></tr></tbody></table>
+${laidOut}
 ${nested(1)}`;
 
 // Put on the clipboard by the copy event, which keeps the markup as it is: `clipboard.write` would clean it first.
@@ -57,6 +67,17 @@ test('a paste keeps the allowed formatting alone and runs nothing, and the docum
   await expect(editor.locator('a, img, script, table')).toHaveCount(0);
   await expect(editor.getByText('Case A', { exact: true })).toBeVisible();
   await expect(editor.getByText('Case B', { exact: true })).toBeVisible();
+  await expect(editor.locator(':scope > p')).toHaveText([
+    'Un lien et du gras',
+    'Case A',
+    'Case B',
+    'Force 12',
+    'Agilité 8',
+    'Premier message',
+    'Second message',
+    '',
+    'Fin',
+  ]);
   await expect(editor.locator('ul ul ul ul ul')).toHaveCount(1);
   await expect(editor.locator('ul ul ul ul ul ul')).toHaveCount(0);
   await expect(editor.getByText('Niveau 7', { exact: true })).toBeVisible();

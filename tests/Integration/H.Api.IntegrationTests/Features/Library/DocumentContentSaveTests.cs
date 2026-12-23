@@ -8,6 +8,11 @@ using Haversack.Api.Features.Library.Contracts.Responses;
 using Haversack.Api.Features.Spaces.Contracts.Requests;
 using Haversack.Api.Features.Spaces.Contracts.Responses;
 using Haversack.Api.IntegrationTests.Infrastructure;
+using Haversack.Domain.Features.Library.Model.Entities;
+using Haversack.Domain.Features.Library.Repositories;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Shouldly;
 using Xunit;
 
@@ -193,6 +198,24 @@ public sealed class DocumentContentSaveTests(ApiFixture fixture) : IntegrationTe
         await ShouldBeRefusedAsync(await ADocumentHoldingSomethingAsync(), body);
     }
 
+    // 200,000 nulls hold in the body this route admits.
+    [Theory]
+    [InlineData(1_000, 128 * 1024)]
+    [InlineData(200_000, 1024)]
+    public async Task ABodyOfRefusedBlocks_GetsAShortAnswer(int blocks, int bytesAtMost)
+    {
+        var document = await ADocumentAsync();
+        string nulls = string.Join(',', Enumerable.Repeat("null", blocks));
+
+        using var response = await SaveAsync(
+            document,
+            $$"""{"contentFormat":1,"blocks":[{{nulls}}]}""",
+            await VersionOfAsync(document));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await response.Content.ReadAsByteArrayAsync(TestToken)).Length.ShouldBeLessThan(bytesAtMost);
+    }
+
     [Fact]
     public async Task AMebibyteOfContentInAccentedBlocks_IsSaved_AndOneByteMoreIsTooLarge()
     {
@@ -228,6 +251,44 @@ public sealed class DocumentContentSaveTests(ApiFixture fixture) : IntegrationTe
             () => SaveAsync(document, BodyOf(Paragraph("Beta")), read),
             HttpStatusCode.PreconditionFailed,
             "precondition.failed");
+    }
+
+    [Fact]
+    public async Task TwoSavesAtOnce_FromOneVersion_GiveOne204AndOne409_AndKeepTheBlocksOfTheWinnerAlone()
+    {
+        var document = await ADocumentAsync();
+        // Both write over these two: the key of a block refuses neither, only the version of the document does.
+        using var seeded = await SaveAsync(
+            document,
+            BodyOf(Paragraph("Kept"), Paragraph("Kept")),
+            await VersionOfAsync(document));
+        string version = seeded.Headers.ETag!.ToString();
+        var bothHaveRead = new Rendezvous(2);
+        await using var host = Fixture.Factory.WithWebHostBuilder(builder => builder.ConfigureTestServices(
+            services => HoldEveryReadUntil(services, bothHaveRead)));
+        using var held = host.CreateClient();
+        held.DefaultRequestHeaders.Authorization = document.Client.DefaultRequestHeaders.Authorization;
+        string[][] sent =
+        [
+            [Paragraph("Alpha"), Paragraph("Beta")],
+            [Paragraph("Gamma"), Paragraph("Delta"), Paragraph("Epsilon")],
+        ];
+
+        var responses = await Task.WhenAll(
+            sent.Select(contents => SaveAsync(document with { Client = held }, BodyOf(contents), version)));
+
+        responses.Select(response => response.StatusCode)
+            .ShouldBe([HttpStatusCode.NoContent, HttpStatusCode.Conflict], ignoreOrder: true);
+        int winner = Array.FindIndex(responses, response => response.StatusCode == HttpStatusCode.NoContent);
+        (await ApiJson.ReadProblemAsync(responses[1 - winner], TestToken)).Code.ShouldBe("concurrency.conflict");
+        var (read, _) = await ReadAsync(document);
+        read.Blocks.Count.ShouldBe(sent[winner].Length);
+        read.Blocks.Zip(sent[winner]).ShouldAllBe(pair => SameJson(pair.First.Content.GetRawText(), pair.Second));
+
+        foreach (var response in responses)
+        {
+            response.Dispose();
+        }
     }
 
     [Fact]
@@ -346,6 +407,16 @@ public sealed class DocumentContentSaveTests(ApiFixture fixture) : IntegrationTe
         return await document.Client.SendAsync(request, TestToken);
     }
 
+    private static void HoldEveryReadUntil(IServiceCollection services, Rendezvous rendezvous)
+    {
+        var repository = services.Single(descriptor => descriptor.ServiceType == typeof(IDocumentRepository))
+            .ImplementationType!;
+
+        services.Replace(ServiceDescriptor.Scoped<IDocumentRepository>(provider => new HeldDocumentRepository(
+            (IDocumentRepository)ActivatorUtilities.CreateInstance(provider, repository),
+            rendezvous)));
+    }
+
     private Task ShouldBeRefusedAsync(Target document, string body) =>
         ShouldBeRefusedAsync(document, Encoding.UTF8.GetBytes(body));
 
@@ -445,4 +516,26 @@ public sealed class DocumentContentSaveTests(ApiFixture fixture) : IntegrationTe
 
     private Task<IReadOnlyList<string>> SpaceDatesAsync() =>
         Database.QueryAsync("""SELECT "LastChangedAt"::text FROM spaces."Spaces" ORDER BY "Id" """, TestToken);
+
+    private sealed class HeldDocumentRepository(IDocumentRepository documents, Rendezvous rendezvous)
+        : IDocumentRepository
+    {
+        public async Task<Document?> GetAsync(
+            Guid spaceId,
+            Guid documentId,
+            CancellationToken cancellationToken = default)
+        {
+            var document = await documents.GetAsync(spaceId, documentId, cancellationToken);
+            await rendezvous.ArriveAsync(cancellationToken);
+
+            return document;
+        }
+
+        public Task<int> RemoveForSpacesAsync(
+            IReadOnlyList<Guid> spaceIds,
+            CancellationToken cancellationToken = default) =>
+            documents.RemoveForSpacesAsync(spaceIds, cancellationToken);
+
+        public void Add(Document aggregate) => documents.Add(aggregate);
+    }
 }

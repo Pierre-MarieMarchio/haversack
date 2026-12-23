@@ -25,8 +25,10 @@ public sealed class SaveDocumentContentCommandValidator : AbstractValidator<Save
             .Must(blocks => blocks.Count <= Document.MaxBlocks)
             .WithMessage($"A document cannot hold more than {Document.MaxBlocks} blocks.");
 
+        // One error a block: over the limit, the answer would be many times the size of the body.
         RuleForEach(command => command.Blocks)
-            .Must(IsAccepted).WithMessage("A block needs a known type and a content that its type admits.");
+            .Must(IsAccepted).WithMessage("A block needs a known type and a content that its type admits.")
+            .When(command => command.Blocks is { Count: <= Document.MaxBlocks });
     }
 
     private static bool IsAccepted(SaveDocumentContentBlock block) =>

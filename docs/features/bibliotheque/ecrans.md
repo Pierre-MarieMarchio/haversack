@@ -295,6 +295,8 @@ US-04-06) ; les types personnalisés.
 - Une liste a 5 niveaux au plus (R-LIB-63) : plus profonde au collage, elle y est ramenée, sans perdre de texte
 - Un collage garde les titres, les listes, le gras et l'italique ; le reste devient du texte (R-LIB-64). Un `h1` ou un
   `h2` venu d'ailleurs donne un titre 1 ou 2, un saut de ligne un paragraphe. Un texte brut se colle tel quel
+- Un saut de ligne est celui que la source montre : un `<br>`, ou un retour à la ligne d'un texte préformaté (`<pre>`,
+  ou un style `white-space` qui le garde). Ailleurs, un retour à la ligne reste une espace
 - Le titre 1 se montre sous le titre du document, en `h2`, et le titre 2 en `h3`, en écriture comme en lecture
 
 ## Éditeur de scénario

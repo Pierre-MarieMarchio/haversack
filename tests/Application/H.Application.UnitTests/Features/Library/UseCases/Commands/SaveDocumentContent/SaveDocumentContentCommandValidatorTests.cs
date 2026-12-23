@@ -59,6 +59,16 @@ public sealed class SaveDocumentContentCommandValidatorTests
             AWellFormedCommand() with { Blocks = Blocks(1001) },
             nameof(SaveDocumentContentCommand.Blocks));
 
+    [Fact]
+    public async Task AThousandRefusedBlocks_AreEachNamed() =>
+        (await _validator.ValidateAsync(AWellFormedCommand() with { Blocks = RefusedBlocks(1000) }, TestToken))
+            .Errors.Count.ShouldBe(1000);
+
+    [Fact]
+    public async Task OverAThousandBlocks_NoneIsChecked() =>
+        (await _validator.ValidateAsync(AWellFormedCommand() with { Blocks = RefusedBlocks(1001) }, TestToken))
+            .Errors.ShouldHaveSingleItem().PropertyName.ShouldBe(nameof(SaveDocumentContentCommand.Blocks));
+
     [Theory]
     [InlineData("IMAGE", _paragraph)]
     [InlineData("text", _paragraph)]
@@ -77,6 +87,9 @@ public sealed class SaveDocumentContentCommandValidatorTests
 
     private static SaveDocumentContentBlock[] Blocks(int count) =>
         [.. Enumerable.Repeat(new SaveDocumentContentBlock(_textType, _paragraph), count)];
+
+    private static SaveDocumentContentBlock[] RefusedBlocks(int count) =>
+        [.. Enumerable.Repeat(new SaveDocumentContentBlock(null, null), count)];
 
     private static async Task ShouldBeRefusedOnAsync(SaveDocumentContentCommand command, string property) =>
         (await _validator.ValidateAsync(command, TestToken)).Errors

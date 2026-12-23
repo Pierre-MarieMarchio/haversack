@@ -9,17 +9,83 @@ const lineBreak = '\u2028';
 // U+0000 and half a surrogate pair: the server refuses the whole document for one of them.
 const takenOut = /\0|\p{Cs}|\u2028/gu;
 
-const blocks = 'body, p, div, h1, h2, h3, h4, h5, h6, ul, ol, li, table, td, th, pre, blockquote';
+const blocks =
+  'body, p, div, h1, h2, h3, h4, h5, h6, ul, ol, li, table, thead, tbody, tfoot, tr, td, th, pre, blockquote';
+
+/** The nearest `white-space` written on the way up decides, as on the page the text comes from. */
+function keepsLineBreaks(element: Element | null): boolean {
+  if (element === null) {
+    return false;
+  }
+
+  const written = element instanceof HTMLElement ? element.style.whiteSpace : '';
+  if (written !== '' && written !== 'inherit') {
+    return /^(pre|break-spaces)/.test(written);
+  }
+
+  return element.tagName === 'PRE' || keepsLineBreaks(element.parentElement);
+}
+
+function breakPreformattedLines(pasted: Document): void {
+  const walker = pasted.createTreeWalker(pasted.body, NodeFilter.SHOW_TEXT);
+  const texts: Text[] = [];
+  while (walker.nextNode() !== null) {
+    texts.push(walker.currentNode as Text);
+  }
+
+  for (const text of texts.filter((candidate) => keepsLineBreaks(candidate.parentElement))) {
+    // One line at a time: the lines of a long text, spread into one call, overflow the stack.
+    for (const [index, line] of text.data.split('\n').entries()) {
+      if (index > 0) {
+        text.before(pasted.createElement('br'));
+      }
+      text.before(line);
+    }
+    text.remove();
+  }
+}
+
+// HTML's own blanks only: a hard space fills a line.
+const blank = /^[ \t\n\f\r]*$/;
+
+const isUnseen = (node: ChildNode) =>
+  node.nodeType === Node.COMMENT_NODE || (node.nodeType === Node.TEXT_NODE && blank.test(node.textContent ?? ''));
+
+function shownAfter(node: ChildNode): ChildNode | null {
+  let next = node.nextSibling;
+  while (next !== null && isUnseen(next)) {
+    next = next.nextSibling;
+  }
+  const parent = node.parentElement;
+
+  return next === null && parent !== null && !parent.matches(blocks) ? shownAfter(parent) : next;
+}
+
+function endsItsLine(br: Element): boolean {
+  const next = shownAfter(br);
+
+  return next === null || (next instanceof Element && next.matches(blocks));
+}
+
+// ProseMirror makes no paragraph of an empty div.
+function isAloneInADiv(br: Element): boolean {
+  const div = br.parentElement;
+
+  return div?.tagName === 'DIV' && [...div.childNodes].every((node) => node === br || isUnseen(node));
+}
 
 /** ProseMirror drops a line break it has no node for, and runs the cells of a table together. */
 function withLines(html: string): string {
   const pasted = new DOMParser().parseFromString(html, 'text/html');
+  breakPreformattedLines(pasted);
   for (const br of pasted.querySelectorAll('br')) {
-    const endsItsBlock = br.nextSibling === null && br.parentElement?.matches(blocks) === true;
-    const sitsBetweenBlocks =
-      br.previousElementSibling?.matches(blocks) === true && br.nextElementSibling?.matches(blocks) === true;
-    if (!endsItsBlock && !sitsBetweenBlocks) {
+    if (!endsItsLine(br)) {
       br.replaceWith(lineBreak);
+    } else if (isAloneInADiv(br)) {
+      br.replaceWith(pasted.createElement('p'));
+    } else {
+      // Left in place, ProseMirror would read a space after preformatted text, and an empty item between two items.
+      br.remove();
     }
   }
   for (const cell of pasted.querySelectorAll('td, th')) {
