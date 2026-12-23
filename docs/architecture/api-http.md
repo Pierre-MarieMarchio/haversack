@@ -240,6 +240,9 @@ libre s'exécute dans la base, avec `%`, `_` et `\` échappés.
 coût : une ligne insérée avant la position du lecteur décale les pages, et une page lointaine est lente parce
 que la base parcourt quand même les lignes qu'elle saute.
 
+Le nombre de lignes sautées, `(page - 1) * pageSize`, tient dans un `int` : au-delà, `page` est refusée par un `400`
+`paging.invalid`. En deçà, une page située après la dernière répond une liste vide.
+
 ### Pagination par curseur
 
 `paging=cursor` reprend après la dernière ligne servie : une insertion ailleurs ne peut donc pas décaler la

@@ -75,6 +75,13 @@ public sealed record PageRequest
                     "'page' must be 1 or greater."));
             }
 
+            // The lists skip (page - 1) * size rows, and Skip takes an int; dividing keeps this bound from overflowing.
+            if (pageNumber - 1 > int.MaxValue / size)
+            {
+                return Result.Failure<PageRequest>(CollectionErrors.InvalidPaging(
+                    "'page' is too large for this 'pageSize'."));
+            }
+
             return Result.Success(new PageRequest(mode, size, pageNumber, null));
         }
 

@@ -79,6 +79,25 @@ public sealed class PageRequestTests
         result.Error!.Code.ShouldBe("paging.invalid");
     }
 
+    [Theory]
+    [InlineData(21_474_838, 100)]
+    [InlineData(67_108_865, 64)]
+    [InlineData(int.MaxValue, 2)]
+    [InlineData(int.MaxValue, null)]
+    public void Create_Offset_APageWhoseOffsetDoesNotFitAnInt_IsRejected(int page, int? pageSize)
+    {
+        var result = PageRequest.Create(PagingMode.Offset, page, pageSize, null, _policy);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error!.Code.ShouldBe("paging.invalid");
+    }
+
+    [Theory]
+    [InlineData(21_474_837, 100)]
+    [InlineData(int.MaxValue, 1)]
+    public void Create_Offset_TheLastPageWhoseOffsetFitsAnInt_IsAccepted(int page, int pageSize) =>
+        PageRequest.Create(PagingMode.Offset, page, pageSize, null, _policy).Value.Page.ShouldBe(page);
+
     [Fact]
     public void Create_Offset_ANonNullCursor_IsRejected()
     {
