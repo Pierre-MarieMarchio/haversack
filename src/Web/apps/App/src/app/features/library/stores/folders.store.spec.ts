@@ -162,6 +162,7 @@ describe('FoldersStore', () => {
     ['its own', '/spaces/brumes/folders/characters', characters],
     ['its second page', '/spaces/brumes/folders/characters?page=2', characters],
     ['that of an unknown folder', '/spaces/brumes/folders/elsewhere', null],
+    ['one that begins with a folder held', '/spaces/brumes/folders/characters-old', null],
     ['that of a folder of another space', '/spaces/cendres/folders/characters', null],
     ['that of a document', '/spaces/brumes/documents/characters', null],
     ['that of the space alone', '/spaces/brumes', null],
