@@ -6,10 +6,9 @@ description: Retrouver un document d'un espace par son titre, en préparation co
 
 # Recherche
 
-**L'API cherche un document par son titre, pour le propriétaire de l'espace seul, et la vue campagne porte la barre et
-la zone de résultats.** La recherche depuis un document, le filtre de type, la recherche en session, les pages de
-résultats et le mode local restent à coder. Cette page résume la feature recherche
-(UC-14) ; le détail est dans les pages du dossier.
+**L'API cherche un document par son titre, pour le propriétaire de l'espace seul, et la vue campagne comme l'écran d'un
+document portent la barre et la zone de résultats.** Le filtre de type, la recherche en session, les pages de résultats et
+le mode local restent à coder. Cette page résume la feature recherche (UC-14) ; le détail est dans les pages du dossier.
 
 | Page | Elle répond à |
 |---|---|
@@ -52,8 +51,11 @@ Rien à régler. Le nombre de résultats rendus et la longueur du texte cherché
 `SearchServiceTests` et `SearchInputPolicyTests` tiennent qui cherche et quel texte est accepté ; `SearchTests`, ce que
 la route trouve, répond, refuse et n'écrit pas dans les journaux ; `ForeignRecordTests`, l'espace d'un autre ;
 `SimplifiedTitleTests` et `SearchTitleMigrationTests`, le titre simplifié. Dans le front, les specs de la feature
-`search` et de la vue d'un espace tiennent ce que l'écran envoie et montre. Aucun
-[parcours](../guides/tester.md#les-parcours-dans-un-navigateur) ne joue encore la recherche.
+`search`, de la vue d'un espace et de celle d'un document tiennent ce que l'écran envoie et montre. Les
+[parcours](../guides/tester.md#les-parcours-dans-un-navigateur)
+`src/Web/packages/browser-journeys/journeys/search.spec.ts` et
+`src/Web/packages/browser-journeys/journeys/search-failure.spec.ts` jouent la recherche au clavier, depuis les deux
+écrans.
 
 ## Décisions
 

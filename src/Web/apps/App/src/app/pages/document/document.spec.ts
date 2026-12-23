@@ -3,8 +3,16 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { SESSION_PORT, type SessionPort } from '../../core/session/ports/session.port';
-import { LIBRARY_PORT, type LibraryPort, type ReadDocumentOutcome } from '../../features/library/ports/library.port';
+import {
+  LIBRARY_PORT,
+  type CreateDocumentOutcome,
+  type LibraryPort,
+  type ListFoldersOutcome,
+  type ReadDocumentOutcome,
+} from '../../features/library/ports/library.port';
+import { SEARCH_PORT, type SearchOutcome, type SearchPort } from '../../features/search/ports/search.port';
 import { DocumentView } from './document';
+import { addModalMethods } from '../../../testing/dialog';
 
 @Component({ template: '' })
 class Elsewhere {}
@@ -22,6 +30,14 @@ function found(id: string, title: string): ReadDocumentOutcome {
 
 const aria = found('aria', 'Aria');
 const unanswered = new Promise<ReadDocumentOutcome>(() => undefined);
+const characters = { id: 'characters', name: 'Personnages', isUnsorted: false, documentCount: 1 };
+// Ahead of the folder of the document, so that the first folder read cannot pass for it.
+const notes = { id: 'notes', name: 'Notes', isUnsorted: false, documentCount: 0 };
+const nothingFound: SearchOutcome = { status: 'found', results: [], totalCount: 0 };
+
+function resultOf(id: string, title: string): SearchOutcome {
+  return { status: 'found', results: [{ id, title, lastChangedAt: '2026-12-22T10:00:00Z' }], totalCount: 1 };
+}
 
 function present<T>(value: T | null | undefined, what: string): T {
   if (value === null || value === undefined) {
@@ -39,12 +55,22 @@ async function openFrom(state: object | undefined, ...answers: (ReadDocumentOutc
   for (const answer of answers) {
     readDocument.mockReturnValueOnce(Promise.resolve(answer));
   }
-  const library: Pick<LibraryPort, 'readDocument'> = { readDocument };
+  const listFolders = vi.fn<LibraryPort['listFolders']>(() =>
+    Promise.resolve({ status: 'found', folders: [notes, characters] }),
+  );
+  const createDocument = vi.fn<LibraryPort['createDocument']>(() => Promise.resolve({ status: 'created', documentId: 'drakon' }));
+  const library: Pick<LibraryPort, 'readDocument' | 'listFolders' | 'createDocument'> = {
+    readDocument,
+    listFolders,
+    createDocument,
+  };
+  const searchTitles = vi.fn<SearchPort['searchTitles']>(() => Promise.resolve(resultOf('brom', 'Brom')));
   const session: Pick<SessionPort, 'onSignedOut'> = { onSignedOut: () => () => undefined };
   TestBed.configureTestingModule({
     providers: [
       { provide: SESSION_PORT, useValue: session },
       { provide: LIBRARY_PORT, useValue: library },
+      { provide: SEARCH_PORT, useValue: { searchTitles } },
       provideRouter([
         { path: 'spaces/:spaceId/documents/:documentId', component: DocumentView },
         { path: '**', component: Elsewhere },
@@ -58,11 +84,43 @@ async function openFrom(state: object | undefined, ...answers: (ReadDocumentOutc
   await settle();
   const page = () => present(harness.routeNativeElement, 'page');
   const title = () => present(page().querySelector<HTMLElement>('main h1'), 'title');
+  const bar = () => page().querySelector<HTMLInputElement>('input[type="search"]');
+  const button = (text: string) =>
+    present(
+      [...page().querySelectorAll('button')].find((button) => button.textContent.trim() === text),
+      `button « ${text} »`,
+    );
 
   return {
     harness,
     readDocument,
+    listFolders,
+    createDocument,
+    searchTitles,
     settle,
+    bar,
+    button,
+    zone: () => page().querySelector('section'),
+    isWide: () => page().querySelector('app-frame')?.classList.contains('wide'),
+    address: () => router.url,
+    navigationState: () => router.lastSuccessfulNavigation()?.extras.state,
+    search: async (text: string) => {
+      const input = present(bar(), 'bar');
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      await settle();
+    },
+    press: async (text: string) => {
+      button(text).click();
+      await settle();
+    },
+    chooseResult: async (init: MouseEventInit = {}) => {
+      const link = present(page().querySelector<HTMLElement>('section li a'), 'result');
+      link.focus();
+      link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init }));
+      await settle();
+    },
     page,
     title,
     titles: () =>
@@ -71,7 +129,7 @@ async function openFrom(state: object | undefined, ...answers: (ReadDocumentOutc
         heading.classList.contains('hidden-from-sight'),
       ]),
     back: () => [...page().querySelectorAll('main a')].map((link) => [link.textContent, link.getAttribute('href')]),
-    content: () => [...page().querySelectorAll('main > h1 ~ *')].map((child) => child.textContent.trim()),
+    content: () => [...page().querySelectorAll('app-title-search .content > *')].map((child) => child.textContent.trim()),
     retry: async () => {
       const button = present(page().querySelector('button'), 'button « Réessayer »');
       button.focus();
@@ -155,5 +213,199 @@ describe('DocumentView', () => {
     expect(readDocument).toHaveBeenLastCalledWith('brumes', 'brom');
     expect(titles()).toEqual([['Brom', false]]);
     expect(document.activeElement).toBe(title());
+  });
+});
+
+describe('a search from a document', () => {
+  beforeAll(addModalMethods);
+
+  it('offers the search once the document is read, and searches the space the address names', async () => {
+    let answer: (outcome: ReadDocumentOutcome) => void = () => undefined;
+    const held = new Promise<ReadDocumentOutcome>((resolve) => (answer = resolve));
+    const { bar, search, searchTitles, settle } = await open(held);
+    expect(bar()).toBeNull();
+
+    answer(aria);
+    await held;
+    await settle();
+    await search('br');
+
+    expect(searchTitles).toHaveBeenCalledExactlyOnceWith('brumes', 'br');
+  });
+
+  it('puts the bar and the zone after the title and before the text of the document', async () => {
+    const { page, search } = await open(aria);
+
+    await search('br');
+
+    const order = [...page().querySelectorAll('h1, input[type="search"], section, app-title-search .content > p')];
+    expect(order.map((element) => element.tagName)).toEqual(['H1', 'INPUT', 'SECTION', 'P']);
+  });
+
+  it('keeps its frame wide, with the zone closed or open, so that opening it moves nothing', async () => {
+    const { isWide, search, press } = await open(aria);
+    expect(isWide()).toBe(true);
+
+    await search('br');
+    expect(isWide()).toBe(true);
+    await press('Fermer');
+
+    expect(isWide()).toBe(true);
+  });
+
+  it('keeps its frame wide before its document is read', async () => {
+    const { isWide } = await open(unanswered);
+
+    expect(isWide()).toBe(true);
+  });
+
+  it('closes the zone and opens the document of the result chosen, whose title takes the focus', async () => {
+    const { address, title, titles, zone, search, chooseResult } = await open(aria, found('brom', 'Brom'));
+    await search('br');
+
+    await chooseResult();
+
+    expect(address()).toBe('/spaces/brumes/documents/brom');
+    expect(zone()).toBeNull();
+    expect(titles()).toEqual([['Brom', false]]);
+    expect(document.activeElement).toBe(title());
+  });
+
+  it('leaves the title without the focus until the other document chosen is read, so that its title is read out', async () => {
+    const { title, search, chooseResult } = await open(aria, unanswered);
+    await search('br');
+
+    await chooseResult();
+
+    expect(document.activeElement).not.toBe(title());
+  });
+
+  it('closes the zone and puts the focus on the title when the result chosen is the document open', async () => {
+    const { title, zone, search, searchTitles, chooseResult, readDocument } = await open(aria);
+    searchTitles.mockResolvedValueOnce(resultOf('aria', 'Aria'));
+    await search('ar');
+
+    await chooseResult();
+
+    expect(zone()).toBeNull();
+    expect(document.activeElement).toBe(title());
+    expect(readDocument).toHaveBeenCalledOnce();
+  });
+
+  it('keeps the focus where it is when the document open is asked aside', async () => {
+    const { page, zone, search, searchTitles, chooseResult } = await open(aria);
+    searchTitles.mockResolvedValueOnce(resultOf('aria', 'Aria'));
+    await search('ar');
+
+    await chooseResult({ ctrlKey: true });
+
+    expect(zone()).not.toBeNull();
+    expect(document.activeElement).toBe(page().querySelector('section li a'));
+  });
+
+  it('reads the folders at the first search, and not again at the next one', async () => {
+    const { listFolders, search } = await open(aria);
+    expect(listFolders).not.toHaveBeenCalled();
+
+    await search('br');
+    await search('bro');
+
+    expect(listFolders).toHaveBeenCalledExactlyOnceWith('brumes');
+  });
+
+  it('searches, and reads the folders of, the space of the document the address passes to', async () => {
+    const { harness, listFolders, search, searchTitles, settle } = await open(aria, found('cora', 'Cora'));
+    await search('br');
+
+    await harness.navigateByUrl('/spaces/cendres/documents/cora');
+    await settle();
+    await search('br');
+
+    expect(searchTitles).toHaveBeenLastCalledWith('cendres', 'br');
+    expect(listFolders.mock.calls).toEqual([['brumes'], ['cendres']]);
+  });
+
+  it.each([
+    ['is still being read', new Promise<ListFoldersOutcome>(() => undefined)],
+    ['could not be read', Promise.resolve<ListFoldersOutcome>({ status: 'unavailable' })],
+    ['is not among those read', Promise.resolve<ListFoldersOutcome>({ status: 'found', folders: [] })],
+  ])('offers no creation while the folder of the document %s', async (_, folders) => {
+    const { page, search, searchTitles, listFolders } = await open(aria);
+    listFolders.mockReturnValueOnce(folders);
+    searchTitles.mockResolvedValueOnce(nothingFound);
+
+    await search('drakon');
+
+    expect(page().querySelector('ui-empty-state .explanation')?.textContent.trim()).toBe('Modifiez votre saisie.');
+    expect(page().querySelector('ui-empty-state button')).toBeNull();
+  });
+
+  async function searchNothing(...answers: ReadDocumentOutcome[]) {
+    const view = await open(aria, ...answers);
+    view.searchTitles.mockResolvedValueOnce(nothingFound);
+    await view.search('drakon');
+    return view;
+  }
+
+  it('opens the window of a new document of the title searched, in the folder of the document', async () => {
+    const { page, press, createDocument } = await searchNothing();
+
+    await press('Créer « drakon »');
+
+    const dialog = present(page().querySelector('dialog'), 'window');
+    expect(dialog.open).toBe(true);
+    expect(dialog.querySelector('p')?.textContent).toBe('Dans le dossier Personnages.');
+    expect(dialog.querySelector('input')?.value).toBe('drakon');
+    await press('Créer');
+    expect(createDocument).toHaveBeenCalledExactlyOnceWith('brumes', 'characters', 'drakon', expect.any(String));
+  });
+
+  it('closes the zone and opens the awaited document', async () => {
+    const { press, address, title, titles, zone, bar } = await searchNothing(found('drakon', 'drakon'));
+    await press('Créer « drakon »');
+
+    await press('Créer');
+
+    expect(address()).toBe('/spaces/brumes/documents/drakon');
+    expect(titles()).toEqual([['drakon', false]]);
+    expect(document.activeElement).toBe(title());
+    expect(zone()).toBeNull();
+    expect(bar()?.value).toBe('');
+  });
+
+  it('stays on its document and asks again for the search shown once a document no longer awaited is created', async () => {
+    const view = await searchNothing();
+    let answer: (outcome: CreateDocumentOutcome) => void = () => undefined;
+    view.createDocument.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    await view.press('Créer « drakon »');
+    await view.press('Créer');
+    await view.press('Annuler');
+    // The window of a browser gives the focus back to what opened it, which jsdom does not.
+    view.button('Créer « drakon »').focus();
+    view.searchTitles.mockResolvedValueOnce(resultOf('drakon', 'drakon'));
+
+    answer({ status: 'created', documentId: 'drakon' });
+    await new Promise((resolve) => setTimeout(resolve));
+    await view.settle();
+
+    expect(view.searchTitles.mock.calls).toEqual([
+      ['brumes', 'drakon'],
+      ['brumes', 'drakon'],
+    ]);
+    expect(view.page().querySelector('section li a')?.textContent).toBe('drakon');
+    expect(document.activeElement).toBe(view.page().querySelector('section h2'));
+    expect(view.address()).toBe('/spaces/brumes/documents/aria');
+    expect(view.readDocument).toHaveBeenCalledOnce();
+  });
+
+  it('opens the folder of the document, asking for the focus on the folders, when the search fails', async () => {
+    const { address, navigationState, search, searchTitles, press } = await open(aria);
+    searchTitles.mockResolvedValueOnce({ status: 'failed' });
+    await search('br');
+
+    await press('Ouvrir les dossiers');
+
+    expect(address()).toBe('/spaces/brumes/folders/characters');
+    expect(navigationState()).toEqual({ focusFolders: true });
   });
 });

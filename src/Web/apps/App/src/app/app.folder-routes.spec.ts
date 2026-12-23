@@ -287,3 +287,23 @@ describe('a document created and read from the folder opened', () => {
     expect(listDocuments).toHaveBeenCalledOnce();
   });
 });
+
+describe('the folders asked for from a document', () => {
+  it('opens the folder of the document, the focus on « Dossiers »', async () => {
+    const { address, click, root, settle } = await open('/spaces/brumes/documents/aria');
+    const bar = root().querySelector<HTMLInputElement>('input[type="search"]');
+    if (bar === null) {
+      throw new Error('No search bar');
+    }
+    bar.value = 'ar';
+    bar.dispatchEvent(new Event('input'));
+    bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    await settle();
+
+    await click('button', 'Ouvrir les dossiers');
+
+    expect(address()).toBe('/spaces/brumes/folders/notes');
+    expect(document.activeElement).toBe(root().querySelector('app-folder-list h2'));
+    expect(document.activeElement?.textContent).toBe('Dossiers');
+  });
+});

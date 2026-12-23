@@ -21,6 +21,7 @@ class Screen {}
       [documentLink]="documentLink"
       (createAsked)="created.push($event)"
       (foldersAsked)="foldersAsks = foldersAsks + 1"
+      (resultChosen)="chosen.push($event)"
     >
       <article>The content of the screen</article>
     </app-title-search>
@@ -31,6 +32,7 @@ class Host {
   readonly canCreate = signal(true);
   readonly documentLink = (spaceId: string, documentId: string) => ['/spaces', spaceId, 'documents', documentId];
   readonly created: string[] = [];
+  readonly chosen: string[] = [];
   foldersAsks = 0;
 }
 
@@ -410,24 +412,26 @@ describe('TitleSearch', () => {
     expect(searchTitles).toHaveBeenCalledOnce();
   });
 
-  it('closes on the choice of a result', async () => {
-    const { zone, search, page, wait } = await show();
+  it('closes on the choice of a result, and says which one', async () => {
+    const { host, zone, search, page, wait } = await show();
     await search('ar');
 
     page.querySelector<HTMLElement>('li a')?.click();
     await wait();
 
     expect(zone()).toBeNull();
+    expect(host.chosen).toEqual(['aria']);
   });
 
   it.each(['ctrlKey', 'metaKey', 'shiftKey'])('stays open when a result is opened aside, with %s', async (modifier) => {
-    const { zone, search, page, wait } = await show();
+    const { host, zone, search, page, wait } = await show();
     await search('ar');
 
     page.querySelector('li a')?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, [modifier]: true }));
     await wait();
 
     expect(zone()).not.toBeNull();
+    expect(host.chosen).toEqual([]);
   });
 
   it('keeps neither the text, nor the results, nor the pause of the space left', async () => {

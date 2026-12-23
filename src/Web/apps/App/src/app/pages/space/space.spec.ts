@@ -1,3 +1,4 @@
+import { Location } from '@angular/common';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
@@ -65,7 +66,7 @@ let letLeave: () => void = () => undefined;
 let leaving: Promise<boolean> = Promise.resolve(true);
 
 async function openAt(
-  address: string,
+  address: string | undefined,
   folders: LibraryPort['listFolders'],
   ...answers: (ReadSpaceOutcome | Promise<ReadSpaceOutcome>)[]
 ) {
@@ -521,40 +522,47 @@ describe('a search from the view of its space', () => {
     expect(document.activeElement?.textContent).toBe('Dossiers');
   });
 
-  it('widens its frame while the zone is open', async () => {
+  it('keeps its frame wide, with the zone closed or open, so that opening it moves nothing', async () => {
     const { isWide, search, press } = await openSearch();
-    expect(isWide()).toBe(false);
+    expect(isWide()).toBe(true);
 
     await search('ar');
     expect(isWide()).toBe(true);
     await press('Fermer');
 
-    expect(isWide()).toBe(false);
+    expect(isWide()).toBe(true);
+  });
+
+  it.each([
+    ['while it loads', new Promise<ReadSpaceOutcome>(() => undefined)],
+    ['when not found', { status: 'notFound' } as const],
+  ])('keeps its frame wide over a campaign %s', async (_, answer) => {
+    const { page } = await open(answer);
+
+    expect(page().querySelector('app-frame')?.classList.contains('wide')).toBe(true);
   });
 
   it('keeps neither the text nor the results of the space left', async () => {
     const cendres: ReadSpaceOutcome = { status: 'found', space: { id: 'cendres', name: 'Les Cendres' } };
-    const { go, bar, zone, isWide, search, searchTitles } = await openSearch('/spaces/brumes/folders/notes', found, cendres);
+    const { go, bar, zone, search, searchTitles } = await openSearch('/spaces/brumes/folders/notes', found, cendres);
     await search('ar');
 
     await go('/spaces/cendres');
 
     expect(bar()?.value).toBe('');
     expect(zone()).toBeNull();
-    expect(isWide()).toBe(false);
     await search('ar');
     expect(searchTitles).toHaveBeenLastCalledWith('cendres', 'ar');
   });
 
-  it('keeps no zone, nor a wide frame, over a campaign that is not found', async () => {
-    const { go, bar, zone, isWide, search } = await openSearch('/spaces/brumes/folders/notes', found, { status: 'notFound' });
+  it('keeps no zone over a campaign that is not found', async () => {
+    const { go, bar, zone, search } = await openSearch('/spaces/brumes/folders/notes', found, { status: 'notFound' });
     await search('ar');
 
     await go('/spaces/cendres');
 
     expect(bar()).toBeNull();
     expect(zone()).toBeNull();
-    expect(isWide()).toBe(false);
   });
 
   // The window is closed while its document is being created: the screen stays, on a search that found nothing.
@@ -626,5 +634,57 @@ describe('a search from the view of its space', () => {
 
     expect(searchTitles).not.toHaveBeenCalled();
     expect(zone()).toBeNull();
+  });
+});
+
+describe('a view of its space reached to open the folders', () => {
+  async function arrive() {
+    const view = await openAt('/spaces/brumes/documents/aria', foldersOf, found, found);
+    const router = TestBed.inject(Router);
+    const settle = () => view.harness.fixture.whenStable();
+    const title = () => view.page().querySelector('app-folder-list h2');
+
+    await router.navigate(['/spaces', 'brumes', 'folders', 'notes'], { state: { focusFolders: true } });
+    await settle();
+
+    return { ...view, router, settle, title };
+  }
+
+  it('puts the focus on « Dossiers » once its folders are there', async () => {
+    const { title } = await arrive();
+
+    expect(title()?.textContent).toBe('Dossiers');
+    expect(document.activeElement).toBe(title());
+  });
+
+  it('leaves the focus alone on a step back to that address, which restores what asked for it', async () => {
+    const { router, go, settle, address, title } = await arrive();
+    router.setUpLocationChangeListener();
+    await go('/elsewhere');
+
+    TestBed.inject(Location).back();
+    await new Promise((resolve) => setTimeout(resolve));
+    await settle();
+
+    expect(address()).toBe('/spaces/brumes/folders/notes');
+    expect(router.lastSuccessfulNavigation()?.extras.state).toMatchObject({ focusFolders: true });
+    expect(title()).not.toBeNull();
+    expect(document.activeElement).not.toBe(title());
+  });
+
+  // A reload starts the app on the entry of the history it left, state included.
+  it('leaves the focus alone on a reload of that address', async () => {
+    const view = await openAt(undefined, foldersOf, found);
+    const router = TestBed.inject(Router);
+    TestBed.inject(Location).go('/spaces/brumes/folders/notes', '', { navigationId: 2, focusFolders: true });
+
+    router.initialNavigation();
+    await new Promise((resolve) => setTimeout(resolve));
+    await view.harness.fixture.whenStable();
+
+    expect(router.lastSuccessfulNavigation()?.extras.state).toMatchObject({ focusFolders: true });
+    const title = view.page().querySelector('app-folder-list h2');
+    expect(title).not.toBeNull();
+    expect(document.activeElement).not.toBe(title);
   });
 });

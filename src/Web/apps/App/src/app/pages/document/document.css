@@ -1,3 +1,9 @@
+/* The frame is wider than the content, and keeps the rest for the search results. */
+a,
+h1 {
+  max-inline-size: var(--size-content);
+}
+
 h1 {
   margin: 0;
   font-size: var(--text-size-heading);

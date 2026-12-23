@@ -1,4 +1,4 @@
-import { Component, computed, effect, inject, viewChild } from '@angular/core';
+import { afterRenderEffect, Component, computed, effect, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { Button, Loading, Message } from '@haversack/ui';
@@ -6,7 +6,7 @@ import { FolderList } from '../../features/library/components/folder-list/folder
 import { NewDocument } from '../../features/library/components/new-document/new-document';
 import type { CreatedDocument } from '../../features/library/models/document.model';
 import { documentAddress } from '../../features/library/rules/document.rules';
-import { visibleFolders } from '../../features/library/rules/folder.rules';
+import { folderAddress, visibleFolders } from '../../features/library/rules/folder.rules';
 import { DocumentsStore } from '../../features/library/stores/documents.store';
 import { FoldersStore } from '../../features/library/stores/folders.store';
 import { NewDocumentStore } from '../../features/library/stores/new-document.store';
@@ -29,7 +29,6 @@ export class SpaceView {
   protected readonly folderLink = folderAddress;
   protected readonly documentLink = documentAddress;
   protected readonly newDocument = inject(NewDocumentStore);
-  protected readonly search = inject(SearchStore);
   private readonly folderList = viewChild(FolderList);
   private readonly titleSearch = viewChild(TitleSearch);
   private readonly folders = inject(FoldersStore);
@@ -48,6 +47,8 @@ export class SpaceView {
   });
 
   constructor() {
+    this.focusFoldersIfAsked();
+
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe(() => {
       this.open();
     });
@@ -84,6 +85,23 @@ export class SpaceView {
     void this.titleSearch()?.searchAgain();
   }
 
+  /** The screen of a document asks for it through the state of the navigation that leads here. */
+  private focusFoldersIfAsked(): void {
+    const navigation = this.router.currentNavigation();
+    // A step back or forward, or a reload, restores the state of an entry whose request was already answered. A reload
+    // is the first navigation of the app, and passes for an imperative one.
+    const isNewRequest = navigation?.trigger === 'imperative' && navigation.previousNavigation !== null;
+    let isAsked = isNewRequest && navigation.extras.state?.['focusFolders'] === true;
+
+    // The list of the folders is there only once the space is read.
+    afterRenderEffect(() => {
+      if (isAsked && this.folderList() !== undefined) {
+        isAsked = false;
+        this.focusFolders();
+      }
+    });
+  }
+
   private openFirstFolder(): void {
     const spaceId = this.spaceId();
     const first = visibleFolders(this.folders.entities()).at(0);
@@ -97,8 +115,4 @@ export class SpaceView {
   private spaceId(): string {
     return this.route.snapshot.params['spaceId'] as string;
   }
-}
-
-function folderAddress(spaceId: string, folderId: string): string[] {
-  return ['/spaces', spaceId, 'folders', folderId];
 }

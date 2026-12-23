@@ -1,16 +1,17 @@
-import { Component, signal } from '@angular/core';
+import { Component, type Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { SESSION_PORT, type RestoreOutcome, type SessionPort } from '../../core/session/ports/session.port';
 import { SessionStore } from '../../core/session/stores/session.store';
 import { Frame } from './frame';
 
-@Component({ imports: [Frame], template: '<app-frame [isWide]="isWide()"><p>Inside</p></app-frame>' })
-class Host {
-  readonly isWide = signal(false);
-}
+@Component({ imports: [Frame], template: '<app-frame><p>Inside</p></app-frame>' })
+class Host {}
 
-async function render(outcome: RestoreOutcome) {
+@Component({ imports: [Frame], template: '<app-frame isWide />' })
+class WideHost {}
+
+async function show(outcome: RestoreOutcome, host: Type<unknown> = Host) {
   const port: SessionPort = {
     restore: () => Promise.resolve(outcome),
     signIn: () => Promise.resolve('signedIn'),
@@ -20,13 +21,9 @@ async function render(outcome: RestoreOutcome) {
   TestBed.configureTestingModule({ providers: [{ provide: SESSION_PORT, useValue: port }, provideRouter([])] });
   await TestBed.inject(SessionStore).restore();
 
-  const fixture = TestBed.createComponent(Host);
+  const fixture = TestBed.createComponent(host);
   await fixture.whenStable();
-  return fixture;
-}
-
-async function show(outcome: RestoreOutcome) {
-  return (await render(outcome)).nativeElement as HTMLElement;
+  return fixture.nativeElement as HTMLElement;
 }
 
 describe('Frame', () => {
@@ -36,18 +33,13 @@ describe('Frame', () => {
     expect(page.querySelector('main')?.textContent).toBe('Inside');
   });
 
-  it('widens what it frames while asked to, and only then', async () => {
-    const fixture = await render('signedIn');
-    const frame = (fixture.nativeElement as HTMLElement).querySelector('app-frame');
-    expect(frame?.classList.contains('wide')).toBe(false);
+  it.each([
+    ['for a screen that asks', WideHost, true],
+    ['for no other', Host, false],
+  ])('is wide %s', async (_, host, isWide) => {
+    const page = await show('signedIn', host);
 
-    fixture.componentInstance.isWide.set(true);
-    await fixture.whenStable();
-    expect(frame?.classList.contains('wide')).toBe(true);
-
-    fixture.componentInstance.isWide.set(false);
-    await fixture.whenStable();
-    expect(frame?.classList.contains('wide')).toBe(false);
+    expect(page.querySelector('app-frame')?.classList.contains('wide')).toBe(isWide);
   });
 
   it('links a signed-in person to the profile, outside the content', async () => {

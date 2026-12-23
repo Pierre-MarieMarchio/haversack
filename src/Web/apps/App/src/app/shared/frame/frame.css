@@ -1,6 +1,6 @@
-/* Wider only while a screen shows something beside its content. */
+/* A screen that shows something beside its content is wider all along: nothing moves when that opens. */
 :host {
-  --_max-inline-size: 48rem;
+  --_max-inline-size: var(--size-content);
 }
 
 :host(.wide) {

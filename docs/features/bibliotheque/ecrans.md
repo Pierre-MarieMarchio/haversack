@@ -73,11 +73,13 @@ Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `P
 
 Le bouton « Nouveau document » est sous le nom du dossier ouvert, que le dossier soit vide ou non. Il ouvre une fenêtre
 (R-LIB-44). Un dossier que la campagne n'a pas ne le montre pas. Une [recherche sans
-résultat](../recherche/ecrans.md#ce-qui-est-livré) ouvre la même fenêtre, le titre cherché déjà rempli.
+résultat](../recherche/ecrans.md#ce-qui-est-livré) ouvre la même fenêtre, le titre cherché déjà rempli, dans le dossier
+ouvert ou, depuis un document, dans celui de ce document.
 
 **Textes livrés**
 
-- Titre de la fenêtre : « Nouveau document », puis « Dans le dossier Personnages. », avec le nom du dossier ouvert
+- Titre de la fenêtre : « Nouveau document », puis « Dans le dossier Personnages. », avec le nom du dossier où le
+  document sera créé
 - Champ « Titre » ; boutons « Annuler » et « Créer »
 - Sans titre : sous le champ, « Donnez un titre à votre document pour continuer. »
 - Titre trop long : sous le champ, « 500 caractères au plus. » ; les espaces du début et de la fin ne comptent pas
@@ -94,10 +96,12 @@ résultat](../recherche/ecrans.md#ce-qui-est-livré) ouvre la même fenêtre, le
 - Chaque ouverture part sans message : d'un champ vide par « Nouveau document », du titre cherché depuis la recherche
 - Après un refus, la fenêtre reste ouverte et la saisie reste ; on peut renvoyer. Deux envois du même formulaire ne
   créent qu'un document
-- Réussite : la fenêtre se ferme et le document s'ouvre en lecture. « Précédent » ramène au dossier
+- Réussite : la fenêtre se ferme et le document s'ouvre en lecture. « Précédent » ramène à l'écran d'où l'on vient, le
+  dossier ou le document
 - La fenêtre fermée pendant l'envoi n'annule pas la création : le document ne s'ouvre pas, la liste du dossier ouvert est
   relue et les nombres des dossiers aussi. Il en va de même si un autre dossier est ouvert avant la réponse : la fenêtre
-  se ferme, et le document n'est pas ouvert
+  se ferme, et le document n'est pas ouvert. Depuis un document, l'écran reste tel quel, et la recherche affichée est
+  redemandée
 - L'écran quitté avant la réponse, rien ne se passe
 
 ## Lecture d'un document
@@ -110,6 +114,7 @@ encore : l'[éditeur de document](#éditeur-de-document) prendra sa place.
 - Titre : celui du document une fois lu ; d'ici là, « Haversack », caché à la vue et lu par un lecteur d'écran
 - En attente : « Chargement du document… »
 - Document lu : « Ce document est vide pour l'instant. »
+- Une fois le document lu, sous son titre, la [barre de recherche](../recherche/ecrans.md#ce-qui-est-livré)
 - Document que la campagne n'a pas : « Ce document est introuvable. Il n'existe pas, ou vous n'y avez pas accès. »
 - Lecture en échec : « Haversack ne répond pas pour l'instant. Réessayez dans un instant. », avec « Réessayer », qui
   relit le même document et place le focus sur le titre

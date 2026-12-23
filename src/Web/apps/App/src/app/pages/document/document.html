@@ -1,25 +1,37 @@
-<app-frame>
+<app-frame isWide>
   @if (store.document(); as document) {
     <a [routerLink]="['/spaces', spaceId(), 'folders', document.folderId]" [queryParams]="folderPage()" i18n>Retour au dossier</a>
   } @else {
     <a [routerLink]="['/spaces', spaceId()]" i18n>Retour à la campagne</a>
   }
   <h1 #title tabindex="-1" [class.hidden-from-sight]="store.document() === null">{{ heading() }}</h1>
-  @switch (store.status()) {
-    @case ('loading') {
-      <ui-loading label="Chargement du document…" i18n-label />
+  <app-title-search
+    [spaceId]="searchedSpaceId()"
+    [canCreate]="folder() !== null"
+    [documentLink]="documentLink"
+    (resultChosen)="focusIfOpen($event)"
+    (createAsked)="newDocument.open($event)"
+    (foldersAsked)="openFolders()"
+  >
+    @switch (store.status()) {
+      @case ('loading') {
+        <ui-loading label="Chargement du document…" i18n-label />
+      }
+      @case ('found') {
+        <p i18n>Ce document est vide pour l'instant.</p>
+      }
+      @case ('notFound') {
+        <ui-message i18n>Ce document est introuvable. Il n'existe pas, ou vous n'y avez pas accès.</ui-message>
+      }
+      @case ('unavailable') {
+        <ui-message tone="danger">
+          <span>{{ unavailableMessage }}</span>
+          <button uiButton variant="secondary" (click)="retry()" i18n>Réessayer</button>
+        </ui-message>
+      }
     }
-    @case ('found') {
-      <p i18n>Ce document est vide pour l'instant.</p>
-    }
-    @case ('notFound') {
-      <ui-message i18n>Ce document est introuvable. Il n'existe pas, ou vous n'y avez pas accès.</ui-message>
-    }
-    @case ('unavailable') {
-      <ui-message tone="danger">
-        <span>{{ unavailableMessage }}</span>
-        <button uiButton variant="secondary" (click)="retry()" i18n>Réessayer</button>
-      </ui-message>
-    }
+  </app-title-search>
+  @if (folder(); as folder) {
+    <app-new-document [spaceId]="spaceId()" [folder]="folder" (created)="showCreated($event)" />
   }
 </app-frame>

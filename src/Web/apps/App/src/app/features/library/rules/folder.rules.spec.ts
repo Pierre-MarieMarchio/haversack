@@ -1,5 +1,5 @@
 import type { Folder } from '../models/folder.model';
-import { visibleFolders } from './folder.rules';
+import { folderAddress, visibleFolders } from './folder.rules';
 
 const characters: Folder = { id: 'characters', name: 'Personnages', isUnsorted: false, documentCount: 3 };
 const notes: Folder = { id: 'notes', name: 'Notes', isUnsorted: false, documentCount: 0 };
@@ -17,5 +17,11 @@ describe('visibleFolders', () => {
 
   it('shows the unsorted folder when it is the only one, even empty', () => {
     expect(visibleFolders([unsorted])).toEqual([unsorted]);
+  });
+});
+
+describe('folderAddress', () => {
+  it('names the folder under its space', () => {
+    expect(folderAddress('brumes', 'notes')).toEqual(['/spaces', 'brumes', 'folders', 'notes']);
   });
 });

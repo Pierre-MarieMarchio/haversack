@@ -6,7 +6,7 @@ description: Ce que la recherche respecte toujours, règle par règle, avec sa s
 
 # Recherche : règles
 
-« Dans l'API » : la route la tient. « À l'écran » : la vue campagne la tient aussi. « À coder » : la règle n'est encore
+« Dans l'API » : la route la tient. « À l'écran » : la barre de recherche la tient aussi. « À coder » : la règle n'est encore
 tenue par aucun code.
 Une règle qui vit dans une autre feature n'est citée ici que par son identifiant.
 

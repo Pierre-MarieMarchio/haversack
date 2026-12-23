@@ -38,6 +38,7 @@ export class TitleSearch {
   readonly canCreate = input.required<boolean>();
   readonly documentLink = input.required<(spaceId: string, documentId: string) => string[]>();
   readonly createAsked = output<string>();
+  readonly resultChosen = output<string>();
   readonly foldersAsked = output();
 
   protected readonly store = inject(SearchStore);
@@ -113,10 +114,11 @@ export class TitleSearch {
     this.close();
   }
 
-  protected choose(event: MouseEvent): void {
+  protected choose(event: MouseEvent, documentId: string): void {
     // With a modifier, the browser opens the document aside and this screen stays as it is.
     if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
       this.shut();
+      this.resultChosen.emit(documentId);
     }
   }
 

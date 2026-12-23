@@ -69,7 +69,7 @@
               <ul role="list">
                 @for (result of results(); track result.id) {
                   <li>
-                    <a [routerLink]="documentLink()(spaceId, result.id)" (click)="choose($event)">{{ result.title }}</a>
+                    <a [routerLink]="documentLink()(spaceId, result.id)" (click)="choose($event, result.id)">{{ result.title }}</a>
                     <p i18n>Modifié le {{ result.day }}</p>
                   </li>
                 }

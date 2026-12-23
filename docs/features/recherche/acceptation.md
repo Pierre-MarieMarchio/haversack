@@ -7,7 +7,10 @@ description: Les scénarios qui prouvent que la recherche fait ce qui est demand
 # Recherche : acceptation
 
 Côté API, `SearchTests` prouve ce que la route trouve et refuse ; les scénarios qui passent par l'écran ont des specs
-dans le front pour la vue campagne, et aucun parcours dans un navigateur. Les repères `@` relient chaque scénario à sa story, à ses
+dans le front pour la vue campagne et pour l'écran d'un document. Les parcours
+`src/Web/packages/browser-journeys/journeys/search.spec.ts` et
+`src/Web/packages/browser-journeys/journeys/search-failure.spec.ts` jouent au clavier, depuis ces deux écrans, le titre
+qui correspond, plus de 20 documents, aucun titre avec la création, et l'échec. Les repères `@` relient chaque scénario à sa story, à ses
 [règles](regles.md) et à son cas de recette.
 
 ## US-14-01 — Rechercher un document par titre

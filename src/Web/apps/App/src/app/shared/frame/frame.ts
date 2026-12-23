@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { booleanAttribute, Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SessionStore } from '../../core/session/stores/session.store';
 
@@ -10,6 +10,6 @@ import { SessionStore } from '../../core/session/stores/session.store';
   host: { '[class.wide]': 'isWide()' },
 })
 export class Frame {
-  readonly isWide = input(false);
+  readonly isWide = input(false, { transform: booleanAttribute });
   protected readonly session = inject(SessionStore);
 }
