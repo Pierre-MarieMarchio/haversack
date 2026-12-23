@@ -152,6 +152,17 @@ public sealed class JourneysPlanTests
     }
 
     [Fact]
+    public void TheStackAndTheJourneys_HaveTheGlobalLimitRaised()
+    {
+        var plan = APlan();
+
+        plan.Start.Environment.ShouldContainKeyAndValue("RATE_LIMITING_GLOBAL_PERMIT_LIMIT", JourneysPlan.RaisedGlobalLimit);
+        plan.Play.Environment.ShouldContainKeyAndValue("RATE_LIMITING_GLOBAL_PERMIT_LIMIT", JourneysPlan.RaisedGlobalLimit);
+        int.Parse(JourneysPlan.RaisedGlobalLimit, System.Globalization.CultureInfo.InvariantCulture)
+            .ShouldBeGreaterThan(300, "the stack's own limit is 300 requests a minute, which a full run of the journeys comes close to.");
+    }
+
+    [Fact]
     public void AVariableTheEnvironmentAlreadyDefines_IsLeftToIt()
     {
         var plan = APlan(new Dictionary<string, string> { ["STACK_BACKEND_SUBNET"] = "10.99.0.0/24" });
