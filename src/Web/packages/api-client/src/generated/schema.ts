@@ -5966,6 +5966,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/spaces/limit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reads how many active spaces the caller has, out of how many. */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SpaceLimitResponse"];
+                        "text/json": components["schemas"]["SpaceLimitResponse"];
+                        "text/plain": components["schemas"]["SpaceLimitResponse"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Payload Too Large */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Unsupported Media Type */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Too Many Requests */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Internal Server Error */
+                500: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/problem+json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -6403,6 +6486,19 @@ export interface components {
             nonce: null | string;
             /** @description The provider's name as the operator wrote it in configuration. */
             provider: string;
+        };
+        /** @description How many active spaces the caller has, and how many the account may keep. */
+        SpaceLimitResponse: {
+            /**
+             * Format: int32
+             * @description The caller's active spaces, which can exceed the limit.
+             */
+            active: number | string;
+            /**
+             * Format: int32
+             * @description The most active spaces an account may keep.
+             */
+            limit: number | string;
         };
         /** @description The wire shape of one space, whose version travels in the `ETag` header. */
         SpaceResponse: {

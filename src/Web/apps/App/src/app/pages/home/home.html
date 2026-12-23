@@ -1,8 +1,27 @@
 <app-frame>
   <header>
     <h1 i18n>Mes espaces</h1>
-    <a uiButton routerLink="/spaces/new" i18n>Nouvelle campagne</a>
+    @if (limitStore.spaceLimit(); as spaceLimit) {
+      <p>
+        <span aria-hidden="true">{{ spaceLimit.active }} / {{ spaceLimit.limit }}</span>
+        <span class="hidden-from-sight" i18n>{spaceLimit.active, plural,
+          =0 {0 campagne ou one-shot actif sur {{ spaceLimit.limit }}}
+          =1 {1 campagne ou one-shot actif sur {{ spaceLimit.limit }}}
+          other {{{ spaceLimit.active }} campagnes ou one-shots actifs sur {{ spaceLimit.limit }}}
+        }</span>
+      </p>
+    }
+    <a uiButton [routerLink]="limitStore.reached() ? '/' : '/spaces/new'" (click)="creationAsked.set(true)" i18n
+      >Nouvelle campagne</a
+    >
   </header>
+  <div class="limit-explanation" role="status">
+    @if (limitStore.spaceLimit(); as spaceLimit) {
+      @if (creationAsked() && limitStore.reached()) {
+        <ui-message><app-limit-reached-message [limit]="spaceLimit.limit" /></ui-message>
+      }
+    }
+  </div>
   <!-- A screen reader announces what changes in a live region, not what a region holds when it appears. -->
   <div class="hidden-from-sight" role="status">
     @if (store.status() === 'loaded') {

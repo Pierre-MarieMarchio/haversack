@@ -239,7 +239,7 @@ Un parcours joue un critère d'acceptation comme le ferait une personne, et non 
 `dotnet cleanarch journeys` démarre la pile par `end-to-end --keep-stack`, lance les parcours contre elle, puis la
 supprime avec ses volumes, même après un échec, et affiche ses journaux quand un parcours échoue. La CI lance cette
 commande dans le job `End-to-end`, et garde le rapport et la trace de chaque parcours qui échoue. La suite de bout en bout
-et le smoke y partagent la pile des parcours, limite de connexions relevée : un test de la limite elle-même n'y a pas sa
+et le smoke y partagent la pile des parcours, limites de débit relevées : un test d'une limite elle-même n'y a pas sa
 place.
 
 Cette pile tourne à côté de la pile de développement, sans l'arrêter ni toucher à ses données : son nom de projet lui
@@ -258,12 +258,10 @@ après la suite, relancer la pile de développement avec `--build` pour qu'elle 
   inscrit une adresse à elle, lit le code dans mailpit et le confirme en mode cookie à travers le relais de l'App : le
   navigateur porte la session. Deux tests qui partageraient un compte se gêneraient, ce que tient
   `src/Web/packages/browser-journeys/journeys/accounts.spec.ts`.
-- **La limite de 10 connexions par minute et par adresse** est relevée pour la seule pile des parcours : la pile Compose
-  la lit dans `RATE_LIMITING_AUTHENTICATION_PERMIT_LIMIT`, 10 sans elle, et `dotnet cleanarch journeys` la pose. Un
-  compte coûte deux appels comptés.
-- **La limite de 300 requêtes par minute et par adresse**, elle, reste celle de la pile, et tous les parcours partent de
-  la même adresse. Un parcours qui demanderait beaucoup de données sert la réponse dans le navigateur au lieu de les
-  créer, comme `src/Web/packages/browser-journeys/journeys/document-pages.spec.ts` sa liste de documents.
+- **Les limites de débit par minute et par adresse**, 10 connexions et 300 requêtes, sont relevées pour la seule pile des
+  parcours, qui part tout entière d'une même adresse : la pile Compose les lit dans
+  `RATE_LIMITING_AUTHENTICATION_PERMIT_LIMIT`, 10 sans elle, et `RATE_LIMITING_GLOBAL_PERMIT_LIMIT`, 300 sans elle, et
+  `dotnet cleanarch journeys` pose les deux. Un compte coûte deux appels comptés par la limite de connexions.
 - **Axe** (`@axe-core/playwright`, licence MPL-2.0, jamais livré) contrôle chaque écran visité, en thème clair puis
   sombre : un parcours appelle `expectNoAccessibilityViolations`, de
   `src/Web/packages/browser-journeys/src/accessibility.ts`, sur chaque écran. Il ne voit qu'une partie des défauts :

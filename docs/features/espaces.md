@@ -6,10 +6,10 @@ description: Ce que la feature espaces apportera, créer un espace, y inviter de
 
 # Espaces
 
-**Seules la création, la lecture et la liste des espaces sont codées**, sur le serveur et dans l'App, où le tableau de
-bord montre la liste et la vue campagne ne montre encore que le nom de l'espace, ses dossiers et leurs documents. Le
-reste de cette page et celles de son dossier décrivent ce que le code devra faire ; [le domaine](espaces/domaine.md) dit
-ce qui existe.
+**Seules la création, bornée par une limite, la lecture et la liste des espaces sont codées**, sur le serveur et dans
+l'App, où le tableau de bord montre la liste et le compteur de la limite, et la vue campagne ne montre encore que le nom
+de l'espace, ses dossiers et leurs documents. Le reste de cette page et celles de son dossier décrivent ce que le code
+devra faire ; [le domaine](espaces/domaine.md) dit ce qui existe.
 
 ## Ce que cela apporte
 
@@ -57,7 +57,12 @@ Les routes demandent un appelant connecté et suivent le contrat de [l'API HTTP]
   `paging=cursor` `400` `cursor.invalid`.
 - `POST /api/v1/spaces` crée un espace pour l'appelant et répond `201` avec l'espace, son `Location` et son `ETag`.
   [`Idempotency-Key`](../architecture/api-http.md#idempotency-key) accepté. Un champ refusé répond `400`
-  `request.validationFailed`, avec son nom dans `errors`.
+  `request.validationFailed`, avec son nom dans `errors`. Un compte qui a déjà `Spaces:MaxActiveSpaces` espaces actifs,
+  ou plus, reçoit `409` `space.limitReached` ; les espaces qu'il a restent. Deux créations d'un même compte ne passent
+  pas la limite ensemble : elles comptent et écrivent l'une après l'autre, et celle qui attend plus de 10 secondes reçoit
+  `409` `space.limitBusy`. Un refus n'écrit rien.
+- `GET /api/v1/spaces/limit` répond `200` avec `active`, le nombre d'espaces actifs de l'appelant, et `limit`, la
+  valeur de `Spaces:MaxActiveSpaces`. `active` peut dépasser `limit`. La réponse n'a pas d'`ETag`.
 - `GET /api/v1/spaces/{spaceId}`, et `HEAD` pour les seuls en-têtes, répond l'espace et son `ETag`. Un espace absent,
   ou à un autre appelant, répond `404` `space.notFound`.
 
@@ -75,18 +80,20 @@ POST /api/v1/spaces
 | `type` | Obligatoire : `CAMPAIGN` ou `ONE_SHOT` |
 
 Dans l'App, `src/Web/apps/App/src/app/features/spaces/` porte le port `SpacesPort`, son adaptateur `OnlineSpaces`, les
-stores `NewSpaceStore`, `OpenSpaceStore` et `SpaceListStore`
-([les données du front](../architecture/front.md#les-données)) et le formulaire `SpaceForm`. Le
-[tableau de bord](espaces/ecrans.md#tableau-de-bord), à `/`, montre la liste. L'écran `/spaces/new` montre le formulaire
-([ses textes et ses états](espaces/ecrans.md#création-dun-espace)), et `/spaces/<spaceId>` ouvre un espace
-([la vue campagne](espaces/ecrans.md#vue-campagne)).
+stores `NewSpaceStore`, `OpenSpaceStore`, `SpaceListStore` et `SpaceLimitStore` ([les données du
+front](../architecture/front.md#les-données)), le formulaire `SpaceForm` et le message de la limite,
+`LimitReachedMessage`. Le [tableau de bord](espaces/ecrans.md#tableau-de-bord), à `/`, montre la liste et le compteur
+de la limite. L'écran `/spaces/new`
+montre le formulaire ([ses textes et ses états](espaces/ecrans.md#création-dun-espace)), et `/spaces/<spaceId>` ouvre un
+espace ([la vue campagne](espaces/ecrans.md#vue-campagne)).
 
 ## Réglages
 
-Aucun réglage n'existe encore. Les règles en demandent huit, à créer avec le code : le nombre d'espaces, le
-nombre de joueurs et le volume de fichiers de l'offre gratuite, la durée de la corbeille, la durée de grâce d'un
-invité, le délai d'effacement de son nom et celui de ses journaux, et le débit d'ouverture des liens. Leurs valeurs
-sont dans [les règles](espaces/regles.md).
+`Spaces:MaxActiveSpaces` borne le nombre d'espaces actifs d'un compte, 3 par défaut
+([la configuration](../reference/configuration.md#spaces)). Tout espace est actif aujourd'hui. Les règles demandent sept
+autres réglages, à créer avec le code : le nombre de joueurs et le volume de fichiers de l'offre gratuite, la durée de
+la corbeille, la durée de grâce d'un invité, le délai d'effacement de son nom et celui de ses journaux, et le débit
+d'ouverture des liens. Leurs valeurs sont dans [les règles](espaces/regles.md).
 
 ## Tests
 

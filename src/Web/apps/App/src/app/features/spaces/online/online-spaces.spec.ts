@@ -72,6 +72,8 @@ describe('OnlineSpaces', () => {
       ['a network failure', networkFailure],
       ['a refused input', () => json(400, { code: 'request.validationFailed' })],
       ['a key used for something else', () => json(409, { code: 'idempotency.keyReused' })],
+      ['a limit held busy by another creation', () => json(409, { code: 'space.limitBusy' })],
+      ['another conflict', () => json(409, { code: 'uniqueness.conflict' })],
       ['too many requests', () => json(429, { code: 'rateLimit.exceeded' })],
       ['a server error', () => json(500, { code: 'unexpected' })],
       ['a proxy with no API behind it', () => new Response('<html>Bad Gateway</html>', { status: 502 })],
@@ -82,6 +84,15 @@ describe('OnlineSpaces', () => {
       const outcome = await spaces.create(draft, 'a-key');
 
       expect(outcome).toEqual({ status: 'unavailable' });
+      expect(api.seen).toHaveLength(1);
+    });
+
+    it('says that the limit is reached when the API refuses the space for it', async () => {
+      api.answer(spacesPath, () => json(409, { code: 'space.limitReached' }));
+
+      const outcome = await spaces.create(draft, 'a-key');
+
+      expect(outcome).toEqual({ status: 'limitReached' });
       expect(api.seen).toHaveLength(1);
     });
 
@@ -196,6 +207,40 @@ describe('OnlineSpaces', () => {
       api.answer(spacesPath, answer);
 
       const outcome = await spaces.list();
+
+      expect(outcome).toEqual({ status: 'unavailable' });
+    });
+  });
+
+  describe('readLimit', () => {
+    const limitPath = `${spacesPath}/limit`;
+
+    it('gives the active spaces and the limit the API holds', async () => {
+      api.answer(limitPath, () => json(200, { active: 2, limit: 3 }));
+
+      const outcome = await spaces.readLimit();
+
+      expect(outcome).toEqual({ status: 'read', spaceLimit: { active: 2, limit: 3 } });
+      expect(api.to(limitPath).map((request) => request.method)).toEqual(['GET']);
+    });
+
+    it('gives numbers for what the API writes as text', async () => {
+      api.answer(limitPath, () => json(200, { active: '2', limit: '10' }));
+
+      const outcome = await spaces.readLimit();
+
+      expect(outcome).toEqual({ status: 'read', spaceLimit: { active: 2, limit: 10 } });
+    });
+
+    it.each<[string, Answer]>([
+      ['a network failure', networkFailure],
+      ['a session that ended', () => json(401, { code: 'auth.unauthorized' })],
+      ['a server error', () => json(500, { code: 'unexpected' })],
+      ['a success that is no limit', () => new Response('<html></html>', { status: 200 })],
+    ])('is unavailable on %s', async (_name, answer) => {
+      api.answer(limitPath, answer);
+
+      const outcome = await spaces.readLimit();
 
       expect(outcome).toEqual({ status: 'unavailable' });
     });

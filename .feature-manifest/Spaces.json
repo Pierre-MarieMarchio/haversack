@@ -58,8 +58,16 @@
       "sha256": "9cb5b623b3b8eb9e828af02aa1e8f4c262c7c390b21a0857ab148663667aa4f0"
     },
     {
+      "path": "src/Application/H.Application/Features/Spaces/Configuration/Options/SpacesOptions.cs",
+      "sha256": "7cd301fe564c7d2bf6addd02988dce1e9e1e524c2edc6b3aca5220beb0e83e7b"
+    },
+    {
       "path": "src/Application/H.Application/Features/Spaces/Model/Dtos/SpaceDto.cs",
       "sha256": "873eaf6ead73e1247e02bea819a8af493019edec2111487fd6b542c97fe7f300"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Spaces/Model/Dtos/SpaceLimitDto.cs",
+      "sha256": "6dd28b913ba14771f1a95b339d1e58b0ff32a4bfd0ed680e9f93ce247bc19443"
     },
     {
       "path": "src/Application/H.Application/Features/Spaces/Model/Errors/SpaceErrors.cs",
@@ -92,6 +100,14 @@
     {
       "path": "src/Application/H.Application/Features/Spaces/UseCases/Queries/GetSpace/GetSpaceQueryValidator.cs",
       "sha256": "0f1ac1993f9147eb807b6569ee405c00a4bb130b11a41d791f026911c6d81183"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Spaces/UseCases/Queries/GetSpaceLimit/GetSpaceLimit.cs",
+      "sha256": "d25901377baad62f2d9de305db9d4e5dd29ef75af4d6edff3992c1c7748c9a4c"
+    },
+    {
+      "path": "src/Application/H.Application/Features/Spaces/UseCases/Queries/GetSpaceLimit/GetSpaceLimitQueryValidator.cs",
+      "sha256": "65fc847174d4503cc93607c3704ad14a2f3bc6f32a1dd0381ebac428a5fc2c76"
     },
     {
       "path": "src/Domain/H.Domain/Features/Spaces/Model/Entities/Space.cs",
@@ -146,6 +162,10 @@
       "sha256": "9cd22242facbeb496d42a6a6e19338897f29d73e668e772fca9bda99850c42e0"
     },
     {
+      "path": "src/Presentation/H.Api/Features/Spaces/Contracts/Responses/SpaceLimitResponse.cs",
+      "sha256": "e9e5f8bdcaba68adf8045c95eeb658546076144d0bbee76247e1a097581e11ed"
+    },
+    {
       "path": "src/Presentation/H.Api/Features/Spaces/Contracts/Responses/SpaceResponse.cs",
       "sha256": "d7d68fb178630d108b610f3932d4ed1385c8ed7a8f462a4d0d0da2f402a6db50"
     },
@@ -158,8 +178,20 @@
       "sha256": "31b6e90d922eadb5b1a34f5235281fb37e9af79097899ec6d6bb7a73c335f7fb"
     },
     {
+      "path": "tests/Application/H.Application.UnitTests/Features/Spaces/Configuration/SpacesOptionsTests.cs",
+      "sha256": "23f24868ed0a3db25bbbbdad383d4e789dea703df5caa2d53f5d0b48ef0f2685"
+    },
+    {
       "path": "tests/Application/H.Application.UnitTests/Features/Spaces/UseCases/Commands/CreateSpace/CreateSpaceCommandValidatorTests.cs",
       "sha256": "26a4da133bb90170354e2332803023de863f23bdbf129b170d883dbf4225396d"
+    },
+    {
+      "path": "tests/Application/H.Application.UnitTests/Features/Spaces/UseCases/Queries/GetSpaceLimit/GetSpaceLimitQueryValidatorTests.cs",
+      "sha256": "74c6153c7b1f4cc21615c7bb9363dadb67378f47a468c84d6d7381de50f06beb"
+    },
+    {
+      "path": "tests/Application/H.Application.UnitTests/Features/Spaces/UseCases/Queries/GetSpaceLimit/GetSpaceLimitTests.cs",
+      "sha256": "fc1c2d1b5bbdf12f40d4727d24f87b97012ccb0b3eea4331c332361c950b4ff1"
     },
     {
       "path": "tests/Domain/H.Domain.UnitTests/Features/Spaces/Model/Entities/SpaceTests.cs",
@@ -220,6 +252,49 @@
       "position": "after",
       "lines": [
         "| \u0060space.notFound\u0060 | 404 | Missing, or another caller\u0027s |"
+      ]
+    },
+    {
+      "path": "src/Application/H.Application/ApplicationModule.cs",
+      "anchor": "using Microsoft.Extensions.Configuration;",
+      "position": "before",
+      "lines": [
+        "using Haversack.Application.Features.Spaces.Configuration.Options;"
+      ]
+    },
+    {
+      "path": "src/Application/H.Application/ApplicationModule.cs",
+      "anchor": "        var assembly = typeof(ApplicationModule).Assembly;",
+      "position": "before",
+      "lines": [
+        "        services.AddOptions\u003CSpacesOptions\u003E()",
+        "            .Bind(configuration.GetSection(SpacesOptions.SectionName))",
+        "            .ValidateOnStart();",
+        "        services.TryAddEnumerable(ServiceDescriptor.Singleton\u003CIValidateOptions\u003CSpacesOptions\u003E, SpacesOptionsValidator\u003E());",
+        ""
+      ]
+    },
+    {
+      "path": "docs/reference/configuration.md",
+      "anchor": "## Beyond the sections",
+      "position": "before",
+      "lines": [
+        "## Spaces",
+        "",
+        "### \u0060Spaces\u0060",
+        "",
+        "| Key | Type | Default | Notes |",
+        "|---|---|---|---|",
+        "| \u0060MaxActiveSpaces\u0060 | int | \u00603\u0060 | 2\u20131000. |",
+        ""
+      ]
+    },
+    {
+      "path": "docs/reference/api.md",
+      "anchor": "| POST | \u0060/\u0060 | 201 | \u0060Idempotency-Key\u0060 accept\u00E9. \u00C0 la limite d\u0027espaces actifs, \u0060409\u0060 \u0060space.limitReached\u0060. |",
+      "position": "after",
+      "lines": [
+        "| GET | \u0060/{spaceId}/limit\u0060 | 200 | |"
       ]
     }
   ]

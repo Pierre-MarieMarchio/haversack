@@ -1,5 +1,6 @@
 import { inputBinding } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { stubScrollIntoView } from '../../../../../testing/scroll-into-view';
 import type { SpaceDraft } from '../../models/space.model';
 import { SpaceForm } from './space-form';
 
@@ -18,6 +19,7 @@ function present<T>(value: T | null | undefined, what: string): T {
 }
 
 async function open(save: (draft: SpaceDraft) => Promise<void> = () => Promise.resolve()) {
+  const scrollIntoView = stubScrollIntoView();
   const saved = vi.fn(save);
   const fixture = TestBed.createComponent(SpaceForm, { bindings: [inputBinding('save', () => saved)] });
   await fixture.whenStable();
@@ -38,6 +40,10 @@ async function open(save: (draft: SpaceDraft) => Promise<void> = () => Promise.r
 
   return {
     saved,
+    scrollIntoView,
+    close: () => {
+      fixture.destroy();
+    },
     page,
     field,
     submitButton,
@@ -207,6 +213,39 @@ describe('SpaceForm', () => {
       gameSystem: 'Brindlewood',
       type: 'ONE_SHOT',
     });
+  });
+
+  it('brings the block of its button into view once a send leaves it open, not before', async () => {
+    let answer: () => void = () => undefined;
+    const { scrollIntoView, submitButton, name, enter, submit } = await open(
+      () => new Promise((resolve) => (answer = resolve)),
+    );
+    await enter(name.control, 'Les Brumes');
+    await submit();
+    expect(scrollIntoView).not.toHaveBeenCalled();
+
+    answer();
+
+    await vi.waitFor(() => {
+      expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' });
+    });
+    expect(scrollIntoView.mock.contexts[0]).toBe(submitButton().parentElement);
+    expect(submitButton().parentElement?.querySelector('ui-field')).toBeNull();
+  });
+
+  it('scrolls nothing, and throws nothing, when it is gone before the send ends', async () => {
+    let answer: () => void = () => undefined;
+    const { scrollIntoView, close, name, enter, submit } = await open(
+      () => new Promise((resolve) => (answer = resolve)),
+    );
+    await enter(name.control, 'Les Brumes');
+    await submit();
+
+    close();
+    answer();
+    await new Promise((resolve) => setTimeout(resolve));
+
+    expect(scrollIntoView).not.toHaveBeenCalled();
   });
 
   it('ignores a second send while the first is still being saved', async () => {

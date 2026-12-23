@@ -35,9 +35,10 @@ async function open(url: string, ...restores: RestoreOutcome[]) {
       };
     },
   };
-  const spaces: Pick<SpacesPort, 'read' | 'list'> = {
+  const spaces: Pick<SpacesPort, 'read' | 'list' | 'readLimit'> = {
     read: () => Promise.resolve({ status: 'notFound' }),
     list: () => Promise.resolve({ status: 'listed', spaces: [] }),
+    readLimit: () => Promise.resolve({ status: 'unavailable' }),
   };
   const library: LibraryPort = {
     listFolders: () => Promise.resolve({ status: 'unavailable' }),

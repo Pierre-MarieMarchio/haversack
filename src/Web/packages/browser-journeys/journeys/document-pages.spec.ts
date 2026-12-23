@@ -7,7 +7,7 @@ import { tabTo } from '../src/keyboard.ts';
 const documents = Array.from({ length: 45 }, (_, index) => ({ id: randomUUID(), title: `Indice ${String(index + 1)}` }));
 
 test('the documents of a folder are read page by page, the page in the address and kept on the way back from a document, with the keyboard alone', async ({ page, account }) => {
-  // Served here: creating that many documents would spend the requests the API allows to every journey.
+  // Served here: the pages of the API are held by `DocumentListTests`, and writing that many documents would only lengthen the journey.
   await page.route('**/api/v1/spaces/*/folders/*/documents?*', (route) => {
     const asked = Number(new URL(route.request().url()).searchParams.get('Page'));
     const items = documents.slice((asked - 1) * 20, asked * 20);

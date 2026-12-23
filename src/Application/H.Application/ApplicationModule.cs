@@ -1,6 +1,7 @@
 ﻿using FluentValidation;
 using Haversack.Application.Core;
 using Haversack.Application.Features.Files.Configuration.Options;
+using Haversack.Application.Features.Spaces.Configuration.Options;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -16,6 +17,11 @@ public static class ApplicationModule
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configuration);
+
+        services.AddOptions<SpacesOptions>()
+            .Bind(configuration.GetSection(SpacesOptions.SectionName))
+            .ValidateOnStart();
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<SpacesOptions>, SpacesOptionsValidator>());
 
         var assembly = typeof(ApplicationModule).Assembly;
 

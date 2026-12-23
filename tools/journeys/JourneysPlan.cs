@@ -35,12 +35,14 @@ internal sealed class JourneysPlan
     public const string StackProject = "haversack-end-to-end";
     public const string StackFile = ".env.example";
     public const string RaisedSignInLimit = "1000";
+    public const string RaisedGlobalLimit = "10000";
 
     public JourneysPlan(string root, IReadOnlyDictionary<string, string> defined, IReadOnlyList<string> options)
     {
         var stack = new Dictionary<string, string>(SuiteStack.Environment(root, defined), StringComparer.Ordinal)
         {
             ["RATE_LIMITING_AUTHENTICATION_PERMIT_LIMIT"] = RaisedSignInLimit,
+            ["RATE_LIMITING_GLOBAL_PERMIT_LIMIT"] = RaisedGlobalLimit,
         };
 
         Start = new("dotnet", ["cleanarch", "end-to-end", "--keep-stack", .. options], ".", stack);

@@ -5,10 +5,11 @@ import { SPACES_PORT, type CreateSpaceOutcome } from '../ports/spaces.port';
 
 interface NewSpaceState {
   readonly status: 'idle' | 'sending' | 'failed';
+  readonly reachedLimit: number | null;
 }
 
 export const NewSpaceStore = signalStore(
-  withState<NewSpaceState>({ status: 'idle' }),
+  withState<NewSpaceState>({ status: 'idle', reachedLimit: null }),
   withMethods((store, port = inject(SPACES_PORT)) => {
     let attempt: { readonly content: string; readonly idempotencyKey: string } | undefined;
 
@@ -23,11 +24,20 @@ export const NewSpaceStore = signalStore(
       return attempt.idempotencyKey;
     }
 
+    async function readLimit(): Promise<number | null> {
+      const outcome = await port.readLimit();
+      return outcome.status === 'read' ? outcome.spaceLimit.limit : null;
+    }
+
     return {
       async create(draft: SpaceDraft): Promise<CreateSpaceOutcome> {
         patchState(store, { status: 'sending' });
         const outcome = await port.create(draft, idempotencyKeyFor(draft));
-        patchState(store, { status: outcome.status === 'created' ? 'idle' : 'failed' });
+        const reachedLimit = outcome.status === 'limitReached' ? await readLimit() : null;
+        patchState(store, {
+          status: outcome.status === 'created' ? 'idle' : 'failed',
+          reachedLimit,
+        });
         return outcome;
       },
     };

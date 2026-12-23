@@ -1,4 +1,5 @@
-form {
+form,
+.send-block {
   display: grid;
   gap: var(--space-m);
 }

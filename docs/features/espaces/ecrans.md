@@ -18,33 +18,43 @@ Le MJ y retrouve tous ses espaces et passe de l'un à l'autre.
 Maquette : [tableau de bord](../../../conception/ux/maquettes/sv2-entree-espace/tableau-de-bord/tableau-de-bord.dc.html).
 Couvre : UC-02, UC-06 (A5), US-02-00, US-02-03, AR-15, AR-17, AR-22. Espaces : tous.
 
-Le tableau de bord est codé à `/`, pour une personne connectée : « Mes espaces », « Nouvelle campagne » et une carte par
-campagne ou one-shot dont elle est propriétaire, le plus récemment modifié d'abord, les 100 premiers au plus, sans dire
-qu'il y en aurait d'autres. L'espace personnel, le compteur et la limite, « session en cours », les sessions d'invité,
-les espaces de l'appareil, les espaces où l'on joue, les espaces archivés, la corbeille et le mode local sont à coder.
+Le tableau de bord est codé à `/`, pour une personne connectée : « Mes espaces », le compteur, « Nouvelle campagne » et
+une carte par campagne ou one-shot dont elle est propriétaire, le plus récemment modifié d'abord, les 100 premiers au
+plus, sans dire qu'il y en aurait d'autres. L'espace personnel, « session en cours », les sessions d'invité, les espaces
+de l'appareil, les espaces où l'on joue, les espaces archivés, la corbeille, « Voir l'offre Pro » et le mode local sont à
+coder.
 
 **Textes livrés**
 
 - Titre « Mes espaces » ; lien « Nouvelle campagne », au même endroit dans tous les états
+- Compteur « 2 / 3 », caché au lecteur d'écran, qui lit « 2 campagnes ou one-shots actifs sur 3 », au singulier pour 0
+  ou 1 : « 1 campagne ou one-shot actif sur 3 »
+- À la limite, atteinte ou dépassée, « Nouvelle campagne » n'ouvre pas le formulaire et le focus reste sur le lien. Le
+  clic montre, sous l'en-tête et annoncé sans déplacer le focus : « La limite de 3 campagnes ou one-shots actifs est
+  atteinte. Vous ne pouvez pas en créer d'autre pour l'instant. », avec la limite du compte. Il ne propose ni d'archiver,
+  ni de supprimer, ni l'offre Pro, que rien ne permet encore
+- Limite non lue : pas de compteur, et « Nouvelle campagne » ouvre le formulaire
 - En attente : « Chargement de vos espaces… »
 - Sur chaque carte : le nom de l'espace, qui l'ouvre, puis « Campagne » ou « One-shot »
 - Aucun espace : « Aucune campagne pour l'instant », puis « Un nom suffit pour en créer une. », sans second bouton
 - Lecture en échec : « Haversack ne répond pas pour l'instant. Réessayez dans un instant. », avec « Réessayer », qui
-  redemande la liste
+  redemande la liste et la limite
 - Pour un lecteur d'écran seulement, une fois la liste chargée : « Espaces chargés : 3 », avec le nombre de cartes, 0
   compris
 
 **Disposition livrée**
 
-- Fenêtre plus large que 48rem (768 px) : « Nouvelle campagne » à droite du titre, sur la même ligne, et les cartes sur
-  deux colonnes égales, qui se lisent de gauche à droite
-- À 48rem et en dessous : une colonne, et « Nouvelle campagne » sous le titre, sur toute la largeur
+- Fenêtre plus large que 48rem (768 px) : le compteur puis « Nouvelle campagne » à droite du titre, sur la même ligne, et
+  les cartes sur deux colonnes égales, qui se lisent de gauche à droite
+- À 48rem et en dessous : une colonne, le compteur à droite du titre, et « Nouvelle campagne » en dessous, sur toute la
+  largeur
+- Le bouton ne bouge pas quand le compteur arrive
 - Sur chaque carte, dans les deux cas : le type sous le nom
 
-Ce qui diffère de la maquette, pour ce qui est codé : le contenu reste au centre, sur 48rem au plus ; le bandeau du haut se
-réduit au lien « Profil » ; le bouton ne porte pas de « + » ; les cartes n'ont pas de hauteur minimale ; le texte de
-l'écran vide n'a pas d'encadré ; et l'écran vide dessiné étroit garde le bouton sur la ligne du titre, alors qu'il passe
-dessous comme dans les autres états.
+Ce qui diffère de la maquette, pour ce qui est codé : le contenu reste au centre, sur 48rem au plus ; le bandeau du haut
+se réduit au lien « Profil » ; le bouton ne porte pas de « + » ; les cartes n'ont pas de hauteur minimale ; le texte de
+l'écran vide n'a pas d'encadré ; le compteur non plus ; le message de la limite ne propose rien ; et l'écran vide
+dessiné étroit garde le bouton sur la ligne du titre, alors qu'il passe dessous comme dans les autres états.
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
@@ -64,9 +74,10 @@ dessous comme dans les autres états.
 - Reprendre une session → la vue session s'ouvre en `LIVE`, sans réglage (UC-06, A5)
 - Ouvrir une session d'invité → la [vue joueur](../sessions/ecrans.md) s'ouvre, avec les mêmes droits (R-SPA-31)
 - Créer, sous la limite → le formulaire de création s'ouvre (UC-02)
-- Créer, à la limite → un message non bloquant s'affiche, et le formulaire ne s'ouvre pas (RB-02-12) : « La limite de
-  3 campagnes ou one-shots actifs est atteinte. Archivez ou supprimez un espace. » Le lien « Voir l'offre Pro » est à
-  côté (AR-21)
+- Créer, à la limite → un message non bloquant s'affiche, et le formulaire ne s'ouvre pas (RB-02-12). Le message visé,
+  une fois qu'archiver ou supprimer libèrent une place, est « La limite de 3 campagnes ou one-shots actifs est atteinte.
+  Archivez ou supprimez un espace. », avec le lien « Voir l'offre Pro » à côté (AR-21). D'ici là, c'est celui des textes
+  livrés, plus haut
 - Lancer ou reprendre la migration d'un espace de l'appareil → la
   [confirmation de migration](../mode-local/ecrans.md) s'ouvre (R-LOC-15)
 - Ouvrir un espace archivé → il s'ouvre en lecture seule ; son propriétaire le désarchive dans ses
@@ -96,7 +107,7 @@ Couvre : UC-02, US-02-01. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 
 Le formulaire est codé à `/spaces/new`, et « Nouvelle campagne » y mène depuis le [tableau de bord](#tableau-de-bord).
 La [vue campagne](#vue-campagne) qu'il ouvre ne montre encore que le nom de l'espace, ses dossiers et leurs
-documents ; la limite et le mode local sont à coder.
+documents. Le mode local est à coder.
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
@@ -123,8 +134,14 @@ documents ; la limite et le mode local sont à coder.
 - Envoi en cours : un second envoi est ignoré. Si la personne quitte l'écran avant la réponse, l'espace ne s'ouvre pas.
 - Erreur : « La création n'a pas abouti. Vos informations sont conservées — vous pouvez réessayer. » La saisie
   reste (E2).
-- Limite atteinte depuis l'ouverture du formulaire : le serveur refuse, avec le
-  [message du tableau de bord](#tableau-de-bord) ; la saisie reste.
+- Limite atteinte depuis l'ouverture du formulaire, par exemple dans un autre onglet : le serveur refuse, et le
+  [message du tableau de bord](#tableau-de-bord), avec la limite du compte, prend la place et le ton de celui de
+  l'erreur. La saisie reste et peut être renvoyée : si une place s'est libérée, l'espace est créé.
+- Nombre de la limite : l'App le lit après le refus. Le formulaire reste en cours d'envoi jusqu'à la réponse, et aucun
+  message ne s'affiche avant elle. S'il ne peut pas être lu, c'est le message de l'erreur qui s'affiche.
+- Place de ces deux messages : juste au-dessus de « Créer la campagne ». Après un envoi qui laisse le formulaire ouvert,
+  le message et le bouton sont amenés ensemble dans la vue, sans déplacer le focus : sur une petite fenêtre, le message
+  serait sinon hors de la vue, et rien ne semblerait changer. La maquette, elle, dessine le message d'erreur en tête.
 
 **Accessibilité** : quitter un champ en erreur annonce le message sans déplacer le focus (NFR-ACC-02). Un envoi refusé
 place le focus sur le premier champ en erreur ([les formulaires](../../architecture/front.md#les-formulaires)).

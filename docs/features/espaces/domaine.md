@@ -6,14 +6,16 @@ description: Les agrégats, états, événements, ports, flux et tables de la fe
 
 # Espaces : domaine
 
-Une part est codée : l'agrégat `Space` avec `id`, `ownerId`, `name`, `description`, `gameSystem`, `type` et `Create()`,
-l'énumération `SpaceType` sans `PERSONAL`, la table `Spaces` avec les colonnes de ces champs, de l'audit, de la version
-et de la date du tri, la liste des espaces d'un propriétaire, l'événement `SpaceCreated`, qui porte l'identifiant de
-l'espace et l'heure, le port `ISpaceAccess`, qui ne reconnaît que le propriétaire, le port `ISpaceDirectory`, qui
-énumère les espaces par lots et dit lesquels existent encore, sans leur type, et, à la suppression d'un compte,
-l'effacement de ses espaces, de leurs dossiers et de leurs documents. Un espace naît sans son membre `OWNER` :
-`SpaceMemberships` attend le [ticket T57](https://github.com/Pierre-MarieMarchio/haversack/issues/65), qui devra aussi
-créer ce membre pour les espaces déjà là. Jusque-là, `ownerId` seul dit à qui est l'espace.
+Une part est codée : l'agrégat `Space` avec `id`, `ownerId`, `name`, `description`, `gameSystem`, `type` et
+`Create()`, l'énumération `SpaceType` sans `PERSONAL`, la table `Spaces` avec les colonnes de ces champs, de l'audit,
+de la version et de la date du tri, la liste des espaces d'un propriétaire, la limite d'espaces actifs à la création,
+la lecture de cette limite avec le nombre d'espaces actifs d'un compte, l'événement `SpaceCreated`, qui porte
+l'identifiant de l'espace et l'heure, le port `ISpaceAccess`, qui ne reconnaît que le propriétaire, le port
+`ISpaceDirectory`, qui énumère les espaces par lots et dit lesquels existent encore, sans leur type, et, à la
+suppression d'un compte, l'effacement de ses espaces, de leurs dossiers et de leurs documents. Un espace naît sans son
+membre `OWNER` : `SpaceMemberships` attend le
+[ticket T57](https://github.com/Pierre-MarieMarchio/haversack/issues/65), qui devra aussi créer ce membre pour les
+espaces déjà là. Jusque-là, `ownerId` seul dit à qui est l'espace.
 
 Le reste n'est pas codé. Les noms de types et d'opérations sont ceux à employer ; leurs signatures se fixeront avec le
 code. Les règles citées par leur identifiant sont dans [Règles](regles.md).
@@ -367,16 +369,21 @@ sequenceDiagram
 
     alt Campagne ou one-shot
         MJ->>S: Créer (nom, type, description, système)
-        S->>S: Compter les espaces partagés actifs
-        alt Limite atteinte
-            S-->>MJ: Refus, avec la limite
-        else Place disponible
-            S->>S: Créer l'espace et son membre OWNER, puis enregistrer
-            S-->>MJ: Espace créé
-            S--)L: SpaceCreated
-            L->>L: Créer les 4 dossiers et Non classés
-            L--)V: Dossiers de départ créés
-            V->>V: Créer la configuration de la vue session
+        S->>S: Prendre le verrou du compte
+        alt Verrou tenu plus de 10 secondes
+            S-->>MJ: Refus, réessayer
+        else Verrou obtenu
+            S->>S: Compter les espaces partagés actifs
+            alt Limite atteinte
+                S-->>MJ: Refus, avec la limite
+            else Place disponible
+                S->>S: Créer l'espace et son membre OWNER, puis enregistrer
+                S-->>MJ: Espace créé
+                S--)L: SpaceCreated, une fois la transaction validée
+                L->>L: Créer les 4 dossiers et Non classés
+                L--)V: Dossiers de départ créés
+                V->>V: Créer la configuration de la vue session
+            end
         end
     else Espace personnel
         alt Compte créé
@@ -699,7 +706,10 @@ erDiagram
 - Aucun index ne couvre l'exclusivité entre un membre et un invité. Le code la vérifie dans la même
   transaction, en verrouillant l'espace.
 - Les deux limites (espaces et joueurs) se comptent sur plusieurs lignes : il faut un verrou, par compte pour
-  l'une, par espace pour l'autre. Une lecture suivie d'une écriture ne suffit pas.
+  l'une, par espace pour l'autre. Une lecture suivie d'une écriture ne suffit pas. Celui des espaces est codé, derrière
+  le port `ISpaceLimitLock` : un verrou de transaction, sous lequel la création compte, par `ISpaceUsageQueries`, puis
+  écrit ([modèle de persistance](../../architecture/modele-de-persistance.md)). La lecture de la limite compte par le
+  même port, sans verrou. Tous les espaces du propriétaire sont comptés.
 - Aucune donnée ne note l'offre d'un compte avant l'offre Pro : les limites de l'offre gratuite valent pour tous.
 - La limite de 500 Mo (R-SPA-42) ne se vérifie pas ici : elle l'est au dépôt d'une image, par
   [bibliothèque](../bibliotheque/domaine.md#ports) et [Fichiers](../fichiers.md#quotas).
