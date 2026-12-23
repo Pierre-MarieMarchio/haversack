@@ -121,7 +121,7 @@ C1, C2 et C3 sont nées du projet. Elles ne font pas partie des six.
 | Pratique | Attend |
 |---|---|
 | C3, relecture sobre du canal | Le partage en temps réel |
-| Pause de frappe avant la recherche et l'enregistrement automatique (RGESN 4.9) | L'éditeur et la recherche |
+| Pause de frappe avant l'enregistrement automatique (RGESN 4.9) | L'éditeur. Celle de la recherche vaut [250 ms](../../../features/recherche/ecrans.md#ce-qui-est-livré) |
 | Polices limitées, composants légers (RGESN 2.9, 4.8) | Le choix de l'identité visuelle |
 | Code chargé par écran (RGESN 3.6, 6.5) | Plusieurs écrans. Peut devenir un moyen de P5 |
 | Landing préparée d'avance au lieu d'être calculée à chaque visite (RGESN 7.1) | Le code. C'est [décidé](../../../decisions/1007-angular-pour-les-deux-apps.md), et une autre protection contre les scripts reste à prouver avant ([raison](../../../features/front-web.md#images-et-en-têtes)) |

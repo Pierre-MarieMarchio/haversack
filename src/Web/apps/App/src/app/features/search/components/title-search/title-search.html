@@ -1,0 +1,93 @@
+@if (spaceId() !== null) {
+  <search (keydown.escape)="closeOnEscape($event)">
+    <ui-field label="Rechercher un titre" i18n-label [error]="lengthError()">
+      <input uiControl #bar type="search" autocomplete="off" [value]="text()" (input)="readBar($event)" (keydown.enter)="send()" />
+    </ui-field>
+    @if (text() !== '') {
+      <button uiButton variant="secondary" (click)="erase()" i18n>Effacer la recherche</button>
+    }
+  </search>
+  <!-- A screen reader announces what changes in a live region, not what a region holds when it appears. -->
+  <div class="hidden-from-sight" role="status">
+    @if (store.isOpen() && !store.isSearching()) {
+      @switch (store.shown()) {
+        @case ('nothing') {}
+        @case ('found')
+        @case ('nothingToSearch') {
+          @if (store.totalCount() === 0) {
+            {{ noTitleMatches }}
+          } @else {
+            <ng-container [ngTemplateOutlet]="count" />
+          }
+        }
+        @case ('failed') {
+          {{ searchFailed }}
+        }
+      }
+    }
+  </div>
+}
+<ng-template #count>
+  @if (store.totalCount() > results().length) {
+    <ng-container i18n>{{ store.totalCount() }} résultats, les {{ results().length }} premiers sont affichés. Précisez votre recherche.</ng-container>
+  } @else {
+    <ng-container i18n>{store.totalCount(), plural,
+      =1 {1 résultat}
+      other {{{ store.totalCount() }} résultats}
+    }</ng-container>
+  }
+</ng-template>
+<div class="columns" [class.with-zone]="store.isOpen()">
+  @if (spaceId(); as spaceId) {
+    @if (store.isOpen()) {
+      <section #zone uiCard tabindex="-1" [attr.aria-labelledby]="zoneTitle.id" (keydown.escape)="closeOnEscape($event)">
+        <div class="heading">
+          <h2 #zoneTitle id="search-zone-title" tabindex="-1" i18n>Résultats de la recherche</h2>
+          <button uiButton variant="secondary" (click)="close()" i18n>Fermer</button>
+        </div>
+        @if (store.isSearching()) {
+          <ui-loading label="Recherche en cours…" i18n-label />
+        }
+        @switch (store.shown()) {
+          @case ('nothing') {}
+          @case ('found')
+          @case ('nothingToSearch') {
+            @if (store.totalCount() === 0) {
+              <ui-empty-state [heading]="noTitleMatches">
+                @if (canCreate() && store.shown() === 'found') {
+                  <ng-container i18n>Modifiez votre saisie, ou créez un document « {{ store.shownText() }} ».</ng-container>
+                } @else {
+                  <ng-container i18n>Modifiez votre saisie.</ng-container>
+                }
+                @if (canCreate() && store.shown() === 'found') {
+                  <button uiButton (click)="createAsked.emit(store.shownText())" i18n>Créer « {{ store.shownText() }} »</button>
+                }
+              </ui-empty-state>
+            } @else {
+              <p><ng-container [ngTemplateOutlet]="count" /></p>
+              <!-- Safari's VoiceOver can stop reading as a list one whose bullets are removed. -->
+              <ul role="list">
+                @for (result of results(); track result.id) {
+                  <li>
+                    <a [routerLink]="documentLink()(spaceId, result.id)" (click)="choose($event)">{{ result.title }}</a>
+                    <p i18n>Modifié le {{ result.day }}</p>
+                  </li>
+                }
+              </ul>
+            }
+          }
+          @case ('failed') {
+            <p class="failure">{{ searchFailed }}</p>
+            <div class="actions">
+              <button uiButton variant="secondary" (click)="retry(spaceId)" i18n>Réessayer</button>
+              <button uiButton variant="secondary" (click)="askForFolders()" i18n>Ouvrir les dossiers</button>
+            </div>
+          }
+        }
+      </section>
+    }
+  }
+  <div class="content">
+    <ng-content />
+  </div>
+</div>

@@ -27,9 +27,13 @@ export class FolderList {
     });
   }
 
+  focusTitle(): void {
+    this.title().nativeElement.focus();
+  }
+
   protected retry(): void {
     // The button leaves the page with its message, and would take the focus with it.
-    this.title().nativeElement.focus();
+    this.focusTitle();
     void this.store.load(this.spaceId());
   }
 }

@@ -72,7 +72,8 @@ Couvre : UC-05, UC-04, AR-11, AR-16, AR-20. Espaces : `CAMPAIGN`, `ONE_SHOT`, `P
 ## Formulaire d'un nouveau document
 
 Le bouton « Nouveau document » est sous le nom du dossier ouvert, que le dossier soit vide ou non. Il ouvre une fenêtre
-(R-LIB-44). Un dossier que la campagne n'a pas ne le montre pas.
+(R-LIB-44). Un dossier que la campagne n'a pas ne le montre pas. Une [recherche sans
+résultat](../recherche/ecrans.md#ce-qui-est-livré) ouvre la même fenêtre, le titre cherché déjà rempli.
 
 **Textes livrés**
 
@@ -89,7 +90,8 @@ Le bouton « Nouveau document » est sous le nom du dossier ouvert, que le dossi
 **Comportement**
 
 - À l'ouverture, le curseur est dans « Titre » ; fermée par « Annuler » ou Échap, la fenêtre rend le focus au bouton
-- Chaque ouverture part d'un champ vide, sans message
+  qui l'a ouverte
+- Chaque ouverture part sans message : d'un champ vide par « Nouveau document », du titre cherché depuis la recherche
 - Après un refus, la fenêtre reste ouverte et la saisie reste ; on peut renvoyer. Deux envois du même formulaire ne
   créent qu'un document
 - Réussite : la fenêtre se ferme et le document s'ouvre en lecture. « Précédent » ramène au dossier

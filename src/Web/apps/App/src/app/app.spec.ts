@@ -7,6 +7,7 @@ import { App } from './app';
 import { SESSION_PORT, type RestoreOutcome, type SessionPort } from './core/session/ports/session.port';
 import { SessionStore } from './core/session/stores/session.store';
 import { LIBRARY_PORT, type LibraryPort } from './features/library/ports/library.port';
+import { SEARCH_PORT, type SearchPort } from './features/search/ports/search.port';
 import { SPACES_PORT, type SpacesPort } from './features/spaces/ports/spaces.port';
 import { DocumentView } from './pages/document/document';
 import { Home } from './pages/home/home';
@@ -46,11 +47,13 @@ async function open(url: string, ...restores: RestoreOutcome[]) {
     createDocument: () => Promise.resolve({ status: 'failed' }),
     readDocument: () => Promise.resolve({ status: 'unavailable' }),
   };
+  const search: SearchPort = { searchTitles: () => Promise.resolve({ status: 'failed' }) };
   TestBed.configureTestingModule({
     providers: [
       { provide: SESSION_PORT, useValue: port },
       { provide: SPACES_PORT, useValue: spaces },
       { provide: LIBRARY_PORT, useValue: library },
+      { provide: SEARCH_PORT, useValue: search },
       provideRouter(routes),
     ],
   });

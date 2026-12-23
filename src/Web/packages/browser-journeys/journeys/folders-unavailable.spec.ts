@@ -51,7 +51,7 @@ for (const { situation, firstAnswer, role, message } of firstReads) {
     await page.keyboard.press('Enter');
 
     const title = page.getByRole('heading', { level: 2, name: 'Dossiers' });
-    await expect(page.getByRole('status')).toHaveText('Chargement des dossiers…');
+    await expect(page.getByRole('status').filter({ hasText: 'Chargement des dossiers…' })).toHaveText('Chargement des dossiers…');
     await expect(title).toBeFocused();
     await expectNoAccessibilityViolations(page);
     release();

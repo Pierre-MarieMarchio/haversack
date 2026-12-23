@@ -106,8 +106,8 @@ Maquette : [création d'un espace](../../../conception/ux/maquettes/sv2-entree-e
 Couvre : UC-02, US-02-01. Espaces : `CAMPAIGN`, `ONE_SHOT`.
 
 Le formulaire est codé à `/spaces/new`, et « Nouvelle campagne » y mène depuis le [tableau de bord](#tableau-de-bord).
-La [vue campagne](#vue-campagne) qu'il ouvre ne montre encore que le nom de l'espace, ses dossiers et leurs
-documents. Le mode local est à coder.
+La [vue campagne](#vue-campagne) qu'il ouvre ne montre encore que le nom de l'espace, la recherche, ses
+dossiers et leurs documents. Le mode local est à coder.
 
 | Zone | Rôle | Présence | Vue par |
 |---|---|---|---|
@@ -158,8 +158,9 @@ Maquette : [vue campagne](../../../conception/ux/maquettes/sv3-preparation/vue-c
 Couvre : UC-02, UC-04, UC-05, UC-06, UC-08, UC-11, AR-01, AR-09, AR-10, AR-11, AR-18. Espaces : `CAMPAIGN`,
 `ONE_SHOT`.
 
-La vue est codée à `/spaces/<spaceId>`, réduite au nom de l'espace, à ses dossiers, aux titres des documents du dossier
-ouvert et au retour. Elle crée un document dans ce dossier et ouvre ceux de la liste, en lecture ; la liste ne montre ni
+La vue est codée à `/spaces/<spaceId>`, réduite au nom de l'espace, à la
+[recherche](../recherche/ecrans.md#ce-qui-est-livré), à ses dossiers, aux titres des documents du dossier ouvert et au
+retour. Elle crée un document dans ce dossier et ouvre ceux de la liste, en lecture ; la liste ne montre ni
 type ni repère. Les autres zones, les actions, les états et le mode local ci-dessous sont à coder.
 
 **Adresse livrée**
@@ -180,6 +181,8 @@ type ni repère. Les autres zones, les actions, les états et le mode local ci-d
   accès. »
 - Lecture en échec : « Haversack ne répond pas pour l'instant. Réessayez dans un instant. », avec « Réessayer », qui
   redemande le même espace
+- Une fois l'espace ouvert, sous son nom, la barre de recherche, dont les textes et le comportement sont sur [ses
+  écrans](../recherche/ecrans.md#ce-qui-est-livré)
 - Une fois l'espace ouvert, le titre « Dossiers », puis leurs noms dans l'ordre gardé ; chacun est un lien qui ouvre le
   dossier. Le dossier ouvert est en gras, et dit « page courante » à un lecteur d'écran. « Non classés » est caché tant
   qu'il est vide, sauf s'il est le seul dossier (R-LIB-22)

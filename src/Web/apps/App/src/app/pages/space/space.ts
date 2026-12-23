@@ -1,21 +1,24 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, computed, effect, inject, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { Button, Loading, Message } from '@haversack/ui';
 import { FolderList } from '../../features/library/components/folder-list/folder-list';
 import { NewDocument } from '../../features/library/components/new-document/new-document';
 import type { CreatedDocument } from '../../features/library/models/document.model';
+import { documentAddress } from '../../features/library/rules/document.rules';
 import { visibleFolders } from '../../features/library/rules/folder.rules';
 import { DocumentsStore } from '../../features/library/stores/documents.store';
 import { FoldersStore } from '../../features/library/stores/folders.store';
 import { NewDocumentStore } from '../../features/library/stores/new-document.store';
+import { TitleSearch } from '../../features/search/components/title-search/title-search';
+import { SearchStore } from '../../features/search/stores/search.store';
 import { OpenSpaceStore } from '../../features/spaces/stores/open-space.store';
 import { Frame } from '../../shared/frame/frame';
 import { unavailableMessage } from '../../shared/texts/unavailable-message';
 
 @Component({
-  imports: [Button, FolderList, Frame, Loading, Message, NewDocument, RouterLink, RouterOutlet],
-  providers: [DocumentsStore, FoldersStore, NewDocumentStore],
+  imports: [Button, FolderList, Frame, Loading, Message, NewDocument, RouterLink, RouterOutlet, TitleSearch],
+  providers: [DocumentsStore, FoldersStore, NewDocumentStore, SearchStore],
   selector: 'app-space-view',
   styleUrl: './space.css',
   templateUrl: './space.html',
@@ -24,6 +27,11 @@ export class SpaceView {
   protected readonly store = inject(OpenSpaceStore);
   protected readonly unavailableMessage = unavailableMessage;
   protected readonly folderLink = folderAddress;
+  protected readonly documentLink = documentAddress;
+  protected readonly newDocument = inject(NewDocumentStore);
+  protected readonly search = inject(SearchStore);
+  private readonly folderList = viewChild(FolderList);
+  private readonly titleSearch = viewChild(TitleSearch);
   private readonly folders = inject(FoldersStore);
   private readonly documents = inject(DocumentsStore);
   private readonly route = inject(ActivatedRoute);
@@ -56,6 +64,10 @@ export class SpaceView {
     void this.store.open(this.spaceId());
   }
 
+  protected focusFolders(): void {
+    this.folderList()?.focusTitle();
+  }
+
   protected showCreated(spaceId: string, { documentId, folderId, isAwaited }: CreatedDocument): void {
     const isFolderOpen = folderId === this.openFolder()?.id;
 
@@ -69,6 +81,7 @@ export class SpaceView {
     }
 
     void this.folders.refresh();
+    void this.titleSearch()?.searchAgain();
   }
 
   private openFirstFolder(): void {

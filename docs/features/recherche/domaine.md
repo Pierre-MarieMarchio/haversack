@@ -6,9 +6,9 @@ description: Comment la recherche interroge les autres features, dans quel ordre
 
 # Recherche : domaine
 
-Sont codés [le titre simplifié](#ce-que-la-base-doit-offrir), dans la bibliothèque, et la recherche par titre dans
-l'API, pour le MJ. Les sessions, le type, la visibilité, les pages et le mode local ne le sont pas : ce que la page en
-dit est la cible.
+Sont codés [le titre simplifié](#ce-que-la-base-doit-offrir), dans la bibliothèque, la recherche par titre dans
+l'API, pour le MJ, et [sa barre sur la vue campagne](ecrans.md#ce-qui-est-livré). Les sessions, le type, la visibilité,
+les pages et le mode local ne le sont pas : ce que la page en dit est la cible.
 
 ## Ce que la feature possède
 

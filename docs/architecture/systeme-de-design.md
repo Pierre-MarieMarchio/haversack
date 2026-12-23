@@ -157,6 +157,10 @@ La mise en page a trois tailles : étroite, moyenne et large. Grand écran et ta
 bord](../features/espaces/ecrans.md#tableau-de-bord) fixe la borne entre moyenne et large à `48rem` : une colonne jusque-là,
 deux au-delà. La borne entre étroite et moyenne attend le premier écran qui en aura besoin.
 
+- Le cadre commun à tous les écrans plafonne le contenu à `48rem`. Un écran qui montre une zone à côté de son contenu,
+  comme la [zone de résultats](../features/recherche/ecrans.md#ce-qui-est-livré), le lui demande, et le plafond passe à
+  `74rem` tant qu'elle est ouverte. À `48rem` de fenêtre et en dessous, la zone se place avant le contenu, qu'elle pousse
+  sans le recouvrir.
 - Un composant s'adapte à la largeur de son conteneur, pas à celle de l'écran : un panneau étroit peut s'ouvrir sur un
   grand écran.
 - La mise en page d'un écran entier suit la fenêtre, car le cadre plafonne le contenu : passé cette largeur, celle du

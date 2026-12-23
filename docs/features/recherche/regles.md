@@ -6,7 +6,8 @@ description: Ce que la recherche respecte toujours, règle par règle, avec sa s
 
 # Recherche : règles
 
-« Dans l'API » : la route la tient, et l'écran reste à coder. « À coder » : la règle n'est encore tenue par aucun code.
+« Dans l'API » : la route la tient. « À l'écran » : la vue campagne la tient aussi. « À coder » : la règle n'est encore
+tenue par aucun code.
 Une règle qui vit dans une autre feature n'est citée ici que par son identifiant.
 
 ## Ce qui est cherché
@@ -19,7 +20,7 @@ Une règle qui vit dans une autre feature n'est citée ici que par son identifia
 | R-SEA-02 | Une partie du titre suffit, où qu'elle soit. Majuscules et minuscules se valent, dans toutes les langues, et les accents ne comptent pas : « foret » trouve « Forêt ». | US-14-01, NFR-I18N-03 | dans l'API : `SimplifiedTitleTests`, `SearchTitleMigrationTests`, `SearchTests` |
 | R-SEA-03 | Les caractères spéciaux du texte cherché sont pris tels quels : aucun n'est un joker. Des écritures voisines se valent : « œ » et « oe », les [autres lettres](domaine.md#ce-que-la-base-doit-offrir) de même, l'apostrophe courbe et la droite, l'espace insécable et l'espace. Les caractères invisibles ne comptent pas. | NFR-I18N-03 | dans l'API : `SimplifiedTitleTests`, `SearchTests` |
 | R-SEA-04 | Un document en corbeille n'est jamais trouvé. | [Accès aux espaces](../../architecture/acces-aux-espaces.md) | à coder |
-| R-SEA-05 | Sans texte, il n'y a pas de recherche. | UC-14 | dans l'API : `SearchInputPolicyTests`, `SearchTests` |
+| R-SEA-05 | Sans texte, il n'y a pas de recherche. | UC-14 | dans l'API : `SearchInputPolicyTests`, `SearchTests` ; à l'écran : `title-search.spec.ts`, `search.store.spec.ts` |
 
 La base du template compare octet par octet ([texte et casse](../../architecture/modele-de-persistance.md#texte-et-temps)) :
 R-SEA-02 demande donc [un titre simplifié](domaine.md#ce-que-la-base-doit-offrir).
@@ -41,7 +42,7 @@ R-SEA-02 demande donc [un titre simplifié](domaine.md#ce-que-la-base-doit-offri
 |---|---|---|---|
 | RB-14-05 | Le filtre de type s'ajoute à la recherche par titre. Il ne lève aucune règle de visibilité. | US-14-02 | à coder |
 | RB-14-06 | Les types proposés sont ceux de l'espace ouvert. | US-14-02 | à coder |
-| RB-14-10 | Les résultats arrivent par pages numérotées, une page à la fois : ni suite qui s'ajoute, ni défilement infini. | US-14-03 | à coder : l'API rend les 20 premiers et le total |
+| RB-14-10 | Les résultats arrivent par pages numérotées, une page à la fois : ni suite qui s'ajoute, ni défilement infini. | US-14-03 | à coder : l'API rend les 20 premiers et le total, que l'écran montre en invitant à préciser |
 | R-SEA-09 | Les résultats sont regroupés par type. Un document sans type est dans « Sans type ». | UC-14 | à coder |
 
 Au MVP, seul le MJ a ce filtre (R-LIB-58).

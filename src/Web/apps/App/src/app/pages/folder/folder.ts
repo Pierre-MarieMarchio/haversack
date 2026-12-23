@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Button } from '@haversack/ui';
 import { DocumentList } from '../../features/library/components/document-list/document-list';
+import { documentAddress } from '../../features/library/rules/document.rules';
 import { pageOfAddress, pageParams } from '../../features/library/rules/page.rules';
 import { DocumentsStore } from '../../features/library/stores/documents.store';
 import { FoldersStore } from '../../features/library/stores/folders.store';
@@ -53,8 +54,4 @@ export class FolderView {
       }
     });
   }
-}
-
-function documentAddress(spaceId: string, documentId: string): string[] {
-  return ['/spaces', spaceId, 'documents', documentId];
 }

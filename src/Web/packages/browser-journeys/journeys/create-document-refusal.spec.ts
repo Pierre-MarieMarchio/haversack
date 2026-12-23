@@ -21,7 +21,7 @@ async function sendWithKeyboard(page: Page): Promise<void> {
 }
 
 async function expectRefused(page: Page, message: string): Promise<void> {
-  const field = page.getByLabel('Titre');
+  const field = page.getByLabel('Titre', { exact: true });
   await expect(field).toHaveAccessibleDescription(message);
   await expect(page.getByText(message)).toBeVisible();
   await expect(field).toBeFocused();
@@ -33,7 +33,7 @@ test('a document without a title, or with one of 501 characters, is refused unde
   const tooLong = 'a'.repeat(501);
   await openNewCampaign(page, account);
   await openDocumentCreation(page);
-  const field = page.getByLabel('Titre');
+  const field = page.getByLabel('Titre', { exact: true });
 
   await sendWithKeyboard(page);
   await expectRefused(page, 'Donnez un titre à votre document pour continuer.');
@@ -71,7 +71,7 @@ test('a creation refused for the limit, then one that fails, say so and keep the
   await openNewCampaign(page, account);
   await openDocumentCreation(page);
   const dialog = page.getByRole('dialog', { name: 'Nouveau document' });
-  const field = page.getByLabel('Titre');
+  const field = page.getByLabel('Titre', { exact: true });
   await page.keyboard.type('La Dame des brumes');
 
   for (const message of [

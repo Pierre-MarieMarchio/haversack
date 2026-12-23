@@ -6,7 +6,8 @@ description: Ce que montre la barre de recherche, en préparation, en session et
 
 # Recherche : écrans
 
-Rien n'est codé. La recherche n'est pas un écran où l'on va : c'est un composant posé sur les autres. Son
+Seule la [recherche en préparation](#recherche-en-préparation) est codée, et sur la vue campagne seulement :
+[ce qui est livré](#ce-qui-est-livré). La recherche n'est pas un écran où l'on va : c'est un composant posé sur les autres. Son
 rôle à côté des dossiers est fixé par
 [AR-11](../../reference/interface.md#ar-11--navigation-dans-le-contenu).
 
@@ -50,6 +51,58 @@ zone rend le focus à la barre. Ordre de lecture : barre, types, résultats.
 affichés.
 
 **Après le MVP** : filtre par tag, recherches récentes, texte des documents, types personnalisés.
+
+### Ce qui est livré
+
+La barre et la zone sont sur la [vue campagne](../espaces/ecrans.md#vue-campagne), une fois l'espace lu. La barre sur
+l'écran d'un document, les pastilles de type, les groupes, la partie trouvée en gras, les pages et le mode local sont à
+coder. Un document s'ouvre [en lecture](../bibliotheque/ecrans.md#lecture-dun-document).
+
+**Textes livrés**
+
+- Barre : « Rechercher un titre » ; boutons « Effacer la recherche », qui n'est là que si la barre porte un texte, et
+  « Fermer », sur la zone
+- Zone : « Résultats de la recherche » ; en attente, « Recherche en cours… »
+- Nombre, dit aussi à un lecteur d'écran : « 3 résultats », « 1 résultat » ; au-delà de 20, « 23 résultats, les 20
+  premiers sont affichés. Précisez votre recherche. »
+- Résultat : le titre, qui ouvre le document, puis « Modifié le 23 décembre 2026 », le jour local de la personne
+- Aucun résultat : « Aucun titre ne correspond », puis « Modifiez votre saisie, ou créez un document « drakon ». », avec
+  « Créer « drakon » » ; sans dossier ouvert, « Modifiez votre saisie. »
+- Un texte dont il ne reste rien une fois [simplifié](domaine.md#ce-que-la-base-doit-offrir), comme « ¨ » : « Aucun titre
+  ne correspond », puis « Modifiez votre saisie. », sans création
+- Échec : « La recherche ne répond pas. Vous pouvez retrouver vos documents par les dossiers. », avec « Réessayer » et
+  « Ouvrir les dossiers »
+- Plus de 100 caractères, comptés sans les espaces des bords : sous la barre, « 100 caractères au plus. »
+
+**Comportement livré**
+
+- La recherche part 250 ms après la dernière touche, ou tout de suite sur Entrée, qui rouvre aussi une zone fermée.
+  Entrée n'envoie rien si ce texte est déjà demandé ou affiché ; après un échec, elle réessaie
+- Une réponse dépassée est ignorée. Les résultats affichés restent jusqu'aux suivants
+- Effacer le texte, ou ne laisser que des espaces, ferme la zone et abandonne la recherche en cours. Au-delà de 100
+  caractères, rien ne part et la zone reste comme elle est
+- « Fermer », ou Échap dans la barre ou dans la zone, ferme la zone, garde le texte et rend le focus à la barre ; une
+  frappe encore en attente ne part pas
+- Choisir un résultat ferme la zone et ouvre le document. L'ouvrir dans un autre onglet ne ferme rien
+- « Créer « drakon » » ouvre la [fenêtre d'un nouveau document](../bibliotheque/ecrans.md#formulaire-dun-nouveau-document),
+  titre rempli, dans le dossier ouvert
+- Un document créé sans que l'écran s'ouvre sur lui, la fenêtre fermée pendant l'envoi par exemple, fait redemander la
+  recherche affichée. La zone fermée, rien ne part, et la prochaine recherche du même texte est envoyée. Le focus, s'il
+  est dans la zone, va sur son titre ; ailleurs, il ne bouge pas
+- « Réessayer » place le focus sur le titre de la zone ; « Ouvrir les dossiers » ferme la zone et le place sur le titre
+  « Dossiers »
+- Un autre espace ne garde ni le texte, ni les résultats du précédent
+- Le nombre, l'absence de résultat et l'échec sont annoncés sans déplacer le focus, une fois la réponse arrivée
+
+**Disposition livrée**
+
+- Fenêtre plus large que 48rem (768 px) : la zone est à droite du contenu, et le [cadre
+  s'élargit](../../architecture/systeme-de-design.md#les-tailles-décran) tant qu'elle est ouverte
+- À 48rem et en dessous : la zone est entre la barre et le contenu, sur toute la largeur
+- La zone ne passe jamais par-dessus le contenu. L'ordre de lecture est la barre, la zone, puis le contenu
+
+Ce qui diffère de la maquette, pour ce qui est codé : la barre est sous le nom de l'espace, avec son libellé au-dessus ;
+les boutons disent leur nom au lieu d'une croix ; le contenu n'est pas estompé ; et chaque résultat montre sa date.
 
 ## Recherche en session
 

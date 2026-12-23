@@ -11,6 +11,7 @@ import {
   type LibraryPort,
   type ListFoldersOutcome,
 } from './features/library/ports/library.port';
+import { SEARCH_PORT, type SearchPort } from './features/search/ports/search.port';
 import { SPACES_PORT, type SpacesPort } from './features/spaces/ports/spaces.port';
 import { DocumentView } from './pages/document/document';
 import { FolderView } from './pages/folder/folder';
@@ -50,11 +51,13 @@ async function open(address: string) {
     Promise.resolve({ status: 'found', document: { id: documentId, folderId: 'notes', title: 'Aria' } }),
   );
   const library: LibraryPort = { listFolders, listDocuments, createDocument, readDocument };
+  const search: SearchPort = { searchTitles: () => Promise.resolve({ status: 'failed' }) };
   TestBed.configureTestingModule({
     providers: [
       { provide: SESSION_PORT, useValue: session },
       { provide: SPACES_PORT, useValue: spaces },
       { provide: LIBRARY_PORT, useValue: library },
+      { provide: SEARCH_PORT, useValue: search },
       provideRouter(routes),
     ],
   });
@@ -90,7 +93,7 @@ async function open(address: string) {
     windowIsOpen: () => root().querySelector('dialog')?.open,
     send: async (title: string) => {
       await click('button', 'Nouveau document');
-      const field = root().querySelector('input');
+      const field = root().querySelector<HTMLInputElement>('dialog input');
       if (field === null) {
         throw new Error('No title field');
       }

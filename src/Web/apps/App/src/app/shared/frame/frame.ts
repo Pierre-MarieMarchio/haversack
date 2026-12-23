@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SessionStore } from '../../core/session/stores/session.store';
 
@@ -7,7 +7,9 @@ import { SessionStore } from '../../core/session/stores/session.store';
   selector: 'app-frame',
   styleUrl: './frame.css',
   templateUrl: './frame.html',
+  host: { '[class.wide]': 'isWide()' },
 })
 export class Frame {
+  readonly isWide = input(false);
   protected readonly session = inject(SessionStore);
 }

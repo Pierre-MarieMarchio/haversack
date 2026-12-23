@@ -47,7 +47,7 @@ test('a game master creates a document in the open folder, which opens at its ow
   await expect(button).toBeFocused();
 
   await page.keyboard.press('Enter');
-  await expect(page.getByLabel('Titre')).toBeFocused();
+  await expect(page.getByLabel('Titre', { exact: true })).toBeFocused();
   await createAndRead(page, spaceId);
   await backToFolder(page, folderAddress);
   await expect(documents).toHaveCount(1);
