@@ -48,7 +48,7 @@ public sealed class DocumentFieldTests(ApiFixture fixture) : IntegrationTestBase
         using var read = await client.GetAsync(response.Headers.Location, TestToken);
 
         read.StatusCode.ShouldBe(HttpStatusCode.OK);
-        (await ApiJson.ReadAsync<DocumentResponse>(read, TestToken)).ShouldBe(created);
+        (await ApiJson.ReadAsync<DocumentResponse>(read, TestToken)).ShouldBeEquivalentTo(created);
         read.Headers.ETag.ShouldBe(response.Headers.ETag);
     }
 
@@ -246,7 +246,7 @@ public sealed class DocumentFieldTests(ApiFixture fixture) : IntegrationTestBase
         second.StatusCode.ShouldBe(HttpStatusCode.Created);
         (await CountDocumentsOfAsync(spaceId)).ShouldBe(1);
         (await ApiJson.ReadAsync<DocumentResponse>(second, TestToken))
-            .ShouldBe(await ApiJson.ReadAsync<DocumentResponse>(first, TestToken));
+            .ShouldBeEquivalentTo(await ApiJson.ReadAsync<DocumentResponse>(first, TestToken));
         second.Headers.Location.ShouldBe(first.Headers.Location);
         second.Headers.ETag.ShouldBe(first.Headers.ETag);
     }

@@ -23,12 +23,7 @@ internal sealed class LibraryErasureService(
 
     private async Task<int> RemoveContentOfAsync(IReadOnlyList<Guid> spaceIds, CancellationToken cancellationToken)
     {
-        var removedDocuments = await documents.GetForSpacesAsync(spaceIds, cancellationToken);
-
-        foreach (var document in removedDocuments)
-        {
-            documents.Remove(document);
-        }
+        int removedDocuments = await documents.RemoveForSpacesAsync(spaceIds, cancellationToken);
 
         var removedFolders = await folders.GetForSpacesAsync(spaceIds, cancellationToken);
 
@@ -37,6 +32,6 @@ internal sealed class LibraryErasureService(
             folders.Remove(folder);
         }
 
-        return removedDocuments.Count + removedFolders.Count;
+        return removedDocuments + removedFolders.Count;
     }
 }

@@ -8,12 +8,20 @@ public sealed class Document : AuditableAggregateRoot<DocumentId>
 {
     public const int TitleMaxLength = 500;
 
+    public const int MaxBlocks = 1000;
+
+    public const int ContentMaxBytes = 1024 * 1024;
+
+    public const int CurrentContentFormat = 1;
+
     private Document(
         DocumentId id,
         Guid spaceId,
         FolderId folderId,
         string title,
-        Visibility visibility) : base(id)
+        Visibility visibility,
+        int contentFormat,
+        IReadOnlyList<DocumentBlock> blocks) : base(id)
     {
         ArgumentNullException.ThrowIfNull(folderId);
 
@@ -21,6 +29,8 @@ public sealed class Document : AuditableAggregateRoot<DocumentId>
         FolderId = folderId;
         Title = title;
         Visibility = visibility;
+        ContentFormat = contentFormat;
+        Blocks = blocks;
     }
 
     public Guid SpaceId { get; }
@@ -31,26 +41,53 @@ public sealed class Document : AuditableAggregateRoot<DocumentId>
 
     public Visibility Visibility { get; }
 
+    public int ContentFormat { get; }
+
+    public IReadOnlyList<DocumentBlock> Blocks { get; private set; }
+
     public static Document Create(Guid spaceId, FolderId folderId, string title) =>
         new(
             DocumentId.New(),
             spaceId,
             folderId,
             RequireTitle(title),
-            Visibility.GmOnly);
+            Visibility.GmOnly,
+            CurrentContentFormat,
+            []);
 
     public static Document Rehydrate(
         Guid id,
         Guid spaceId,
         Guid folderId,
         string title,
-        Visibility visibility) =>
+        Visibility visibility,
+        int contentFormat,
+        IEnumerable<DocumentBlock> blocks) =>
         new(
             DocumentId.Create(id),
             spaceId,
             FolderId.Create(folderId),
             title,
-            visibility);
+            visibility,
+            contentFormat,
+            [.. blocks]);
+
+    public void ReplaceBlocks(IReadOnlyList<DocumentBlock> blocks)
+    {
+        ArgumentNullException.ThrowIfNull(blocks);
+
+        if (blocks.Count > MaxBlocks)
+        {
+            throw new DomainException($"A document cannot hold more than {MaxBlocks} blocks.");
+        }
+
+        if (blocks.Sum(block => block.Content.SizeInBytes) > ContentMaxBytes)
+        {
+            throw new DomainException($"The content of a document cannot exceed {ContentMaxBytes} bytes.");
+        }
+
+        Blocks = [.. blocks];
+    }
 
     private static string RequireTitle(string value)
     {

@@ -13,7 +13,8 @@ description: Les données de Haversack et leurs liens, du modèle conceptuel au 
 | Dictionnaire | Que veut dire chaque donnée ? | [Ici](#dictionnaire) |
 | Physique (MPD) | Que contient vraiment la base ? | [Ici](#modèle-physique) |
 
-Les tables des comptes, des fichiers, des espaces et des dossiers existent. Les autres tables de Haversack sont prévues.
+Les tables des comptes, des fichiers, des espaces, des dossiers, des documents et de leurs blocs existent. Les autres
+tables de Haversack sont prévues.
 
 ## Modèle conceptuel
 
@@ -67,7 +68,7 @@ erDiagram
 | Schéma de base | Tables | État | Page |
 |---|---|---|---|
 | spaces | Espaces, appartenances, personnages joués, invitations, accès invités, imports | Espaces faits, le reste prévu | [Espaces](../../features/espaces/domaine.md#données) |
-| library | Dossiers, types, documents, blocs, liens, tags, images sans document | Dossiers et documents faits, le reste prévu | [Bibliothèque](../../features/bibliotheque/domaine.md#données) |
+| library | Dossiers, types, documents, blocs, liens, tags, images sans document | Dossiers, documents et blocs faits, le reste prévu | [Bibliothèque](../../features/bibliotheque/domaine.md#données) |
 | sessions | Sessions, épinglés, notes rattachées, vues, dossiers mis en avant | Prévu | [Sessions](../../features/sessions/domaine.md#les-données) |
 | profiles | Profils | Prévu | [Comptes](../../features/comptes/domaine.md#données) |
 | identity | Comptes, sessions de connexion, liens avec Google, journal de sécurité | Fait | [Modèle de persistance](../../architecture/modele-de-persistance.md#une-seule-base-un-schéma-par-feature) |
@@ -194,7 +195,7 @@ socle y ajoute les auteurs de suivi, `CreatedBy` et `LastModifiedBy`, et la vers
 | `TypeId` | uuid | Non | Type. Prévu |
 | `Title` | texte, 500 | Oui | Titre |
 | `SearchTitle` | texte, 500 | Oui | Titre sans casse ni accents, pour la recherche. Prévu |
-| `ContentFormat` | entier | Oui | Version du format des blocs. Prévu |
+| `ContentFormat` | entier | Oui | Version du format des blocs, `1` au départ |
 | `Properties` | JSON | Non | Propriétés du type. Prévu |
 | `Visibility` | liste | Oui | `GM_ONLY` au départ, `PUBLIC`, `PLAYER_PRIVATE`. Seul `GM_ONLY` existe dans le code |
 | `State` | liste | Oui | `ACTIVE`, `TRASHED`. Prévu |
@@ -206,10 +207,9 @@ socle y ajoute les auteurs de suivi, `CreatedBy` et `LastModifiedBy`, et la vers
 
 | Donnée | Type | Obl. | Sens |
 |---|---|---|---|
-| `Id` | uuid | Oui | Identifiant |
-| `DocumentId` | uuid | Oui | Document |
-| `Order` | entier | Oui | Place |
-| `Type` | liste | Oui | `TEXT`, `TABLE`, `IMAGE`, `DIVIDER` |
+| `DocumentId` | uuid | Oui | Document. Avec `Order`, il identifie la ligne |
+| `Order` | entier | Oui | Place, à partir de 0 |
+| `Type` | liste | Oui | `TEXT`, `TABLE`, `IMAGE`, `DIVIDER`. Seul `TEXT` existe dans le code |
 | `Content` | JSON | Oui | Contenu, en arbre de nœuds |
 
 **`DocumentLinks`** : une citation. **`DocumentTags`** : un tag.
@@ -290,8 +290,8 @@ Les durées et l'effacement sont dans
 ## Modèle physique
 
 **Fait.** La première migration crée les schémas `identity`, `files` et `platform`, `AddSpaces` le schéma `spaces`,
-`AddSpaceListOrder` la colonne et l'index du tri des espaces, `AddLibrary` le schéma `library` avec les dossiers, et
-`AddDocuments` les documents. Leur forme exacte
+`AddSpaceListOrder` la colonne et l'index du tri des espaces, `AddLibrary` le schéma `library` avec les dossiers,
+`AddDocuments` les documents et `AddDocumentBlocks` leurs blocs. Leur forme exacte
 est dans `src/Infrastructure/H.Infrastructure.Auth/Migrations` et
 `src/Infrastructure/H.Infrastructure.Persistence/Migrations`.
 

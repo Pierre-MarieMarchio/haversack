@@ -6,4 +6,6 @@ public sealed record DocumentResponse(
     Guid FolderId,
     string Title,
     DateTimeOffset CreatedAt,
-    DateTimeOffset? LastModifiedAt);
+    DateTimeOffset? LastModifiedAt,
+    int ContentFormat,
+    IReadOnlyList<DocumentBlockResponse> Blocks);

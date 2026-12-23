@@ -330,11 +330,10 @@ Scénario: Un document trop lourd n'est pas enregistré
   Et la version déjà enregistrée n'a pas changé
 
 @US-04-01 @R-LIB-47
-Scénario: Deux blocs à la même position sont refusés
+Scénario: La place d'un bloc est son rang dans le document
   Étant donné un document qui contient deux blocs
-  Quand une requête leur donne la même position
-  Alors elle est refusée
-  Et le document n'a pas changé
+  Quand une requête les enregistre dans l'autre ordre
+  Alors le document se relit dans ce nouvel ordre
 
 @US-04-01 @R-LIB-48
 Plan du scénario: Le même document est modifié dans deux onglets

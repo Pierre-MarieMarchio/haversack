@@ -15,7 +15,9 @@ internal static class DocumentDtoMapping
             document.FolderId.Value,
             document.Title,
             document.CreatedAt,
-            document.LastModifiedAt);
+            document.LastModifiedAt,
+            document.ContentFormat,
+            [.. document.Blocks.Select(block => new DocumentBlockDto(block.Type, block.Content.Json))]);
 
         return new Versioned<DocumentDto>(detail, document.Version);
     }

@@ -1,0 +1,1560 @@
+{
+  "accepted": [
+    {
+      "name": "a paragraph of plain text",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an empty paragraph",
+      "content": [
+        {
+          "type": "paragraph"
+        }
+      ]
+    },
+    {
+      "name": "accents and an emoji",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Forêt d’été 🌲"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "text that looks like a script tag",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "<script>alert(1)</script>"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "bold, italic and both on one run",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha",
+              "marks": [
+                {
+                  "type": "bold"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Beta",
+              "marks": [
+                {
+                  "type": "italic"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "text": "Gamma",
+              "marks": [
+                {
+                  "type": "bold"
+                },
+                {
+                  "type": "italic"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a heading of each level",
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 1
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha"
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 2
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Beta"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a heading without text",
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 1
+          }
+        }
+      ]
+    },
+    {
+      "name": "a bullet list",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Alpha"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Beta"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a numbered list that starts at 1",
+      "content": [
+        {
+          "type": "orderedList",
+          "attrs": {
+            "start": 1
+          },
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Alpha"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a numbered list that starts at 7",
+      "content": [
+        {
+          "type": "orderedList",
+          "attrs": {
+            "start": 7
+          },
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Alpha"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a list item with two paragraphs and a list",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Alpha"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Beta"
+                    }
+                  ]
+                },
+                {
+                  "type": "bulletList",
+                  "content": [
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Gamma"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a list item with an empty paragraph",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "five levels of lists, bulleted and numbered",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Alpha",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        },
+                        {
+                          "type": "italic"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "orderedList",
+                  "attrs": {
+                    "start": 1
+                  },
+                  "content": [
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Alpha",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                },
+                                {
+                                  "type": "italic"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "bulletList",
+                          "content": [
+                            {
+                              "type": "listItem",
+                              "content": [
+                                {
+                                  "type": "paragraph",
+                                  "content": [
+                                    {
+                                      "type": "text",
+                                      "text": "Alpha",
+                                      "marks": [
+                                        {
+                                          "type": "bold"
+                                        },
+                                        {
+                                          "type": "italic"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "orderedList",
+                                  "attrs": {
+                                    "start": 1
+                                  },
+                                  "content": [
+                                    {
+                                      "type": "listItem",
+                                      "content": [
+                                        {
+                                          "type": "paragraph",
+                                          "content": [
+                                            {
+                                              "type": "text",
+                                              "text": "Alpha",
+                                              "marks": [
+                                                {
+                                                  "type": "bold"
+                                                },
+                                                {
+                                                  "type": "italic"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "bulletList",
+                                          "content": [
+                                            {
+                                              "type": "listItem",
+                                              "content": [
+                                                {
+                                                  "type": "paragraph",
+                                                  "content": [
+                                                    {
+                                                      "type": "text",
+                                                      "text": "Alpha",
+                                                      "marks": [
+                                                        {
+                                                          "type": "bold"
+                                                        },
+                                                        {
+                                                          "type": "italic"
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "refused": [
+    {
+      "name": "no node at all",
+      "content": []
+    },
+    {
+      "name": "content that is an HTML string",
+      "content": "<p>Alpha</p>"
+    },
+    {
+      "name": "content that is a single node, outside an array",
+      "content": {
+        "type": "paragraph",
+        "content": [
+          {
+            "type": "text",
+            "text": "Alpha"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a node that is not an object",
+      "content": ["Alpha"]
+    },
+    {
+      "name": "a node without a type",
+      "content": [
+        {
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a type that is not a string",
+      "content": [
+        {
+          "type": 1
+        }
+      ]
+    },
+    {
+      "name": "a script node",
+      "content": [
+        {
+          "type": "script",
+          "content": [
+            {
+              "type": "text",
+              "text": "alert(1)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an image node",
+      "content": [
+        {
+          "type": "image",
+          "attrs": {
+            "src": "alpha.png"
+          }
+        }
+      ]
+    },
+    {
+      "name": "a horizontal rule",
+      "content": [
+        {
+          "type": "horizontalRule"
+        }
+      ]
+    },
+    {
+      "name": "a hard break",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha"
+            },
+            {
+              "type": "hardBreak"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a code block",
+      "content": [
+        {
+          "type": "codeBlock",
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a blockquote",
+      "content": [
+        {
+          "type": "blockquote",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Alpha"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a table",
+      "content": [
+        {
+          "type": "table",
+          "content": []
+        }
+      ]
+    },
+    {
+      "name": "a task list",
+      "content": [
+        {
+          "type": "taskList",
+          "content": []
+        }
+      ]
+    },
+    {
+      "name": "a text node outside a paragraph",
+      "content": [
+        {
+          "type": "text",
+          "text": "Alpha"
+        }
+      ]
+    },
+    {
+      "name": "a list item outside a list",
+      "content": [
+        {
+          "type": "listItem",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Alpha"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a paragraph inside a paragraph",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Alpha"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a paragraph directly inside a list",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "paragraph",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Alpha"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a list without content",
+      "content": [
+        {
+          "type": "bulletList"
+        }
+      ]
+    },
+    {
+      "name": "a list without any item",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": []
+        }
+      ]
+    },
+    {
+      "name": "a list item without content",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a list item without any node",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a list item that starts with a list",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "bulletList",
+                  "content": [
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Alpha"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a heading inside a list item",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Alpha"
+                    }
+                  ]
+                },
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 1
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Beta"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a list item that starts with a heading",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "heading",
+                  "attrs": {
+                    "level": 1
+                  },
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Alpha"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "six levels of lists",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Alpha",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        },
+                        {
+                          "type": "italic"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "bulletList",
+                  "content": [
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Alpha",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                },
+                                {
+                                  "type": "italic"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "bulletList",
+                          "content": [
+                            {
+                              "type": "listItem",
+                              "content": [
+                                {
+                                  "type": "paragraph",
+                                  "content": [
+                                    {
+                                      "type": "text",
+                                      "text": "Alpha",
+                                      "marks": [
+                                        {
+                                          "type": "bold"
+                                        },
+                                        {
+                                          "type": "italic"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "bulletList",
+                                  "content": [
+                                    {
+                                      "type": "listItem",
+                                      "content": [
+                                        {
+                                          "type": "paragraph",
+                                          "content": [
+                                            {
+                                              "type": "text",
+                                              "text": "Alpha",
+                                              "marks": [
+                                                {
+                                                  "type": "bold"
+                                                },
+                                                {
+                                                  "type": "italic"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "bulletList",
+                                          "content": [
+                                            {
+                                              "type": "listItem",
+                                              "content": [
+                                                {
+                                                  "type": "paragraph",
+                                                  "content": [
+                                                    {
+                                                      "type": "text",
+                                                      "text": "Alpha",
+                                                      "marks": [
+                                                        {
+                                                          "type": "bold"
+                                                        },
+                                                        {
+                                                          "type": "italic"
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "bulletList",
+                                                  "content": [
+                                                    {
+                                                      "type": "listItem",
+                                                      "content": [
+                                                        {
+                                                          "type": "paragraph",
+                                                          "content": [
+                                                            {
+                                                              "type": "text",
+                                                              "text": "Alpha",
+                                                              "marks": [
+                                                                {
+                                                                  "type": "bold"
+                                                                },
+                                                                {
+                                                                  "type": "italic"
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "six levels of lists, bulleted and numbered",
+      "content": [
+        {
+          "type": "bulletList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "type": "text",
+                      "text": "Alpha",
+                      "marks": [
+                        {
+                          "type": "bold"
+                        },
+                        {
+                          "type": "italic"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "orderedList",
+                  "attrs": {
+                    "start": 1
+                  },
+                  "content": [
+                    {
+                      "type": "listItem",
+                      "content": [
+                        {
+                          "type": "paragraph",
+                          "content": [
+                            {
+                              "type": "text",
+                              "text": "Alpha",
+                              "marks": [
+                                {
+                                  "type": "bold"
+                                },
+                                {
+                                  "type": "italic"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "type": "bulletList",
+                          "content": [
+                            {
+                              "type": "listItem",
+                              "content": [
+                                {
+                                  "type": "paragraph",
+                                  "content": [
+                                    {
+                                      "type": "text",
+                                      "text": "Alpha",
+                                      "marks": [
+                                        {
+                                          "type": "bold"
+                                        },
+                                        {
+                                          "type": "italic"
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "type": "orderedList",
+                                  "attrs": {
+                                    "start": 1
+                                  },
+                                  "content": [
+                                    {
+                                      "type": "listItem",
+                                      "content": [
+                                        {
+                                          "type": "paragraph",
+                                          "content": [
+                                            {
+                                              "type": "text",
+                                              "text": "Alpha",
+                                              "marks": [
+                                                {
+                                                  "type": "bold"
+                                                },
+                                                {
+                                                  "type": "italic"
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        {
+                                          "type": "bulletList",
+                                          "content": [
+                                            {
+                                              "type": "listItem",
+                                              "content": [
+                                                {
+                                                  "type": "paragraph",
+                                                  "content": [
+                                                    {
+                                                      "type": "text",
+                                                      "text": "Alpha",
+                                                      "marks": [
+                                                        {
+                                                          "type": "bold"
+                                                        },
+                                                        {
+                                                          "type": "italic"
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                {
+                                                  "type": "orderedList",
+                                                  "attrs": {
+                                                    "start": 1
+                                                  },
+                                                  "content": [
+                                                    {
+                                                      "type": "listItem",
+                                                      "content": [
+                                                        {
+                                                          "type": "paragraph",
+                                                          "content": [
+                                                            {
+                                                              "type": "text",
+                                                              "text": "Alpha",
+                                                              "marks": [
+                                                                {
+                                                                  "type": "bold"
+                                                                },
+                                                                {
+                                                                  "type": "italic"
+                                                                }
+                                                              ]
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an empty text",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a text node without text",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a text that is not a string",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a link mark",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha",
+              "marks": [
+                {
+                  "type": "link",
+                  "attrs": {
+                    "href": "javascript:alert(1)"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an underline mark",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha",
+              "marks": [
+                {
+                  "type": "underline"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a strike mark",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha",
+              "marks": [
+                {
+                  "type": "strike"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a code mark",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha",
+              "marks": [
+                {
+                  "type": "code"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the same mark twice",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha",
+              "marks": [
+                {
+                  "type": "bold"
+                },
+                {
+                  "type": "bold"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a mark with an attribute",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha",
+              "marks": [
+                {
+                  "type": "bold",
+                  "attrs": {}
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "marks that are not an array",
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha",
+              "marks": {
+                "type": "bold"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "marks on a paragraph",
+      "content": [
+        {
+          "type": "paragraph",
+          "marks": [
+            {
+              "type": "bold"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a visibility on a paragraph",
+      "content": [
+        {
+          "type": "paragraph",
+          "visibility": "PUBLIC"
+        }
+      ]
+    },
+    {
+      "name": "a visibility in the attributes of a heading",
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 1,
+            "visibility": "PUBLIC"
+          }
+        }
+      ]
+    },
+    {
+      "name": "an event handler on a paragraph",
+      "content": [
+        {
+          "type": "paragraph",
+          "onclick": "alert(1)"
+        }
+      ]
+    },
+    {
+      "name": "attributes on a paragraph",
+      "content": [
+        {
+          "type": "paragraph",
+          "attrs": {
+            "textAlign": "left"
+          }
+        }
+      ]
+    },
+    {
+      "name": "attributes on a bullet list",
+      "content": [
+        {
+          "type": "bulletList",
+          "attrs": {},
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a heading without attributes",
+      "content": [
+        {
+          "type": "heading",
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a heading of level 0",
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 0
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a heading of level 3",
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": 3
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a heading level given as a string",
+      "content": [
+        {
+          "type": "heading",
+          "attrs": {
+            "level": "1"
+          },
+          "content": [
+            {
+              "type": "text",
+              "text": "Alpha"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a numbered list without attributes",
+      "content": [
+        {
+          "type": "orderedList",
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a numbered list that starts at 0",
+      "content": [
+        {
+          "type": "orderedList",
+          "attrs": {
+            "start": 0
+          },
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a numbered list whose start is not a whole number",
+      "content": [
+        {
+          "type": "orderedList",
+          "attrs": {
+            "start": 1.5
+          },
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a numbered list whose start is null",
+      "content": [
+        {
+          "type": "orderedList",
+          "attrs": {
+            "start": null
+          },
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a numbered list with a type",
+      "content": [
+        {
+          "type": "orderedList",
+          "attrs": {
+            "start": 1,
+            "type": null
+          },
+          "content": [
+            {
+              "type": "listItem",
+              "content": [
+                {
+                  "type": "paragraph"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

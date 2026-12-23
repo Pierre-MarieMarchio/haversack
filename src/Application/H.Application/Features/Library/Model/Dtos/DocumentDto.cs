@@ -5,4 +5,6 @@ public sealed record DocumentDto(
     Guid FolderId,
     string Title,
     DateTimeOffset CreatedAt,
-    DateTimeOffset? LastModifiedAt);
+    DateTimeOffset? LastModifiedAt,
+    int ContentFormat,
+    IReadOnlyList<DocumentBlockDto> Blocks);

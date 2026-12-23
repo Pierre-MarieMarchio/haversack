@@ -15,6 +15,10 @@ internal sealed class DocumentRecord : IAuditable
 
     public Visibility Visibility { get; set; }
 
+    public int ContentFormat { get; set; }
+
+    public ICollection<DocumentBlockRecord> Blocks { get; } = [];
+
     public uint Version { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }

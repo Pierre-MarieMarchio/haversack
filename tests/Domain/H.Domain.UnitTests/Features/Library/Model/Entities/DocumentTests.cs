@@ -24,6 +24,15 @@ public sealed class DocumentTests
     }
 
     [Fact]
+    public void Create_MakesAnEmptyDocumentOfTheCurrentContentFormat()
+    {
+        var document = Create("Alpha");
+
+        document.ContentFormat.ShouldBe(1);
+        document.Blocks.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void Create_MakesADocumentTheGameMasterAloneReads() =>
         Create("Alpha").Visibility.ShouldBe(Visibility.GmOnly);
 
@@ -56,11 +65,13 @@ public sealed class DocumentTests
         var folderId = Guid.CreateVersion7();
         string stored = new('a', 501);
 
-        var document = Document.Rehydrate(id, _spaceId, folderId, stored, Visibility.GmOnly);
+        var document = Document.Rehydrate(id, _spaceId, folderId, stored, Visibility.GmOnly, 7, [ABlock("[1]"), ABlock("[2]")]);
 
         document.Id.Value.ShouldBe(id);
         document.FolderId.Value.ShouldBe(folderId);
         document.Title.ShouldBe(stored);
+        document.ContentFormat.ShouldBe(7);
+        document.Blocks.ShouldBe([ABlock("[1]"), ABlock("[2]")]);
     }
 
     [Theory]
@@ -72,7 +83,71 @@ public sealed class DocumentTests
             _spaceId,
             noFolder ? Guid.Empty : Guid.CreateVersion7(),
             "Alpha",
-            Visibility.GmOnly));
+            Visibility.GmOnly,
+            Document.CurrentContentFormat,
+            []));
+
+    [Fact]
+    public void ReplaceBlocks_TakesTheNewBlocksInTheirOrder()
+    {
+        var document = Create("Alpha");
+        document.ReplaceBlocks([ABlock("[1]")]);
+        List<DocumentBlock> blocks = [ABlock("[3]"), ABlock("[2]")];
+
+        document.ReplaceBlocks(blocks);
+        blocks.Clear();
+
+        document.Blocks.ShouldBe([ABlock("[3]"), ABlock("[2]")]);
+    }
+
+    [Fact]
+    public void ReplaceBlocks_Takes1000Blocks()
+    {
+        var document = Create("Alpha");
+
+        document.ReplaceBlocks(Blocks(1000));
+
+        document.Blocks.Count.ShouldBe(1000);
+    }
+
+    [Fact]
+    public void ReplaceBlocks_Refuses1001Blocks_AndKeepsWhatItHeld()
+    {
+        var document = Create("Alpha");
+        document.ReplaceBlocks([ABlock("[1]")]);
+
+        Should.Throw<DomainException>(() => document.ReplaceBlocks(Blocks(1001)));
+
+        document.Blocks.ShouldBe([ABlock("[1]")]);
+    }
+
+    [Fact]
+    public void ReplaceBlocks_TakesAMebibyteOfContent_CountedInUtf8Bytes()
+    {
+        var document = Create("Alpha");
+
+        document.ReplaceBlocks([BlockOfBytes(524_288), BlockOfBytes(524_288)]);
+
+        document.Blocks.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public void ReplaceBlocks_RefusesOneByteOverAMebibyte_AndKeepsWhatItHeld()
+    {
+        var document = Create("Alpha");
+        document.ReplaceBlocks([ABlock("[1]")]);
+
+        Should.Throw<DomainException>(() => document.ReplaceBlocks([BlockOfBytes(524_288), BlockOfBytes(524_289)]));
+
+        document.Blocks.ShouldBe([ABlock("[1]")]);
+    }
+
+    private static DocumentBlock ABlock(string json) => new(BlockType.Text, new BlockContent(json));
+
+    private static DocumentBlock[] Blocks(int count) => [.. Enumerable.Repeat(ABlock("[1]"), count)];
+
+    // Two bytes each in UTF-8: a count of characters would let twice the limit through.
+    private static DocumentBlock BlockOfBytes(int bytes) => ABlock(new string('é', bytes / 2) + new string('a', bytes % 2));
 
     private static Document Create(string title) => Document.Create(_spaceId, _folderId, title);
 }

@@ -6150,8 +6150,16 @@ export interface components {
             /** @description A two-factor or recovery code. */
             twoFactorCode: null | string;
         };
+        /** @description One block of a document: its type, and the tree of nodes it holds. */
+        DocumentBlockResponse: {
+            content: components["schemas"]["JsonElement"];
+            type: string;
+        };
         /** @description The wire shape of one document, whose version travels in the `ETag` header. */
         DocumentResponse: {
+            blocks: components["schemas"]["DocumentBlockResponse"][];
+            /** Format: int32 */
+            contentFormat: number | string;
             /** Format: date-time */
             createdAt: string;
             /** Format: uuid */
@@ -6213,6 +6221,7 @@ export interface components {
         /** Format: binary */
         IFormFile: string;
         IFormFileCollection: components["schemas"]["IFormFile"][];
+        JsonElement: unknown;
         LoginRequest: {
             email: string;
             password: string;

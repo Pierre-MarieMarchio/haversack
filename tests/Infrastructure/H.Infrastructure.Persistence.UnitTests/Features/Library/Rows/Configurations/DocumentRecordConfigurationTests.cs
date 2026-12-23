@@ -36,6 +36,7 @@ public sealed class DocumentRecordConfigurationTests
         Entity().FindProperty(nameof(DocumentRecord.FolderId))!.IsNullable.ShouldBeFalse();
         Entity().FindProperty(nameof(DocumentRecord.Title))!.IsNullable.ShouldBeFalse();
         Entity().FindProperty(nameof(DocumentRecord.Visibility))!.IsNullable.ShouldBeFalse();
+        Entity().FindProperty(nameof(DocumentRecord.ContentFormat))!.IsNullable.ShouldBeFalse();
     }
 
     [Fact]

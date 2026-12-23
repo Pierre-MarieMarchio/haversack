@@ -8,7 +8,8 @@ description: Ce que fera la feature bibliothèque, qui range et protège tous le
 
 **Une part est codée.** Une campagne ou un one-shot naît avec ses cinq dossiers, une route les liste, la vue campagne
 les montre avec leur nombre de documents et liste ceux du dossier ouvert, deux passages de maintenance les réparent, et
-ils partent avec le compte. Un document se crée avec son titre et se relit, par l'API et dans l'App. La feature
+ils partent avec le compte. Un document se crée avec son titre et se relit, par l'API et dans l'App ; l'API rend aussi
+ses blocs, qu'aucune route n'écrit encore. La feature
 bibliothèque gardera le contenu durable d'un espace : documents, dossiers, types et liens. Le reste de cette page et
 celles de son dossier décrivent ce que le code devra faire ; [le domaine](bibliotheque/domaine.md) dit ce qui existe.
 
@@ -74,7 +75,8 @@ perdu ou un espace disparu a laissé : l'un donne leurs dossiers de départ aux 
 ceux d'avant la bibliothèque compris, l'autre efface les dossiers et les documents des espaces qui n'existent plus.
 Chacun parcourt tout, en lisant les espaces par lots de 500 : ce qui est déjà fait n'est pas refait. Le second cherche
 les espaces disparus parmi ceux que nomment les dossiers, car un document a toujours un dossier de son espace, et il en
-efface un seul à la fois, ce qui borne les documents chargés ensemble. Un espace dont les dossiers ne peuvent pas être
+efface un seul à la fois, ce qui borne les documents chargés ensemble. Leurs blocs ne sont jamais lus : la base les
+efface avec eux. Un espace dont les dossiers ne peuvent pas être
 créés, ou dont le contenu ne peut pas être effacé, est journalisé et repris au passage suivant, sans arrêter les autres.
 Le nombre que rend le second compte les dossiers et les documents effacés.
 
@@ -96,6 +98,8 @@ lire. `FolderRepairPassTests` tient ce que les deux passages réparent sur la ba
 compte, et `LibraryJobsTests` leurs interrupteurs. `DocumentTests` tient ce qu'est un document,
 `DocumentPlacementServiceTests` son dossier, `CreateDocumentTests` et `GetDocumentTests` qui l'atteint, et `DocumentFieldTests` ce que ces deux routes
 répondent, refusent et écrivent, et que la base refuse de supprimer un dossier qui porte un document.
+`TextBlockPolicyTests` et `StorableTextTests` tiennent ce qu'un bloc de texte admet, et `DocumentContentTests` que les
+blocs se gardent dans leur ordre, changent la version de leur document et se lisent avec lui en une requête.
 `SpaceDocumentLimitPolicyTests` tient la limite de documents, `DocumentRegistrationServiceTests` ce qui se fait sous le
 verrou, et `DocumentLimitTests` la limite contre la base, deux créations simultanées comprises. `ListDocumentsTests`
 tient qui liste un dossier, `DocumentCollectionPolicyTests` et `DocumentSortMapTests` l'ordre et les tailles de page, et

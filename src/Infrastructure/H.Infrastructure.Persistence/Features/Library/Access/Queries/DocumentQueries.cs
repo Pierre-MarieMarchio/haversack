@@ -19,9 +19,21 @@ internal sealed class DocumentQueries(AppDbContext context) : IDocumentQueries
         CancellationToken cancellationToken = default) =>
         context.Set<DocumentRecord>()
             .AsNoTracking()
+            // One query, so that the version answered as the ETag and the blocks are those of one state.
+            .AsSingleQuery()
             .Where(record => record.SpaceId == spaceId && record.Id == documentId)
             .Select(record => new Versioned<DocumentDto>(
-                new DocumentDto(record.Id, record.FolderId, record.Title, record.CreatedAt, record.LastModifiedAt),
+                new DocumentDto(
+                    record.Id,
+                    record.FolderId,
+                    record.Title,
+                    record.CreatedAt,
+                    record.LastModifiedAt,
+                    record.ContentFormat,
+                    record.Blocks
+                        .OrderBy(block => block.Order)
+                        .Select(block => new DocumentBlockDto(block.Type, block.Content))
+                        .ToList()),
                 record.Version))
             .FirstOrDefaultAsync(cancellationToken);
 

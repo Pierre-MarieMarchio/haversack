@@ -7489,13 +7489,31 @@
         },
         "description": "The proof of a recent sign-in; carries no identity: the account is the authenticated caller's own."
       },
+      "DocumentBlockResponse": {
+        "required": [
+          "type",
+          "content"
+        ],
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "content": {
+            "$ref": "#/components/schemas/JsonElement"
+          }
+        },
+        "description": "One block of a document: its type, and the tree of nodes it holds."
+      },
       "DocumentResponse": {
         "required": [
           "id",
           "folderId",
           "title",
           "createdAt",
-          "lastModifiedAt"
+          "lastModifiedAt",
+          "contentFormat",
+          "blocks"
         ],
         "type": "object",
         "properties": {
@@ -7520,6 +7538,20 @@
               "string"
             ],
             "format": "date-time"
+          },
+          "contentFormat": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "blocks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentBlockResponse"
+            }
           }
         },
         "description": "The wire shape of one document, whose version travels in the `ETag` header."
@@ -7677,6 +7709,7 @@
           "$ref": "#/components/schemas/IFormFile"
         }
       },
+      "JsonElement": { },
       "LoginRequest": {
         "required": [
           "email",

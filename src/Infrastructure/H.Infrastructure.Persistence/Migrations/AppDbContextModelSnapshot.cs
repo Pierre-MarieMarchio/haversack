@@ -207,10 +207,35 @@ namespace Haversack.Infrastructure.Persistence.Migrations
                     b.ToTable("StoredFileTags", "files");
                 });
 
+            modelBuilder.Entity("Haversack.Infrastructure.Persistence.Features.Library.Rows.Models.DocumentBlockRecord", b =>
+                {
+                    b.Property<Guid>("DocumentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("DocumentId", "Order");
+
+                    b.ToTable("DocumentBlocks", "library");
+                });
+
             modelBuilder.Entity("Haversack.Infrastructure.Persistence.Features.Library.Rows.Models.DocumentRecord", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("ContentFormat")
+                        .HasColumnType("integer");
 
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
@@ -374,6 +399,15 @@ namespace Haversack.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Haversack.Infrastructure.Persistence.Features.Library.Rows.Models.DocumentBlockRecord", b =>
+                {
+                    b.HasOne("Haversack.Infrastructure.Persistence.Features.Library.Rows.Models.DocumentRecord", null)
+                        .WithMany("Blocks")
+                        .HasForeignKey("DocumentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Haversack.Infrastructure.Persistence.Features.Library.Rows.Models.DocumentRecord", b =>
                 {
                     b.HasOne("Haversack.Infrastructure.Persistence.Features.Library.Rows.Models.FolderRecord", null)
@@ -386,6 +420,11 @@ namespace Haversack.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Haversack.Infrastructure.Persistence.Features.Files.Rows.Models.StoredFileRecord", b =>
                 {
                     b.Navigation("Tags");
+                });
+
+            modelBuilder.Entity("Haversack.Infrastructure.Persistence.Features.Library.Rows.Models.DocumentRecord", b =>
+                {
+                    b.Navigation("Blocks");
                 });
 #pragma warning restore 612, 618
         }

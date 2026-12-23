@@ -1,8 +1,10 @@
-﻿using Haversack.Api.Common.Contracts;
+﻿using System.Text.Json;
+using Haversack.Api.Common.Contracts;
 using Haversack.Api.Features.Library.Contracts.Responses;
 using Haversack.Application.Core.Common.Concurrency;
 using Haversack.Application.Core.Common.Results;
 using Haversack.Application.Features.Library.Model.Dtos;
+using Haversack.Domain.Features.Library.Model.ValueObjects;
 
 namespace Haversack.Api.Features.Library.Contracts.Mapping;
 
@@ -19,5 +21,15 @@ internal static class DocumentResponseMapping
         new(summary.Id, summary.Title, summary.CreatedAt, summary.LastModifiedAt);
 
     private static DocumentResponse ToResponse(DocumentDto document) =>
-        new(document.Id, document.FolderId, document.Title, document.CreatedAt, document.LastModifiedAt);
+        new(
+            document.Id,
+            document.FolderId,
+            document.Title,
+            document.CreatedAt,
+            document.LastModifiedAt,
+            document.ContentFormat,
+            [.. document.Blocks.Select(ToBlockResponse)]);
+
+    private static DocumentBlockResponse ToBlockResponse(DocumentBlockDto block) =>
+        new(BlockTypeNames.Of(block.Type), JsonElement.Parse(block.Content));
 }

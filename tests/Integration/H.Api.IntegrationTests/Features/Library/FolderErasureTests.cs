@@ -5,6 +5,7 @@ using Haversack.Api.Features.Spaces.Contracts.Requests;
 using Haversack.Api.Features.Spaces.Contracts.Responses;
 using Haversack.Api.IntegrationTests.Infrastructure;
 using Haversack.Application.Core.Common.Ports;
+using Haversack.Application.Features.Library.Services;
 using Haversack.Application.Features.Library.UseCases.Commands.EraseContentOfVanishedSpaces;
 using Haversack.Domain.Core.Common.Primitives;
 using Haversack.Domain.Features.Spaces.Model.Entities;
@@ -65,6 +66,43 @@ public sealed class FolderErasureTests(ApiFixture fixture) : IntegrationTestBase
         (await CountFoldersOfAsync(vanished)).ShouldBe(0);
         (await CountDocumentsOfAsync(living)).ShouldBe(1);
         (await CountFoldersOfAsync(living)).ShouldBe(5);
+    }
+
+    [Fact]
+    public async Task ErasingTheContentOfASpace_DeletesItsBlocksWithItsDocuments_WithoutReadingThem()
+    {
+        var (client, _, _) = await SignInAsync();
+        var spaceId = await CreateSpaceAsync(client);
+        await CreateDocumentAsync(client, spaceId);
+        await InsertABlockPerDocumentOfAsync(spaceId);
+        var commands = new RecordedCommands();
+        await using var host = commands.HostOver(Fixture.Factory);
+        await using var scope = host.Services.CreateAsyncScope();
+
+        await scope.ServiceProvider.GetRequiredService<ILibraryErasureService>().EraseAsync([spaceId], TestToken);
+
+        (await CountDocumentsOfAsync(spaceId)).ShouldBe(0);
+        (await CountBlocksAsync()).ShouldBe(0);
+        commands.Texts.ShouldContain(text => text.Contains("DELETE FROM library.\"Documents\"", StringComparison.Ordinal));
+        commands.Texts.ShouldNotContain(text => text.Contains("DocumentBlocks", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task PreparingTheErasure_DeletesNothing_UntilTheCallerSaves()
+    {
+        var (client, _, _) = await SignInAsync();
+        var spaceId = await CreateSpaceAsync(client);
+        await CreateDocumentAsync(client, spaceId);
+        await InsertABlockPerDocumentOfAsync(spaceId);
+        await using var scope = Fixture.Factory.Services.CreateAsyncScope();
+
+        await scope.ServiceProvider.GetRequiredService<ISpaceContentErasure>().PrepareAsync([spaceId], TestToken);
+
+        (await CountDocumentsOfAsync(spaceId)).ShouldBe(1);
+        (await CountBlocksAsync()).ShouldBe(1);
+        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(TestToken);
+        (await CountDocumentsOfAsync(spaceId)).ShouldBe(0);
+        (await CountBlocksAsync()).ShouldBe(0);
     }
 
     [Fact]
@@ -165,6 +203,17 @@ public sealed class FolderErasureTests(ApiFixture fixture) : IntegrationTestBase
 
     private Task<int> CountFoldersOfAsync(Guid spaceId) =>
         Database.CountAsync($"""SELECT COUNT(*) FROM library."Folders" WHERE "SpaceId" = '{spaceId}'""", TestToken);
+
+    private Task InsertABlockPerDocumentOfAsync(Guid spaceId) =>
+        Database.ExecuteAsync(
+            $"""
+            INSERT INTO library."DocumentBlocks" ("DocumentId", "Order", "Type", "Content")
+            SELECT "Id", 0, 'TEXT', '[]' FROM library."Documents" WHERE "SpaceId" = '{spaceId}'
+            """,
+            TestToken);
+
+    private Task<int> CountBlocksAsync() =>
+        Database.CountAsync("""SELECT COUNT(*) FROM library."DocumentBlocks" """, TestToken);
 
     private Task<int> CountDocumentsOfAsync(Guid spaceId) =>
         Database.CountAsync($"""SELECT COUNT(*) FROM library."Documents" WHERE "SpaceId" = '{spaceId}'""", TestToken);

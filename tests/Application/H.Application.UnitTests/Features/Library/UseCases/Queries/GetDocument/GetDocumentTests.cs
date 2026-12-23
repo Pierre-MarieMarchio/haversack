@@ -103,7 +103,7 @@ public sealed class GetDocumentTests
         _spaceAccess.FindAsync(_callerId, spaceId, Arg.Any<CancellationToken>()).Returns(new SpaceGrant(SpaceRole.Owner));
 
     private static Versioned<DocumentDto> ADocument(Guid documentId) => new(
-        new DocumentDto(documentId, Guid.CreateVersion7(), "Alpha", DateTimeOffset.UnixEpoch, null),
+        new DocumentDto(documentId, Guid.CreateVersion7(), "Alpha", DateTimeOffset.UnixEpoch, null, 1, []),
         1u);
 
     private ValidatedHandler<GetDocumentQuery, Result<Versioned<DocumentDto>>> UseCase(

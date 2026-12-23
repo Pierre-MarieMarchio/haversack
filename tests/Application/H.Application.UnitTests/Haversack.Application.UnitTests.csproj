@@ -22,4 +22,8 @@
     <ProjectReference Include="..\..\..\src\Application\H.Application\Haversack.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="..\..\..\src\Web\apps\App\src\testing\document-contents.json" Link="document-contents.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

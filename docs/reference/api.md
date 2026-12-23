@@ -128,8 +128,8 @@ Under `/api/v1/spaces/{spaceId}`. Au MVP, pour le propriétaire de l'espace seul
 |---|---|---|---|
 | GET | `/folders` | 200 | Les dossiers de l'espace, dans l'ordre gardé, « Non classés » en dernier, sans pagination, chacun avec `documentCount`, son nombre de documents ; `404` `space.notFound` pour un espace absent ou à un autre appelant. |
 | GET | `/folders/{folderId}/documents` | 200 | Les documents du dossier, paginés par décalage, 20 par page par défaut et 100 au plus ; tri par `lastModifiedAt`, le plus récent d'abord par défaut ; chacun avec son titre et ses dates ; `404` `folder.notFound` pour un dossier qui n'est pas de l'espace. |
-| POST | `/documents` | 201 | `title` et, au choix, `folderId` ; sans lui, le document va dans « Non classés » ; `404` `folder.notFound` pour un dossier qui n'est pas de l'espace. À 2 000 documents dans l'espace, `409` `document.limitReached`. `Idempotency-Key` accepté. |
-| GET, HEAD | `/documents/{documentId}` | 200 | Le titre, le dossier et les dates, avec l'`ETag` ; `404` `document.notFound` pour un document qui n'est pas de l'espace. |
+| POST | `/documents` | 201 | `title` et, au choix, `folderId` ; sans lui, le document va dans « Non classés » ; `404` `folder.notFound` pour un dossier qui n'est pas de l'espace. À 2 000 documents dans l'espace, `409` `document.limitReached`. `Idempotency-Key` accepté. Répond comme la lecture d'un document, `blocks` vide. |
+| GET, HEAD | `/documents/{documentId}` | 200 | Le titre, le dossier, les dates, `contentFormat` et `blocks`, dans l'ordre, chacun avec son `type` et son `content`, avec l'`ETag` ; `404` `document.notFound` pour un document qui n'est pas de l'espace. |
 
 ## Error codes
 

@@ -4,11 +4,9 @@ namespace Haversack.Domain.Features.Library.Repositories;
 
 public interface IDocumentRepository
 {
-    Task<IReadOnlyList<Document>> GetForSpacesAsync(
-        IReadOnlyList<Guid> spaceIds,
-        CancellationToken cancellationToken = default);
+    Task<Document?> GetAsync(Guid spaceId, Guid documentId, CancellationToken cancellationToken = default);
+
+    Task<int> RemoveForSpacesAsync(IReadOnlyList<Guid> spaceIds, CancellationToken cancellationToken = default);
 
     void Add(Document aggregate);
-
-    void Remove(Document aggregate);
 }

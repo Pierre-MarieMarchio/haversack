@@ -38,6 +38,13 @@ internal sealed class DocumentRecordConfiguration : IEntityTypeConfiguration<Doc
             .HasMaxLength(VisibilityNames.MaxLength)
             .IsRequired();
 
+        builder.Property(record => record.ContentFormat).IsRequired();
+
+        builder.HasMany(record => record.Blocks)
+            .WithOne()
+            .HasForeignKey(block => block.DocumentId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.Property(record => record.CreatedAt).IsRequired();
         builder.Property(record => record.CreatedBy);
         builder.Property(record => record.LastModifiedAt);
