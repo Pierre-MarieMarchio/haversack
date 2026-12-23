@@ -117,7 +117,7 @@ Under `/api/v1/spaces`.
 |---|---|---|---|
 | GET | `/` | 200 | Les espaces dont l'appelant est propriétaire, paginés par décalage ; tri par `lastModifiedAt`, le plus récent d'abord par défaut. |
 | GET, HEAD | `/{spaceId}` | 200 | |
-| POST | `/` | 201 | `Idempotency-Key` accepté. |
+| POST | `/` | 201 | `Idempotency-Key` accepté. À la limite d'espaces actifs, `409` `space.limitReached`. |
 
 ### Library
 
@@ -173,6 +173,8 @@ Brancher sur le `code` d'un refus, jamais sur son `detail`.
 | `concurrency.conflict` | 409 | La ligne a changé entre la lecture faite par l'écriture et son commit ; recharger et réessayer |
 | `uniqueness.conflict` | 409 | Une écriture a violé un index unique auquel aucun endpoint ne répond par un code à lui ; l'autre requête a gagné, relire avant d'écrire de nouveau |
 | `space.notFound` | 404 | Absent, ou à un autre appelant |
+| `space.limitReached` | 409 | Le compte a déjà `Spaces:MaxActiveSpaces` espaces actifs, ou plus ; rien n'est écrit |
+| `space.limitBusy` | 409 | Le verrou de la limite du compte a été tenu plus de 10 secondes ; rien n'est écrit, réessayer |
 
 ### La requête elle-même
 

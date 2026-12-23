@@ -55,10 +55,10 @@ Tous les contextes bâtis sur l'unique chaîne de connexion partagent un seul po
 `Database:MaxPoolSize` ; [la référence de configuration](../reference/configuration.md) dit comment le
 dimensionner selon le nombre de répliques. Seul `ILeaderLease` tient des connexions hors de ce pool, une par
 passage de tâche de fond en cours, comme le dit [tâches de fond](../features/taches-de-fond.md#baux). Le
-verrou de quota du propriétaire n'ouvre aucune connexion à lui : c'est un verrou de transaction, pris sur la
-connexion du pool de la transaction qui vérifie le quota et insère le fichier. La stratégie d'exécution
-retente cette transaction en entier : une première tentative fait le commit de tout ce que la requête avait
-préparé, et une nouvelle tentative part d'un change tracker vide et de trackers d'agrégats vides
+verrou de quota des fichiers et celui de la limite d'espaces n'ouvrent aucune connexion à eux : ce sont des verrous de
+transaction, pris sur la connexion du pool de la transaction qui vérifie le quota ou la limite et qui insère. La
+stratégie d'exécution retente cette transaction en entier : une première tentative fait le commit de tout ce que la
+requête avait préparé, et une nouvelle tentative part d'un change tracker vide et de trackers d'agrégats vides
 (`OwnerQuotaLockTransactionTests`).
 
 Quand l'accusé de réception du commit se perd, la transaction demande à la base ce qu'est devenue la
@@ -220,7 +220,7 @@ après le `409` la voit. C'est une limite connue, pas un comportement voulu : di
 une ligne écrite par chaque transaction et recherchée en cas de doute, ce qu'une unité de travail générique ne
 peut pas se permettre pour un cas si rare. Une opération qui doit savoir porte sa propre vérification, avec le
 `verifySucceeded` d'EF, comme le font la rotation du jeton de rafraîchissement et le travail fait sous le
-verrou de quota.
+verrou de quota ou sous celui de la limite d'espaces.
 `LostCommitAcknowledgementTests` tient la limite : une correction le change donc en même temps que ce
 paragraphe.
 

@@ -58,6 +58,10 @@
       "sha256": "9cb5b623b3b8eb9e828af02aa1e8f4c262c7c390b21a0857ab148663667aa4f0"
     },
     {
+      "path": "src/Application/H.Application/Features/Spaces/Configuration/Options/SpacesOptions.cs",
+      "sha256": "7cd301fe564c7d2bf6addd02988dce1e9e1e524c2edc6b3aca5220beb0e83e7b"
+    },
+    {
       "path": "src/Application/H.Application/Features/Spaces/Model/Dtos/SpaceDto.cs",
       "sha256": "873eaf6ead73e1247e02bea819a8af493019edec2111487fd6b542c97fe7f300"
     },
@@ -158,6 +162,10 @@
       "sha256": "31b6e90d922eadb5b1a34f5235281fb37e9af79097899ec6d6bb7a73c335f7fb"
     },
     {
+      "path": "tests/Application/H.Application.UnitTests/Features/Spaces/Configuration/SpacesOptionsTests.cs",
+      "sha256": "23f24868ed0a3db25bbbbdad383d4e789dea703df5caa2d53f5d0b48ef0f2685"
+    },
+    {
       "path": "tests/Application/H.Application.UnitTests/Features/Spaces/UseCases/Commands/CreateSpace/CreateSpaceCommandValidatorTests.cs",
       "sha256": "26a4da133bb90170354e2332803023de863f23bdbf129b170d883dbf4225396d"
     },
@@ -220,6 +228,41 @@
       "position": "after",
       "lines": [
         "| \u0060space.notFound\u0060 | 404 | Missing, or another caller\u0027s |"
+      ]
+    },
+    {
+      "path": "src/Application/H.Application/ApplicationModule.cs",
+      "anchor": "using Microsoft.Extensions.Configuration;",
+      "position": "before",
+      "lines": [
+        "using Haversack.Application.Features.Spaces.Configuration.Options;"
+      ]
+    },
+    {
+      "path": "src/Application/H.Application/ApplicationModule.cs",
+      "anchor": "        var assembly = typeof(ApplicationModule).Assembly;",
+      "position": "before",
+      "lines": [
+        "        services.AddOptions\u003CSpacesOptions\u003E()",
+        "            .Bind(configuration.GetSection(SpacesOptions.SectionName))",
+        "            .ValidateOnStart();",
+        "        services.TryAddEnumerable(ServiceDescriptor.Singleton\u003CIValidateOptions\u003CSpacesOptions\u003E, SpacesOptionsValidator\u003E());",
+        ""
+      ]
+    },
+    {
+      "path": "docs/reference/configuration.md",
+      "anchor": "## Beyond the sections",
+      "position": "before",
+      "lines": [
+        "## Spaces",
+        "",
+        "### \u0060Spaces\u0060",
+        "",
+        "| Key | Type | Default | Notes |",
+        "|---|---|---|---|",
+        "| \u0060MaxActiveSpaces\u0060 | int | \u00603\u0060 | 2\u20131000. |",
+        ""
       ]
     }
   ]

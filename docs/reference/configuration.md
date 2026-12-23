@@ -444,6 +444,14 @@ prévenir.
 | `ReclaimOrphanedContentInterval` | timespan | `12:00:00` | |
 | `ReclaimOrphanedContentEnabled` | bool | `true` | La garder activée : sans elle, les octets des fichiers supprimés restent. |
 
+## Spaces
+
+### `Spaces`
+
+| Key | Type | Default | Notes |
+|---|---|---|---|
+| `MaxActiveSpaces` | int | `3` | 2–1000. Le nombre d'espaces actifs qu'un compte peut avoir ; à ce nombre ou au-delà, une création est refusée. Les espaces déjà là restent. |
+
 ## Beyond the sections
 
 ### Non configurable

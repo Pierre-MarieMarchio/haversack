@@ -56,7 +56,10 @@ Les routes demandent un appelant connecté et suivent le contrat de [l'API HTTP]
   `paging=cursor` `400` `cursor.invalid`.
 - `POST /api/v1/spaces` crée un espace pour l'appelant et répond `201` avec l'espace, son `Location` et son `ETag`.
   [`Idempotency-Key`](../architecture/api-http.md#idempotency-key) accepté. Un champ refusé répond `400`
-  `request.validationFailed`, avec son nom dans `errors`.
+  `request.validationFailed`, avec son nom dans `errors`. Un compte qui a déjà `Spaces:MaxActiveSpaces` espaces actifs,
+  ou plus, reçoit `409` `space.limitReached` ; les espaces qu'il a restent. Deux créations d'un même compte ne passent
+  pas la limite ensemble : elles comptent et écrivent l'une après l'autre, et celle qui attend plus de 10 secondes reçoit
+  `409` `space.limitBusy`. Un refus n'écrit rien.
 - `GET /api/v1/spaces/{spaceId}`, et `HEAD` pour les seuls en-têtes, répond l'espace et son `ETag`. Un espace absent,
   ou à un autre appelant, répond `404` `space.notFound`.
 
@@ -82,10 +85,11 @@ stores `NewSpaceStore`, `OpenSpaceStore` et `SpaceListStore`
 
 ## Réglages
 
-Aucun réglage n'existe encore. Les règles en demandent huit, à créer avec le code : le nombre d'espaces, le
-nombre de joueurs et le volume de fichiers de l'offre gratuite, la durée de la corbeille, la durée de grâce d'un
-invité, le délai d'effacement de son nom et celui de ses journaux, et le débit d'ouverture des liens. Leurs valeurs
-sont dans [les règles](espaces/regles.md).
+`Spaces:MaxActiveSpaces` borne le nombre d'espaces actifs d'un compte, 3 par défaut
+([la configuration](../reference/configuration.md#spaces)). Tout espace est actif aujourd'hui. Les règles demandent sept
+autres réglages, à créer avec le code : le nombre de joueurs et le volume de fichiers de l'offre gratuite, la durée de
+la corbeille, la durée de grâce d'un invité, le délai d'effacement de son nom et celui de ses journaux, et le débit
+d'ouverture des liens. Leurs valeurs sont dans [les règles](espaces/regles.md).
 
 ## Tests
 
