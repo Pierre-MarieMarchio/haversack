@@ -22,6 +22,11 @@ export const routes: Routes = [
     component: SpaceView,
     children: [{ path: 'folders/:folderId', component: FolderView }],
   },
-  { path: 'spaces/:spaceId/documents/:documentId', canActivate: [signedInGuard], component: DocumentView },
+  {
+    path: 'spaces/:spaceId/documents/:documentId',
+    canActivate: [signedInGuard],
+    canDeactivate: [(view: DocumentView) => view.mayLeave()],
+    component: DocumentView,
+  },
   ...developmentRoutes,
 ];

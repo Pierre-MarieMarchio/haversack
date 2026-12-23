@@ -1,19 +1,38 @@
 @if (isKnown()) {
   @defer (on immediate) {
-    <p class="writing-state">
-      @if (writing.status() === 'saving') {
-        <span i18n>Enregistrement…</span>
-      }
-      <!-- Out of sight while saving, with what it last said: a screen reader speaks only when that changes. -->
-      <span role="status" [class.hidden-from-sight]="writing.status() === 'saving'">
-        @if (wasKept()) {
-          <ng-container i18n>Enregistré</ng-container>
-        } @else {
-          <ng-container i18n>Non enregistré</ng-container>
+    <app-document-editor #editor [content]="document().content" (written)="writing.write($event)" (ready)="announceEditor(editor)">
+      <p class="writing-state">
+        @if (writing.status() === 'saving') {
+          <span i18n>Enregistrement…</span>
         }
-      </span>
-    </p>
-    <app-document-editor #editor [content]="document().content" (written)="writing.write($event)" (ready)="announceEditor(editor)" />
+        <!-- Out of sight while saving, with what it last said: a screen reader speaks only when that changes. -->
+        <span role="status" [class.hidden-from-sight]="writing.status() === 'saving'">
+          @if (lastAnswer() === 'saved') {
+            <ng-container i18n>Enregistré</ng-container>
+          } @else {
+            <ng-container i18n>Non enregistré</ng-container>
+          }
+        </span>
+      </p>
+      @switch (lastAnswer()) {
+        @case ('tooLarge') {
+          <ui-message tone="danger">
+            <span i18n>Ce document dépasse 1 Mio : il n'est pas enregistré. Votre texte reste à l'écran.</span>
+          </ui-message>
+        }
+        @case ('changedElsewhere') {
+          <ui-message tone="danger">
+            <span i18n>Ce document a changé ailleurs. Votre texte n'est pas enregistré : copiez-le, puis rechargez la page.</span>
+          </ui-message>
+        }
+        @case ('failed') {
+          <ui-message tone="danger">
+            <span i18n>Votre texte n'est pas enregistré. Il reste à l'écran — vous pouvez réessayer.</span>
+            <button uiButton variant="secondary" (click)="sendAgain(editor)" i18n>Réessayer</button>
+          </ui-message>
+        }
+      }
+    </app-document-editor>
   } @placeholder {
     @if (isEmpty()) {
       <ui-loading label="Chargement du document…" i18n-label />

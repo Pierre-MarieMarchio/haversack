@@ -22,3 +22,15 @@ export async function rendered(fixture: { whenStable(): Promise<unknown> }): Pro
     await vi.advanceTimersByTimeAsync(1);
   }
 }
+
+/** `AbortSignal.timeout` runs on a clock of the platform, which the fake timers do not move. */
+export function fakeTheTimeLimit(): void {
+  vi.spyOn(AbortSignal, 'timeout').mockImplementation((milliseconds) => {
+    const controller = new AbortController();
+    setTimeout(() => {
+      controller.abort(new DOMException('The call took too long.', 'TimeoutError'));
+    }, milliseconds);
+
+    return controller.signal;
+  });
+}

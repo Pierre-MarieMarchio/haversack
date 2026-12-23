@@ -310,7 +310,7 @@ describe('DocumentWritingStore', () => {
     store.write(first);
     await pause();
 
-    expect(readDocument).toHaveBeenCalledExactlyOnceWith('brumes', 'aria');
+    expect(readDocument).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', { isAwaited: true });
     expect(store.status()).toBe('saved');
     expect(opened.version()).toBe('"5"');
     expect(opened.document()?.title).toBe('Aria l’ancienne');

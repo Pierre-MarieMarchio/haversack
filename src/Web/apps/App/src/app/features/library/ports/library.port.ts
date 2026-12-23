@@ -41,7 +41,8 @@ export interface LibraryPort {
   listFolders(spaceId: string): Promise<ListFoldersOutcome>;
   listDocuments(spaceId: string, folderId: string, page: number): Promise<ListDocumentsOutcome>;
   createDocument(spaceId: string, folderId: string, title: string, idempotencyKey: string): Promise<CreateDocumentOutcome>;
-  readDocument(spaceId: string, documentId: string): Promise<ReadDocumentOutcome>;
+  /** With `isAwaited`, a departure waits for this reading: it is given up like a send. */
+  readDocument(spaceId: string, documentId: string, options?: { readonly isAwaited: boolean }): Promise<ReadDocumentOutcome>;
   /** `version` is the one the content was written from: another one stored means a conflict, and nothing changes. */
   saveContent(spaceId: string, documentId: string, content: DocumentContent, version: string): Promise<SaveContentOutcome>;
 }

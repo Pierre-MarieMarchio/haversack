@@ -1,5 +1,6 @@
 import { createApiClient } from '@haversack/api-client';
 import { FakeApi, json, type Answer } from '../../../../testing/fake-api';
+import { fakeTheTimeLimit } from '../../../../testing/fake-delay';
 import { OnlineLibrary } from './online-library';
 
 const foldersPath = '/api/v1/spaces/a-space/folders';
@@ -331,6 +332,59 @@ describe('OnlineLibrary', () => {
 
       expect(outcome).toEqual({ status });
       expect(api.seen).toHaveLength(1);
+    });
+  });
+
+  describe('with an answer that never comes', () => {
+    const never: Answer = () => new Promise<Response>(() => undefined);
+    const content = { format: 1, blocks };
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      fakeTheTimeLimit();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+
+    async function after30Seconds<T>(call: Promise<T>): Promise<T> {
+      const answered = vi.fn<(outcome: T) => void>();
+      void call.then(answered);
+      await vi.advanceTimersByTimeAsync(29_999);
+      expect(answered).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+
+      expect(answered).toHaveBeenCalledOnce();
+      return answered.mock.calls[0][0];
+    }
+
+    it('gives up a send after 30 seconds, not knowing whether the server kept it', async () => {
+      api.answer(contentPath, never);
+
+      const outcome = await after30Seconds(library.saveContent('a-space', 'aria', content, '"7"'));
+
+      expect(outcome).toEqual({ status: 'failed' });
+      expect(api.to(contentPath)[0].signal.aborted).toBe(true);
+    });
+
+    it('gives up after 30 seconds a reading that a departure waits for', async () => {
+      api.answer(documentPath, never);
+
+      const outcome = await after30Seconds(library.readDocument('a-space', 'aria', { isAwaited: true }));
+
+      expect(outcome).toEqual({ status: 'unavailable' });
+    });
+
+    it('lets the reading that opens a document take its time', async () => {
+      api.answer(documentPath, never);
+      const answered = vi.fn<() => void>();
+
+      void library.readDocument('a-space', 'aria').then(answered);
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      expect(answered).not.toHaveBeenCalled();
     });
   });
 });

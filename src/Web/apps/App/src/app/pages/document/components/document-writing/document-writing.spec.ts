@@ -3,6 +3,7 @@ import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/test
 import { fakeTheDelay, rendered } from '../../../../../testing/fake-delay';
 import { found, editorIn, textContent, typeInto } from '../../../../../testing/written-page';
 import { PageReload } from '../../../../core/browser/services/page-reload';
+import { DocumentWritingStore } from '../../../../features/library/stores/document-writing.store';
 import type { ContentNode, DocumentContent } from '../../../../features/library/models/document.model';
 import {
   LIBRARY_PORT,
@@ -22,6 +23,10 @@ const empty: DocumentContent = { format: 1, blocks: [] };
 
 const newer = "Ce document vient d'une version plus récente d'Haversack. Rechargez la page pour le modifier.";
 const notLoaded = "L'éditeur n'a pas pu s'ouvrir. Vous pouvez lire le document, ou réessayer.";
+const tooLarge = "Ce document dépasse 1 Mio : il n'est pas enregistré. Votre texte reste à l'écran.";
+const changedElsewhere =
+  "Ce document a changé ailleurs. Votre texte n'est pas enregistré : copiez-le, puis rechargez la page.";
+const notSaved = "Votre texte n'est pas enregistré. Il reste à l'écran — vous pouvez réessayer.";
 
 function reading(content: DocumentContent): ReadDocumentOutcome {
   return {
@@ -85,6 +90,14 @@ async function write(content: DocumentContent, deferBlockBehavior = DeferBlockBe
     editor: () => element.querySelector('app-document-editor'),
     reader: () => element.querySelector('app-document-reader')?.textContent.trim(),
     message: () => element.querySelector('ui-message span')?.textContent,
+    alert: () => element.querySelector('ui-message[role="alert"]'),
+    buttons: () => [...element.querySelectorAll('ui-message button')].map((candidate) => candidate.textContent.trim()),
+    text: () => editorIn(element).page,
+    turnTab: async (visibility: DocumentVisibilityState) => {
+      vi.spyOn(document, 'visibilityState', 'get').mockReturnValue(visibility);
+      document.dispatchEvent(new Event('visibilitychange'));
+      await settle();
+    },
     loading: () => element.querySelector('ui-loading')?.textContent,
     announced: () => element.querySelector('.writing-state [role="status"]')?.textContent.trim(),
     shown: () =>
@@ -92,9 +105,22 @@ async function write(content: DocumentContent, deferBlockBehavior = DeferBlockBe
   };
 }
 
+type Writing = Awaited<ReturnType<typeof write>>;
+
+async function writeUnsaved(status: 'tooLarge' | 'conflict' | 'refused' | 'failed') {
+  const writing = await write(elf);
+  writing.saveContent.mockResolvedValue({ status });
+  writing.readDocument.mockResolvedValue(reading(textContent([paragraph('changed elsewhere')])));
+  await writing.type('a');
+  await writing.elapse(2000);
+
+  return writing;
+}
+
 describe('DocumentWriting', () => {
   afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
   });
 
   describe('with a content the App knows', () => {
@@ -144,6 +170,111 @@ describe('DocumentWriting', () => {
       await elapse(2000);
 
       expect(shown()).toEqual(['Non enregistré']);
+    });
+  });
+
+  describe('when the text is not saved', () => {
+    it.each([
+      ['tooLarge', tooLarge, []],
+      ['conflict', changedElsewhere, []],
+      ['failed', notSaved, ['Réessayer']],
+      ['refused', notSaved, ['Réessayer']],
+    ] as const)('says why after %s, the text still on screen', async (status, said, offered) => {
+      const { message, alert, buttons, text } = await writeUnsaved(status);
+
+      expect(alert()).not.toBeNull();
+      expect(message()).toBe(said);
+      expect(buttons()).toEqual(offered);
+      expect(text().textContent).toBe('aElfe');
+    });
+
+    it('keeps the same message while the next send is on its way, and drops it once saved', async () => {
+      const { saveContent, type, elapse, alert, shown } = await writeUnsaved('tooLarge');
+      const said = alert();
+      saveContent.mockResolvedValue({ status: 'saved', version: '"2"' });
+
+      await type('b');
+      expect(shown()).toEqual(['Enregistrement…']);
+      expect(alert()).toBe(said);
+      await elapse(2000);
+
+      expect(alert()).toBeNull();
+      expect(shown()).toEqual(['Enregistré']);
+    });
+
+    it('sends at once on « Réessayer », and leaves the focus in the text as the button goes', async () => {
+      const { saveContent, button, settle, alert, text } = await writeUnsaved('failed');
+      saveContent.mockClear();
+      saveContent.mockResolvedValue({ status: 'saved', version: '"2"' });
+      button('Réessayer').focus();
+
+      button('Réessayer').click();
+      expect(saveContent).toHaveBeenCalledOnce();
+      await settle();
+
+      expect(alert()).toBeNull();
+      expect(document.activeElement).toBe(text());
+    });
+
+    it('takes more writing, and sends nothing of it, once changed elsewhere', async () => {
+      const { saveContent, type, elapse, message, text } = await writeUnsaved('conflict');
+
+      await type('b');
+      await elapse(2000);
+
+      expect(saveContent).toHaveBeenCalledOnce();
+      expect(text().textContent).toBe('abElfe');
+      expect(message()).toBe(changedElsewhere);
+    });
+
+    it('keeps the state and the message in what stays in view above the text', async () => {
+      const { element } = await writeUnsaved('failed');
+
+      const stays = element.querySelector('.writing-head');
+
+      expect(stays?.querySelector('.writing-state')).not.toBeNull();
+      expect(stays?.querySelector('ui-message')).not.toBeNull();
+      expect(stays?.querySelector('app-formatting-bar')).not.toBeNull();
+    });
+  });
+
+  describe('as the tab is hidden', () => {
+    it('sends what was typed at once', async () => {
+      const { saveContent, type, turnTab } = await write(elf);
+      await type('a');
+
+      await turnTab('hidden');
+
+      expect(saveContent).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', textContent([paragraph('aElfe')]), '"1"');
+    });
+
+    it('sends nothing with nothing typed', async () => {
+      const { saveContent, turnTab } = await write(elf);
+
+      await turnTab('hidden');
+
+      expect(saveContent).not.toHaveBeenCalled();
+    });
+
+    it('waits for the delay while the tab is shown', async () => {
+      const { saveContent, type, turnTab } = await write(elf);
+      await type('a');
+
+      await turnTab('visible');
+
+      expect(saveContent).not.toHaveBeenCalled();
+    });
+
+    it('listens no more once the document is left', async () => {
+      const { fixture, turnTab }: Writing = await write(elf);
+      const flush = vi.spyOn(fixture.debugElement.injector.get(DocumentWritingStore), 'flush');
+      await turnTab('hidden');
+      expect(flush).toHaveBeenCalledOnce();
+
+      fixture.destroy();
+      document.dispatchEvent(new Event('visibilitychange'));
+
+      expect(flush).toHaveBeenCalledOnce();
     });
   });
 

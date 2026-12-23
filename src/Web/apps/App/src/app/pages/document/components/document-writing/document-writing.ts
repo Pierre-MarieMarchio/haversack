@@ -5,7 +5,7 @@ import { DocumentEditor } from '../../../../features/library/components/document
 import { DocumentReader } from '../../../../features/library/components/document-reader/document-reader';
 import type { LibraryDocument } from '../../../../features/library/models/document.model';
 import { isKnownContent } from '../../../../features/library/rules/content.rules';
-import { DocumentWritingStore } from '../../../../features/library/stores/document-writing.store';
+import { DocumentWritingStore, type WritingStatus } from '../../../../features/library/stores/document-writing.store';
 import { OpenDocumentStore } from '../../../../features/library/stores/open-document.store';
 
 @Component({
@@ -14,6 +14,7 @@ import { OpenDocumentStore } from '../../../../features/library/stores/open-docu
   selector: 'app-document-writing',
   styleUrl: './document-writing.css',
   templateUrl: './document-writing.html',
+  host: { '(document:visibilitychange)': 'saveIfHidden()' },
 })
 export class DocumentWriting {
   /** The same document for the life of the component, since its store is made for it. */
@@ -27,15 +28,36 @@ export class DocumentWriting {
 
   protected readonly isKnown = computed(() => isKnownContent(this.document().content));
   protected readonly isEmpty = computed(() => this.document().content.blocks.length === 0);
-  protected readonly wasKept = linkedSignal<string, boolean>({
+  /** Kept while the next send is on its way: neither the state nor the message comes and goes at each pause. */
+  protected readonly lastAnswer = linkedSignal<WritingStatus, Exclude<WritingStatus, 'saving'>>({
     source: this.writing.status,
-    computation: (status, previous) => (status === 'saving' ? (previous?.value ?? true) : status === 'saved'),
+    computation: (status, previous) => (status === 'saving' ? (previous?.value ?? 'saved') : status),
   });
+
+  readonly isAllSaved = computed(() => this.writing.status() === 'saved');
 
   protected announceEditor(editor: DocumentEditor): void {
     if (this.isEmpty()) {
       this.emptyEditorReady.emit(editor);
     }
+  }
+
+  /** Sends what waits, and resolves to whether all that was written is saved. */
+  saveNow(): Promise<boolean> {
+    return this.writing.flush();
+  }
+
+  // A hidden tab may be closed before the delay ends.
+  protected saveIfHidden(): void {
+    if (document.visibilityState === 'hidden') {
+      void this.writing.flush();
+    }
+  }
+
+  protected sendAgain(editor: DocumentEditor): void {
+    // The button leaves the page with its message, and would take the focus with it.
+    editor.focus();
+    void this.writing.flush();
   }
 
   protected reload(): void {

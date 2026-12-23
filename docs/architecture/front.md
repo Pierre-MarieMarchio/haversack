@@ -126,6 +126,12 @@ forte](api-http.md#etag-et-if-match), et la donne au store avec la ressource. La
 côté d'elle, dans le seul store qui l'a ouverte, comme `OpenDocumentStore` : ce qui écrit la ressource l'y lit, et l'y
 remplace par la version que l'écriture rend.
 
+Un envoi qu'un départ attend ne peut pas attendre les cinq minutes que [le serveur
+se donne](pipeline-des-requetes.md#taille-du-corps-et-délais) : l'adaptateur en ligne abandonne au bout de 30 secondes
+l'enregistrement d'un document, et la relecture qui suit un conflit. La limite vaut pour l'appel entier : le
+renouvellement du jeton qui précède un renvoi n'écoute aucun signal. Il rend alors la même issue que sans réponse, et
+le signal coupe ce qui partirait ensuite.
+
 ## Les adresses
 
 `App` et `Landing` ont chacune leur origine. Un navigateur ne partage pas son stockage entre deux origines : la
@@ -168,6 +174,21 @@ migration probable.
 - Une borne de longueur s'écrit en règle `validate`, jamais par `maxLength` : celui de Signal Forms pose l'attribut
   natif, qui coupe la saisie sans rien dire, et le message ne s'afficherait jamais.
 
+## Quitter une saisie
+
+La route d'un écran qui enregistre tout seul porte une garde `canDeactivate`, qui appelle l'écran : la route du document
+appelle `DocumentView.mayLeave()`. Tout départ par l'App y passe, un lien, « Précédent » du navigateur et un autre
+paramètre de la même route compris. L'écran envoie ce qui attend et attend la réponse ; en échec, une `ui-dialog`
+demande de rester ou de perdre la saisie. La garde est rappelée quand un second départ survient : la fenêtre ouverte
+répond alors pour le dernier. Si tout finit par être enregistré pendant qu'elle est ouverte, elle se ferme et ce départ
+se poursuit. La garde laisse passer quand la session est finie, sans quoi le texte d'un compte déconnecté
+resterait à l'écran.
+
+Le routeur est réglé sur `canceledNavigationResolution: 'computed'` : par défaut, un « Précédent » que la garde refuse
+écrit l'adresse refusée par-dessus la précédente dans l'historique.
+
+Ce qui attend part aussi quand l'onglet est caché (`visibilitychange`), car il peut ensuite être fermé.
+
 ## La session
 
 | Moment | Ce que fait l'App |
@@ -176,7 +197,7 @@ migration probable.
 | Plusieurs onglets | Un seul rafraîchit à la fois, sous un verrou du navigateur (Web Locks), que `createBrowserSession` prend lui-même |
 | Déconnexion | Tous les onglets se déconnectent et vident leurs stores, puis reviennent à l'accueil |
 | Session finie, quelle qu'en soit la cause, hors saisie en cours | Déconnexion, refus du serveur de renouveler, onglet voisin déconnecté : `OnlineSession` retire le témoin et dit aux stores globaux, par `onSignedOut` du port, de se vider ; l'onglet revient à l'accueil. Retirer le témoin prévient les autres onglets, qui oublient leur jeton sans appel |
-| Session finie pendant une saisie | Reste à coder ([R-ACC-23](../features/comptes/regles.md), [ticket T69](https://github.com/Pierre-MarieMarchio/haversack/issues/80)) : l'écran restera en place, une fenêtre demandera de se reconnecter, et la saisie sera gardée. Si un autre compte se connecte, elle sera effacée. D'ici là, l'onglet revient à l'accueil comme ci-dessus |
+| Session finie pendant une saisie | Reste à coder ([R-ACC-23](../features/comptes/regles.md), [ticket T69](https://github.com/Pierre-MarieMarchio/haversack/issues/80)) : l'écran restera en place, une fenêtre demandera de se reconnecter, et la saisie sera gardée. Si un autre compte se connecte, elle sera effacée. D'ici là, l'onglet revient à l'accueil comme ci-dessus : la [garde de départ](#quitter-une-saisie) laisse passer, et la saisie non envoyée est perdue |
 | Serveur injoignable | L'App le dit et propose de réessayer. Elle ne déconnecte pas et garde le témoin |
 
 `refresh()` rend `signedIn`, `refused` ou `unavailable` : seul un `401` est un refus et efface le jeton ; une panne, un
@@ -237,6 +258,7 @@ d'Angular à suivre à chaque version.
 | Deux onglets ne ferment pas la session | `src/Web/packages/api-client/test/session.test.ts` pour le verrou, et le [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) `src/Web/packages/browser-journeys/journeys/session.spec.ts`, qui recharge deux onglets en même temps |
 | Aucun appel à l'API sans le témoin d'un compte connecté ici | le parcours `src/Web/packages/browser-journeys/journeys/session.spec.ts`, qui observe les requêtes de l'accueil, et `src/Web/apps/App/src/app/core/session/online/online-session.spec.ts` |
 | Se connecter, un refus qui ne dit jamais pourquoi, se déconnecter de tous les onglets | les parcours `sign-in.spec.ts`, `sign-in-refusal.spec.ts` et `sign-out.spec.ts` de `src/Web/packages/browser-journeys/journeys`, au clavier seul et sans défaut qu'axe voie |
+| Quitter un document envoie la saisie et attend la réponse, demande avant de partir quand elle échoue, garde alors l'éditeur, son annulation et l'historique du navigateur, et laisse passer une session finie | `src/Web/apps/App/src/app/app.document-routes.spec.ts` |
 | Créer un espace, son refus sans requête, sa panne qui garde la saisie et la clé, la lecture en échec que « Réessayer » relance, et l'espace d'un autre montré comme une adresse qui ne nomme rien | les parcours `create-space.spec.ts`, `create-space-refusal.spec.ts`, `space-unavailable.spec.ts` et `space-not-found.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 | La liste des espaces, le dernier créé en tête, qui en ouvre un, sa liste vide, et sa lecture en échec que « Réessayer » relance | le parcours `space-list.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 | Les dossiers d'une campagne neuve, dans leur ordre, avec leur nombre de documents et sans « Non classés » ; leur lecture en échec et leur liste vide, que « Réessayer » relance en laissant le focus sur le titre | les parcours `create-space.spec.ts` et `folders-unavailable.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |

@@ -11,16 +11,35 @@ export class FakeApi {
 
   readonly fetch = (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
     const request = new Request(input, init);
+
+    // As fetch does: a call already cut is never sent.
+    if (request.signal.aborted) {
+      return Promise.reject(request.signal.reason as Error);
+    }
+
     this.seen.push(request);
 
     const answer = this.answers.get(new URL(request.url).pathname)?.() ?? json(404, { code: 'test.unexpected' });
 
-    return answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer);
+    if (answer instanceof Error) {
+      return Promise.reject(answer);
+    }
+
+    return Promise.race([Promise.resolve(answer), cutOff(request.signal)]);
   };
 
   to(path: string): Request[] {
     return this.seen.filter((request) => new URL(request.url).pathname === path);
   }
+}
+
+/** As fetch does for a call cut before its answer. */
+function cutOff(signal: AbortSignal): Promise<never> {
+  return new Promise((_, reject) => {
+    signal.addEventListener('abort', () => {
+      reject(signal.reason as Error);
+    });
+  });
 }
 
 export function json(status: number, body: unknown): Response {

@@ -10,6 +10,24 @@ import type {
   SaveContentOutcome,
 } from '../ports/library.port';
 
+// The server allows itself five minutes to answer, which a departure would wait out.
+const answerLimit = 30_000;
+
+/**
+ * Answers `undefined` for a call that failed or that is over the limit, whatever it still waits for: the renewal of the
+ * token, before a call is sent again, hears no signal. What is sent after the limit is cut by the signal.
+ */
+function answeredInTime<T>(call: (signal: AbortSignal) => Promise<T>): Promise<T | undefined> {
+  const signal = AbortSignal.timeout(answerLimit);
+  const overTheLimit = new Promise<undefined>((resolve) => {
+    signal.addEventListener('abort', () => {
+      resolve(undefined);
+    });
+  });
+
+  return Promise.race([call(signal).catch(() => undefined), overTheLimit]);
+}
+
 export class OnlineLibrary implements LibraryPort {
   constructor(private readonly api: ApiClient) {}
 
@@ -88,10 +106,17 @@ export class OnlineLibrary implements LibraryPort {
       : { status: 'failed' };
   }
 
-  async readDocument(spaceId: string, documentId: string): Promise<ReadDocumentOutcome> {
-    const answer = await this.api
-      .GET('/api/v1/spaces/{spaceId}/documents/{documentId}', { params: { path: { spaceId, documentId } } })
-      .catch(() => undefined);
+  async readDocument(
+    spaceId: string,
+    documentId: string,
+    options?: { readonly isAwaited: boolean },
+  ): Promise<ReadDocumentOutcome> {
+    const read = (signal: AbortSignal | null) =>
+      this.api.GET('/api/v1/spaces/{spaceId}/documents/{documentId}', {
+        params: { path: { spaceId, documentId } },
+        signal,
+      });
+    const answer = options?.isAwaited ? await answeredInTime(read) : await read(null).catch(() => undefined);
     const data = answer?.data;
     const version = answer === undefined ? undefined : entityTag(answer.response);
 
@@ -120,13 +145,14 @@ export class OnlineLibrary implements LibraryPort {
     { format, blocks }: DocumentContent,
     version: string,
   ): Promise<SaveContentOutcome> {
-    const answer = await this.api
-      .PUT('/api/v1/spaces/{spaceId}/documents/{documentId}/content', {
+    const answer = await answeredInTime((signal) =>
+      this.api.PUT('/api/v1/spaces/{spaceId}/documents/{documentId}/content', {
         params: { path: { spaceId, documentId } },
         body: { contentFormat: format, blocks: [...blocks] },
         headers: { 'If-Match': version },
-      })
-      .catch(() => undefined);
+        signal,
+      }),
+    );
     const newVersion = answer?.response.status === 204 ? entityTag(answer.response) : undefined;
 
     if (newVersion !== undefined) {

@@ -25,7 +25,7 @@ export class DocumentEditor {
 
   protected readonly page = signal<{ readonly editor: Editor; readonly state: EditorState } | null>(null);
   private readonly text = viewChild.required<ElementRef<HTMLElement>>('text');
-  private readonly bar = viewChild<FormattingBar, ElementRef<HTMLElement>>(FormattingBar, { read: ElementRef });
+  private readonly head = viewChild.required<ElementRef<HTMLElement>>('head');
 
   constructor() {
     afterNextRender(() => {
@@ -40,11 +40,11 @@ export class DocumentEditor {
 
   private open(): void {
     const { format, blocks } = this.content();
-    // The bar stays on screen and would hide the line scrolled to. Read as each scroll happens: it wraps with the width.
-    const barHeight = () => this.bar()?.nativeElement.offsetHeight ?? 0;
-    const clearOfTheBar = {
+    // What stays in view above the text would hide the line scrolled to. Read at each scroll: its height changes.
+    const headHeight = () => this.head().nativeElement.offsetHeight;
+    const clearOfTheHead = {
       get top() {
-        return barHeight() + gap;
+        return headHeight() + gap;
       },
       right: gap,
       bottom: gap,
@@ -58,8 +58,8 @@ export class DocumentEditor {
       enablePasteRules: false,
       editorProps: {
         attributes: { 'aria-label': textName, 'aria-multiline': 'true' },
-        scrollMargin: clearOfTheBar,
-        scrollThreshold: clearOfTheBar,
+        scrollMargin: clearOfTheHead,
+        scrollThreshold: clearOfTheHead,
       },
       onUpdate: () => {
         this.written.emit({ format, blocks: blocksOf(editor.getJSON().content as ContentNode[]) });

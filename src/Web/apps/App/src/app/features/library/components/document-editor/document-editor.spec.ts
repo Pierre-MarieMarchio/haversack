@@ -113,11 +113,11 @@ describe('DocumentEditor', () => {
       expect(waiting()).toBeUndefined();
     });
 
-    it('keeps the line it scrolls to clear of the bar, however many rows the bar takes', async () => {
+    it('keeps the line it scrolls to clear of what stays above the text, however tall it grows', async () => {
       const { element, editor } = await openPage();
-      const bar = found(element.querySelector('app-formatting-bar'), 'bar');
+      const stays = found(element.querySelector('.writing-head'), 'what stays above the text');
 
-      Object.defineProperty(bar, 'offsetHeight', { value: 108 });
+      Object.defineProperty(stays, 'offsetHeight', { value: 108 });
 
       expect(editor.view.someProp('scrollMargin')).toHaveProperty('top', 113);
       expect(editor.view.someProp('scrollThreshold')).toHaveProperty('top', 113);

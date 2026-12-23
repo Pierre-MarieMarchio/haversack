@@ -110,6 +110,13 @@ sa barre](#la-page-de-texte-et-sa-barre).
 - Titre : celui du document une fois lu ; d'ici là, « Haversack », caché à la vue et lu par un lecteur d'écran
 - En attente du document, puis de l'éditeur pour un document vide : « Chargement du document… »
 - État du texte, sous le titre : « Enregistrement… », « Enregistré », « Non enregistré »
+- Sous l'état, tant que le texte n'est pas enregistré, le message de la cause :
+  - trop lourd : « Ce document dépasse 1 Mio : il n'est pas enregistré. Votre texte reste à l'écran. » ;
+  - changé ailleurs : « Ce document a changé ailleurs. Votre texte n'est pas enregistré : copiez-le, puis rechargez la
+    page. » ;
+  - autre échec : « Votre texte n'est pas enregistré. Il reste à l'écran — vous pouvez réessayer. », avec « Réessayer »
+- Départ d'un document dont le texte n'a pas pu être enregistré, dans une fenêtre : « Votre texte n'est pas
+  enregistré. », avec « Rester » et « Partir et perdre la saisie »
 - Contenu plus récent que l'App : « Ce document vient d'une version plus récente d'Haversack. Rechargez la page pour le
   modifier. », avec « Recharger »
 - Éditeur non chargé : « L'éditeur n'a pas pu s'ouvrir. Vous pouvez lire le document, ou réessayer. », avec
@@ -124,8 +131,25 @@ sa barre](#la-page-de-texte-et-sa-barre).
 **Comportement**
 
 - L'éditeur est chargé à part, quand un document s'ouvre. En attendant, un document qui a du texte se lit
-- Le texte part deux secondes après la dernière frappe (R-LIB-49). Quitter l'écran avant ce délai perd la dernière
-  saisie : l'enregistrement au départ est à coder, comme les messages d'un envoi en échec et son « Réessayer »
+- Le texte part deux secondes après la dernière frappe (R-LIB-49), et aussitôt quand le document est quitté ou que
+  l'onglet est caché. La fermeture de l'onglet avec une saisie non envoyée est à coder (R-LIB-50)
+- Un document se quitte par un lien, « Retour », « Précédent » du navigateur ou le passage à un autre document : l'écran
+  envoie la saisie et attend la réponse, puis part. « Retour » relit donc la liste une fois l'enregistrement répondu.
+  Sans rien à envoyer, le départ est immédiat
+- Si le texte n'a pas pu être enregistré, la fenêtre de départ s'ouvre. « Rester » ou Échap ne change rien : ni
+  l'adresse, ni le texte, ni « Annuler ». Un second départ, avant que le premier soit réglé, le remplace : il n'y a
+  qu'une fenêtre, et « Partir et perdre la saisie » suit le dernier
+- Si tout finit par être enregistré pendant que la fenêtre est ouverte, par la saisie faite pendant l'attente ou par
+  l'onglet caché, elle se ferme et le dernier départ demandé se poursuit
+- Une session finie ne retient pas le départ : la saisie non envoyée est perdue, et l'App revient à l'accueil. La garder
+  est à coder (R-ACC-23)
+- Un envoi, comme la relecture qui suit un conflit, sans réponse au bout de 30 secondes est abandonné, renouvellement de
+  la session compris. Le texte reste à envoyer : il part à la frappe suivante, à « Réessayer », au départ ou quand
+  l'onglet est caché
+- Un message d'échec reste jusqu'à ce que le texte soit enregistré, même pendant un nouvel envoi. « Réessayer » envoie
+  aussitôt et met le focus dans le texte. Dans tous les cas, on peut continuer à écrire
+- Après un document changé ailleurs, plus rien n'est envoyé. Le choix entre les deux versions est à coder (R-LIB-48)
+- L'état, le message et la barre restent en vue ensemble au-dessus du texte quand la page défile
 - Un contenu plus récent que l'App se lit sans se modifier : l'éditeur n'est pas chargé et rien n'est envoyé (R-LIB-61).
   « Recharger » recharge la page
 - L'éditeur non chargé laisse lire. Son « Réessayer » vérifie que le serveur répond, puis recharge la page ; sans réponse,
@@ -138,6 +162,8 @@ sa barre](#la-page-de-texte-et-sa-barre).
   l'éditeur est là, sauf si le focus a été mis ailleurs. Ni un enregistrement ni un titre relu ne le déplacent
 - Un lecteur d'écran n'annonce que « Enregistré » et « Non enregistré », quand l'un remplace l'autre : une pause
   d'écriture suivie d'un envoi réussi ne dit rien
+- Un message d'échec est annoncé quand il apparaît, et pas à chaque envoi qui échoue de la même façon. La fenêtre de
+  départ s'ouvre sur « Rester », et fermée par « Rester » ou Échap, rend le focus où il était
 
 ## Éditeur de document
 

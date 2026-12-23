@@ -202,7 +202,7 @@ plus récemment modifié d'abord (R-LIB-58). La liste est relue à chaque ouvert
 - Sous le nom du dossier, « Nouveau document », qui ouvre le
   [formulaire](../bibliotheque/ecrans.md#formulaire-dun-nouveau-document)
 - Chaque titre est un lien vers l'[écran du document](../bibliotheque/ecrans.md#écran-dun-document), d'où « Retour au
-  dossier » revient à la même page
+  dossier » revient à la même page, relue une fois l'enregistrement du document répondu
 - Dossier vide : « Ce dossier est vide. », puis « Un titre seul suffit pour créer un premier document. »
 - Dossier que la campagne n'a pas : « Ce dossier est introuvable. Il n'existe pas, ou vous n'y avez pas accès. »
 - Lecture en échec : « Haversack ne répond pas pour l'instant. Réessayez dans un instant. », avec « Réessayer », qui

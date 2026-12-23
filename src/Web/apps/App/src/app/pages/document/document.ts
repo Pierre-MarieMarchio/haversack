@@ -2,17 +2,19 @@ import { afterRenderEffect, Component, computed, effect, ElementRef, inject, unt
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Button, Loading, Message } from '@haversack/ui';
+import { SessionStore } from '../../core/session/stores/session.store';
 import type { DocumentEditor } from '../../features/library/components/document-editor/document-editor';
 import { pageParams } from '../../features/library/rules/page.rules';
 import { OpenDocumentStore } from '../../features/library/stores/open-document.store';
 import { Frame } from '../../shared/frame/frame';
 import { unavailableMessage } from '../../shared/texts/unavailable-message';
 import { DocumentWriting } from './components/document-writing/document-writing';
+import { LeaveDialog } from './components/leave-dialog/leave-dialog';
 
 const titleBeforeReading = $localize`Haversack`;
 
 @Component({
-  imports: [Button, DocumentWriting, Frame, Loading, Message, RouterLink],
+  imports: [Button, DocumentWriting, Frame, LeaveDialog, Loading, Message, RouterLink],
   providers: [OpenDocumentStore],
   selector: 'app-document-view',
   styleUrl: './document.css',
@@ -21,9 +23,12 @@ const titleBeforeReading = $localize`Haversack`;
 export class DocumentView {
   protected readonly store = inject(OpenDocumentStore);
   protected readonly unavailableMessage = unavailableMessage;
+  private readonly session = inject(SessionStore);
   private readonly router = inject(Router);
   private readonly params = toSignal(inject(ActivatedRoute).params, { requireSync: true });
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
+  private readonly writing = viewChild(DocumentWriting);
+  private readonly leaveDialog = viewChild.required(LeaveDialog);
 
   protected readonly spaceId = computed(() => this.params()['spaceId'] as string);
   private readonly documentId = computed(() => this.params()['documentId'] as string);
@@ -46,6 +51,28 @@ export class DocumentView {
         this.focusTitle();
       }
     });
+
+    // With nothing left to lose, the window has no reason to hold the departure asked for.
+    afterRenderEffect(() => {
+      const dialog = this.leaveDialog();
+
+      if (dialog.isAsking() && this.writing()?.isAllSaved()) {
+        dialog.leave();
+      }
+    });
+  }
+
+  /** What the route asks before this document is left, for another one too. */
+  async mayLeave(): Promise<boolean> {
+    const dialog = this.leaveDialog();
+
+    // Sent again while the window asks, its choice would go to the departure that this one cancels.
+    if (this.isSignedIn() && !dialog.isAsking() && ((await this.writing()?.saveNow()) ?? true)) {
+      return true;
+    }
+
+    // Signed out, the App goes to the home page: asking would keep the text of the account on screen.
+    return !this.isSignedIn() || dialog.ask();
   }
 
   protected retry(): void {
@@ -61,6 +88,10 @@ export class DocumentView {
     if (focused === this.title().nativeElement || focused === document.body) {
       editor.focus();
     }
+  }
+
+  private isSignedIn(): boolean {
+    return this.session.status() === 'signedIn';
   }
 
   private focusTitle(): void {

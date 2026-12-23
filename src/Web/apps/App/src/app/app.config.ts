@@ -1,5 +1,5 @@
 import { ApplicationConfig, inject, provideBrowserGlobalErrorListeners } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withRouterConfig } from '@angular/router';
 import { routes } from './app.routes';
 import { OnlineSession } from './core/session/online/online-session';
 import { SESSION_PORT } from './core/session/ports/session.port';
@@ -11,7 +11,8 @@ import { SPACES_PORT } from './features/spaces/ports/spaces.port';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    // By default, « Back » refused by a guard writes the refused page over the previous one in the history.
+    provideRouter(routes, withRouterConfig({ canceledNavigationResolution: 'computed' })),
     { provide: OnlineSession, useFactory: () => new OnlineSession() },
     { provide: SESSION_PORT, useExisting: OnlineSession },
     { provide: SPACES_PORT, useFactory: () => new OnlineSpaces(inject(OnlineSession).api) },

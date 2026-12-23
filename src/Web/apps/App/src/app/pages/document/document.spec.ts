@@ -113,7 +113,7 @@ async function openWith(
     back: () => [...page().querySelectorAll('main a')].map((link) => [link.textContent, link.getAttribute('href')]),
     content: () => [...page().querySelectorAll('main > h1 ~ *')].map((child) => child.textContent.trim()),
     retry: async () => {
-      const button = present(page().querySelector('button'), 'button « Réessayer »');
+      const button = present(page().querySelector<HTMLButtonElement>('main button'), 'button « Réessayer »');
       button.focus();
       button.click();
       await settle();
@@ -155,7 +155,7 @@ describe('DocumentView', () => {
     expect(titles()).toEqual([['Haversack', true]]);
     expect(content()).toEqual([notFound]);
     expect(back()).toEqual([toSpace]);
-    expect(page().querySelector('button')).toBeNull();
+    expect(page().querySelector('main button')).toBeNull();
   });
 
   it('says that the reading failed, and reads the same document on the next try, the focus on the title', async () => {

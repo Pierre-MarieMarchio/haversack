@@ -7,7 +7,7 @@ import { OpenDocumentStore } from './open-document.store';
 
 const delayAfterTyping = 2000;
 
-type WritingStatus = 'saving' | 'saved' | 'tooLarge' | 'changedElsewhere' | 'failed';
+export type WritingStatus = 'saving' | 'saved' | 'tooLarge' | 'changedElsewhere' | 'failed';
 
 // `behind`: the server holds an earlier send of ours, so only the version was out of date.
 type SendResult = Exclude<WritingStatus, 'saving'> | 'refused' | 'behind';
@@ -154,7 +154,7 @@ export const DocumentWritingStore = signalStore(
     }
 
     async function readAgain(sent: DocumentContent): Promise<SendResult> {
-      const outcome = await port.readDocument(target.spaceId, target.documentId);
+      const outcome = await port.readDocument(target.spaceId, target.documentId, { isAwaited: true });
 
       if (outcome.status !== 'found') {
         return 'failed';

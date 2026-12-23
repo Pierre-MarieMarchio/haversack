@@ -6,10 +6,12 @@ description: Les scénarios qui prouvent que documents, scénarios, dossiers et 
 
 # Bibliothèque : acceptation
 
-Trois scénarios d'US-04-01 sont des tests : « Un document sans titre est refusé » (`DocumentTests`,
+Cinq scénarios d'US-04-01 sont des tests : « Un document sans titre est refusé » (`DocumentTests`,
 `DocumentFieldTests` et le parcours `src/Web/packages/browser-journeys/journeys/create-document-refusal.spec.ts`), « Un
 titre sans contenu est un brouillon valide » (`DocumentFieldTests`) et « La place d'un bloc est son rang dans le
-document » (`DocumentContentSaveTests`). « Créer un document avec un titre seul » l'est en partie : le parcours
+document » (`DocumentContentSaveTests`), « Le document s'enregistre sans action du MJ »
+(`src/Web/apps/App/src/app/pages/document/components/document-writing/document-writing.spec.ts`) et « Quitter le document
+enregistre la dernière saisie » (`src/Web/apps/App/src/app/app.document-routes.spec.ts`). « Créer un document avec un titre seul » l'est en partie : le parcours
 `src/Web/packages/browser-journeys/journeys/create-document.spec.ts` le crée, et
 `src/Web/apps/App/src/app/pages/document/document.spec.ts` tient que l'éditeur s'ouvre. Des dossiers de départ d'un
 espace partagé, `FolderFieldTests` tient les noms et leur ordre, et le parcours
