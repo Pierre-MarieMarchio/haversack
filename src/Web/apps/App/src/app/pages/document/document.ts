@@ -12,6 +12,7 @@ import { DocumentWriting } from './components/document-writing/document-writing'
 import { LeaveDialog } from './components/leave-dialog/leave-dialog';
 
 const titleBeforeReading = $localize`Haversack`;
+const departureLimit = 30_000;
 
 @Component({
   imports: [Button, DocumentWriting, Frame, LeaveDialog, Loading, Message, RouterLink],
@@ -29,6 +30,7 @@ export class DocumentView {
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
   private readonly writing = viewChild(DocumentWriting);
   private readonly leaveDialog = viewChild.required(LeaveDialog);
+  private departureSave: Promise<boolean> | undefined;
 
   protected readonly spaceId = computed(() => this.params()['spaceId'] as string);
   private readonly documentId = computed(() => this.params()['documentId'] as string);
@@ -67,12 +69,22 @@ export class DocumentView {
     const dialog = this.leaveDialog();
 
     // Sent again while the window asks, its choice would go to the departure that this one cancels.
-    if (this.isSignedIn() && !dialog.isAsking() && ((await this.writing()?.saveNow()) ?? true)) {
+    if (this.isSignedIn() && !dialog.isAsking() && (await this.saveForDeparture())) {
       return true;
     }
 
     // Signed out, the App goes to the home page: asking would keep the text of the account on screen.
-    return !this.isSignedIn() || dialog.ask();
+    if (!this.isSignedIn()) {
+      return true;
+    }
+
+    const isLeaving = await dialog.ask();
+
+    if (isLeaving) {
+      this.writing()?.giveUp();
+    }
+
+    return isLeaving;
   }
 
   protected retry(): void {
@@ -88,6 +100,20 @@ export class DocumentView {
     if (focused === this.title().nativeElement || focused === document.body) {
       editor.focus();
     }
+  }
+
+  /**
+   * Resolves to `false` past the limit, and the save goes on. A departure that replaces a waiting one shares its limit:
+   * the person has waited since the first, and only the last one may ask.
+   */
+  private saveForDeparture(): Promise<boolean> {
+    const overTheLimit = () => new Promise<boolean>((resolve) => setTimeout(resolve, departureLimit, false));
+
+    this.departureSave ??= Promise.race([this.writing()?.saveNow() ?? Promise.resolve(true), overTheLimit()]).finally(
+      () => (this.departureSave = undefined),
+    );
+
+    return this.departureSave;
   }
 
   private isSignedIn(): boolean {

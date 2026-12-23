@@ -1,4 +1,4 @@
-import { createApiClient } from '@haversack/api-client';
+import { createApiClient, createBrowserSession, sessionMiddleware } from '@haversack/api-client';
 import { FakeApi, json, type Answer } from '../../../../testing/fake-api';
 import { fakeTheTimeLimit } from '../../../../testing/fake-delay';
 import { OnlineLibrary } from './online-library';
@@ -273,7 +273,7 @@ describe('OnlineLibrary', () => {
 
   describe('saveContent', () => {
     const content = { format: 1, blocks };
-    const save = () => library.saveContent('a-space', 'aria', content, '"7"');
+    const save = () => library.saveContent('a-space', 'aria', content, '"7"', new AbortController().signal);
 
     it('puts the format and the blocks under the version they were written from', async () => {
       api.answer(contentPath, saved);
@@ -300,7 +300,7 @@ describe('OnlineLibrary', () => {
       const read = await library.readDocument('a-space', 'aria');
       const version = read.status === 'found' ? read.version : '';
 
-      const outcome = await library.saveContent('a-space', 'aria', content, version);
+      const outcome = await library.saveContent('a-space', 'aria', content, version, new AbortController().signal);
 
       expect(api.to(contentPath).map((request) => request.headers.get('If-Match'))).toEqual(['"7"']);
       expect(outcome).toEqual({ status: 'saved', version: '"8"' });
@@ -338,6 +338,7 @@ describe('OnlineLibrary', () => {
   describe('with an answer that never comes', () => {
     const never: Answer = () => new Promise<Response>(() => undefined);
     const content = { format: 1, blocks };
+    const kept = () => new AbortController().signal;
 
     beforeEach(() => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
@@ -349,10 +350,10 @@ describe('OnlineLibrary', () => {
       vi.restoreAllMocks();
     });
 
-    async function after30Seconds<T>(call: Promise<T>): Promise<T> {
+    async function after3Minutes<T>(call: Promise<T>): Promise<T> {
       const answered = vi.fn<(outcome: T) => void>();
       void call.then(answered);
-      await vi.advanceTimersByTimeAsync(29_999);
+      await vi.advanceTimersByTimeAsync(179_999);
       expect(answered).not.toHaveBeenCalled();
       await vi.advanceTimersByTimeAsync(1);
 
@@ -360,21 +361,51 @@ describe('OnlineLibrary', () => {
       return answered.mock.calls[0][0];
     }
 
-    it('gives up a send after 30 seconds, not knowing whether the server kept it', async () => {
+    it('gives up a send after 3 minutes, not knowing whether the server kept it', async () => {
       api.answer(contentPath, never);
 
-      const outcome = await after30Seconds(library.saveContent('a-space', 'aria', content, '"7"'));
+      const outcome = await after3Minutes(library.saveContent('a-space', 'aria', content, '"7"', kept()));
 
       expect(outcome).toEqual({ status: 'failed' });
       expect(api.to(contentPath)[0].signal.aborted).toBe(true);
     });
 
-    it('gives up after 30 seconds a reading that a departure waits for', async () => {
+    it('gives up after 3 minutes a send whose token renewal does not answer', async () => {
+      const session = createBrowserSession({ baseUrl: 'http://site.test', fetch: api.fetch });
+      const signedIn = new OnlineLibrary(
+        createApiClient({ baseUrl: 'http://site.test', fetch: api.fetch, middleware: [sessionMiddleware(session)] }),
+      );
+      api.answer(contentPath, () => new Response(null, { status: 401 })).answer('/api/v1/auth/refresh', never);
+
+      const outcome = await after3Minutes(signedIn.saveContent('a-space', 'aria', content, '"7"', kept()));
+
+      expect(outcome).toEqual({ status: 'failed' });
+      expect(api.to('/api/v1/auth/refresh')).toHaveLength(1);
+    });
+
+    it('gives up after 3 minutes a reading that a send waits for', async () => {
       api.answer(documentPath, never);
 
-      const outcome = await after30Seconds(library.readDocument('a-space', 'aria', { isAwaited: true }));
+      const outcome = await after3Minutes(library.readDocument('a-space', 'aria', kept()));
 
       expect(outcome).toEqual({ status: 'unavailable' });
+    });
+
+    it.each([
+      ['a send', contentPath, (givenUp: AbortSignal) => library.saveContent('a-space', 'aria', content, '"7"', givenUp)],
+      ['a reading', documentPath, (givenUp: AbortSignal) => library.readDocument('a-space', 'aria', givenUp)],
+    ])('cuts %s at once when it is given up', async (_call, path, call) => {
+      api.answer(path, never);
+      const givenUp = new AbortController();
+      const answered = vi.fn<() => void>();
+      void call(givenUp.signal).then(answered);
+      await vi.advanceTimersByTimeAsync(0);
+
+      givenUp.abort();
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(answered).toHaveBeenCalledOnce();
+      expect(api.to(path)[0].signal.aborted).toBe(true);
     });
 
     it('lets the reading that opens a document take its time', async () => {
@@ -382,7 +413,7 @@ describe('OnlineLibrary', () => {
       const answered = vi.fn<() => void>();
 
       void library.readDocument('a-space', 'aria').then(answered);
-      await vi.advanceTimersByTimeAsync(60_000);
+      await vi.advanceTimersByTimeAsync(600_000);
 
       expect(answered).not.toHaveBeenCalled();
     });

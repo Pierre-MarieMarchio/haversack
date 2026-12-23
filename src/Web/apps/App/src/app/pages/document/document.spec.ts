@@ -278,7 +278,7 @@ describe('DocumentView', () => {
       await page.type('b');
       await page.elapse(2000);
 
-      expect(page.saveContent).toHaveBeenCalledExactlyOnceWith('brumes', 'brom', textOf('bNain'), '"7"');
+      expect(page.saveContent).toHaveBeenCalledExactlyOnceWith('brumes', 'brom', textOf('bNain'), '"7"', expect.any(AbortSignal));
     });
 
     it('brings nothing of the first back when undoing in the second', async () => {
@@ -308,7 +308,7 @@ describe('DocumentView', () => {
       await page.type('b');
       await page.elapse(2000);
 
-      expect(page.saveContent).toHaveBeenLastCalledWith('brumes', 'brom', textOf('bNain'), '"7"');
+      expect(page.saveContent).toHaveBeenLastCalledWith('brumes', 'brom', textOf('bNain'), '"7"', expect.any(AbortSignal));
     });
   });
 });

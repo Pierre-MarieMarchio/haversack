@@ -41,10 +41,16 @@ export interface LibraryPort {
   listFolders(spaceId: string): Promise<ListFoldersOutcome>;
   listDocuments(spaceId: string, folderId: string, page: number): Promise<ListDocumentsOutcome>;
   createDocument(spaceId: string, folderId: string, title: string, idempotencyKey: string): Promise<CreateDocumentOutcome>;
-  /** With `isAwaited`, a departure waits for this reading: it is given up like a send. */
-  readDocument(spaceId: string, documentId: string, options?: { readonly isAwaited: boolean }): Promise<ReadDocumentOutcome>;
+  /** With `givenUp`, a send waits for this reading: it has a time limit and is cut by the signal, like one. */
+  readDocument(spaceId: string, documentId: string, givenUp?: AbortSignal): Promise<ReadDocumentOutcome>;
   /** `version` is the one the content was written from: another one stored means a conflict, and nothing changes. */
-  saveContent(spaceId: string, documentId: string, content: DocumentContent, version: string): Promise<SaveContentOutcome>;
+  saveContent(
+    spaceId: string,
+    documentId: string,
+    content: DocumentContent,
+    version: string,
+    givenUp: AbortSignal,
+  ): Promise<SaveContentOutcome>;
 }
 
 export const LIBRARY_PORT = new InjectionToken<LibraryPort>('LibraryPort');

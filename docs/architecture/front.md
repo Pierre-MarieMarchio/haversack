@@ -126,11 +126,13 @@ forte](api-http.md#etag-et-if-match), et la donne au store avec la ressource. La
 côté d'elle, dans le seul store qui l'a ouverte, comme `OpenDocumentStore` : ce qui écrit la ressource l'y lit, et l'y
 remplace par la version que l'écriture rend.
 
-Un envoi qu'un départ attend ne peut pas attendre les cinq minutes que [le serveur
-se donne](pipeline-des-requetes.md#taille-du-corps-et-délais) : l'adaptateur en ligne abandonne au bout de 30 secondes
-l'enregistrement d'un document, et la relecture qui suit un conflit. La limite vaut pour l'appel entier : le
-renouvellement du jeton qui précède un renvoi n'écoute aucun signal. Il rend alors la même issue que sans réponse, et
-le signal coupe ce qui partirait ensuite.
+L'envoi suivant attend la réponse du précédent : un appel resté muet bloquerait donc l'enregistrement. L'adaptateur en
+ligne abandonne au bout de 3 minutes l'enregistrement d'un document, et la relecture qui suit un conflit, avant les cinq
+minutes que [le serveur se donne](pipeline-des-requetes.md#taille-du-corps-et-délais). Un document de 1 Mio passe en ce
+temps dès environ 50 kbit/s. La limite vaut pour l'appel entier : le renouvellement du jeton qui précède un renvoi
+n'écoute aucun signal. Il rend alors la même issue que sans réponse, et le signal coupe ce qui partirait ensuite.
+L'attente d'un [départ](#quitter-une-saisie) a sa propre limite, plus courte, qui ne coupe rien. Le store passe aussi à
+ces deux appels son propre signal, qu'il ne lève que pour une saisie abandonnée.
 
 ## Les adresses
 
@@ -178,11 +180,12 @@ migration probable.
 
 La route d'un écran qui enregistre tout seul porte une garde `canDeactivate`, qui appelle l'écran : la route du document
 appelle `DocumentView.mayLeave()`. Tout départ par l'App y passe, un lien, « Précédent » du navigateur et un autre
-paramètre de la même route compris. L'écran envoie ce qui attend et attend la réponse ; en échec, une `ui-dialog`
-demande de rester ou de perdre la saisie. La garde est rappelée quand un second départ survient : la fenêtre ouverte
-répond alors pour le dernier. Si tout finit par être enregistré pendant qu'elle est ouverte, elle se ferme et ce départ
-se poursuit. La garde laisse passer quand la session est finie, sans quoi le texte d'un compte déconnecté
-resterait à l'écran.
+paramètre de la même route compris. L'écran envoie ce qui attend et attend la réponse, 30 secondes au plus ; en échec,
+ou passé ce délai, une `ui-dialog` demande de rester ou de perdre la saisie, sans couper l'envoi en route. Perdre la
+saisie le coupe, et le store du document quitté n'envoie plus rien et ne touche plus au document ouvert. La garde est
+rappelée quand un second départ survient : il partage le délai déjà en cours, et la fenêtre répond pour le dernier. Si
+tout finit par être enregistré pendant qu'elle est ouverte, elle se ferme et ce départ se poursuit. La garde laisse
+passer quand la session est finie, sans quoi le texte d'un compte déconnecté resterait à l'écran.
 
 Le routeur est réglé sur `canceledNavigationResolution: 'computed'` : par défaut, un « Précédent » que la garde refuse
 écrit l'adresse refusée par-dessus la précédente dans l'historique.
@@ -258,7 +261,7 @@ d'Angular à suivre à chaque version.
 | Deux onglets ne ferment pas la session | `src/Web/packages/api-client/test/session.test.ts` pour le verrou, et le [parcours](../guides/tester.md#les-parcours-dans-un-navigateur) `src/Web/packages/browser-journeys/journeys/session.spec.ts`, qui recharge deux onglets en même temps |
 | Aucun appel à l'API sans le témoin d'un compte connecté ici | le parcours `src/Web/packages/browser-journeys/journeys/session.spec.ts`, qui observe les requêtes de l'accueil, et `src/Web/apps/App/src/app/core/session/online/online-session.spec.ts` |
 | Se connecter, un refus qui ne dit jamais pourquoi, se déconnecter de tous les onglets | les parcours `sign-in.spec.ts`, `sign-in-refusal.spec.ts` et `sign-out.spec.ts` de `src/Web/packages/browser-journeys/journeys`, au clavier seul et sans défaut qu'axe voie |
-| Quitter un document envoie la saisie et attend la réponse, demande avant de partir quand elle échoue, garde alors l'éditeur, son annulation et l'historique du navigateur, et laisse passer une session finie | `src/Web/apps/App/src/app/app.document-routes.spec.ts` |
+| Quitter un document envoie la saisie et attend la réponse, 30 secondes au plus, demande avant de partir quand elle échoue ou tarde, garde alors l'éditeur, son annulation et l'historique du navigateur, coupe l'envoi en route quand on part sans lui, et laisse passer une session finie | `src/Web/apps/App/src/app/app.document-routes.spec.ts` |
 | Créer un espace, son refus sans requête, sa panne qui garde la saisie et la clé, la lecture en échec que « Réessayer » relance, et l'espace d'un autre montré comme une adresse qui ne nomme rien | les parcours `create-space.spec.ts`, `create-space-refusal.spec.ts`, `space-unavailable.spec.ts` et `space-not-found.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 | La liste des espaces, le dernier créé en tête, qui en ouvre un, sa liste vide, et sa lecture en échec que « Réessayer » relance | le parcours `space-list.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 | Les dossiers d'une campagne neuve, dans leur ordre, avec leur nombre de documents et sans « Non classés » ; leur lecture en échec et leur liste vide, que « Réessayer » relance en laissant le focus sur le titre | les parcours `create-space.spec.ts` et `folders-unavailable.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |

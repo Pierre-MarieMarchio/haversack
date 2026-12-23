@@ -200,7 +200,7 @@ describe('leaving a document', () => {
 
       await page.click('Retour au dossier');
 
-      expect(page.saveContent).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', textOf('aElfe'), '"1"');
+      expect(page.saveContent).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', textOf('aElfe'), '"1"', expect.any(AbortSignal));
       expect(page.address()).toBe(ariaAddress);
       expect(page.listDocuments).toHaveBeenCalledTimes(lists);
 
@@ -241,7 +241,7 @@ describe('leaving a document', () => {
 
       await page.go(bromAddress);
 
-      expect(page.saveContent).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', textOf('aElfe'), '"1"');
+      expect(page.saveContent).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', textOf('aElfe'), '"1"', expect.any(AbortSignal));
       expect(page.readDocument).toHaveBeenLastCalledWith('brumes', 'aria');
       await answer({ status: 'saved', version: '"2"' });
       expect(page.address()).toBe(bromAddress);
@@ -322,6 +322,23 @@ describe('leaving a document', () => {
       expect(page.windows()).toBe(0);
     });
 
+    it('counts its 30 seconds from the first departure, asks once, and leaves for the second', async () => {
+      const page = await open();
+      page.heldAnswer();
+      await page.type('a');
+      await page.click('Retour au dossier');
+      await page.pass(10_000);
+      await page.go(bromAddress);
+
+      await page.pass(20_000);
+      expect(page.windows()).toBe(1);
+      await page.click('Partir et perdre la saisie');
+
+      expect(page.address()).toBe(bromAddress);
+      await page.pass(10_000);
+      expect(page.windows()).toBe(0);
+    });
+
     it('keeps the window open, sends nothing more, and leaves for the second', async () => {
       const page = await leaveUnsaved();
 
@@ -356,7 +373,31 @@ describe('leaving a document', () => {
 
     expect(page.windows()).toBe(0);
     expect(page.address()).toBe(bromAddress);
-    expect(page.saveContent).toHaveBeenLastCalledWith('brumes', 'aria', textOf('abElfe'), '"2"');
+    expect(page.saveContent).toHaveBeenLastCalledWith('brumes', 'aria', textOf('abElfe'), '"2"', expect.any(AbortSignal));
+  });
+
+  describe.each([
+    ['another document on the same screen', bromAddress],
+    ['its folder', folderAddress],
+  ])('back to a document left unsaved by way of %s', (_way, away) => {
+    it('writes from the version read again, whatever the send it gave up answers then', async () => {
+      const page = await open();
+      const answerGivenUp = page.heldAnswer();
+      await page.type('a');
+      await page.go(away);
+      await page.pass(30_000);
+      await page.click('Partir et perdre la saisie');
+      expect(page.saveContent.mock.calls[0][4].aborted).toBe(true);
+      await page.go(ariaAddress);
+
+      await answerGivenUp({ status: 'saved', version: '"2"' });
+      await page.type('c');
+      await page.pass(2000);
+
+      expect(page.saveContent).toHaveBeenLastCalledWith('brumes', 'aria', textOf('cElfe'), '"1"', expect.any(AbortSignal));
+      expect(page.saveContent).toHaveBeenCalledTimes(2);
+      expect(page.screen.querySelector('ui-message')).toBeNull();
+    });
   });
 
   describe('by the Back button of the browser', () => {
@@ -440,10 +481,13 @@ describe('leaving a document', () => {
     });
   });
 
-  describe('with a server that leaves a send unanswered', () => {
+  describe('with a server slow to answer a send', () => {
     const documentPath = '/api/v1/spaces/brumes/documents/aria';
     const contentPath = `${documentPath}/content`;
     const never = () => new Promise<Response>(() => undefined);
+    const answeredAfter = (milliseconds: number, answer: Response) => () =>
+      new Promise<Response>((resolve) => setTimeout(resolve, milliseconds, answer));
+    const kept = () => new Response(null, { status: 204, headers: { ETag: '"2"' } });
 
     function serverOf(kept = { version: '"1"', value: 'Elfe' }) {
       return new FakeApi().answer(documentPath, () => {
@@ -459,11 +503,10 @@ describe('leaving a document', () => {
       });
     }
 
-    async function leaveAfterTyping(server: FakeApi) {
+    async function typeThere(server: FakeApi) {
       const page = await open(server);
       fakeTheTimeLimit();
       await page.type('a');
-      await page.click('Retour au dossier');
 
       return {
         ...page,
@@ -471,22 +514,138 @@ describe('leaving a document', () => {
       };
     }
 
-    it('asks after 30 seconds, then finds that the send sent again had been kept', async () => {
-      const kept = { version: '"1"', value: 'Elfe' };
-      const server = serverOf(kept);
-      server.answer(contentPath, () => {
-        Object.assign(kept, { version: '"2"', value: 'aElfe' });
-        server.answer(contentPath, () => new Response(null, { status: 412 }));
-        return never();
-      });
+    async function leaveAfterTyping(server: FakeApi) {
+      const page = await typeThere(server);
+      await page.click('Retour au dossier');
+
+      return page;
+    }
+
+    it('keeps a send answered after 60 seconds, without sending it again', async () => {
+      const server = serverOf().answer(contentPath, answeredAfter(60_000, kept()));
+      const page = await typeThere(server);
+
+      await page.pass(2000);
+      await page.pass(60_000);
+
+      expect(page.state()).toBe('Enregistré');
+      expect(page.screen.querySelector('ui-message')).toBeNull();
+      expect(server.to(contentPath)).toHaveLength(1);
+    });
+
+    it('asks a departure after 30 seconds of that send, then goes on by itself once it is answered', async () => {
+      const server = serverOf().answer(contentPath, answeredAfter(60_000, kept()));
       const page = await leaveAfterTyping(server);
 
       await page.pass(29_000);
       expect(page.isAsking()).toBe(false);
       await page.pass(1_000);
       expect(page.isAsking()).toBe(true);
-      expect(page.state()).toBe('Non enregistré');
+      expect(server.to(contentPath)[0].signal.aborted).toBe(false);
+      await page.pass(30_000);
+
+      expect(page.windows()).toBe(0);
+      expect(page.address()).toBe(folderAddress);
+      expect(server.to(contentPath)).toHaveLength(1);
+    });
+
+    it('gives a departure 30 seconds in all, the reading after a conflict included', async () => {
+      const server = serverOf().answer(contentPath, answeredAfter(29_000, new Response(null, { status: 412 })));
+      const page = await leaveAfterTyping(server);
+      server.answer(documentPath, never);
+
+      await page.pass(29_000);
+      expect(server.to(documentPath)).toHaveLength(2);
+      expect(page.isAsking()).toBe(false);
+      await page.pass(1_000);
+
+      expect(page.isAsking()).toBe(true);
+    });
+
+    it.each([
+      ['the send', never, 1],
+      ['the reading after a conflict', () => new Response(null, { status: 412 }), 2],
+    ])('cuts %s when the writer chooses to lose what was typed, and sends nothing more', async (_call, answer, readings) => {
+      const server = serverOf().answer(contentPath, answer);
+      const page = await typeThere(server);
+      if (readings > 1) {
+        server.answer(documentPath, never);
+      }
+      await page.click('Retour au dossier');
+      await page.type('b');
+      await page.pass(30_000);
+      const onItsWay = server.seen.at(-1);
+      expect(onItsWay?.signal.aborted).toBe(false);
+
+      await page.click('Partir et perdre la saisie');
+
+      expect(page.address()).toBe(folderAddress);
+      expect(onItsWay?.signal.aborted).toBe(true);
+      await page.pass(200_000);
+      expect(server.to(contentPath)).toHaveLength(1);
+      expect(server.to(documentPath)).toHaveLength(readings);
+    });
+
+    it('does not cut the send when the writer stays', async () => {
+      const server = serverOf().answer(contentPath, answeredAfter(60_000, kept()));
+      const page = await leaveAfterTyping(server);
+      await page.pass(30_000);
+
       await page.click('Rester');
+
+      expect(server.to(contentPath)[0].signal.aborted).toBe(false);
+      await page.pass(30_000);
+      expect(page.state()).toBe('Enregistré');
+      expect(server.to(contentPath)).toHaveLength(1);
+    });
+
+    it('does not cut the send when the session ends', async () => {
+      const server = serverOf().answer(contentPath, never);
+      const page = await leaveAfterTyping(server);
+
+      await page.signOutElsewhere();
+
+      expect(page.address()).toBe('/');
+      expect(server.to(contentPath)[0].signal.aborted).toBe(false);
+    });
+
+    it.each([
+      ['another document on the same screen', bromAddress],
+      ['its folder', folderAddress],
+    ])('overwrites nothing of a given up send the server writes after all, back by way of %s', async (_way, away) => {
+      const held = { version: '"1"', value: 'Elfe' };
+      const server = serverOf(held).answer(contentPath, never);
+      const page = await typeThere(server);
+      await page.go(away);
+      await page.pass(30_000);
+      await page.click('Partir et perdre la saisie');
+      await page.go(ariaAddress);
+      // The server had the whole send, and writes it after this reading.
+      Object.assign(held, { version: '"2"', value: 'aElfe' });
+      server.answer(contentPath, () => new Response(null, { status: 412 }));
+
+      await page.type('c');
+      await page.pass(2000);
+
+      expect(page.screen.textContent).toContain('Ce document a changé ailleurs.');
+      expect(page.text()).toBe('cElfe');
+      expect(server.to(contentPath).map((request) => request.headers.get('If-Match'))).toEqual(['"1"', '"1"']);
+    });
+
+    it('cuts after 3 minutes a send never answered, then finds that the send sent again had been kept', async () => {
+      const held = { version: '"1"', value: 'Elfe' };
+      const server = serverOf(held);
+      server.answer(contentPath, () => {
+        Object.assign(held, { version: '"2"', value: 'aElfe' });
+        server.answer(contentPath, () => new Response(null, { status: 412 }));
+        return never();
+      });
+      const page = await leaveAfterTyping(server);
+
+      await page.pass(30_000);
+      await page.click('Rester');
+      await page.pass(150_000);
+      expect(page.state()).toBe('Non enregistré');
       await page.click('Réessayer');
 
       expect(page.state()).toBe('Enregistré');
@@ -494,18 +653,17 @@ describe('leaving a document', () => {
       expect(server.to(contentPath).map((request) => request.headers.get('If-Match'))).toEqual(['"1"', '"1"']);
     });
 
-    it('asks after 30 seconds of a token renewal that does not answer, and sends nothing late once it does', async () => {
+    it('cuts after 3 minutes a send waiting for a token renewal, and sends nothing late once it answers', async () => {
       let renew: (answer: Response) => void = () => undefined;
       const server = serverOf()
         .answer(contentPath, () => new Response(null, { status: 401 }))
         .answer('/api/v1/auth/refresh', () => new Promise<Response>((resolve) => (renew = resolve)));
       const page = await leaveAfterTyping(server);
 
-      await page.pass(29_000);
-      expect(page.isAsking()).toBe(false);
-      await page.pass(1_000);
-      expect(page.isAsking()).toBe(true);
+      await page.pass(30_000);
       await page.click('Rester');
+      await page.pass(150_000);
+      expect(page.state()).toBe('Non enregistré');
 
       server.answer(contentPath, () => new Response(null, { status: 204, headers: { ETag: '"2"' } }));
       renew(json(200, tokens));

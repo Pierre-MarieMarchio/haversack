@@ -81,7 +81,7 @@ describe('DocumentWritingStore', () => {
 
     expect(saveContent).not.toHaveBeenCalled();
     await elapse(1);
-    expect(saveContent).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', second, '"1"');
+    expect(saveContent).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', second, '"1"', expect.any(AbortSignal));
   });
 
   it('is saving from the keystroke until the server keeps the content, and keeps the new version', async () => {
@@ -98,6 +98,37 @@ describe('DocumentWritingStore', () => {
     expect(store.status()).toBe('saved');
     expect(opened.version()).toBe('"2"');
     expect(opened.document()).toBe(held);
+  });
+
+  it('once given up, keeps nothing of a save answered late', async () => {
+    const answer = heldAnswer();
+    store.write(first);
+    await pause();
+
+    store.giveUp();
+    answer(saved('"2"'));
+    await elapse(0);
+
+    expect(saveContent.mock.calls[0][4].aborted).toBe(true);
+    expect(opened.version()).toBe('"1"');
+  });
+
+  it('once given up, keeps nothing of a reading answered late, and sends nothing more', async () => {
+    let answer: (outcome: ReadDocumentOutcome) => void = () => undefined;
+    readDocument.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+    saveContent.mockResolvedValueOnce(conflict);
+    store.write(first);
+    await pause();
+
+    store.giveUp();
+    answer(found(first, '"2"'));
+    await elapse(0);
+    store.write(second);
+    await pause();
+
+    await expect(store.flush()).resolves.toBe(false);
+    expect(opened.version()).toBe('"1"');
+    expect(saveContent).toHaveBeenCalledOnce();
   });
 
   it('sends the next content under the version the last save gave', async () => {
@@ -310,7 +341,7 @@ describe('DocumentWritingStore', () => {
     store.write(first);
     await pause();
 
-    expect(readDocument).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', { isAwaited: true });
+    expect(readDocument).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', expect.any(AbortSignal));
     expect(store.status()).toBe('saved');
     expect(opened.version()).toBe('"5"');
     expect(opened.document()?.title).toBe('Aria l’ancienne');

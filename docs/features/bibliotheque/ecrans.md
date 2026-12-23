@@ -115,8 +115,8 @@ sa barre](#la-page-de-texte-et-sa-barre).
   - changé ailleurs : « Ce document a changé ailleurs. Votre texte n'est pas enregistré : copiez-le, puis rechargez la
     page. » ;
   - autre échec : « Votre texte n'est pas enregistré. Il reste à l'écran — vous pouvez réessayer. », avec « Réessayer »
-- Départ d'un document dont le texte n'a pas pu être enregistré, dans une fenêtre : « Votre texte n'est pas
-  enregistré. », avec « Rester » et « Partir et perdre la saisie »
+- Départ d'un document dont le texte n'est pas enregistré, en échec ou toujours en route après 30 secondes, dans une
+  fenêtre : « Votre texte n'est pas enregistré. », avec « Rester » et « Partir et perdre la saisie »
 - Contenu plus récent que l'App : « Ce document vient d'une version plus récente d'Haversack. Rechargez la page pour le
   modifier. », avec « Recharger »
 - Éditeur non chargé : « L'éditeur n'a pas pu s'ouvrir. Vous pouvez lire le document, ou réessayer. », avec
@@ -139,11 +139,18 @@ sa barre](#la-page-de-texte-et-sa-barre).
 - Si le texte n'a pas pu être enregistré, la fenêtre de départ s'ouvre. « Rester » ou Échap ne change rien : ni
   l'adresse, ni le texte, ni « Annuler ». Un second départ, avant que le premier soit réglé, le remplace : il n'y a
   qu'une fenêtre, et « Partir et perdre la saisie » suit le dernier
-- Si tout finit par être enregistré pendant que la fenêtre est ouverte, par la saisie faite pendant l'attente ou par
-  l'onglet caché, elle se ferme et le dernier départ demandé se poursuit
+- Un départ attend 30 secondes au plus pour tout ce qui reste à envoyer, un conflit et sa relecture compris ; un second
+  départ pendant l'attente ne la prolonge pas. Passé ce délai, la fenêtre s'ouvre sans couper l'envoi en route, et
+  « Rester » le laisse aboutir
+- « Partir et perdre la saisie » coupe l'envoi en route, avec la relecture et le renvoi qui l'attendaient, et plus rien
+  n'est envoyé du document quitté. Ni la fenêtre, ni la fin de la session, ni l'onglet caché ne coupent un envoi. Si le
+  serveur l'avait déjà reçu en entier et l'écrit après que le document a été relu, la frappe suivante le dit changé
+  ailleurs, et n'écrase rien
+- Si tout finit par être enregistré pendant que la fenêtre est ouverte, par l'envoi resté en route, par la saisie faite
+  pendant l'attente ou par l'onglet caché, elle se ferme et le dernier départ demandé se poursuit
 - Une session finie ne retient pas le départ : la saisie non envoyée est perdue, et l'App revient à l'accueil. La garder
   est à coder (R-ACC-23)
-- Un envoi, comme la relecture qui suit un conflit, sans réponse au bout de 30 secondes est abandonné, renouvellement de
+- Un envoi, comme la relecture qui suit un conflit, sans réponse au bout de 3 minutes est abandonné, renouvellement de
   la session compris. Le texte reste à envoyer : il part à la frappe suivante, à « Réessayer », au départ ou quand
   l'onglet est caché
 - Un message d'échec reste jusqu'à ce que le texte soit enregistré, même pendant un nouvel envoi. « Réessayer » envoie

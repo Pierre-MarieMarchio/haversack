@@ -1,30 +1,38 @@
 import type { Editor } from '@tiptap/core';
-import type { Node as PageNode, ResolvedPos } from '@tiptap/pm/model';
+import type { Node as PageNode } from '@tiptap/pm/model';
 import { sinkListItem } from '@tiptap/pm/schema-list';
 import type { EditorState, Transaction } from '@tiptap/pm/state';
 import { maxListLevels } from '../../rules/content.rules';
 
 const isList = (node: PageNode) => node.type.name === 'bulletList' || node.type.name === 'orderedList';
 
-function listsAround(position: ResolvedPos): readonly PageNode[] {
-  return Array.from({ length: position.depth }, (_, depth) => position.node(position.depth - depth)).filter(isList);
+export function nearestList({ selection: { $from } }: EditorState): PageNode | undefined {
+  return Array.from({ length: $from.depth }, (_, up) => $from.node($from.depth - up)).find(isList);
 }
 
-export function nearestList(state: EditorState): PageNode | undefined {
-  return listsAround(state.selection.$from)[0];
-}
-
+// Counting the levels on the way down: it runs at each keystroke, and resolving each item would cost too much.
 export function tooDeepItem(page: PageNode): number | undefined {
-  let found: number | undefined;
-  page.descendants((node, position) => {
-    if (found === undefined && node.type.name === 'listItem' && listsAround(page.resolve(position)).length > maxListLevels) {
-      found = position;
+  function firstIn(node: PageNode, start: number, levels: number): number | undefined {
+    let position = start;
+
+    for (const child of node.children) {
+      if (child.type.name === 'listItem' && levels > maxListLevels) {
+        return position;
+      }
+
+      const found = child.isTextblock ? undefined : firstIn(child, position + 1, isList(child) ? levels + 1 : levels);
+
+      if (found !== undefined) {
+        return found;
+      }
+
+      position += child.nodeSize;
     }
 
-    return found === undefined;
-  });
+    return undefined;
+  }
 
-  return found;
+  return firstIn(page, 0, 0);
 }
 
 export function indented(state: EditorState): Transaction | undefined {

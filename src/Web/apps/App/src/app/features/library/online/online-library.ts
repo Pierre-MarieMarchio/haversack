@@ -10,22 +10,34 @@ import type {
   SaveContentOutcome,
 } from '../ports/library.port';
 
-// The server allows itself five minutes to answer, which a departure would wait out.
-const answerLimit = 30_000;
+// A whole document, 1 MiB, is sent in this time from about 50 kbit/s up.
+const answerLimit = 180_000;
 
 /**
- * Answers `undefined` for a call that failed or that is over the limit, whatever it still waits for: the renewal of the
- * token, before a call is sent again, hears no signal. What is sent after the limit is cut by the signal.
+ * Answers `undefined` for a call that failed, is over the limit or is given up, whatever it still waits for: the renewal
+ * of the token, before a call is sent again, hears no signal. What is sent after that is cut by the signal.
  */
-function answeredInTime<T>(call: (signal: AbortSignal) => Promise<T>): Promise<T | undefined> {
-  const signal = AbortSignal.timeout(answerLimit);
-  const overTheLimit = new Promise<undefined>((resolve) => {
-    signal.addEventListener('abort', () => {
+function answeredInTime<T>(givenUp: AbortSignal, call: (signal: AbortSignal) => Promise<T>): Promise<T | undefined> {
+  // Not `AbortSignal.any`: Safari 17.0 to 17.3, which Angular supports, have none.
+  const cut = new AbortController();
+
+  for (const source of [AbortSignal.timeout(answerLimit), givenUp]) {
+    source.addEventListener(
+      'abort',
+      () => {
+        cut.abort(source.reason);
+      },
+      { signal: cut.signal },
+    );
+  }
+
+  const whenCut = new Promise<undefined>((resolve) => {
+    cut.signal.addEventListener('abort', () => {
       resolve(undefined);
     });
   });
 
-  return Promise.race([call(signal).catch(() => undefined), overTheLimit]);
+  return Promise.race([call(cut.signal).catch(() => undefined), whenCut]);
 }
 
 export class OnlineLibrary implements LibraryPort {
@@ -109,14 +121,14 @@ export class OnlineLibrary implements LibraryPort {
   async readDocument(
     spaceId: string,
     documentId: string,
-    options?: { readonly isAwaited: boolean },
+    givenUp?: AbortSignal,
   ): Promise<ReadDocumentOutcome> {
     const read = (signal: AbortSignal | null) =>
       this.api.GET('/api/v1/spaces/{spaceId}/documents/{documentId}', {
         params: { path: { spaceId, documentId } },
         signal,
       });
-    const answer = options?.isAwaited ? await answeredInTime(read) : await read(null).catch(() => undefined);
+    const answer = givenUp ? await answeredInTime(givenUp, read) : await read(null).catch(() => undefined);
     const data = answer?.data;
     const version = answer === undefined ? undefined : entityTag(answer.response);
 
@@ -144,8 +156,9 @@ export class OnlineLibrary implements LibraryPort {
     documentId: string,
     { format, blocks }: DocumentContent,
     version: string,
+    givenUp: AbortSignal,
   ): Promise<SaveContentOutcome> {
-    const answer = await answeredInTime((signal) =>
+    const answer = await answeredInTime(givenUp, (signal) =>
       this.api.PUT('/api/v1/spaces/{spaceId}/documents/{documentId}/content', {
         params: { path: { spaceId, documentId } },
         body: { contentFormat: format, blocks: [...blocks] },

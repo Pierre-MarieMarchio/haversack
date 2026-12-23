@@ -8,8 +8,9 @@ description: Ce que le projet mesure et avec quel outil, le premier relevé du s
 
 **Aucun parcours d'Haversack n'est encore mesuré.** Les deux premiers relevés portent sur la page d'exemple d'Angular,
 la même dans les deux apps : un point de départ technique, pas un résultat du produit. L'accueil de l'App et l'écran d'un
-document ont depuis [leur ligne](#relevés-suivants) et [le jeu long](#le-jeu-long), sans relevé avant et après une
-optimisation. Aucun progrès n'est donc démontré.
+document ont depuis [leur ligne](#relevés-suivants) et [le jeu long](#le-jeu-long). Un seul relevé avant et après une
+optimisation : [la frappe dans une liste](#la-borne-des-listes-corrigée), sans la pile. Aucun progrès d'un parcours
+entier n'est démontré.
 
 ## Relevé du 15 décembre 2026
 
@@ -154,19 +155,34 @@ suivante : l'attente de cette image en fait partie, environ 17 ms à 60 images p
 
 Au-delà de 1 Mio, le serveur répond `413` `document.tooLarge`, l'écran donne la limite et le texte reste.
 
-- **La frappe dans une liste passe 50 ms** en médiane sur un processeur lent et près de 1 Mio : 56 à 59 ms sur trois
-  passages. Au début, au milieu et à la fin, la médiane a été de 41 à 58 ms sur ces mêmes passages. Rien n'est optimisé.
-- **Où part le temps**, sur 200 frappes de ce cas, fonctions chronométrées une à une : la borne des 5 niveaux de liste
-  (`tooDeepItem`, qui situe chaque élément de liste du document à chaque frappe) prend 15 ms par frappe ; la barre,
+- **La frappe dans une liste passait 50 ms** en médiane sur un processeur lent et près de 1 Mio : 56 à 59 ms sur trois
+  passages. Au début, au milieu et à la fin, la médiane a été de 41 à 58 ms sur ces mêmes passages. La borne des listes a
+  été [corrigée depuis](#la-borne-des-listes-corrigée).
+- **Où partait le temps**, sur 200 frappes de ce cas, fonctions chronométrées une à une : la borne des 5 niveaux de liste
+  (`tooDeepItem`, qui situait chaque élément de liste du document à chaque frappe) prenait 15 ms par frappe ; la barre,
   4 ms en moyenne, et bien plus dans une liste, où « Augmenter le retrait » refait le même contrôle ; le retrait des
   caractères que la base ne garde pas, 2 ms ; la lecture de la page en blocs, 0,6 ms. Ensemble, environ 22 des 24 ms de
   script d'une frappe. Le reste de la frappe est ProseMirror, Angular et l'affichage, non séparés.
-- **L'enregistrement part sans compression.** Près de 1 Mio, il prend 16 s à 512 kbit/s. L'App abandonne au bout de
-  30 s : sous environ 280 kbit/s en envoi, un tel document ne s'enregistrerait plus.
+- **L'enregistrement part sans compression.** Près de 1 Mio, il prend 16 s à 512 kbit/s. L'App coupe un envoi resté sans
+  réponse au bout de 3 minutes : sous environ 50 kbit/s en envoi, un tel document ne s'enregistrerait plus.
 
 Le script, `pnpm --filter "*browser-journeys" measure` depuis `src/Web`, demande une pile démarrée, dont il lit les ports
 comme les parcours, avec [les limites de débit relevées](../../../guides/tester.md#les-parcours-dans-un-navigateur). Il
 écrit un fichier par relevé et dure environ deux minutes.
+
+### La borne des listes corrigée
+
+`tooDeepItem` compte désormais les niveaux en descendant le document, sans entrer dans les paragraphes ni les titres.
+Relevé du 23 décembre 2026, fait **sans la pile** : la construction de production, servie avec une fausse API par un
+script jetable, qui n'est pas au dépôt, avant et après la correction, en alternance. Même Chromium, même fenêtre, même
+contenu de près de 1 Mio, processeur ralenti quatre fois, 50 frappes dans une liste au milieu, trois passages. La machine
+servait aussi à d'autres travaux (charge de 7 à 9 sur 16 fils) : ces durées ne se comparent pas à celles du tableau.
+
+| Frappe dans une liste, près de 1 Mio, processeur lent | Avant | Après |
+|---|---|---|
+| Médiane, par passage | 55, 55 et 58 ms | 35, 31 et 40 ms |
+| Pire des 50, par passage | 85, 84 et 111 ms | 68, 63 et 87 ms |
+| Script par frappe | 31 à 34 ms | 6 à 8 ms |
 
 ## Pas encore mesuré
 

@@ -37,12 +37,15 @@ export const DocumentWritingStore = signalStore(
     const maybeKept = new Set<DocumentContent>();
     let delay: ReturnType<typeof setTimeout> | undefined;
     let sending: Promise<boolean> | undefined;
-    let isDestroyed = false;
+    let isClosed = false;
+    const givenUp = new AbortController();
 
-    destroyRef.onDestroy(() => {
-      isDestroyed = true;
+    destroyRef.onDestroy(close);
+
+    function close(): void {
+      isClosed = true;
       stopDelay();
-    });
+    }
 
     function stopDelay(): void {
       clearTimeout(delay);
@@ -65,7 +68,7 @@ export const DocumentWritingStore = signalStore(
 
     /** Resolves to whether all that was written is saved. */
     function send(): Promise<boolean> {
-      if (isDestroyed || store.status() === 'changedElsewhere') {
+      if (isClosed || store.status() === 'changedElsewhere') {
         return Promise.resolve(false);
       }
 
@@ -119,7 +122,7 @@ export const DocumentWritingStore = signalStore(
     }
 
     function hasMoreToSend(): boolean {
-      return !isDestroyed && store.status() === 'saving';
+      return !isClosed && store.status() === 'saving';
     }
 
     async function sendAfterDelay(): Promise<void> {
@@ -138,14 +141,19 @@ export const DocumentWritingStore = signalStore(
         return 'failed';
       }
 
-      const outcome = await port.saveContent(target.spaceId, target.documentId, content, version);
+      const outcome = await port.saveContent(target.spaceId, target.documentId, content, version, givenUp.signal);
+
+      // The same document may be open again: a late answer no longer says anything of it.
+      if (isClosed) {
+        return 'failed';
+      }
 
       switch (outcome.status) {
         case 'saved':
           opened.keepVersion(target.documentId, outcome.version);
           return 'saved';
         case 'conflict':
-          return isDestroyed ? 'failed' : readAgain(content);
+          return readAgain(content);
         case 'refused':
         case 'tooLarge':
         case 'failed':
@@ -154,9 +162,9 @@ export const DocumentWritingStore = signalStore(
     }
 
     async function readAgain(sent: DocumentContent): Promise<SendResult> {
-      const outcome = await port.readDocument(target.spaceId, target.documentId, { isAwaited: true });
+      const outcome = await port.readDocument(target.spaceId, target.documentId, givenUp.signal);
 
-      if (outcome.status !== 'found') {
+      if (isClosed || outcome.status !== 'found') {
         return 'failed';
       }
 
@@ -180,8 +188,13 @@ export const DocumentWritingStore = signalStore(
     }
 
     return {
+      /** Cuts what is on its way, and nothing more is sent: the writer chose to lose it. */
+      giveUp(): void {
+        close();
+        givenUp.abort();
+      },
       write(content: DocumentContent): void {
-        if (isDestroyed || store.status() === 'changedElsewhere') {
+        if (isClosed || store.status() === 'changedElsewhere') {
           return;
         }
 

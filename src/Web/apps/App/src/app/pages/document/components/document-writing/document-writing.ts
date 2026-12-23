@@ -47,6 +47,10 @@ export class DocumentWriting {
     return this.writing.flush();
   }
 
+  giveUp(): void {
+    this.writing.giveUp();
+  }
+
   // A hidden tab may be closed before the delay ends.
   protected saveIfHidden(): void {
     if (document.visibilityState === 'hidden') {

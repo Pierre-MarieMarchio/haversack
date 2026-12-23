@@ -135,7 +135,7 @@ describe('DocumentWriting', () => {
       expect(saveContent).not.toHaveBeenCalled();
       await elapse(100);
 
-      expect(saveContent).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', textContent([paragraph('s Elfe')]), '"1"');
+      expect(saveContent).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', textContent([paragraph('s Elfe')]), '"1"', expect.any(AbortSignal));
     });
 
     it('shows whether it is saved, and announces only that it is or is not, not each pause', async () => {
@@ -245,7 +245,7 @@ describe('DocumentWriting', () => {
 
       await turnTab('hidden');
 
-      expect(saveContent).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', textContent([paragraph('aElfe')]), '"1"');
+      expect(saveContent).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', textContent([paragraph('aElfe')]), '"1"', expect.any(AbortSignal));
     });
 
     it('sends nothing with nothing typed', async () => {
