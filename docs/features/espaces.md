@@ -7,9 +7,9 @@ description: Ce que la feature espaces apportera, créer un espace, y inviter de
 # Espaces
 
 **Seules la création, la lecture et la liste des espaces sont codées**, sur le serveur et dans l'App, où le tableau de
-bord montre la liste et la vue campagne ne montre encore que le nom de l'espace, ses dossiers et leurs documents. Le reste de
-cette page et celles de son dossier décrivent ce que le code devra faire ; [le domaine](espaces/domaine.md) dit ce qui
-existe.
+bord montre la liste et la vue campagne ne montre encore que le nom de l'espace, ses dossiers et leurs documents. Le
+reste de cette page et celles de son dossier décrivent ce que le code devra faire ; [le domaine](espaces/domaine.md) dit
+ce qui existe.
 
 ## Ce que cela apporte
 

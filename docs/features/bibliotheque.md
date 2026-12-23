@@ -9,8 +9,8 @@ description: Ce que fera la feature bibliothèque, qui range et protège tous le
 **Une part est codée.** Une campagne ou un one-shot naît avec ses cinq dossiers, une route les liste, la vue campagne
 les montre avec leur nombre de documents et liste ceux du dossier ouvert, deux passages de maintenance les réparent, et
 ils partent avec le compte. Un document se crée avec son titre et se relit, par l'API et dans l'App. La feature
-bibliothèque gardera le contenu durable d'un espace : documents, dossiers, types et liens. Le reste de cette page et celles de son dossier décrivent ce que le code
-devra faire ; [le domaine](bibliotheque/domaine.md) dit ce qui existe.
+bibliothèque gardera le contenu durable d'un espace : documents, dossiers, types et liens. Le reste de cette page et
+celles de son dossier décrivent ce que le code devra faire ; [le domaine](bibliotheque/domaine.md) dit ce qui existe.
 
 ## Ce que cela apporte
 
@@ -90,28 +90,32 @@ Chacun des deux passages a son interrupteur, sous
 
 `StarterFolderConcurrencyTests` et `StarterFolderServiceTests` tiennent qu'un espace reçoit un seul jeu de dossiers,
 `FolderFieldTests` ce que la route des dossiers répond et refuse, leurs comptes compris, et `ListFoldersTests` qui peut
-lire. `FolderRepairPassTests` tient
-ce que les deux passages réparent sur la base, `CreateMissingStarterFoldersTests` et
-`EraseFoldersOfVanishedSpacesTests` leurs lots et leur bail, `LibraryErasureServiceTests` ce qu'un effacement retire,
-et `LibraryJobsTests` leurs interrupteurs.
-`DocumentTests` tient ce qu'est un document, `DocumentPlacementServiceTests` son dossier, `CreateDocumentTests` et
-`GetDocumentTests` qui l'atteint, et `DocumentFieldTests` ce que ces deux routes répondent, refusent et écrivent.
-`SpaceDocumentLimitPolicyTests` tient la limite de documents, `DocumentRegistrationServiceTests` ce qui se fait sous le
-verrou, et `DocumentLimitTests` la limite contre la base, deux créations simultanées comprises.
-`ListDocumentsTests` tient qui liste un dossier, `DocumentCollectionPolicyTests` et `DocumentSortMapTests` l'ordre et
-les tailles de page, et `DocumentListTests` ce que la liste répond et refuse.
+lire. `FolderRepairPassTests` tient ce que les deux passages réparent sur la base, `CreateMissingStarterFoldersTests` et
+`EraseFoldersOfVanishedSpacesTests` leurs lots et leur bail, `LibraryErasureServiceTests` ce qu'un effacement retire, et
+`LibraryJobsTests` leurs interrupteurs. `DocumentTests` tient ce qu'est un document, `DocumentPlacementServiceTests` son
+dossier, `CreateDocumentTests` et `GetDocumentTests` qui l'atteint, et `DocumentFieldTests` ce que ces deux routes
+répondent, refusent et écrivent. `SpaceDocumentLimitPolicyTests` tient la limite de documents,
+`DocumentRegistrationServiceTests` ce qui se fait sous le verrou, et `DocumentLimitTests` la limite contre la base, deux
+créations simultanées comprises. `ListDocumentsTests` tient qui liste un dossier, `DocumentCollectionPolicyTests` et
+`DocumentSortMapTests` l'ordre et les tailles de page, et `DocumentListTests` ce que la liste répond et refuse.
 `FolderErasureTests` tient que les dossiers et les documents partent avec les espaces d'un compte supprimé, ou restent
-avec eux, et que le passage de maintenance efface ceux d'un espace disparu. Dans
-l'App, les specs de `src/Web/apps/App/src/app/features/library` tiennent ce que l'adaptateur rend de chaque réponse,
-qu'une réponse en retard ne remplace pas celle d'un autre espace, d'un autre dossier, d'une autre page, d'un autre
-document ou d'une autre ouverture du formulaire, R-LIB-22, les pages de la liste, ce que le formulaire refuse et garde, sa
-clé d'idempotence, le focus, les annonces et les textes montrés ; celles de `src/Web/apps/App/src/app/pages/folder`, de
+avec eux, et que le passage de maintenance efface ceux d'un espace disparu. Dans l'App, les specs de
+`src/Web/apps/App/src/app/features/library` tiennent ce que l'adaptateur rend de chaque réponse, qu'une réponse en
+retard ne remplace pas celle d'un autre espace, d'un autre dossier, d'une autre page, d'un autre document ou d'une autre
+ouverture du formulaire, R-LIB-22, les pages de la liste, ce que le formulaire refuse et garde, sa clé d'idempotence, le
+focus, les annonces et les textes montrés ; celles de `src/Web/apps/App/src/app/pages/folder`, de
 `src/Web/apps/App/src/app/pages/space` et de `src/Web/apps/App/src/app/pages/document`, ce que l'adresse ouvre, et
-`src/Web/apps/App/src/app/app.folder-routes.spec.ts`, le passage d'un dossier à un document et son retour. Dans un navigateur,
-au clavier et contrôlés par axe, le parcours `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` montre les
-dossiers d'une campagne neuve, et `src/Web/packages/browser-journeys/journeys/folders-unavailable.spec.ts` leur lecture
-en échec et leur liste vide. Les [scénarios d'acceptation](bibliotheque/acceptation.md) deviendront des tests avec leur
-code, et chaque cas d'accès direct par identifiant un test d'intégration.
+`src/Web/apps/App/src/app/app.folder-routes.spec.ts`, le passage d'un dossier à un document et son retour. Dans un
+navigateur, au clavier et contrôlés par axe, le parcours
+`src/Web/packages/browser-journeys/journeys/create-space.spec.ts` montre les dossiers d'une campagne neuve, et
+`src/Web/packages/browser-journeys/journeys/folders-unavailable.spec.ts` leur lecture en échec et leur liste vide ;
+`src/Web/packages/browser-journeys/journeys/create-document.spec.ts` crée un document et le relit,
+`src/Web/packages/browser-journeys/journeys/create-document-refusal.spec.ts` joue ses refus,
+`src/Web/packages/browser-journeys/journeys/document-pages.spec.ts` les pages de la liste,
+`src/Web/packages/browser-journeys/journeys/documents-unavailable.spec.ts` la liste en échec, et
+`src/Web/packages/browser-journeys/journeys/document-not-found.spec.ts` un document et un dossier introuvables. Les
+[scénarios d'acceptation](bibliotheque/acceptation.md) deviendront des tests avec leur code, et chaque cas d'accès
+direct par identifiant un test d'intégration.
 
 ## Décisions
 

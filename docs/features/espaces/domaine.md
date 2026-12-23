@@ -6,15 +6,14 @@ description: Les agrégats, états, événements, ports, flux et tables de la fe
 
 # Espaces : domaine
 
-Une part est codée : l'agrégat `Space` avec `id`, `ownerId`, `name`, `description`, `gameSystem`, `type` et
-`Create()`, l'énumération `SpaceType` sans `PERSONAL`, la table `Spaces` avec les colonnes de ces champs, de l'audit,
-de la version et de la date du tri, la liste des espaces d'un propriétaire, l'événement `SpaceCreated`, qui porte
-l'identifiant de l'espace et l'heure, le port `ISpaceAccess`, qui ne reconnaît que le propriétaire, le port
-`ISpaceDirectory`, qui énumère les espaces par lots et dit lesquels existent encore, sans leur type, et, à la
-suppression d'un compte, l'effacement de ses espaces, de leurs dossiers et de leurs documents. Un espace naît sans son membre `OWNER` :
-`SpaceMemberships` attend le
-[ticket T57](https://github.com/Pierre-MarieMarchio/haversack/issues/65), qui devra aussi créer ce membre pour les
-espaces déjà là. Jusque-là, `ownerId` seul dit à qui est l'espace.
+Une part est codée : l'agrégat `Space` avec `id`, `ownerId`, `name`, `description`, `gameSystem`, `type` et `Create()`,
+l'énumération `SpaceType` sans `PERSONAL`, la table `Spaces` avec les colonnes de ces champs, de l'audit, de la version
+et de la date du tri, la liste des espaces d'un propriétaire, l'événement `SpaceCreated`, qui porte l'identifiant de
+l'espace et l'heure, le port `ISpaceAccess`, qui ne reconnaît que le propriétaire, le port `ISpaceDirectory`, qui
+énumère les espaces par lots et dit lesquels existent encore, sans leur type, et, à la suppression d'un compte,
+l'effacement de ses espaces, de leurs dossiers et de leurs documents. Un espace naît sans son membre `OWNER` :
+`SpaceMemberships` attend le [ticket T57](https://github.com/Pierre-MarieMarchio/haversack/issues/65), qui devra aussi
+créer ce membre pour les espaces déjà là. Jusque-là, `ownerId` seul dit à qui est l'espace.
 
 Le reste n'est pas codé. Les noms de types et d'opérations sont ceux à employer ; leurs signatures se fixeront avec le
 code. Les règles citées par leur identifiant sont dans [Règles](regles.md).

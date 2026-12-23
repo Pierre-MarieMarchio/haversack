@@ -1,20 +1,13 @@
 import type { Locator, Page } from '@playwright/test';
 import { expectNoAccessibilityViolations } from '../src/accessibility.ts';
-import { expect, test, type Account } from '../src/account.ts';
-import { app } from '../src/apps.ts';
+import { expect, test } from '../src/account.ts';
+import { firstFolderAddress } from '../src/folders.ts';
 import { tabTo } from '../src/keyboard.ts';
 import { openSpaceCreation } from '../src/new-space.ts';
 import { signInWithKeyboard } from '../src/sign-in.ts';
+import { createSpace } from '../src/spaces.ts';
 
-const { origin } = app('App');
 const listReading = '**/api/v1/spaces?*';
-
-async function createSpace(page: Page, account: Account, name: string, type: 'CAMPAIGN' | 'ONE_SHOT'): Promise<string> {
-  const headers = { Authorization: `Bearer ${account.accessToken}` };
-  const created = await page.request.post(`${origin}/api/v1/spaces`, { headers, data: { name, type } });
-  expect(created.status(), await created.text()).toBe(201);
-  return ((await created.json()) as { id: string }).id;
-}
 
 async function boxOf(target: Locator) {
   const box = await target.boundingBox();
@@ -61,10 +54,13 @@ test('the dashboard lists a campaign and a one-shot, the last created first, and
   await expectNoAccessibilityViolations(page);
 
   await tabTo(page, page.getByRole('link', { name: 'Les Brumes' }));
+  const firstFolder = firstFolderAddress(page);
   await page.keyboard.press('Enter');
 
   await expect(page.getByRole('heading', { level: 1, name: 'Les Brumes' })).toBeVisible();
-  await expect(page).toHaveURL(`${origin}/spaces/${campaign}`);
+  const address = await firstFolder;
+  expect(address).toContain(`/spaces/${campaign}/`);
+  await expect(page).toHaveURL(address);
   await expectNoAccessibilityViolations(page);
 });
 

@@ -261,6 +261,9 @@ après la suite, relancer la pile de développement avec `--build` pour qu'elle 
 - **La limite de 10 connexions par minute et par adresse** est relevée pour la seule pile des parcours : la pile Compose
   la lit dans `RATE_LIMITING_AUTHENTICATION_PERMIT_LIMIT`, 10 sans elle, et `dotnet cleanarch journeys` la pose. Un
   compte coûte deux appels comptés.
+- **La limite de 300 requêtes par minute et par adresse**, elle, reste celle de la pile, et tous les parcours partent de
+  la même adresse. Un parcours qui demanderait beaucoup de données sert la réponse dans le navigateur au lieu de les
+  créer, comme `src/Web/packages/browser-journeys/journeys/document-pages.spec.ts` sa liste de documents.
 - **Axe** (`@axe-core/playwright`, licence MPL-2.0, jamais livré) contrôle chaque écran visité, en thème clair puis
   sombre : un parcours appelle `expectNoAccessibilityViolations`, de
   `src/Web/packages/browser-journeys/src/accessibility.ts`, sur chaque écran. Il ne voit qu'une partie des défauts :

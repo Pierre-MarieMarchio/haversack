@@ -1,10 +1,9 @@
 import { expectNoAccessibilityViolations } from '../src/accessibility.ts';
 import { expect, test } from '../src/account.ts';
+import { emptyStarterFolders } from '../src/folders.ts';
 import { tabTo } from '../src/keyboard.ts';
 import { openSpaceCreation } from '../src/new-space.ts';
 import { signInWithKeyboard } from '../src/sign-in.ts';
-
-const starterFolders = ['Personnages', 'Joueurs', 'Scénarios', 'Notes'];
 
 const firstReads = [
   {
@@ -28,7 +27,7 @@ for (const { situation, firstAnswer, role, message } of firstReads) {
     await page.keyboard.type('Les Brumes');
     await page.keyboard.press('Enter');
     const folders = page.getByRole('main').getByRole('listitem');
-    await expect(folders).toHaveText(starterFolders);
+    await expect(folders).toHaveText(emptyStarterFolders);
 
     let release = (): void => undefined;
     const released = new Promise<void>((resolve) => (release = resolve));
@@ -57,7 +56,7 @@ for (const { situation, firstAnswer, role, message } of firstReads) {
     await expectNoAccessibilityViolations(page);
     release();
 
-    await expect(folders).toHaveText(starterFolders);
+    await expect(folders).toHaveText(emptyStarterFolders);
     await expect(title).toBeFocused();
     expect(reads).toBe(2);
   });

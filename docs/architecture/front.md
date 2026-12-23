@@ -11,12 +11,13 @@ interdite, le marquage des textes, la session, son premier store (`SessionStore`
 déconnecter (l'accueil, la connexion, le tableau de bord et le profil), et deux features. `spaces` a son port, son
 adaptateur en ligne, ses trois stores, `NewSpaceStore`, `OpenSpaceStore` et `SpaceListStore`, la liste des espaces, que
 le tableau de bord montre, la création d'un espace, qu'il ouvre, et la vue d'un espace. `library` montre dans cette vue
-les dossiers, avec leur nombre de documents, et la liste par pages de ceux du dossier ouvert, y crée un document, et en lit
-un sur son propre écran : son port, son adaptateur en ligne, ses stores `FoldersStore`, `DocumentsStore`,
-`NewDocumentStore` et `OpenDocumentStore`, et les règles qui cachent « Non classés » et choisissent les pages. La vue d'un
-espace fournit `FoldersStore`, que lit l'écran du dossier, son écran enfant. Le reste de la page fixe les règles que le code de l'App devra suivre. Comment l'App tourne
-à côté de l'API et l'appelle est dans [Front web](../features/front-web.md) ; ses couleurs, ses composants et ses
-tailles sont dans [le système de design](systeme-de-design.md).
+les dossiers, avec leur nombre de documents, et la liste par pages de ceux du dossier ouvert, y crée un document, et en
+lit un sur son propre écran : son port, son adaptateur en ligne, ses stores `FoldersStore`, `DocumentsStore`,
+`NewDocumentStore` et `OpenDocumentStore`, et les règles qui cachent « Non classés » et choisissent les pages. La vue
+d'un espace fournit `FoldersStore`, que lit l'écran du dossier, son écran enfant. Le reste de la page fixe les règles
+que le code de l'App devra suivre. Comment l'App tourne à côté de l'API et l'appelle est dans [Front
+web](../features/front-web.md) ; ses couleurs, ses composants et ses tailles sont dans [le système de
+design](systeme-de-design.md).
 
 Une règle vaut partout : prendre la dernière version stable d'Angular et de ses paquets, jamais une API marquée
 expérimentale.
@@ -231,6 +232,9 @@ d'Angular à suivre à chaque version.
 | Se connecter, un refus qui ne dit jamais pourquoi, se déconnecter de tous les onglets | les parcours `sign-in.spec.ts`, `sign-in-refusal.spec.ts` et `sign-out.spec.ts` de `src/Web/packages/browser-journeys/journeys`, au clavier seul et sans défaut qu'axe voie |
 | Créer un espace, son refus sans requête, sa panne qui garde la saisie et la clé, la lecture en échec que « Réessayer » relance, et l'espace d'un autre montré comme une adresse qui ne nomme rien | les parcours `create-space.spec.ts`, `create-space-refusal.spec.ts`, `space-unavailable.spec.ts` et `space-not-found.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 | La liste des espaces, le dernier créé en tête, qui en ouvre un, sa liste vide, et sa lecture en échec que « Réessayer » relance | le parcours `space-list.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
-| Les dossiers d'une campagne neuve, dans leur ordre et sans « Non classés » ; leur lecture en échec et leur liste vide, que « Réessayer » relance en laissant le focus sur le titre | les parcours `create-space.spec.ts` et `folders-unavailable.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
+| Les dossiers d'une campagne neuve, dans leur ordre, avec leur nombre de documents et sans « Non classés » ; leur lecture en échec et leur liste vide, que « Réessayer » relance en laissant le focus sur le titre | les parcours `create-space.spec.ts` et `folders-unavailable.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
+| Créer un document dans le dossier ouvert, le relire à son adresse et le trouver en tête de la liste, un titre répété compris ; son refus sous le champ sans requête, et la limite ou la panne, dont la réponse est simulée, qui gardent le titre et la clé | les parcours `create-document.spec.ts` et `create-document-refusal.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
+| Les pages d'une liste de documents, servie par le parcours : leur adresse, le focus et l'annonce au changement de page, la page retrouvée au retour d'un document, et une page trop loin qui mène à la dernière | le parcours `document-pages.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
+| La liste des documents en échec, que « Réessayer » relance en laissant le focus sur le nom du dossier, et un document ou un dossier introuvable | les parcours `documents-unavailable.spec.ts` et `document-not-found.spec.ts` du même dossier, au clavier seul et sans défaut qu'axe voie |
 
 Chacun s'écrit avec le code qu'il tient, et se voit échouer une fois.

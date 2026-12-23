@@ -158,8 +158,8 @@ Le détail des projets et le trajet d'une requête sont dans
 
 La [carte des features](cahier-des-charges.md#carte-des-features) montre qui dépend de qui. Voici le détail. Ce qui
 vient des comptes existe ; entre espaces et la bibliothèque, seuls l'accès à un espace, la liste des espaces existants,
-sans leur type, et l'effacement de leurs dossiers et de leurs documents sont codés ; le reste est prévu. Le port appartient à la feature qui
-possède la donnée.
+sans leur type, et l'effacement de leurs dossiers et de leurs documents sont codés ; le reste est prévu. Le port
+appartient à la feature qui possède la donnée.
 
 ### Ports
 
