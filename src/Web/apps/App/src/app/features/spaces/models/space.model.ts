@@ -12,6 +12,11 @@ export interface Space {
   readonly name: string;
 }
 
+export interface SpaceLimit {
+  readonly active: number;
+  readonly limit: number;
+}
+
 export interface SpaceSummary {
   readonly id: string;
   readonly name: string;

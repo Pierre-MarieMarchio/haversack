@@ -200,4 +200,38 @@ describe('OnlineSpaces', () => {
       expect(outcome).toEqual({ status: 'unavailable' });
     });
   });
+
+  describe('readLimit', () => {
+    const limitPath = `${spacesPath}/limit`;
+
+    it('gives the active spaces and the limit the API holds', async () => {
+      api.answer(limitPath, () => json(200, { active: 2, limit: 3 }));
+
+      const outcome = await spaces.readLimit();
+
+      expect(outcome).toEqual({ status: 'read', spaceLimit: { active: 2, limit: 3 } });
+      expect(api.to(limitPath).map((request) => request.method)).toEqual(['GET']);
+    });
+
+    it('gives numbers for what the API writes as text', async () => {
+      api.answer(limitPath, () => json(200, { active: '2', limit: '10' }));
+
+      const outcome = await spaces.readLimit();
+
+      expect(outcome).toEqual({ status: 'read', spaceLimit: { active: 2, limit: 10 } });
+    });
+
+    it.each<[string, Answer]>([
+      ['a network failure', networkFailure],
+      ['a session that ended', () => json(401, { code: 'auth.unauthorized' })],
+      ['a server error', () => json(500, { code: 'unexpected' })],
+      ['a success that is no limit', () => new Response('<html></html>', { status: 200 })],
+    ])('is unavailable on %s', async (_name, answer) => {
+      api.answer(limitPath, answer);
+
+      const outcome = await spaces.readLimit();
+
+      expect(outcome).toEqual({ status: 'unavailable' });
+    });
+  });
 });

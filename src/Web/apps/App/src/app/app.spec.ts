@@ -31,9 +31,10 @@ async function open(url: string, ...restores: RestoreOutcome[]) {
       };
     },
   };
-  const spaces: Pick<SpacesPort, 'read' | 'list'> = {
+  const spaces: Pick<SpacesPort, 'read' | 'list' | 'readLimit'> = {
     read: () => Promise.resolve({ status: 'notFound' }),
     list: () => Promise.resolve({ status: 'listed', spaces: [] }),
+    readLimit: () => Promise.resolve({ status: 'unavailable' }),
   };
   TestBed.configureTestingModule({
     providers: [{ provide: SESSION_PORT, useValue: port }, { provide: SPACES_PORT, useValue: spaces }, provideRouter(routes)],

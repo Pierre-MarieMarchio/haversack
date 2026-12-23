@@ -1,6 +1,12 @@
 import { isProblemDetails, type ApiClient, type components } from '@haversack/api-client';
 import type { SpaceDraft, SpaceSummary } from '../models/space.model';
-import type { CreateSpaceOutcome, ListSpacesOutcome, ReadSpaceOutcome, SpacesPort } from '../ports/spaces.port';
+import type {
+  CreateSpaceOutcome,
+  ListSpacesOutcome,
+  ReadSpaceLimitOutcome,
+  ReadSpaceOutcome,
+  SpacesPort,
+} from '../ports/spaces.port';
 
 const retriesWhileInProgress = 3;
 const retryDelayInMilliseconds = 1000;
@@ -39,6 +45,14 @@ export class OnlineSpaces implements SpacesPort {
     return answer?.data === undefined
       ? { status: 'unavailable' }
       : { status: 'listed', spaces: answer.data.items.flatMap(toSpaceSummaries) };
+  }
+
+  async readLimit(): Promise<ReadSpaceLimitOutcome> {
+    const answer = await this.api.GET('/api/v1/spaces/limit').catch(() => undefined);
+
+    return answer?.data === undefined
+      ? { status: 'unavailable' }
+      : { status: 'read', spaceLimit: { active: Number(answer.data.active), limit: Number(answer.data.limit) } };
   }
 
   private post(draft: SpaceDraft, idempotencyKey: string) {
