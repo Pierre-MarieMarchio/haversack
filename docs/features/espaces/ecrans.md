@@ -139,6 +139,9 @@ local est à coder.
   l'erreur. La saisie reste et peut être renvoyée : si une place s'est libérée, l'espace est créé.
 - Nombre de la limite : l'App le lit après le refus. Le formulaire reste en cours d'envoi jusqu'à la réponse, et aucun
   message ne s'affiche avant elle. S'il ne peut pas être lu, c'est le message de l'erreur qui s'affiche.
+- Place de ces deux messages : juste au-dessus de « Créer la campagne ». Après un envoi qui laisse le formulaire ouvert,
+  le message et le bouton sont amenés ensemble dans la vue, sans déplacer le focus : sur une petite fenêtre, le message
+  serait sinon hors de la vue, et rien ne semblerait changer. La maquette, elle, dessine le message d'erreur en tête.
 
 **Accessibilité** : quitter un champ en erreur annonce le message sans déplacer le focus (NFR-ACC-02). Un envoi refusé
 place le focus sur le premier champ en erreur ([les formulaires](../../architecture/front.md#les-formulaires)).

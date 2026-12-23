@@ -48,7 +48,8 @@ test('the counter goes up to the limit, where « Nouvelle campagne » explains i
   await expectNoAccessibilityViolations(page);
 });
 
-test('a creation refused because the limit was reached meanwhile says so, keeps the input and the focus, with the keyboard alone', async ({ page, account }) => {
+test('a creation refused because the limit was reached meanwhile says so in view on a short window, sent from the button or from the name, keeps the input and the focus, with the keyboard alone', async ({ page, account }) => {
+  await page.setViewportSize({ width: 667, height: 375 });
   await createTwoSpaces(page, account);
   await signInWithKeyboard(page, account);
   await openSpaceCreation(page);
@@ -64,11 +65,20 @@ test('a creation refused because the limit was reached meanwhile says so, keeps 
   await page.keyboard.press('Enter');
 
   await expect(page.getByRole('alert')).toHaveText(limitReached);
+  await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 });
+  await expect(send).toBeInViewport({ ratio: 1 });
   await expect(name).toHaveValue('La Cale');
   await expect(description).toHaveValue('Une enquête dans le brouillard.');
   await expect(send).toBeFocused();
   await expect(page).toHaveURL(`${origin}/spaces/new`);
   await expectNoAccessibilityViolations(page);
+
+  await tabTo(page, name);
+  await expect(page.getByRole('alert')).not.toBeInViewport();
+  await page.keyboard.press('Enter');
+
+  await expect(page.getByRole('alert')).toBeInViewport({ ratio: 1 });
+  await expect(name).toBeFocused();
 });
 
 for (const width of [1280, 320]) {

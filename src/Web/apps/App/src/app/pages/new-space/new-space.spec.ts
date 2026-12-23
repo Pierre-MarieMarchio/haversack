@@ -11,6 +11,7 @@ import {
   type ReadSpaceLimitOutcome,
   type SpacesPort,
 } from '../../features/spaces/ports/spaces.port';
+import { stubScrollIntoView } from '../../../testing/scroll-into-view';
 import { NewSpace } from './new-space';
 
 @Component({ template: '' })
@@ -60,6 +61,7 @@ function screenOf(harness: RouterTestingHarness) {
 }
 
 async function open(...outcomes: CreateSpaceOutcome[]) {
+  stubScrollIntoView();
   const create = vi.fn<SpacesPort['create']>();
   const readLimit = vi.fn<SpacesPort['readLimit']>().mockResolvedValue(limitOf(3));
   for (const outcome of outcomes) {
@@ -170,6 +172,22 @@ describe('NewSpace', () => {
       await harness.fixture.whenStable();
       expect(message()).toBe(limitMessage(3));
     });
+  });
+
+  it.each<[string, CreateSpaceOutcome, string]>([
+    ['failure', { status: 'unavailable' }, failure],
+    ['limit', limitReached, limitMessage(3)],
+  ])('shows the %s message in the form, between the last field and the button', async (_case, outcome, text) => {
+    const { page, message, send } = await open(outcome);
+
+    await send('Les Brumes');
+    await vi.waitFor(() => {
+      expect(message()).toBe(text);
+    });
+
+    const alert = present(page.querySelector('[role="alert"]'), 'message');
+    expect(alert.parentElement?.previousElementSibling).toBe([...page.querySelectorAll('form ui-field')].at(-1));
+    expect(alert.nextElementSibling).toBe(page.querySelector('form button[type="submit"]'));
   });
 
   it('says that the creation failed when the limit cannot be read after the refusal', async () => {

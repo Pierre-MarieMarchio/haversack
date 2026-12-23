@@ -14,5 +14,8 @@
       <option value="ONE_SHOT" i18n>One-shot</option>
     </select>
   </ui-field>
-  <button uiButton type="submit" i18n>Créer la campagne</button>
+  <div class="send-block" #sendBlock>
+    <ng-content />
+    <button uiButton type="submit" i18n>Créer la campagne</button>
+  </div>
 </form>

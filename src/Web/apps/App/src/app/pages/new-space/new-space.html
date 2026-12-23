@@ -2,14 +2,15 @@
   <a routerLink="/" i18n>Retour au tableau de bord</a>
   <h1 i18n>Créer une campagne</h1>
   <p i18n>Un espace partagé pour préparer et mener votre table.</p>
-  @if (store.status() === 'failed') {
-    <ui-message tone="danger">
-      @if (store.reachedLimit(); as limit) {
-        {{ limitReachedMessage(limit) }}
-      } @else {
-        <ng-container i18n>La création n'a pas abouti. Vos informations sont conservées — vous pouvez réessayer.</ng-container>
-      }
-    </ui-message>
-  }
-  <app-space-form [save]="create" />
+  <app-space-form [save]="create">
+    @if (store.status() === 'failed') {
+      <ui-message tone="danger">
+        @if (store.reachedLimit(); as limit) {
+          {{ limitReachedMessage(limit) }}
+        } @else {
+          <ng-container i18n>La création n'a pas abouti. Vos informations sont conservées — vous pouvez réessayer.</ng-container>
+        }
+      </ui-message>
+    }
+  </app-space-form>
 </app-frame>

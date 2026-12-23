@@ -1,4 +1,14 @@
-import { afterNextRender, Component, input, signal } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  DestroyRef,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { form, FormField, FormRoot, required, validate, type FieldTree, type SchemaPath } from '@angular/forms/signals';
 import { Button, Field, FieldControl } from '@haversack/ui';
 import type { SpaceDraft, SpaceType } from '../../models/space.model';
@@ -23,6 +33,9 @@ interface SpaceEntry {
 export class SpaceForm {
   readonly save = input.required<(draft: SpaceDraft) => Promise<void>>();
 
+  private readonly sendBlock = viewChild.required<ElementRef<HTMLElement>>('sendBlock');
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly entry = signal<SpaceEntry>({ name: '', description: '', gameSystem: '', type: 'CAMPAIGN' });
   protected readonly spaceForm = form(
     this.entry,
@@ -35,7 +48,10 @@ export class SpaceForm {
     },
     {
       submission: {
-        action: () => this.save()(this.draft()),
+        action: async () => {
+          await this.save()(this.draft());
+          this.revealSendBlock();
+        },
         onInvalid: (root) => {
           root().errorSummary()[0]?.fieldTree().focusBoundControl();
         },
@@ -48,6 +64,20 @@ export class SpaceForm {
     afterNextRender(() => {
       this.spaceForm.name().focusBoundControl();
     });
+  }
+
+  // What a send that stayed here has to say sits by the button, which a short window leaves below its edge.
+  private revealSendBlock(): void {
+    if (this.destroyRef.destroyed) {
+      return;
+    }
+
+    afterNextRender(
+      () => {
+        this.sendBlock().nativeElement.scrollIntoView({ block: 'nearest' });
+      },
+      { injector: this.injector },
+    );
   }
 
   protected errorOf(field: FieldTree<string>): string | undefined {
