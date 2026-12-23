@@ -162,6 +162,21 @@ public sealed class JourneysPlanTests
             .ShouldBeGreaterThan(300, "the stack's own limit is 300 requests a minute, which a full run of the journeys comes close to.");
     }
 
+    [Theory]
+    [InlineData("RateLimiting__AuthenticationPermitLimit: ${RATE_LIMITING_AUTHENTICATION_PERMIT_LIMIT:-10}")]
+    [InlineData("RateLimiting__GlobalPermitLimit: ${RATE_LIMITING_GLOBAL_PERMIT_LIMIT:-300}")]
+    public void TheApi_ReadsEachRaisedLimit_FromTheVariableTheJourneysSet(string setting)
+    {
+        string key = setting[..(setting.IndexOf(':', StringComparison.Ordinal) + 1)];
+
+        File.ReadLines(Path.Combine(Repository.Root, "docker-compose.yml"))
+            .Select(line => line.Trim())
+            .Where(line => line.StartsWith(key, StringComparison.Ordinal))
+            .ShouldBe(
+                [setting],
+                "a limit the journeys raise reaches the API only through this line: without it, or with a fixed value, their stack keeps the API's own limit.");
+    }
+
     [Fact]
     public void AVariableTheEnvironmentAlreadyDefines_IsLeftToIt()
     {
