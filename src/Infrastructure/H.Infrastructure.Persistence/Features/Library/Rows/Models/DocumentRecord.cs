@@ -13,6 +13,8 @@ internal sealed class DocumentRecord : IAuditable
 
     public string Title { get; set; } = string.Empty;
 
+    public string SearchTitle { get; } = string.Empty;
+
     public Visibility Visibility { get; set; }
 
     public uint Version { get; set; }

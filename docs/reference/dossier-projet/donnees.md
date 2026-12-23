@@ -193,7 +193,7 @@ socle y ajoute les auteurs de suivi, `CreatedBy` et `LastModifiedBy`, et la vers
 | `FolderId` | uuid | Oui | Dossier qui le range |
 | `TypeId` | uuid | Non | Type. Prévu |
 | `Title` | texte, 500 | Oui | Titre |
-| `SearchTitle` | texte, 500 | Oui | Titre sans casse ni accents, pour la recherche. Prévu |
+| `SearchTitle` | texte | Oui | Titre simplifié, calculé par la base, [pour la recherche](../../features/recherche/domaine.md#ce-que-la-base-doit-offrir). Sans limite propre : un titre de 500 caractères peut en donner davantage |
 | `ContentFormat` | entier | Oui | Version du format des blocs. Prévu |
 | `Properties` | JSON | Non | Propriétés du type. Prévu |
 | `Visibility` | liste | Oui | `GM_ONLY` au départ, `PUBLIC`, `PLAYER_PRIVATE`. Seul `GM_ONLY` existe dans le code |
@@ -291,7 +291,7 @@ Les durées et l'effacement sont dans
 
 **Fait.** La première migration crée les schémas `identity`, `files` et `platform`, `AddSpaces` le schéma `spaces`,
 `AddSpaceListOrder` la colonne et l'index du tri des espaces, `AddLibrary` le schéma `library` avec les dossiers, et
-`AddDocuments` les documents. Leur forme exacte
+`AddDocuments` les documents, et `AddSearchTitle` leur titre simplifié. Leur forme exacte
 est dans `src/Infrastructure/H.Infrastructure.Auth/Migrations` et
 `src/Infrastructure/H.Infrastructure.Persistence/Migrations`.
 

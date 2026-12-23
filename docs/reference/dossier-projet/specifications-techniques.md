@@ -29,9 +29,8 @@ Toutes sont en place. Les raisons de chaque choix sont dans
 | Suivi | OpenTelemetry | [Observabilité](../../features/observabilite.md) |
 | Livraison | Images Docker, GitHub Actions | [Build et CI](../../guides/build-et-ci.md) |
 
-Prévu, et absent du code : SignalR pour le [temps réel](../../architecture/temps-reel.md), IndexedDB pour le
-[mode local](../../features/mode-local/domaine.md), l'extension PostgreSQL `pg_trgm` pour la
-[recherche](../../features/recherche/domaine.md#ce-que-la-base-doit-offrir).
+Prévu, et absent du code : SignalR pour le [temps réel](../../architecture/temps-reel.md) et IndexedDB pour le
+[mode local](../../features/mode-local/domaine.md).
 
 ## Principes propres à Haversack
 

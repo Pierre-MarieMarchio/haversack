@@ -6,7 +6,8 @@ description: Comment la recherche interroge les autres features, dans quel ordre
 
 # Recherche : domaine
 
-Rien n'est codé. Les noms de types ci-dessous sont des esquisses, à fixer avec le code.
+Seul [le titre simplifié](#ce-que-la-base-doit-offrir) est codé, dans la bibliothèque. La recherche elle-même ne
+l'est pas : les noms de types ci-dessous sont des esquisses, à fixer avec le code.
 
 ## Ce que la feature possède
 
@@ -55,13 +56,56 @@ peut pas être vide : il ne convient ni au groupement, ni à un type absent
 
 ## Ce que la base doit offrir
 
-- Un index sur le titre simplifié qui serve une recherche au milieu du mot. Sous PostgreSQL, c'est un index GIN à
-  trigrammes, qui demande l'extension `pg_trgm`. Il appartient à la bibliothèque, avec la table.
-- Une comparaison sans casse ni accents, hors de l'alphabet anglais aussi (R-SEA-02). La bibliothèque garde pour cela
-  une colonne `SearchTitle` : le titre en minuscules, accents retirés, « œ » écrit « oe ». Le texte cherché
-  passe par la même fonction. Le navigateur en a une jumelle pour le mode local, et les mêmes exemples testent
-  les deux.
-- Un texte d'un ou deux caractères ne profite pas de l'index. La requête reste bornée à un espace.
+Une comparaison sans casse ni accents, hors de l'alphabet anglais aussi (R-SEA-02). La bibliothèque garde pour cela
+une colonne `SearchTitle`, que PostgreSQL calcule du titre par la fonction `library.simplify_title`. Le texte cherché
+passera par la même fonction. Le mode local en aura une jumelle dans le navigateur, testée par les mêmes exemples.
+
+La fonction, dans l'ordre : décompose le texte (NFKD), le met en minuscules, retire les accents et les caractères
+invisibles, écrit des lettres simples, puis retire les espaces des bords.
+
+| Ce qui est retiré | Caractères |
+|---|---|
+| Accents | U+0300 à U+036F, U+1AB0 à U+1AFF, U+1DC0 à U+1DFF, U+20D0 à U+20FF, U+FE20 à U+FE2F |
+| Caractères invisibles | U+00AD, U+200B à U+200F, U+202A à U+202E, U+2060, U+2066 à U+2069, U+FE00 à U+FE0F, U+FEFF |
+
+| Ce qui est remplacé | Par |
+|---|---|
+| « œ », « æ », « ß », « þ » | « oe », « ae », « ss », « th » |
+| « ø », « ł », « đ », « ð », « ħ », « ŧ », « ı » | « o », « l », « d », « d », « h », « t », « i » |
+| « ς » | « σ » |
+| Les apostrophes courbes « ‘ » et « ’ » | L'apostrophe droite |
+
+La décomposition écrit aussi une espace insécable, fine comprise, comme une espace ordinaire.
+
+| Titre | Forme simplifiée |
+|---|---|
+| « Forêt », le « ê » en un ou en deux caractères | « foret » |
+| « Œuvre du Cœur » | « oeuvre du coeur » |
+| « Æther æ » | « aether ae » |
+| « Øre før » | « ore for » |
+| « Straße STRAẞE » | « strasse strasse » |
+| « Łódź łuk » | « lodz luk » |
+| « Đurđevac » | « durdevac » |
+| « Ð óðinn » | « d odinn » |
+| « Þór þ » | « thor th » |
+| « Ħaħ », « Ŧaŧ » | « hah », « tat » |
+| « DİYARBAKIR », « Diyarbakır » | « diyarbakir » |
+| « ΟΔΥΣΣΕΎΣ », « Οδυσσεύς » | « οδυσσευσ » |
+| « CŒUR ÆTHER ØRE ŁÓDŹ ΣΩ » | « coeur aether ore lodz σω » |
+| « L’auberge », « ‘Varek’ » | « l'auberge », « 'varek' » |
+| « 10 % », avec une espace insécable ou fine insécable | « 10 % » |
+| « Alpha » entouré d'espaces, insécables comprises | « alpha » |
+| « № 3 » | « no 3 » |
+| « Ёлка », « й » | « елка », « и » |
+| « a » et « b » séparés par des accents de chaque plage | « ab » |
+| « Drakon » coupé par un caractère invisible de chaque famille | « drakon » |
+| « كَتَبَ », « דָג », avec leurs voyelles | Inchangés |
+| « が », « か » | « か » suivi de U+3099, et « か » : ils restent distincts |
+| Un accent isolé, « ¨ », U+00AD ou U+200B seul | Texte vide |
+
+Aucun index ne sert cette colonne. Mesuré le 23 décembre 2026 avec 2 000 documents par espace, un index à
+trigrammes (`pg_trgm`) ne gagne rien : un mot courant prend 0,68 ms sans lui et 9,8 ms avec, un mot absent 0,36 ms
+dans les deux cas.
 
 Le texte cherché fait 100 caractères au plus, limite du template
 ([constantes](../../reference/configuration.md#non-configurable)).

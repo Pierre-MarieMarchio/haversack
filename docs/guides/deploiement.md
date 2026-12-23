@@ -74,6 +74,10 @@ Hors de Development, l'API ne touche jamais à son schéma. Appliquer les migrat
 qui les attend, avec un compte de base de données qui détient les droits DDL ; l'utilisateur d'exécution de
 l'API n'en détient aucun.
 
+La base est un PostgreSQL 17 ou plus : la fonction qui
+[simplifie les titres](../architecture/modele-de-persistance.md#texte-et-temps) s'appuie sur la collation intégrée
+`pg_c_utf8`, qu'une version antérieure n'a pas.
+
 ```bash
 dotnet cleanarch migrations bundle
 ```

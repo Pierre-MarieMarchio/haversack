@@ -11,7 +11,7 @@ Une part est codée : l'agrégat `Folder` avec `Id`, `SpaceId`, `Name`, `Order`,
 dossiers d'un espace, et les deux passages qui créent les dossiers manquants et effacent le contenu des espaces
 disparus. S'y ajoutent l'agrégat `Document` avec `Id`, `SpaceId`,
 `FolderId`, `Title`, `Visibility`, dont la seule valeur est `GM_ONLY`, et `Create(space, folder, title)`, la table
-`Documents`, la création d'un document, dans la limite de documents d'un espace, sa lecture, la liste des documents
+`Documents` avec son titre simplifié, `SearchTitle`, que la base calcule, la création d'un document, dans la limite de documents d'un espace, sa lecture, la liste des documents
 d'un dossier par pages et le nombre de documents de chaque dossier. Dossiers et documents s'effacent avec les espaces
 d'un compte supprimé. Le reste, dont les types, les blocs, les liens, les tags, la corbeille, l'auteur et
 `CanBeReadBy`, est prévu : les noms anglais de cette page fixent le vocabulaire, le code les confirmera. Ce qui est
@@ -573,7 +573,7 @@ erDiagram
         uuid FolderId FK
         uuid TypeId FK "nullable"
         varchar Title "500"
-        varchar SearchTitle "sans casse ni accents"
+        text SearchTitle "calculé du titre"
         int ContentFormat "version du format des blocs"
         jsonb Properties "nullable"
         varchar Visibility "GM_ONLY par défaut"
@@ -611,11 +611,12 @@ les partages déjà faits.
 `Folders` et `Documents` portent aussi les dates et auteurs d'audit, et la version de la ligne, fournis par le
 template.
 
+`SearchTitle` n'a pas d'index : [la recherche](../recherche/domaine.md#ce-que-la-base-doit-offrir) dit pourquoi.
+
 | Index | Sert à |
 |---|---|
 | `Documents` : `SpaceId`, `FolderId`, date de modification, `Id` | Ouvrir un dossier, le plus récemment modifié d'abord (R-LIB-58), et compter les documents d'un dossier et de l'espace |
 | `Documents` : `SpaceId`, `TypeId`, lignes `ACTIVE` | Lister les scénarios ou les fiches de personnage d'un espace |
-| `Documents` : `SearchTitle` en trigrammes, lignes `ACTIVE` | Chercher une partie de titre. Demande l'extension `pg_trgm` |
 | `Documents` : `TrashedAt`, lignes `TRASHED` | Vider la corbeille |
 | `Documents` : `AuthorId`, lignes `PLAYER_PRIVATE` | Effacer les données d'un compte |
 | `DocumentBlocks` : unique sur `DocumentId`, `Order` | Lire un document, et R-LIB-47 |

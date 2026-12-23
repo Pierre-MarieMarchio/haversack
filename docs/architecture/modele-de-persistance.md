@@ -254,11 +254,16 @@ puisque cette base ne promet pas de lire `\[` comme un `[` littéral. Compose in
 `--locale=C` : la base compare donc le texte octet par octet, un index unique distingue `a` de `A`, et un
 accent compte.
 
-**Les accents demandent ICU, pas encore activé.** Le build met `InvariantGlobalization` à `true`, et .NET ne sait alors pas
-décomposer « ê » en « e » et son accent : un essai rend « Forêt » inchangé. La recherche doit pourtant trouver « Forêt »
-pour « foret » (R-SEA-02). Elle activera donc ICU dans l'API, plutôt que l'extension `unaccent` de PostgreSQL : la règle
-reste dans le code, à côté de sa jumelle du navigateur, et les mêmes exemples testent les deux. L'image devra passer à la
-variante `chiseled-extra`, qui contient ICU : sa base pèse 69 Mio compressés au lieu de 54, mesurés le 17 décembre 2026.
+**Les titres se comparent dans la base.** La recherche doit trouver « Forêt » pour « foret » (R-SEA-02). La fonction
+`library.simplify_title`, créée par la migration `AddSearchTitle`, met un titre en minuscules sous la collation
+`pg_c_utf8`, en retire les accents et les caractères invisibles et écrit certaines lettres en lettres simples ; la
+colonne calculée `SearchTitle` de `Documents` la garde à jour. [La recherche](../features/recherche/domaine.md#ce-que-la-base-doit-offrir)
+dit quels caractères, avec des exemples. PostgreSQL ne recalcule pas une colonne quand sa fonction change : la
+migration qui change la fonction doit aussi recalculer la colonne.
+
+L'API reste sans ICU. Simplifier en C# aurait demandé l'image `chiseled-extra`, qui contient ICU et pèse 69 Mio
+compressés au lieu de 54, mesurés le 17 décembre 2026, et une tâche pour remplir les documents existants. Le prix de
+la base : la règle est écrite en SQL, et ses tests demandent Docker.
 
 Un titre se garde tel qu'il est saisi. Seule la copie qui sert à chercher est simplifiée.
 

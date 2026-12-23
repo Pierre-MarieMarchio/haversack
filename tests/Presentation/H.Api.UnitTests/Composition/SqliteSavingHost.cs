@@ -168,7 +168,10 @@ internal sealed partial class SqliteSavingHost : IAsyncDisposable
         string script = scope.ServiceProvider.GetRequiredService<TContext>().Database.GenerateCreateScript();
 
         await using var command = connection.CreateCommand();
-        command.CommandText = XminColumn().Replace(script, "\"xmin\" INTEGER NOT NULL DEFAULT 1");
+        // SQLite has neither xmin nor the functions the migrations create in PostgreSQL.
+        command.CommandText = XminColumn()
+            .Replace(script, "\"xmin\" INTEGER NOT NULL DEFAULT 1")
+            .Replace("library.simplify_title(\"Title\")", "lower(\"Title\")", StringComparison.Ordinal);
         await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
