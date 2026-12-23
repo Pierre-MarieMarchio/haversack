@@ -50,7 +50,9 @@ Rien à régler. Le nombre de résultats rendus et la longueur du texte cherché
 
 `SearchServiceTests` et `SearchInputPolicyTests` tiennent qui cherche et quel texte est accepté ; `SearchTests`, ce que
 la route trouve, répond, refuse et n'écrit pas dans les journaux ; `ForeignRecordTests`, l'espace d'un autre ;
-`SimplifiedTitleTests` et `SearchTitleMigrationTests`, le titre simplifié. Dans le front, les specs de la feature
+`SimplifiedTitleTests` et `SearchTitleMigrationTests`, le titre simplifié. `RequestLogRedactionTests` tient qu'aucun
+contexte de base de l'API ne journalise les valeurs de ses paramètres SQL, et `WebNginxTests`, qu'aucun `nginx.conf` ne
+nomme `$request_body`, le corps d'une requête ; il ne lit pas le journal. Dans le front, les specs de la feature
 `search`, de la vue d'un espace et de celle d'un document tiennent ce que l'écran envoie et montre. Les
 [parcours](../guides/tester.md#les-parcours-dans-un-navigateur)
 `src/Web/packages/browser-journeys/journeys/search.spec.ts` et

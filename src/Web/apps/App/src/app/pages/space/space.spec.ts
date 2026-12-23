@@ -638,13 +638,16 @@ describe('a search from the view of its space', () => {
 });
 
 describe('a view of its space reached to open the folders', () => {
-  async function arrive() {
-    const view = await openAt('/spaces/brumes/documents/aria', foldersOf, found, found);
+  async function arrive({
+    state = { focusFolders: true },
+    nextRead = found,
+  }: { state?: Record<string, unknown>; nextRead?: ReadSpaceOutcome | Promise<ReadSpaceOutcome> } = {}) {
+    const view = await openAt('/spaces/brumes/documents/aria', foldersOf, found, nextRead);
     const router = TestBed.inject(Router);
     const settle = () => view.harness.fixture.whenStable();
     const title = () => view.page().querySelector('app-folder-list h2');
 
-    await router.navigate(['/spaces', 'brumes', 'folders', 'notes'], { state: { focusFolders: true } });
+    await router.navigate(['/spaces', 'brumes', 'folders', 'notes'], { state });
     await settle();
 
     return { ...view, router, settle, title };
@@ -655,6 +658,29 @@ describe('a view of its space reached to open the folders', () => {
 
     expect(title()?.textContent).toBe('Dossiers');
     expect(document.activeElement).toBe(title());
+  });
+
+  it('leaves the focus alone on a navigation that carries another state', async () => {
+    const { title } = await arrive({ state: { page: 2 } });
+
+    expect(title()).not.toBeNull();
+    expect(document.activeElement).not.toBe(title());
+  });
+
+  it('moves the focus once, never again in the campaign the same view reaches next', async () => {
+    let answer: (outcome: ReadSpaceOutcome) => void = () => undefined;
+    const held = new Promise<ReadSpaceOutcome>((resolve) => (answer = resolve));
+    const { go, settle, title } = await arrive({ nextRead: held });
+
+    await go('/spaces/cendres');
+    // The list has left with the space left: the one of the space reached is a new one.
+    expect(title()).toBeNull();
+    answer({ status: 'found', space: { id: 'cendres', name: 'Les Cendres' } });
+    await held;
+    await settle();
+
+    expect(title()).not.toBeNull();
+    expect(document.activeElement).not.toBe(title());
   });
 
   it('leaves the focus alone on a step back to that address, which restores what asked for it', async () => {

@@ -211,6 +211,25 @@ describe('TitleSearch', () => {
     expect(searchTitles).toHaveBeenCalledOnce();
   });
 
+  it('does not try a failed search again at the end of the pause that Enter cut short', async () => {
+    searchTitles.mockResolvedValueOnce({ status: 'failed' });
+    const { search, wait } = await show();
+    await search('ar');
+
+    await wait(250);
+
+    expect(searchTitles).toHaveBeenCalledOnce();
+  });
+
+  it('neither searches nor opens a zone on Enter in an empty bar', async () => {
+    const { zone, key } = await show();
+
+    await key('Enter');
+
+    expect(searchTitles).not.toHaveBeenCalled();
+    expect(zone()).toBeNull();
+  });
+
   it('opens a closed zone again on Enter, without asking', async () => {
     const { zone, search, key, press, titles } = await show();
     await search('ar');
@@ -245,6 +264,16 @@ describe('TitleSearch', () => {
 
     expect(zone()).toBeNull();
     expect(announced()).toBe('');
+  });
+
+  it('asks again for a text typed anew after it was erased', async () => {
+    const { search, type } = await show();
+    await search('ar');
+
+    await type('');
+    await search('ar');
+
+    expect(searchTitles.mock.calls).toEqual([['brumes', 'ar'], ['brumes', 'ar']]);
   });
 
   it('erases the text by its button, which gives the focus to the bar and leaves', async () => {
@@ -403,6 +432,17 @@ describe('TitleSearch', () => {
     expect(document.activeElement).toBe(zone()?.querySelector('h2'));
   });
 
+  it('tries again the text that failed, whatever the bar holds since', async () => {
+    searchTitles.mockResolvedValueOnce({ status: 'failed' });
+    const { search, type, press } = await show();
+    await search('ar');
+    await type('a'.repeat(101));
+
+    await press('Réessayer');
+
+    expect(searchTitles.mock.calls).toEqual([['brumes', 'ar'], ['brumes', 'ar']]);
+  });
+
   it('closes the zone and asks for the folders', async () => {
     searchTitles.mockResolvedValueOnce({ status: 'failed' });
     const { host, zone, search, press } = await show();
@@ -462,7 +502,7 @@ describe('TitleSearch', () => {
     expect(host.chosen).toEqual(['aria']);
   });
 
-  it.each(['ctrlKey', 'metaKey', 'shiftKey'])('stays open when a result is opened aside, with %s', async (modifier) => {
+  it.each(['ctrlKey', 'metaKey', 'shiftKey', 'altKey'])('stays open when a result is opened aside, with %s', async (modifier) => {
     const { host, zone, search, page, wait } = await show();
     await search('ar');
 

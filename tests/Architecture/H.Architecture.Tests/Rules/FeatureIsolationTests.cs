@@ -168,6 +168,8 @@ public sealed class FeatureIsolationTests
 
         DefectsWithoutADomain(_probeShapes, "Counter", storingItsOwn, isStored: false)
             .ShouldBe(["Counter: has no domain folder, stores nothing and takes no Queries port of another feature"]);
+        DefectsWithoutADomain(_probeShapes, "Lookup", [typeof(StoreReaderService)], isStored: false)
+            .ShouldBe(["Lookup: has no domain folder, stores nothing and takes no Queries port of another feature"]);
         DefectsWithoutADomain(_probeShapes, "Lookup", storingNothing, isStored: true)
             .ShouldBe(["Lookup: has no domain folder and declares no Store or Queries port for its storage"]);
         DefectsWithoutADomain(_probeShapes, "Lookup", [.. storingNothing, typeof(LookupHandler)], isStored: false)
