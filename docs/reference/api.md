@@ -127,7 +127,7 @@ Under `/api/v1/spaces/{spaceId}`. Au MVP, pour le propriétaire de l'espace seul
 |---|---|---|---|
 | GET | `/folders` | 200 | Les dossiers de l'espace, dans l'ordre gardé, « Non classés » en dernier, sans pagination, chacun avec `documentCount`, son nombre de documents ; `404` `space.notFound` pour un espace absent ou à un autre appelant. |
 | GET | `/folders/{folderId}/documents` | 200 | Les documents du dossier, paginés par décalage, 20 par page par défaut et 100 au plus ; tri par `lastModifiedAt`, le plus récent d'abord par défaut ; chacun avec son titre et ses dates ; `404` `folder.notFound` pour un dossier qui n'est pas de l'espace. |
-| POST | `/documents` | 201 | `title` et, au choix, `folderId` ; sans lui, le document va dans « Non classés » ; `404` `folder.notFound` pour un dossier qui n'est pas de l'espace. `Idempotency-Key` accepté. |
+| POST | `/documents` | 201 | `title` et, au choix, `folderId` ; sans lui, le document va dans « Non classés » ; `404` `folder.notFound` pour un dossier qui n'est pas de l'espace. À 2 000 documents dans l'espace, `409` `document.limitReached`. `Idempotency-Key` accepté. |
 | GET, HEAD | `/documents/{documentId}` | 200 | Le titre, le dossier et les dates, avec l'`ETag` ; `404` `document.notFound` pour un document qui n'est pas de l'espace. |
 
 ## Error codes
@@ -178,6 +178,8 @@ Brancher sur le `code` d'un refus, jamais sur son `detail`.
 | `space.notFound` | 404 | Absent, ou à un autre appelant |
 | `folder.notFound` | 404 | Un dossier qui n'est pas de l'espace, à la création d'un document ou à la liste de ses documents |
 | `document.notFound` | 404 | Un document qui n'est pas de l'espace |
+| `document.limitReached` | 409 | L'espace a déjà 2 000 documents ; rien n'est écrit |
+| `document.limitBusy` | 409 | Le verrou de la limite de documents de l'espace a été attendu plus de 10 secondes ; rien n'est écrit, réessayer |
 
 ### La requête elle-même
 

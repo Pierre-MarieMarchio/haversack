@@ -25,6 +25,9 @@ internal sealed class DocumentQueries(AppDbContext context) : IDocumentQueries
                 record.Version))
             .FirstOrDefaultAsync(cancellationToken);
 
+    public Task<int> CountForSpaceAsync(Guid spaceId, CancellationToken cancellationToken = default) =>
+        context.Set<DocumentRecord>().CountAsync(record => record.SpaceId == spaceId, cancellationToken);
+
     public Task<PagedResult<DocumentSummaryDto>> GetPageForFolderAsync(
         Guid spaceId,
         Guid folderId,

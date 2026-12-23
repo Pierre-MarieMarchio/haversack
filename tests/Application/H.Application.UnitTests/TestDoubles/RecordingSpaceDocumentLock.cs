@@ -1,0 +1,32 @@
+﻿using Haversack.Application.Features.Library.Ports.SpaceDocumentLock;
+
+namespace Haversack.Application.UnitTests.TestDoubles;
+
+internal sealed class RecordingSpaceDocumentLock : ISpaceDocumentLock
+{
+    public bool TimesOut { get; init; }
+
+    public Guid? HeldFor { get; private set; }
+
+    public async Task<T> RunExclusivelyAsync<T>(
+        Guid spaceId,
+        Func<CancellationToken, Task<T>> work,
+        CancellationToken cancellationToken = default)
+    {
+        if (TimesOut)
+        {
+            throw new SpaceDocumentLockTimeoutException();
+        }
+
+        HeldFor = spaceId;
+
+        try
+        {
+            return await work(cancellationToken);
+        }
+        finally
+        {
+            HeldFor = null;
+        }
+    }
+}

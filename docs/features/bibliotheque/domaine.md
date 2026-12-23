@@ -11,8 +11,9 @@ Une part est codée : l'agrégat `Folder` avec `Id`, `SpaceId`, `Name`, `Order`,
 dossiers d'un espace, et les deux passages qui créent les dossiers manquants et effacent le contenu des espaces
 disparus. S'y ajoutent l'agrégat `Document` avec `Id`, `SpaceId`,
 `FolderId`, `Title`, `Visibility`, dont la seule valeur est `GM_ONLY`, et `Create(space, folder, title)`, la table
-`Documents`, la création d'un document, sa lecture, la liste des documents d'un dossier par pages et le nombre de
-documents de chaque dossier. Dossiers et documents s'effacent avec les espaces d'un compte supprimé. Le reste, dont les types, les blocs, les liens, les tags, la corbeille, l'auteur et
+`Documents`, la création d'un document, dans la limite de documents d'un espace, sa lecture, la liste des documents
+d'un dossier par pages et le nombre de documents de chaque dossier. Dossiers et documents s'effacent avec les espaces
+d'un compte supprimé. Le reste, dont les types, les blocs, les liens, les tags, la corbeille, l'auteur et
 `CanBeReadBy`, est prévu : les noms anglais de cette page fixent le vocabulaire, le code les confirmera. Ce qui est
 permis ou refusé est dans les [règles](regles.md).
 
@@ -318,6 +319,10 @@ Les signatures exactes se fixeront avec le code. Chaque port appartient à la fe
 | Fiches associées | [espaces](../espaces/domaine.md) | Parmi une liste de fiches, celles qui sont associées à un joueur, membre ou invité. Le MJ les voit marquées « lu par son joueur » (R-LIB-51) |
 
 Un espace archivé n'a besoin d'aucun événement ici : `ISpaceAccess` dit si l'espace est en lecture seule.
+
+La limite de 2 000 documents d'un espace (R-LIB-62) se vérifie à la création, sous un verrou par espace que la
+bibliothèque demande à son propre port, `ISpaceDocumentLock` : compter puis enregistrer s'y font ensemble, et deux
+créations simultanées ne peuvent pas passer toutes les deux.
 
 La limite de 500 Mo se vérifie au dépôt d'une image, pour le compte propriétaire de l'espace. La feature fichiers
 additionne les tailles de ses fichiers et enregistre le nouveau sous un même verrou par compte, comme le font déjà

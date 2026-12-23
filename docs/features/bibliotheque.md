@@ -61,6 +61,10 @@ pages et y [crée un document](bibliotheque/ecrans.md#formulaire-dun-nouveau-doc
 [se lit à sa propre adresse](bibliotheque/ecrans.md#lecture-dun-document) ; le code est dans
 `src/Web/apps/App/src/app/features/library`.
 
+Un espace a 2 000 documents au plus (R-LIB-62) : au-delà, la création répond `409` `document.limitReached`. Compter et
+enregistrer se font sous un même verrou par espace, et deux créations simultanées ne passent donc pas ensemble ; une
+création qui attend ce verrou plus de 10 secondes répond `409` `document.limitBusy`, sans rien écrire.
+
 Les dossiers de départ naissent à l'annonce de l'espace créé, avant la réponse à la création. Un espace qui a déjà
 « Non classés » n'en reçoit aucun : un dossier de départ supprimé n'est donc pas recréé. Créer un document sans
 dossier dans un espace resté sans « Non classés » fait d'abord naître ces dossiers, sans attendre la maintenance.
@@ -92,6 +96,8 @@ ce que les deux passages réparent sur la base, `CreateMissingStarterFoldersTest
 et `LibraryJobsTests` leurs interrupteurs.
 `DocumentTests` tient ce qu'est un document, `DocumentPlacementServiceTests` son dossier, `CreateDocumentTests` et
 `GetDocumentTests` qui l'atteint, et `DocumentFieldTests` ce que ces deux routes répondent, refusent et écrivent.
+`SpaceDocumentLimitPolicyTests` tient la limite de documents, `DocumentRegistrationServiceTests` ce qui se fait sous le
+verrou, et `DocumentLimitTests` la limite contre la base, deux créations simultanées comprises.
 `ListDocumentsTests` tient qui liste un dossier, `DocumentCollectionPolicyTests` et `DocumentSortMapTests` l'ordre et
 les tailles de page, et `DocumentListTests` ce que la liste répond et refuse.
 `FolderErasureTests` tient que les dossiers et les documents partent avec les espaces d'un compte supprimé, ou restent

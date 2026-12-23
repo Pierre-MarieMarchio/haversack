@@ -12,6 +12,8 @@ public interface IDocumentQueries
         Guid documentId,
         CancellationToken cancellationToken = default);
 
+    Task<int> CountForSpaceAsync(Guid spaceId, CancellationToken cancellationToken = default);
+
     Task<PagedResult<DocumentSummaryDto>> GetPageForFolderAsync(
         Guid spaceId,
         Guid folderId,

@@ -82,7 +82,7 @@ Le bouton « Nouveau document » est sous le nom du dossier ouvert, que le dossi
 - Titre trop long : sous le champ, « 500 caractères au plus. » ; les espaces du début et de la fin ne comptent pas
   (R-LIB-01)
 - Document de trop : « Cette campagne a atteint sa limite de 2 000 documents. Ce document n'a pas été créé. », pour le
-  refus `document.limitReached` ; l'API ne l'oppose pas encore (R-LIB-62)
+  refus `document.limitReached` (R-LIB-62)
 - Création en échec, quelle qu'en soit l'autre cause : « La création n'a pas abouti. Votre titre est conservé — vous
   pouvez réessayer. »
 

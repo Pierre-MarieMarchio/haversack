@@ -1,5 +1,4 @@
 ﻿using Haversack.Application.Core.Common.Concurrency;
-using Haversack.Application.Core.Common.Ports;
 using Haversack.Application.Core.Common.Results;
 using Haversack.Application.Features.Library.Model.Dtos;
 using Haversack.Application.Features.Library.Model.Errors;
@@ -10,7 +9,6 @@ using Haversack.Application.UnitTests.TestDoubles;
 using Haversack.Domain.Core.Common.Primitives;
 using Haversack.Domain.Features.Library.Model.Entities;
 using Haversack.Domain.Features.Library.Model.ValueObjects;
-using Haversack.Domain.Features.Library.Repositories;
 using NSubstitute;
 using Shouldly;
 using Xunit;
@@ -23,8 +21,7 @@ public sealed class CreateDocumentTests
 
     private readonly ISpaceAccess _spaceAccess = Substitute.For<ISpaceAccess>();
     private readonly IDocumentPlacementService _placement = Substitute.For<IDocumentPlacementService>();
-    private readonly IDocumentRepository _repository = Substitute.For<IDocumentRepository>();
-    private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
+    private readonly IDocumentRegistrationService _registration = Substitute.For<IDocumentRegistrationService>();
 
     private static CancellationToken TestToken => TestContext.Current.CancellationToken;
 
@@ -50,7 +47,7 @@ public sealed class CreateDocumentTests
         result.Error!.Type.ShouldBe(ErrorType.Unauthorized);
         await _spaceAccess.DidNotReceive().FindAsync(Arg.Any<UserId>(), Arg.Any<Guid>(), Arg.Any<CancellationToken>());
         await NothingIsPlacedAsync();
-        await NothingIsSavedAsync();
+        await NothingIsRegisteredAsync();
     }
 
     [Fact]
@@ -60,14 +57,31 @@ public sealed class CreateDocumentTests
         var folderId = FolderId.New();
         GrantOwnership(command.SpaceId);
         _placement.PlaceAsync(command.SpaceId, command.FolderId, Arg.Any<CancellationToken>()).Returns(folderId);
+        var document = Document.Create(command.SpaceId, folderId, command.Title);
+        _registration.RegisterAsync(command.SpaceId, folderId, command.Title, Arg.Any<CancellationToken>())
+            .Returns(document);
 
         var result = await UseCase().Handle(command, TestToken);
 
+        result.Value.Value.Id.ShouldBe(document.Id.Value);
         result.Value.Value.Title.ShouldBe("Alpha");
         result.Value.Value.FolderId.ShouldBe(folderId.Value);
-        _repository.Received(1).Add(Arg.Is<Document>(document =>
-            document.SpaceId == command.SpaceId && document.Id.Value == result.Value.Value.Id));
-        await _unitOfWork.Received(1).SaveChangesAsync(Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task ARefusedRegistration_IsAnsweredAsItIs()
+    {
+        var command = CreateDocumentCommandValidatorTests.AWellFormedCommand();
+        var folderId = FolderId.New();
+        GrantOwnership(command.SpaceId);
+        _placement.PlaceAsync(command.SpaceId, command.FolderId, Arg.Any<CancellationToken>()).Returns(folderId);
+        _registration.RegisterAsync(command.SpaceId, folderId, command.Title, Arg.Any<CancellationToken>())
+            .Returns(Result.Failure<Document>(DocumentErrors.LimitReached(2000)));
+
+        var result = await UseCase().Handle(command, TestToken);
+
+        result.IsFailure.ShouldBeTrue();
+        result.Error!.Code.ShouldBe("document.limitReached");
     }
 
     [Fact]
@@ -82,7 +96,7 @@ public sealed class CreateDocumentTests
 
         result.IsFailure.ShouldBeTrue();
         result.Error!.Code.ShouldBe("folder.notFound");
-        await NothingIsSavedAsync();
+        await NothingIsRegisteredAsync();
     }
 
     [Fact]
@@ -97,7 +111,7 @@ public sealed class CreateDocumentTests
         result.IsFailure.ShouldBeTrue();
         result.Error!.Code.ShouldBe("space.notFound");
         await NothingIsPlacedAsync();
-        await NothingIsSavedAsync();
+        await NothingIsRegisteredAsync();
     }
 
     [Fact]
@@ -113,7 +127,7 @@ public sealed class CreateDocumentTests
         result.IsFailure.ShouldBeTrue();
         result.Error!.Code.ShouldBe("space.notFound");
         await NothingIsPlacedAsync();
-        await NothingIsSavedAsync();
+        await NothingIsRegisteredAsync();
     }
 
     private void GrantOwnership(Guid spaceId) =>
@@ -122,11 +136,12 @@ public sealed class CreateDocumentTests
     private async Task NothingIsPlacedAsync() =>
         await _placement.DidNotReceive().PlaceAsync(Arg.Any<Guid>(), Arg.Any<Guid?>(), Arg.Any<CancellationToken>());
 
-    private async Task NothingIsSavedAsync()
-    {
-        _repository.DidNotReceive().Add(Arg.Any<Document>());
-        await _unitOfWork.DidNotReceive().SaveChangesAsync(Arg.Any<CancellationToken>());
-    }
+    private async Task NothingIsRegisteredAsync() =>
+        await _registration.DidNotReceive().RegisterAsync(
+            Arg.Any<Guid>(),
+            Arg.Any<FolderId>(),
+            Arg.Any<string>(),
+            Arg.Any<CancellationToken>());
 
     private ValidatedHandler<CreateDocumentCommand, Result<Versioned<DocumentDto>>> UseCase(
         StubCurrentUser? caller = null) =>
@@ -134,8 +149,7 @@ public sealed class CreateDocumentTests
             new CreateDocumentCommandHandler(
                 _spaceAccess,
                 _placement,
-                _repository,
-                _unitOfWork,
+                _registration,
                 caller ?? StubCurrentUser.WithId(_callerId)).Handle,
             new CreateDocumentCommandValidator());
 }
