@@ -1,4 +1,5 @@
 import { afterNextRender, afterRenderEffect, Component, computed, DestroyRef, effect, ElementRef, inject, signal } from '@angular/core';
+import { keepInWindow } from '../keep-in-window.ts';
 
 /** Placed inside a button, whose name it repeats to the eye: the button already says it to a screen reader. */
 @Component({
@@ -47,7 +48,7 @@ export class Tooltip {
       });
     });
     afterRenderEffect(() => {
-      if (this.isShown()) this.keepInWindow();
+      if (this.isShown()) keepInWindow(this.host);
     });
   }
 
@@ -79,14 +80,5 @@ export class Tooltip {
     if (event.key !== 'Escape') return;
     this.isHovered.set(false);
     this.isFocused.set(false);
-  }
-
-  /** CSS centres it under its button, which may sit at an edge of the window. */
-  private keepInWindow(): void {
-    this.host.style.removeProperty('--_shift');
-    const { left, right } = this.host.getBoundingClientRect();
-    const pastRight = Math.max(right - this.host.ownerDocument.documentElement.clientWidth, 0);
-    // Whole pixels, outwards: a box snapped to a fraction past the edge would still scroll the page.
-    this.host.style.setProperty('--_shift', `${String(Math.ceil(Math.max(-left, 0)) - Math.ceil(pastRight))}px`);
   }
 }

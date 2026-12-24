@@ -1,0 +1,22 @@
+@layer ui {
+  :host {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .list {
+    position: absolute;
+    inset-block-start: 100%;
+    left: var(--_shift, 0px);
+    z-index: 1;
+    box-sizing: border-box;
+    inline-size: max-content;
+    min-inline-size: 12rem;
+    max-inline-size: calc(100vw - var(--space-xl));
+    margin-block-start: var(--space-xs);
+    padding: var(--ui-menu-padding, var(--space-xs));
+    border: var(--size-border) solid var(--ui-menu-border-color, var(--color-outline-control));
+    border-radius: var(--ui-menu-radius, var(--radius-control));
+    background-color: var(--ui-menu-background, var(--color-surface-raised));
+  }
+}

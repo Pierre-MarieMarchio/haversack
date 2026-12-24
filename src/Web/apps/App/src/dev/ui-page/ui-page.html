@@ -54,6 +54,31 @@
   </section>
 
   <section>
+    <h2>Menu</h2>
+    <div class="row">
+      <ui-menu label="Style du texte">
+        <button uiButton uiMenuTrigger variant="quiet" [attr.aria-label]="'Style du texte : ' + textStyle()">
+          {{ textStyle() }}<ui-icon [icon]="chevronDownIcon" />
+          <ui-tooltip>Style du texte</ui-tooltip>
+        </button>
+        @for (style of textStyles; track style.name) {
+          <button uiMenuItem [isChecked]="style.name === textStyle()" (click)="textStyle.set(style.name)">
+            <span [class]="style.look">{{ style.name }}</span>
+            <span class="mark">{{ style.mark }}</span>
+          </button>
+        }
+      </ui-menu>
+      <!-- At the end of the row, so that its list would pass the edge of the window. -->
+      <ui-menu class="end" label="Style d'une sélection mêlée">
+        <button uiButton uiMenuTrigger variant="quiet">Plusieurs styles<ui-icon [icon]="chevronDownIcon" /></button>
+        @for (style of textStyles; track style.name) {
+          <button uiMenuItem [isChecked]="false">{{ style.name }}</button>
+        }
+      </ui-menu>
+    </div>
+  </section>
+
+  <section>
     <h2>Icône</h2>
     <div class="row">
       @for (icon of icons; track icon[0]) {

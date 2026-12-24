@@ -42,6 +42,20 @@ h2 {
   margin-inline-start: auto;
 }
 
+.title1 {
+  font-size: var(--text-size-title);
+  font-weight: bold;
+}
+
+.title2 {
+  font-weight: bold;
+}
+
+.mark {
+  margin-inline-start: auto;
+  color: var(--color-text-muted);
+}
+
 header.row {
   justify-content: space-between;
 }

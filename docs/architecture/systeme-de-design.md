@@ -79,6 +79,7 @@ grandes ([NFR-ACC-04](../reference/exigences.md#nfr-acc-04--taille-de-texte-en-s
 |---|---|---|
 | Bouton | `uiButton` sur un `button` ou un `a`, avec `variant` : `primary`, `secondary`, `danger` ou `quiet` | une cible de 44 px ; il n'envoie un formulaire qu'avec `type="submit"` ; `aria-pressed` le montre enfoncé, et `aria-disabled` sans effet, sans lui retirer le focus. `quiet` n'a ni cadre ni fond au repos ; enfoncé, ou déclencheur d'un menu ouvert (`aria-expanded`), il a un fond et un contour, et le remplissage de sélection du système en couleurs forcées ; sans effet, seuls son icône et son texte pâlissent |
 | Infobulle | `ui-tooltip` dans un `uiButton`, avec le nom et, au besoin, le raccourci dans un élément marqué `uiShortcut` | elle se montre sous le bouton au survol et au focus du clavier, sauf menu ouvert ; Échap la ferme où que soit le focus ; le pointeur peut passer dessus, et y cliquer ne presse pas le bouton ; elle tient dans la largeur de la fenêtre ; un lecteur d'écran ne la lit pas : le nom est au bouton |
+| Menu | `ui-menu`, avec `label`, autour d'un bouton `uiMenuTrigger` et de boutons `uiMenuItem`, chacun avec `isChecked` | la liste s'ouvre sous le déclencheur, au-dessus de la page sans rien déplacer, et dans la largeur de la fenêtre ; le déclencheur l'annonce, et une coche montre le choix en cours ; chaque choix a une cible de 44 px |
 | Champ | `ui-field` autour d'un `input`, `textarea` ou `select` qui porte `uiControl` ; `layout="inline"` pour une case à cocher, ou un interrupteur avec `role="switch"` | le libellé, l'aide et l'erreur sont liés au contrôle ; l'erreur est annoncée sans déplacer le focus |
 | Carte | `uiCard` sur l'élément qui dit ce qu'elle contient : `article`, `section` ou `li` | l'élément garde son sens |
 | Icône | `ui-icon`, avec `icon`, une constante de `@haversack/ui/icons` | son trait prend la couleur du texte, et sa taille est le rôle `--size-icon` ; un lecteur d'écran ne la lit pas : le nom est au bouton ou au texte voisin |
@@ -93,6 +94,23 @@ Une fenêtre ouverte rend inactif tout le reste de la page, notifications compri
 action s'affiche avec `ui-message`. La notification vient après la fermeture. La page `/ui` montre un échec dans
 une fenêtre, et `src/Web/packages/browser-smoke/smoke/components.spec.ts` le lit puis ferme la fenêtre, au clavier et à
 la souris.
+
+### Le focus d'un menu
+
+| Geste | La liste | Le focus |
+|---|---|---|
+| Entrée, Espace ou ↓ sur le déclencheur | s'ouvre | va au choix en cours, ou au premier s'il n'y en a pas |
+| Clic sur le déclencheur | s'ouvre ou se ferme | ne bouge pas : une app peut annuler `mousedown` pour garder la sélection d'un texte, et le menu marche sans avoir le focus |
+| ↑, ↓, Début, Fin dans la liste | reste ouverte | passe d'un choix à l'autre, en tournant aux deux bouts |
+| ← et → dans la liste | reste ouverte | ne bouge pas |
+| Entrée, Espace ou clic sur un choix | se ferme | va où l'app l'envoie ; si elle n'en fait rien, revient au déclencheur au lieu de se perdre |
+| Échap dans la liste | se ferme | revient au déclencheur |
+| Tab dans la liste | se ferme | le navigateur continue |
+| Appui du pointeur ou touche ailleurs | se ferme | suit le geste ; un Échap ne fait que fermer |
+
+Une touche que la liste traite n'atteint pas la barre d'outils qui entoure le menu. Il n'y a ni recherche par la première
+lettre ni choix sans état : aucun écran n'en demande. Le menu s'écrit sans le CDK d'Angular, dont le menu serait une
+dépendance à suivre pour quelques choix ; des sous-menus, ou un placement qui change de côté, rouvriraient la question.
 
 ### Changer le style d'un composant
 
@@ -213,4 +231,6 @@ Les navigateurs pris en charge sont la liste par défaut d'Angular, qui avance a
 | Une case ou un interrupteur se touche sur 44 px, et un contrôle désactivé se voit | `src/Web/packages/browser-smoke/smoke/components.spec.ts` |
 | Un bouton `quiet` se touche sur 44 px, et se distingue au repos, enfoncé et sans effet, en couleurs forcées aussi | `src/Web/packages/browser-smoke/smoke/components.spec.ts` |
 | Une infobulle tient dans la largeur de la fenêtre sans la faire défiler, et le pointeur peut passer dessus | `src/Web/packages/browser-smoke/smoke/components.spec.ts` |
+| Un menu se mène au clavier sans que le focus se perde, et n'écoute la page qu'ouvert | `src/Web/packages/ui/src/menu/menu.spec.ts` |
+| Un menu s'ouvre sous son déclencheur, par-dessus la page et dans la fenêtre, se touche sur 44 px et reste lisible en couleurs forcées | `src/Web/packages/browser-smoke/smoke/components.spec.ts` |
 | L'usage au clavier | un parcours : axe ne le voit pas |

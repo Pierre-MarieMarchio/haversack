@@ -9,6 +9,9 @@ import {
   FieldControl,
   Icon,
   Loading,
+  Menu,
+  MenuItem,
+  MenuTrigger,
   Message,
   Notifications,
   Tooltip,
@@ -24,12 +27,34 @@ const buttonVariants: Record<ButtonVariant, string> = { primary: 'Principal', se
 const badgeTones: Record<BadgeTone, string> = { neutral: 'Neutre', accent: 'Accent', danger: 'Danger' };
 const messageTones: Record<MessageTone, string> = { info: 'Pas de réseau.', danger: 'Le chargement a échoué.' };
 
+const textStyles = [
+  { name: 'Texte', look: '', mark: '' },
+  { name: 'Titre 1', look: 'title1', mark: '#' },
+  { name: 'Titre 2', look: 'title2', mark: '##' },
+];
+
 function entriesOf<Key extends string>(record: Record<Key, string>): [Key, string][] {
   return Object.entries(record) as [Key, string][];
 }
 
 @Component({
-  imports: [Badge, Button, Card, Dialog, EmptyState, Field, FieldControl, Icon, Loading, Message, Notifications, Tooltip],
+  imports: [
+    Badge,
+    Button,
+    Card,
+    Dialog,
+    EmptyState,
+    Field,
+    FieldControl,
+    Icon,
+    Loading,
+    Menu,
+    MenuItem,
+    MenuTrigger,
+    Message,
+    Notifications,
+    Tooltip,
+  ],
   selector: 'app-ui-page',
   styleUrl: './ui-page.css',
   templateUrl: './ui-page.html',
@@ -49,6 +74,8 @@ export class UiPage {
   protected readonly numberedListIcon = icons.numberedListIcon;
   protected readonly chevronDownIcon = icons.chevronDownIcon;
 
+  protected readonly textStyles = textStyles;
+  protected readonly textStyle = signal('Titre 1');
   protected readonly isDark = signal(false);
   protected readonly isDialogOpen = signal(false);
   protected readonly hasDeletionFailed = signal(false);

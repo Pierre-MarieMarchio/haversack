@@ -249,3 +249,253 @@ test.describe('a quiet button', () => {
     await expect(tooltip).toBeHidden();
   });
 });
+
+test.describe('a menu', () => {
+  const styles = ['Texte', 'Titre 1 #', 'Titre 2 ##'];
+
+  function menu(page: Page, label = 'Style du texte') {
+    const host = page.locator('ui-menu').filter({ has: page.locator(`[role="menu"][aria-label="${label}"]`) });
+    // Hidden ones included, to read a choice once the menu has closed.
+    const list = host.getByRole('menu', { name: label, includeHidden: true });
+    const item = (name: string) => list.getByRole('menuitemradio', { name, exact: true, includeHidden: true });
+    return { host, trigger: host.locator('[uiMenuTrigger]'), list, item };
+  }
+
+  for (const key of ['Enter', 'Space', 'ArrowDown']) {
+    test(`opens on ${key} with the focus on the current choice, which stays the current one`, async ({ page }) => {
+      const { trigger, list, item } = menu(page);
+      await trigger.focus();
+
+      await page.keyboard.press(key);
+
+      await expect(list).toBeVisible();
+      await expect(item('Titre 1 #')).toBeFocused();
+      await expect(item('Titre 1 #')).toHaveAttribute('aria-checked', 'true');
+      await expect(trigger.locator('ui-tooltip')).toBeHidden();
+    });
+  }
+
+  test('opens on its first choice when none is current', async ({ page }) => {
+    const { trigger, list, item } = menu(page, "Style d'une sélection mêlée");
+    await trigger.focus();
+
+    await page.keyboard.press('ArrowDown');
+
+    await expect(item('Texte')).toBeFocused();
+    await expect(list.locator('[aria-checked="true"]')).toHaveCount(0);
+  });
+
+  test('is walked, chosen from and left with the keyboard alone', async ({ page }) => {
+    const { trigger, list, item } = menu(page);
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+
+    for (const [key, name] of [
+      ['ArrowDown', 'Titre 2 ##'],
+      ['ArrowDown', 'Texte'],
+      ['ArrowUp', 'Titre 2 ##'],
+      ['Home', 'Texte'],
+      ['End', 'Titre 2 ##'],
+      ['ArrowLeft', 'Titre 2 ##'],
+      ['ArrowRight', 'Titre 2 ##'],
+    ] as const) {
+      await page.keyboard.press(key);
+      await expect(item(name), key).toBeFocused();
+    }
+    await page.keyboard.press('Escape');
+    await expect(list).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    for (const [key, choice] of [
+      ['Enter', 'Titre 2 ##'],
+      ['Space', 'Texte'],
+    ] as const) {
+      await page.keyboard.press('Enter');
+      await item(choice).focus();
+      await page.keyboard.press(key);
+      await expect(list, key).toBeHidden();
+      await expect(trigger, key).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(item(choice), key).toHaveAttribute('aria-checked', 'true');
+      await page.keyboard.press('Escape');
+    }
+  });
+
+  test('is closed by Tab, which goes on as from its trigger', async ({ page }) => {
+    const { trigger, list, item } = menu(page);
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await expect(item('Titre 1 #')).toBeFocused();
+
+    await page.keyboard.press('Tab');
+
+    await expect(list).toBeHidden();
+    await expect(menu(page, "Style d'une sélection mêlée").trigger).toBeFocused();
+
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await expect(item('Titre 1 #')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+
+    await expect(list).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
+  test('works under the mouse with the focus kept in a field, which mousedown cancelled leaves there', async ({ page }) => {
+    const { host, trigger, list, item } = menu(page);
+    await host.evaluate((element) => {
+      element.addEventListener('mousedown', (event) => {
+        event.preventDefault();
+      });
+    });
+    const input = field(page, 'Saisie').locator('input');
+    await input.focus();
+
+    await trigger.click();
+    await expect(list).toBeVisible();
+    await expect(input).toBeFocused();
+    await trigger.click();
+    await expect(list).toBeHidden();
+    await expect(input).toBeFocused();
+
+    await trigger.click();
+    await item('Titre 2 ##').click();
+    await expect(list).toBeHidden();
+    await expect(input).toBeFocused();
+    await expect(item('Titre 2 ##')).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test('is closed by a press or a key outside it, Escape doing nothing else', async ({ page }) => {
+    const { trigger, list } = menu(page);
+    const input = field(page, 'Saisie').locator('input');
+
+    await trigger.click();
+    await page.getByRole('heading', { name: 'Menu', exact: true }).click();
+    await expect(list).toBeHidden();
+
+    await trigger.click();
+    await expect(list).toBeVisible();
+    await input.focus();
+    await page.keyboard.press('a');
+    await expect(list).toBeHidden();
+    await expect(input).toHaveValue('a');
+
+    await input.evaluate((element: HTMLInputElement) => {
+      element.addEventListener('keydown', (event) => {
+        element.setAttribute('data-reached', event.key);
+      });
+    });
+    await trigger.click();
+    await expect(list).toBeVisible();
+    await input.focus();
+    await page.keyboard.press('Escape');
+    await expect(list).toBeHidden();
+    await expect(input).toBeFocused();
+    await expect(input).not.toHaveAttribute('data-reached');
+  });
+
+  test('answers a finger on 44 px', async ({ page }) => {
+    const { trigger, list, item } = menu(page);
+    await trigger.click();
+    await expect(list).toBeVisible();
+
+    for (const control of [trigger, ...styles.map(item)]) {
+      const box = await control.boundingBox();
+      expect(box?.height).toBeGreaterThanOrEqual(touchTarget);
+      expect(box?.width).toBeGreaterThanOrEqual(touchTarget);
+    }
+  });
+
+  test('passes over a button that wraps under its trigger', async ({ page }) => {
+    const { trigger, list } = menu(page);
+    const below = menu(page, "Style d'une sélection mêlée");
+    await below.host.evaluate((element) => {
+      element.setAttribute('style', 'margin: 0; flex-basis: 100%');
+    });
+    await trigger.click();
+    await expect(list).toBeVisible();
+
+    const covered = await below.trigger.evaluate((element) => {
+      const { left, top, height } = element.getBoundingClientRect();
+      return document.elementFromPoint(left + height / 2, top + height / 2)?.closest('[role="menu"]')?.getAttribute('aria-label');
+    });
+
+    expect(covered).toBe('Style du texte');
+  });
+
+  for (const width of [1280, 360]) {
+    test(`opens under its trigger, over the page and within a ${String(width)} px window`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 640 });
+      const sizes = () => page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight]);
+      const [pageWidth] = await sizes();
+      expect(pageWidth).toBeLessThanOrEqual(width);
+
+      for (const label of ['Style du texte', "Style d'une sélection mêlée"]) {
+        const { host, trigger, list } = menu(page, label);
+        await host.evaluate((element) => {
+          element.scrollIntoView();
+        });
+        const around = await sizes();
+        const before = await host.boundingBox();
+        await trigger.click();
+        await expect(list, label).toBeVisible();
+
+        const above = await trigger.boundingBox();
+        const box = await list.boundingBox();
+        expect(await host.boundingBox(), label).toEqual(before);
+        expect(await sizes(), label).toEqual(around);
+        expect(box?.y, label).toBeGreaterThanOrEqual((above?.y ?? 0) + (above?.height ?? 0));
+        expect(box?.x, label).toBeGreaterThanOrEqual(0);
+        expect((box?.x ?? 0) + (box?.width ?? 0), label).toBeLessThanOrEqual(width);
+        const room = width - (above?.x ?? 0);
+        if (room >= (box?.width ?? 0)) expect(Math.abs((box?.x ?? 0) - (above?.x ?? 0)), label).toBeLessThanOrEqual(1);
+        expect(
+          await list.evaluate((element) => {
+            const { left, bottom, width: listWidth } = element.getBoundingClientRect();
+            return element.contains(document.elementFromPoint(left + listWidth / 2, bottom - 8));
+          }),
+          label,
+        ).toBe(true);
+        await page.keyboard.press('Escape');
+
+        await trigger.focus();
+        await page.keyboard.press('Enter');
+        await expect(list, label).toBeVisible();
+        expect(await page.evaluate(() => window.scrollX), label).toBe(0);
+        const reopened = await list.boundingBox();
+        expect((reopened?.x ?? 0) + (reopened?.width ?? 0), label).toBeLessThanOrEqual(width);
+        await page.keyboard.press('Escape');
+      }
+    });
+  }
+
+  test('keeps its border, the focused choice and the checked one visible in forced colours', async ({ page }) => {
+    await page.emulateMedia({ forcedColors: 'active' });
+    const { trigger, list, item } = menu(page);
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    await expect(item('Titre 1 #')).toBeFocused();
+
+    const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    const border = await list.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { line: style.borderTopStyle, width: parseFloat(style.borderTopWidth), color: style.borderTopColor };
+    });
+    expect(border.line).toBe('solid');
+    expect(border.width).toBeGreaterThan(0);
+    expect(border.color).not.toBe(background);
+
+    const ring = await item('Titre 1 #').evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { line: style.outlineStyle, width: parseFloat(style.outlineWidth), color: style.outlineColor };
+    });
+    expect(ring.line).toBe('solid');
+    expect(ring.width).toBeGreaterThan(0);
+    expect(ring.color).not.toBe(background);
+    await expect(item('Texte')).toHaveCSS('outline-style', 'none');
+
+    await expect(item('Titre 1 #').locator('ui-icon')).toBeVisible();
+    await expect(item('Titre 1 #').locator('path')).not.toHaveCSS('stroke', background);
+    await expect(item('Texte').locator('ui-icon')).toBeHidden();
+  });
+});
