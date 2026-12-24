@@ -1,7 +1,7 @@
 import { inputBinding, outputBinding, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { Editor } from '@tiptap/core';
-import { vi } from 'vitest';
+import { onTestFinished, vi } from 'vitest';
 import { DocumentEditor } from '../app/features/library/components/document-editor/document-editor';
 import type { ContentBlock, ContentNode, DocumentContent } from '../app/features/library/models/document.model';
 
@@ -41,8 +41,34 @@ export function typeInto(editor: Editor, text: string): void {
   }
 }
 
+// As much of the computation of a name as a button of this app needs.
+function accessibleName(button: Element): string {
+  const label = button.getAttribute('aria-label');
+  if (label !== null) {
+    return label;
+  }
+
+  const read = button.cloneNode(true) as Element;
+  read.querySelectorAll('[aria-hidden="true"]').forEach((hidden) => {
+    hidden.remove();
+  });
+
+  return read.textContent.trim();
+}
+
+// jsdom gives a range no box, which the editor asks for to scroll to its cursor once it has the focus.
+function stubRangeBoxes(): void {
+  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+  Range.prototype.getBoundingClientRect = () => ({ top: 0, right: 0, bottom: 0, left: 0 }) as DOMRect;
+  onTestFinished(() => {
+    Reflect.deleteProperty(Range.prototype, 'getClientRects');
+    Reflect.deleteProperty(Range.prototype, 'getBoundingClientRect');
+  });
+}
+
 /** The real editor on a page, with what a writer does to it. */
 export async function openPage(blocks: readonly ContentBlock[] = []) {
+  stubRangeBoxes();
   const written = vi.fn<(content: DocumentContent) => void>();
   const ready = vi.fn<() => void>();
   const content = signal<DocumentContent>({ format: 1, blocks });
@@ -77,7 +103,7 @@ export async function openPage(blocks: readonly ContentBlock[] = []) {
 
   const button = (name: string) =>
     found(
-      [...element.querySelectorAll('button')].find((candidate) => candidate.textContent.trim() === name),
+      [...element.querySelectorAll('button')].find((candidate) => accessibleName(candidate) === name),
       `button « ${name} »`,
     );
 
@@ -86,6 +112,12 @@ export async function openPage(blocks: readonly ContentBlock[] = []) {
     await fixture.whenStable();
     button(name).click();
     await fixture.whenStable();
+  };
+
+  const chooseStyle = async (style: 'Texte' | 'Titre 1' | 'Titre 2') => {
+    await fixture.whenStable();
+    found(element.querySelector<HTMLElement>('[role="toolbar"] [aria-haspopup="menu"]'), 'style menu').click();
+    await click(style);
   };
 
   return {
@@ -108,6 +140,8 @@ export async function openPage(blocks: readonly ContentBlock[] = []) {
     nodes: () => editor.getJSON().content as unknown as readonly ContentNode[],
     lastWritten: () => written.mock.lastCall?.[0],
     button,
+    accessibleName,
     click,
+    chooseStyle,
   };
 }

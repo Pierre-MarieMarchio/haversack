@@ -1,16 +1,46 @@
-@for (tool of tools(); track tool.name) {
-  <!-- A click that took the focus would hide the selection it is about to format. -->
-  <button
-    uiButton
-    variant="secondary"
-    [tabindex]="$index === current() ? 0 : -1"
-    [attr.title]="tool.shortcut ?? null"
-    [attr.aria-pressed]="tool.isPressed ?? null"
-    [attr.aria-disabled]="tool.isDisabled || null"
-    (focus)="current.set($index)"
-    (mousedown)="$event.preventDefault()"
-    (click)="tool.run()"
-  >
-    {{ tool.name }}
-  </button>
+@for (group of groups(); track $index) {
+  <div class="group">
+    @if (group === 'style') {
+      <ui-menu [label]="styleMenuName">
+        <button
+          uiButton
+          uiMenuTrigger
+          class="style"
+          variant="quiet"
+          [attr.aria-label]="styleTriggerName()"
+          [tabindex]="current() === styleMenuName ? 0 : -1"
+          (focus)="current.set(styleMenuName)"
+        >
+          <span>{{ styleNames[textStyle()] }}</span>
+          <ui-icon [icon]="chevronDownIcon" />
+          <ui-tooltip>{{ styleMenuName }}</ui-tooltip>
+        </button>
+        @for (choice of choices; track choice.style) {
+          <button uiMenuItem [isChecked]="choice.style === textStyle()" (click)="choose(choice.style)">
+            <span [class]="choice.style">{{ styleNames[choice.style] }}</span>
+            @if (choice.mark) {
+              <span class="mark" aria-hidden="true">{{ choice.mark }}</span>
+            }
+          </button>
+        }
+      </ui-menu>
+    } @else {
+      @for (tool of group; track tool.name) {
+        <button
+          uiButton
+          variant="quiet"
+          [attr.aria-label]="tool.name"
+          [attr.aria-keyshortcuts]="tool.shortcut.aria"
+          [attr.aria-pressed]="tool.isPressed ?? null"
+          [attr.aria-disabled]="tool.isDisabled || null"
+          [tabindex]="current() === tool.name ? 0 : -1"
+          (focus)="current.set(tool.name)"
+          (click)="tool.run()"
+        >
+          <ui-icon [icon]="tool.icon" />
+          <ui-tooltip>{{ tool.name }}<span uiShortcut>{{ tool.shortcut.shown }}</span></ui-tooltip>
+        </button>
+      }
+    }
+  </div>
 }

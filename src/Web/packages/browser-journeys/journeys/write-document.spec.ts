@@ -1,7 +1,7 @@
 import type { Locator } from '@playwright/test';
 import { expectNoAccessibilityViolations } from '../src/accessibility.ts';
 import { expect, test } from '../src/account.ts';
-import { barOf, editorOf, expectSaved, nextSave, openNewDocument, pressInBar, writingState } from '../src/writing.ts';
+import { barOf, chooseStyle, editorOf, expectSaved, nextSave, openNewDocument, pressInBar, writingState } from '../src/writing.ts';
 
 // Outside the window, or under what stays above the text, another element or none is drawn where the line starts.
 const isUncovered = (line: Locator): Promise<boolean> =>
@@ -18,7 +18,7 @@ test('a game master writes a title, a list, bold and italic with the keyboard al
   expect(read.headers()['etag']).toMatch(/^W\//);
 
   const first = nextSave(page);
-  await pressInBar(page, 'Titre 1');
+  await chooseStyle(page, 'Titre 1');
   await page.keyboard.type('Le marais');
   await page.keyboard.press('Enter');
   await pressInBar(page, 'Liste à puces');

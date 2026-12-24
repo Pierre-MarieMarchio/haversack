@@ -760,14 +760,14 @@ describe('DocumentEditor', () => {
   });
 
   it('writes nothing but what the App and the server know, through typing, buttons and pastes', async () => {
-    const { type, press, click, pasteHtml, pasteText, editor, written } = await openPage();
+    const { type, press, click, chooseStyle, pasteHtml, pasteText, editor, written } = await openPage();
 
     type('# Aria');
     press('Enter');
     type('0. un');
     press('Enter');
     type('# deux');
-    await click('Titre 1');
+    await chooseStyle('Titre 1');
     type(' **gras** *penché* ');
     press('Enter');
     await click('Liste à puces');
@@ -775,7 +775,7 @@ describe('DocumentEditor', () => {
     press('Enter');
     type('quatre');
     await click('Augmenter le retrait');
-    await click('Titre 2');
+    await chooseStyle('Titre 2');
     await click('Liste numérotée');
     await click('Gras');
     await click('Italique');
