@@ -300,6 +300,19 @@ test.describe('a quiet button', () => {
     await expect(tooltip).toBeHidden();
   });
 
+  test('leaves no tooltip behind a button clicked with the mouse, which keeps the focus', async ({ page }) => {
+    const clicked = quietButton(page, 'Italique');
+    const next = quietButton(page, 'Gras');
+    await clicked.click();
+
+    // Another tooltip takes its 500 ms to show: whatever the click left behind is drawn by then.
+    await next.hover();
+    await expect(next.locator('ui-tooltip')).toBeVisible();
+
+    await expect(clicked).toBeFocused();
+    await expect(clicked.locator('ui-tooltip')).toBeHidden();
+  });
+
   test('lets a pointer on its way to the button below press it', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     const undo = quietButton(page, 'Annuler');
