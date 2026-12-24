@@ -242,7 +242,7 @@ Rester sans type est un choix normal, pas un document incomplet.
   perdues et demande de confirmer ; annuler ne change rien (R-LIB-39)
 - Écrire → le document s'enregistre deux secondes après la dernière frappe, et quand on le quitte (R-LIB-49)
 - Mettre en forme un texte, par la [barre](#la-page-de-texte-et-sa-barre) au-dessus de lui → deux niveaux de titre,
-  listes à puces et numérotées, gras et italique, retrait d'un élément de liste
+  listes à puces et numérotées, gras et italique, retrait d'un élément de liste ; annuler et rétablir ce qui y est écrit
 - Ajouter un bloc, à la fin ou entre deux autres → un menu propose texte, liste, image et séparateur ;
   checklist et tableau viennent ensuite, [dans le MVP](domaine.md#blocs) (UC-04). Le « + » entre deux
   blocs et la poignée d'un bloc apparaissent au survol ou au focus ; le « + » de fin reste visible. Taper « / » ouvre le
@@ -307,20 +307,56 @@ US-04-06) ; les types personnalisés.
 
 - Zone d'écriture, nommée pour un lecteur d'écran : « Texte du document »
 - Document vide : « Écrivez ici. Votre texte s'enregistre tout seul. »
-- Barre, nommée « Mise en forme » : « Titre 1 », « Titre 2 », « Liste à puces », « Liste numérotée », « Gras »,
-  « Italique », « Augmenter le retrait », « Diminuer le retrait »
-- En infobulle des deux boutons de retrait, leur raccourci : « Alt+Maj+→ » et « Alt+Maj+← »
+- Barre, nommée « Mise en forme ». De gauche à droite, en quatre groupes : « Annuler » et « Rétablir » ; le menu de
+  style ; « Gras » et « Italique » ; « Liste à puces », « Liste numérotée », « Diminuer le retrait » et « Augmenter le
+  retrait »
+- Menu de style, nommé pour un lecteur d'écran « Style du texte : » suivi du style en cours, et en infobulle « Style du
+  texte » : « Texte », « Titre 1 » avec « # », « Titre 2 » avec « ## ». Sur une sélection qui en mêle, il montre
+  « Plusieurs styles »
+- Les autres boutons sont des icônes. Chacune a son nom, et en infobulle ce nom avec son raccourci :
+
+| Nom | Raccourci | Sur un Mac ou un iPad |
+|---|---|---|
+| « Annuler » | Ctrl+Z | ⌘Z |
+| « Rétablir » | Ctrl+Y | ⇧⌘Z |
+| « Gras » | Ctrl+B | ⌘B |
+| « Italique » | Ctrl+I | ⌘I |
+| « Liste à puces » | Ctrl+Maj+8 | ⇧⌘8 |
+| « Liste numérotée » | Ctrl+Maj+7 | ⇧⌘7 |
+| « Diminuer le retrait » | Alt+Maj+← | ⌥⇧← |
+| « Augmenter le retrait » | Alt+Maj+→ | ⌥⇧→ |
 
 **Comportement**
 
-- La barre reste au-dessus du texte, en vue quand la page défile. La maquette en dessine une par bloc : le MJ ne choisit
-  jamais un bloc pour écrire.
-- La barre est une seule étape de tabulation ; les flèches gauche et droite vont d'un bouton à l'autre. Un bouton dit
-  s'il est enfoncé ; sans effet, il le dit et garde le focus. Un clic garde la sélection du texte
+- La barre reste au-dessus du texte, en vue quand la page défile. La maquette en dessine une par bloc, en toutes
+  lettres : « Titre 1 », « Titre 2 », « • Liste », « 1. Liste », « G » et « I ». La page a une seule barre, car le MJ ne
+  choisit jamais un bloc pour écrire, avec un menu de style, des icônes, « Annuler » et « Rétablir »
+- À la largeur d'un document, `48rem`, la barre tient sur une ligne, ses groupes séparés d'un trait. Plus étroite, elle
+  passe à la ligne par groupes entiers, et tient sur deux lignes à 360 px. Le bouton du menu a une largeur fixe : aucun bouton ne bouge quand le style change
+- La barre est une seule étape de tabulation, menu compris ; les flèches gauche et droite vont d'un bouton à l'autre, et
+  tournent aux deux bouts. Échap depuis la barre ramène au texte, sélection gardée, sans rien fermer de la recherche
+- Le menu s'ouvre par Entrée, Espace ou ↓, sur le style en cours ; ↑ et ↓ y avancent. Un style choisi, au clavier ou à la
+  souris, ramène au texte. Échap ferme le menu et garde le focus sur son bouton ; Tab le ferme et va au texte
+- Un bouton garde le focus, pour être pressé plusieurs fois. Il dit s'il est enfoncé ; sans effet, comme « Annuler » sur
+  un document qu'on vient d'ouvrir, il le dit et garde le focus. Un clic dans la barre garde la sélection du texte
+- Une infobulle se montre quand le pointeur reste 500 ms sur un bouton, et aussitôt à son focus au clavier, pas quand son
+  menu est ouvert ; Échap la ferme, un appui du pointeur aussi
+- « Annuler » et « Rétablir » défont et refont ce qui est écrit dans le texte, pas une correction du titre
+- Un style s'applique à toute la sélection. Celui qui est en cours, rechoisi, ne change rien, et « Annuler » n'a rien à
+  défaire. « Texte » ne change que les titres : un élément de liste reste dans sa liste, qu'il quitte par son bouton. Un
+  titre choisi sur une sélection qui contient une liste en fait des titres, hors de la liste, qu'un seul « Annuler » rend
 - Tab et Maj+Tab sortent du texte. Alt+Maj+→ et Alt+Maj+← changent le retrait d'un élément de liste
 - Maj+Entrée fait un paragraphe, comme Entrée
 - « # » et « ## » suivis d'une espace font un titre 1 ou 2, « - » une liste à puces, « 3. » une liste numérotée à partir
   de 3 ; « 0. » la commence à 1
+- Retour arrière au début d'un titre, sans sélection, le ramène en « Texte », gras et italique gardés. Un second joint la
+  ligne à ce qui la précède, comme pour un paragraphe : après une liste, il en fait un élément. Juste après « # » ou
+  « ## » suivis d'une espace, le premier rend ces signes. Retour arrière avec Maj ou Ctrl (⌘ sur un Mac ou un iPad) fait
+  de même, et sur ces deux-ci ⌥⌫ et Ctrl+H
+- Ctrl+Alt+0, 1 et 2 (⌥⌘ sur un Mac ou un iPad) donnent « Texte », « Titre 1 » et « Titre 2 » comme le menu, sauf que 1
+  et 2 rendent en « Texte » un titre déjà de ce niveau. Ils agissent là où le clavier le permet et ne sont pas affichés :
+  sous Windows, un clavier français se sert de ces touches pour écrire un caractère, comme « @ », qui s'écrit sans
+  changer le style. C'est pourquoi le menu montre « # » et « ## », qui marchent sur tous les claviers
 - Une liste a 5 niveaux au plus (R-LIB-63) : plus profonde au collage, elle y est ramenée, sans perdre de texte
 - Un collage garde les titres, les listes, le gras et l'italique ; le reste devient du texte (R-LIB-64). Un `h1` ou un
   `h2` venu d'ailleurs donne un titre 1 ou 2, chacune de ses lignes aussi, sauf celles d'une liste qu'il contient ; un

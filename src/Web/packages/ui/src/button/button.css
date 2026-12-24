@@ -4,7 +4,10 @@
     --_background-hover: var(--color-fill-accent-hover);
     --_color: var(--color-on-accent);
     --_border-color: transparent;
+    --_padding: var(--space-s) var(--space-m);
 
+    /* A tooltip inside the button is placed from it. */
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -12,7 +15,7 @@
     box-sizing: border-box;
     min-block-size: var(--size-touch-target);
     min-inline-size: var(--size-touch-target);
-    padding: var(--ui-button-padding, var(--space-s) var(--space-m));
+    padding: var(--ui-button-padding, var(--_padding));
     border: var(--size-border) solid var(--ui-button-border-color, var(--_border-color));
     border-radius: var(--ui-button-radius, var(--radius-control));
     background-color: var(--ui-button-background, var(--_background));
@@ -35,6 +38,13 @@
     --_color: var(--color-on-danger);
   }
 
+  :host([data-variant='quiet']) {
+    --_background: transparent;
+    --_background-hover: var(--color-surface-sunken);
+    --_color: var(--color-text-default);
+    --_padding: var(--space-s);
+  }
+
   :host(:hover) {
     background-color: var(--ui-button-hover-background, var(--_background-hover));
   }
@@ -51,6 +61,42 @@
     background-color: var(--ui-button-disabled-background, var(--color-surface-sunken));
     color: var(--ui-button-disabled-color, var(--color-text-muted));
     cursor: not-allowed;
+  }
+
+  /* The contour alone tells it from a page whose background is close to this one. */
+  :host([data-variant='quiet'][aria-pressed='true']),
+  :host([data-variant='quiet'][aria-expanded='true']) {
+    border-color: var(--color-outline-control);
+    background-color: var(--ui-button-pressed-background, var(--color-surface-sunken));
+    box-shadow: none;
+    color: var(--ui-button-pressed-color, var(--color-text-accent));
+    text-decoration: none;
+  }
+
+  /* Forced colours give every button a border, so a pressed one needs its own fill. Opting out of them removes the plate
+     Chromium paints behind forced text, which would hide the text on that fill. */
+  @media (forced-colors: active) {
+    :host([data-variant='quiet'][aria-pressed='true']),
+    :host([data-variant='quiet'][aria-expanded='true']) {
+      border-color: var(--ui-button-pressed-background, SelectedItem);
+      background-color: var(--ui-button-pressed-background, SelectedItem);
+      color: var(--ui-button-pressed-color, SelectedItemText);
+      forced-color-adjust: none;
+    }
+
+    :host([data-variant='quiet'][aria-pressed='true']:focus-visible),
+    :host([data-variant='quiet'][aria-expanded='true']:focus-visible) {
+      outline: var(--size-focus-ring) solid CanvasText;
+    }
+  }
+
+  /* After the pressed state: a button without effect shows no frame, pressed or not. */
+  :host([data-variant='quiet']:disabled),
+  :host([data-variant='quiet'][aria-disabled='true']) {
+    border-color: transparent;
+    background-color: var(--ui-button-disabled-background, transparent);
+    color: var(--ui-button-disabled-color, var(--color-outline-control));
+    forced-color-adjust: auto;
   }
 
   /* Forced colours grey a disabled button on their own, not one that only says it is. */

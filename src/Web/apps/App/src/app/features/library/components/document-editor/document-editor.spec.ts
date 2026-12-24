@@ -1,3 +1,5 @@
+import { undoDepth } from '@tiptap/pm/history';
+import { vi } from 'vitest';
 import examples from '../../../../../testing/document-contents.json';
 import { found, openPage, textContent } from '../../../../../testing/written-page';
 import type { ContentNode } from '../../models/document.model';
@@ -335,6 +337,200 @@ describe('DocumentEditor', () => {
 
       press(key, modifiers);
       expect(nodes()).toEqual([paragraph('Aria')]);
+    });
+  });
+
+  describe('Backspace at the start of a title', () => {
+    const boldTitle: ContentNode = { type: 'heading', attrs: { level: 2 }, content: [marked('Elfe', 'bold')] };
+
+    async function atStartOf(before: readonly ContentNode[], last: ContentNode = title(2, 'Elfe')) {
+      const opened = await openPage([{ type: 'TEXT', content: [...before, last] }]);
+      opened.cursorAt('Elfe', 0);
+
+      return opened;
+    }
+
+    it.each<[string, object]>([
+      ['Backspace', {}],
+      ['Shift+Backspace', { shiftKey: true }],
+      ['Ctrl+Backspace', { ctrlKey: true }],
+    ])('gives the text back under %s, its marks kept, which one undo reverts', async (_name, modifiers) => {
+      const { press, editor, nodes } = await atStartOf([paragraph('Brom')], boldTitle);
+
+      expect(press('Backspace', modifiers)).toBe(false);
+
+      expect(nodes()).toEqual([paragraph('Brom'), line(marked('Elfe', 'bold'))]);
+      expect(undoDepth(editor.state)).toBe(1);
+      editor.commands.undo();
+      expect(nodes()).toEqual([paragraph('Brom'), boldTitle]);
+    });
+
+    it.each<[string, readonly ContentNode[]]>([
+      ['on the first line', []],
+      ['after a paragraph', [paragraph('Brom')]],
+      ['after a title', [title(1, 'Brom')]],
+      ['after a list', [bullets(item(paragraph('Brom')))]],
+    ])('gives the text back %s', async (_where, before) => {
+      const { press, nodes } = await atStartOf(before);
+
+      press('Backspace');
+
+      expect(nodes()).toEqual([...before, paragraph('Elfe')]);
+    });
+
+    it('gives the text back to an empty title too', async () => {
+      const content = [paragraph('Brom'), { type: 'heading', attrs: { level: 1 } }];
+      const { press, editor, nodes } = await openPage([{ type: 'TEXT', content }]);
+      editor.commands.setTextSelection(editor.state.doc.content.size - 1);
+
+      press('Backspace');
+
+      expect(nodes()).toEqual([paragraph('Brom'), paragraph()]);
+    });
+
+    it.each<[string, ContentNode, readonly ContentNode[]]>([
+      ['joins it to a paragraph before', paragraph('Brom'), [paragraph('BromElfe')]],
+      ['joins it to a title before', title(1, 'Brom'), [title(1, 'BromElfe')]],
+      [
+        'makes an item of it after a list',
+        bullets(item(paragraph('Brom'))),
+        [bullets(item(paragraph('Brom')), item(paragraph('Elfe')))],
+      ],
+    ])('then, pressed again, %s', async (_name, before, expected) => {
+      const { press, nodes } = await atStartOf([before]);
+
+      press('Backspace');
+      press('Backspace');
+
+      expect(nodes()).toEqual(expected);
+    });
+
+    it.each<[string, readonly ContentNode[], ContentNode, readonly ContentNode[]]>([
+      [
+        'of a second item',
+        [],
+        bullets(item(paragraph('Brom')), item(paragraph('Elfe'))),
+        [bullets(item(paragraph('Brom'), paragraph('Elfe')))],
+      ],
+      [
+        'of the one item after a paragraph',
+        [paragraph('Brom')],
+        bullets(item(paragraph('Elfe'))),
+        [paragraph('Brom'), paragraph('Elfe')],
+      ],
+    ])('is left to the editor at the start of any other line, %s', async (_where, before, last, expected) => {
+      const { press, nodes } = await atStartOf(before, last);
+
+      press('Backspace');
+
+      expect(nodes()).toEqual(expected);
+    });
+
+    it('gives « # » back first, right after it made the title', async () => {
+      const { type, press, nodes } = await openPage();
+      type('# ');
+
+      press('Backspace');
+
+      expect(nodes()).toEqual([paragraph('# ')]);
+    });
+
+    it.each<[string, number, number, ContentNode]>([
+      ['in the middle of it', 2, 2, title(2, 'Elfe')],
+      ['on a selection that starts it', 0, 2, title(2, 'fe')],
+    ])('leaves a title as it is %s', async (_where, from, to, expected) => {
+      const { press, editor, nodes } = await atStartOf([]);
+      editor.commands.setTextSelection({ from: from + 1, to: to + 1 });
+
+      press('Backspace');
+
+      expect(nodes()).toEqual([expected]);
+    });
+
+    it.each<[string, string, object]>([
+      ['Alt+Backspace', 'Backspace', { altKey: true }],
+      ['Ctrl+H', 'h', { ctrlKey: true, keyCode: 72 }],
+    ])('leaves %s to the browser on a PC', async (_name, key, modifiers) => {
+      const { press, nodes } = await atStartOf([paragraph('Brom')]);
+
+      expect(press(key, modifiers)).toBe(true);
+      expect(nodes()).toEqual([paragraph('Brom'), title(2, 'Elfe')]);
+    });
+
+    describe.each(['MacIntel', 'iPad'])('on %s', (platform) => {
+      beforeEach(() => {
+        vi.spyOn(navigator, 'platform', 'get').mockReturnValue(platform);
+      });
+
+      afterEach(() => {
+        vi.restoreAllMocks();
+      });
+
+      const keys: readonly [string, string, object][] = [
+        ['Option+Backspace', 'Backspace', { altKey: true }],
+        ['Ctrl+H', 'h', { ctrlKey: true, keyCode: 72 }],
+      ];
+
+      it.each(keys)('gives the text back under %s', async (_name, key, modifiers) => {
+        const { press, nodes } = await atStartOf([paragraph('Brom')]);
+
+        press(key, modifiers);
+
+        expect(nodes()).toEqual([paragraph('Brom'), paragraph('Elfe')]);
+      });
+
+      it.each(keys)('gives « # » back first under %s', async (_name, key, modifiers) => {
+        const { type, press, nodes } = await openPage();
+        type('# ');
+
+        press(key, modifiers);
+
+        expect(nodes()).toEqual([paragraph('# ')]);
+      });
+    });
+  });
+
+  describe('the shortcuts of the styles', () => {
+    const ctrlAlt = { ctrlKey: true, altKey: true };
+    const list = bullets(item(paragraph('Aria')));
+
+    it('leaves a line of a list in its list with Ctrl+Alt+0, and keeps the key', async () => {
+      const { press, cursorAt, editor, nodes } = await openPage([{ type: 'TEXT', content: [list] }]);
+      cursorAt('Aria');
+
+      expect(press('0', ctrlAlt)).toBe(false);
+
+      expect(nodes()).toEqual([list]);
+      expect(undoDepth(editor.state)).toBe(0);
+    });
+
+    it('gives the text back to a title with Ctrl+Alt+0', async () => {
+      const { press, cursorAt, nodes } = await openPage([{ type: 'TEXT', content: [title(2, 'Aria')] }]);
+      cursorAt('Aria');
+
+      press('0', ctrlAlt);
+
+      expect(nodes()).toEqual([paragraph('Aria')]);
+    });
+
+    it.each([1, 2])('makes a title %i with its digit, and gives the text back the second time', async (level) => {
+      const { press, cursorAt, nodes } = await openPage([{ type: 'TEXT', content: [paragraph('Aria')] }]);
+      cursorAt('Aria');
+
+      press(String(level), ctrlAlt);
+      expect(nodes()).toEqual([title(level, 'Aria')]);
+
+      expect(press(String(level), ctrlAlt)).toBe(false);
+      expect(nodes()).toEqual([paragraph('Aria')]);
+    });
+
+    it.each([1, 2])('makes titles %i of a selection that holds a list, as the menu does', async (level) => {
+      const { press, editor, nodes } = await openPage([{ type: 'TEXT', content: [paragraph('Brom'), list] }]);
+      editor.commands.selectAll();
+
+      press(String(level), ctrlAlt);
+
+      expect(nodes()).toEqual([title(level, 'Brom'), title(level, 'Aria')]);
     });
   });
 
@@ -760,14 +956,14 @@ describe('DocumentEditor', () => {
   });
 
   it('writes nothing but what the App and the server know, through typing, buttons and pastes', async () => {
-    const { type, press, click, pasteHtml, pasteText, editor, written } = await openPage();
+    const { type, press, click, chooseStyle, pasteHtml, pasteText, editor, written } = await openPage();
 
     type('# Aria');
     press('Enter');
     type('0. un');
     press('Enter');
     type('# deux');
-    await click('Titre 1');
+    await chooseStyle('Titre 1');
     type(' **gras** *penché* ');
     press('Enter');
     await click('Liste à puces');
@@ -775,7 +971,7 @@ describe('DocumentEditor', () => {
     press('Enter');
     type('quatre');
     await click('Augmenter le retrait');
-    await click('Titre 2');
+    await chooseStyle('Titre 2');
     await click('Liste numérotée');
     await click('Gras');
     await click('Italique');

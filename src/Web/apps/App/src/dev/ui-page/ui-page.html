@@ -20,6 +20,77 @@
   </section>
 
   <section>
+    <h2>Bouton discret et infobulle</h2>
+    <div class="row">
+      <button uiButton variant="quiet" aria-label="Liste numérotée">
+        <ui-icon [icon]="numberedListIcon" />
+        <ui-tooltip>Liste numérotée <span uiShortcut>Ctrl+Maj+7</span></ui-tooltip>
+      </button>
+      <button uiButton variant="quiet" aria-label="Italique">
+        <ui-icon [icon]="italicIcon" />
+        <ui-tooltip>Italique <span uiShortcut>Ctrl+I</span></ui-tooltip>
+      </button>
+      <button uiButton variant="quiet" aria-label="Gras" aria-pressed="true">
+        <ui-icon [icon]="boldIcon" />
+        <ui-tooltip>Gras <span uiShortcut>Ctrl+B</span></ui-tooltip>
+      </button>
+      <button uiButton variant="quiet" aria-label="Annuler" aria-disabled="true">
+        <ui-icon [icon]="undoIcon" />
+        <ui-tooltip>Annuler <span uiShortcut>Ctrl+Z</span></ui-tooltip>
+      </button>
+      <button uiButton variant="quiet" aria-label="Rétablir" disabled>
+        <ui-icon [icon]="redoIcon" />
+        <ui-tooltip>Rétablir <span uiShortcut>Ctrl+Y</span></ui-tooltip>
+      </button>
+      <button uiButton variant="quiet" aria-haspopup="menu" aria-expanded="true">
+        Titre 1<ui-icon [icon]="chevronDownIcon" />
+        <ui-tooltip>Style du texte</ui-tooltip>
+      </button>
+      <button uiButton variant="quiet" class="end" aria-label="Augmenter le retrait">
+        <ui-icon [icon]="indentIcon" />
+        <ui-tooltip>Augmenter le retrait <span uiShortcut>Alt+Maj+→</span></ui-tooltip>
+      </button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Menu</h2>
+    <div class="row">
+      <ui-menu label="Style du texte">
+        <button uiButton uiMenuTrigger variant="quiet" [attr.aria-label]="'Style du texte : ' + textStyle()">
+          {{ textStyle() }}<ui-icon [icon]="chevronDownIcon" />
+          <ui-tooltip>Style du texte</ui-tooltip>
+        </button>
+        @for (style of textStyles; track style.name) {
+          <button uiMenuItem [isChecked]="style.name === textStyle()" (click)="textStyle.set(style.name)">
+            <span [class]="style.look">{{ style.name }}</span>
+            <span class="mark">{{ style.mark }}</span>
+          </button>
+        }
+      </ui-menu>
+      <!-- At the end of the row, so that its list would pass the edge of the window. -->
+      <ui-menu class="end" label="Style d'une sélection mêlée">
+        <button uiButton uiMenuTrigger variant="quiet">Plusieurs styles<ui-icon [icon]="chevronDownIcon" /></button>
+        @for (style of textStyles; track style.name) {
+          <button uiMenuItem [isChecked]="false">{{ style.name }}</button>
+        }
+      </ui-menu>
+    </div>
+  </section>
+
+  <section>
+    <h2>Icône</h2>
+    <div class="row">
+      @for (icon of icons; track icon[0]) {
+        <span class="row"><ui-icon [icon]="icon[1]" />{{ icon[0] }}</span>
+      }
+    </div>
+    <div class="row">
+      <button uiButton variant="secondary"><ui-icon [icon]="boldIcon" />Gras</button>
+    </div>
+  </section>
+
+  <section>
     <h2>Champ</h2>
     <ui-field label="Saisie" hint="Une aide"><input uiControl /></ui-field>
     <ui-field label="En erreur" hint="Une aide" error="Donnez un nom."><input uiControl /></ui-field>

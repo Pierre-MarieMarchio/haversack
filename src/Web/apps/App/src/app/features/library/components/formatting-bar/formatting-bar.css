@@ -1,6 +1,54 @@
 :host {
   display: flex;
   flex-wrap: wrap;
+  row-gap: var(--space-xs);
+  box-sizing: border-box;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin-block: var(--space-s);
+  padding: var(--space-xs);
+  border: var(--size-border) solid var(--color-separator-default);
+  border-radius: var(--radius-control);
+  background-color: var(--color-surface-raised);
+}
+
+/* A box of its own, so that a group wraps whole. */
+.group {
+  position: relative;
+  display: flex;
   gap: var(--space-xs);
-  padding-block: var(--space-s);
+  /* Any wider, and the bar takes a third line on a screen of 360 px, hiding text as it stays in view. */
+  padding-inline: var(--space-xs);
+}
+
+/* At the end of a group: at its start, a wrapped one would open its line with it. */
+.group:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-block: var(--space-s);
+  inset-inline-end: 0;
+  border-inline-start: var(--size-border) solid var(--color-separator-default);
+}
+
+/* Fixed, so that no button moves when the style changes. */
+.style {
+  justify-content: space-between;
+  inline-size: var(--size-style-menu);
+  white-space: nowrap;
+}
+
+/* The titles of the menu, in the weight and size they take in the text. */
+.title1 {
+  font-size: var(--text-size-title);
+}
+
+.title1,
+.title2 {
+  font-weight: bold;
+}
+
+.mark {
+  margin-inline-start: auto;
+  color: var(--color-text-muted);
+  font-size: var(--text-size-small);
 }

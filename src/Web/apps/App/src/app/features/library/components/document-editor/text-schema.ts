@@ -1,4 +1,4 @@
-import { Extension, type Attributes, type Extensions } from '@tiptap/core';
+import { Extension, isiOS, isMacOS, type Attributes, type Editor, type Extensions } from '@tiptap/core';
 import { Bold } from '@tiptap/extension-bold';
 import { Document } from '@tiptap/extension-document';
 import { Heading } from '@tiptap/extension-heading';
@@ -9,6 +9,32 @@ import { Text } from '@tiptap/extension-text';
 import { UndoRedo } from '@tiptap/extensions';
 import { KeptContent } from './kept-content';
 import { indent, outdent } from './list-levels';
+import { applyTextStyle, textStyleOf, type TextStyle } from './text-style';
+
+// True even when nothing changes: the shortcut stays the editor's.
+function styleByKey(editor: Editor, style: TextStyle): boolean {
+  applyTextStyle(editor, style);
+
+  return true;
+}
+
+// Tiptap's own Backspace makes text of a title only if it is empty, on the first line: elsewhere it joins it to the
+// line before, or does nothing.
+function leaveTitle(editor: Editor): boolean {
+  const { empty, $from } = editor.state.selection;
+  if (!empty || $from.parent.type.name !== 'heading' || $from.parentOffset > 0) {
+    return false;
+  }
+
+  // Right after « # » and a space, Backspace gives the « # » back.
+  return editor.commands.undoInputRule() || editor.commands.setParagraph();
+}
+
+const PlainLine = Paragraph.extend({
+  addKeyboardShortcuts() {
+    return { 'Mod-Alt-0': () => styleByKey(this.editor, 'text') };
+  },
+});
 
 // Titles 1 and 2 show one level down, under the h1 of the document: data-level tells a copy of ours from a foreign h2.
 const Title = Heading.extend({
@@ -24,6 +50,23 @@ const Title = Heading.extend({
     const level = node.attrs['level'] as 1 | 2;
 
     return [level === 1 ? 'h2' : 'h3', { 'data-level': level }, 0];
+  },
+  addKeyboardShortcuts() {
+    const toggle = (style: 'title1' | 'title2') =>
+      styleByKey(this.editor, textStyleOf(this.editor.state) === style ? 'text' : style);
+    // Every key Tiptap deletes backwards with: one left out would still join the title to the line before.
+    const backspaces = [
+      'Backspace',
+      'Mod-Backspace',
+      'Shift-Backspace',
+      ...(isMacOS() || isiOS() ? ['Alt-Backspace', 'Ctrl-h'] : []),
+    ];
+
+    return {
+      'Mod-Alt-1': () => toggle('title1'),
+      'Mod-Alt-2': () => toggle('title2'),
+      ...Object.fromEntries(backspaces.map((key) => [key, () => leaveTitle(this.editor)])),
+    };
   },
 });
 
@@ -62,7 +105,7 @@ const ShiftEnter = Extension.create({
 export const textSchema: Extensions = [
   Document,
   Text,
-  Paragraph,
+  PlainLine,
   Title.configure({ levels: [1, 2] }),
   Bold,
   Italic,

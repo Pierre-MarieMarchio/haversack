@@ -50,23 +50,48 @@ export async function openNewDocument(page: Page, account: Account, title: strin
   return { folderAddress, address, read };
 }
 
-/** Called with the focus in the text, where it leaves it. */
-export async function pressInBar(page: Page, name: string): Promise<void> {
+async function pressUntilFocused(page: Page, key: string, target: Locator, presses: number): Promise<void> {
+  const isFocused = () => target.evaluate((element) => element === document.activeElement);
+
+  for (let pressed = 0; pressed < presses && !(await isFocused()); pressed++) {
+    await page.keyboard.press(key);
+  }
+  await expect(target).toBeFocused();
+}
+
+/** Called with the focus in the text: Shift+Tab into the bar, then the arrows up to the button. */
+export async function reachInBar(page: Page, name: string | RegExp): Promise<Locator> {
   const buttons = barOf(page).getByRole('button');
-  const names = (await buttons.allTextContents()).map((text) => text.trim());
-  const target = names.indexOf(name);
-  expect(target, `the bar has no button ${name}`).toBeGreaterThanOrEqual(0);
+  const target = barOf(page).getByRole('button', { name, exact: true });
+  await expect(target).toHaveCount(1);
 
   await page.keyboard.press('Shift+Tab');
-  const current = await buttons.evaluateAll((all) => all.findIndex((button) => button === document.activeElement));
-  expect(current, 'Shift+Tab from the text did not reach the bar').toBeGreaterThanOrEqual(0);
-  for (let steps = (target - current + names.length) % names.length; steps > 0; steps--) {
-    await page.keyboard.press('ArrowRight');
-  }
-  await expect(buttons.nth(target)).toBeFocused();
+  await expect(barOf(page).locator('button:focus')).toHaveCount(1);
+  await pressUntilFocused(page, 'ArrowRight', target, await buttons.count());
   // Rendered a frame after the focus: a Tab pressed before would stop on the button left.
-  await expect(buttons.nth(target)).toHaveAttribute('tabindex', '0');
+  await expect(target).toHaveAttribute('tabindex', '0');
+
+  return target;
+}
+
+/** Called with the focus in the text, where it leaves it. */
+export async function pressInBar(page: Page, name: string): Promise<void> {
+  await reachInBar(page, name);
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
+  await expect(editorOf(page)).toBeFocused();
+}
+
+export const styleMenuName = /^Style du texte : /;
+
+/** Called with the focus in the text, where the choice brings it back. */
+export async function chooseStyle(page: Page, style: 'Texte' | 'Titre 1' | 'Titre 2'): Promise<void> {
+  await reachInBar(page, styleMenuName);
+  await page.keyboard.press('Enter');
+  const choices = barOf(page).getByRole('menuitemradio');
+  const choice = barOf(page).getByRole('menuitemradio', { name: style, exact: true });
+  await expect(choice).toBeVisible();
+  await pressUntilFocused(page, 'ArrowDown', choice, await choices.count());
+  await page.keyboard.press('Enter');
   await expect(editorOf(page)).toBeFocused();
 }

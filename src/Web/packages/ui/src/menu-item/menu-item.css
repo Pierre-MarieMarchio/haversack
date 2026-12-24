@@ -1,0 +1,36 @@
+@layer ui {
+  :host {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: var(--size-touch-target);
+    padding: var(--ui-menu-item-padding, var(--space-xs) var(--space-s));
+    border: 0;
+    border-radius: var(--ui-menu-item-radius, var(--radius-control));
+    background-color: var(--ui-menu-item-background, transparent);
+    color: var(--ui-menu-item-color, var(--color-text-default));
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  :host(:hover) {
+    background-color: var(--ui-menu-item-hover-background, var(--color-surface-sunken));
+  }
+
+  /* Inside the item, so that its neighbours do not cover it. */
+  :host(:focus-visible) {
+    outline: var(--size-focus-ring) solid var(--color-outline-focus);
+    outline-offset: calc(-1 * var(--size-focus-ring));
+  }
+
+  .check {
+    visibility: hidden;
+  }
+
+  :host([aria-checked='true']) .check {
+    visibility: visible;
+  }
+}
