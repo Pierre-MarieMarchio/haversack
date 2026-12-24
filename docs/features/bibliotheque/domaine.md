@@ -480,8 +480,8 @@ Un document modifié dans deux onglets ne s'écrase pas en silence : la seconde 
 le MJ choisit laquelle garder (R-LIB-48). « Garder ma version » renvoie sa saisie avec l'ETag relu.
 
 Le titre et le texte partagent cette version sans se disputer : après le refus, l'éditeur compare chacun à part. Il n'y
-a de choix à faire que si le même a changé des deux côtés ; sinon, ce qui attend repart sous la version relue. Cette
-comparaison, le titre à l'écran et le choix sont à coder.
+a de choix à faire que si le même a changé des deux côtés ; sinon, ce qui attend repart sous la version relue. Le titre à
+l'écran et le choix sont à coder.
 
 L'éditeur enregistre deux secondes après la dernière frappe, et quand on quitte le document ; le titre part aussi quand
 on sort de son champ (R-LIB-49). Hors ligne, la

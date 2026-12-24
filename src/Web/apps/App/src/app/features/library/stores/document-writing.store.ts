@@ -1,42 +1,78 @@
-import { DestroyRef, inject } from '@angular/core';
-import { patchState, signalStore, withMethods, withState } from '@ngrx/signals';
-import type { DocumentContent } from '../models/document.model';
-import { LIBRARY_PORT } from '../ports/library.port';
+import { computed, DestroyRef, inject } from '@angular/core';
+import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
+import type { DocumentContent, LibraryDocument } from '../models/document.model';
+import { LIBRARY_PORT, type SaveContentOutcome } from '../ports/library.port';
 import { isSameContent } from '../rules/content.rules';
+import { answered, draftOf, isDue, isUnsaved, reread, retried, taken, written, type Draft, type SendAnswer } from '../rules/draft.rules';
+import { isSameTitle, titleProblemOf, type TitleProblem } from '../rules/title.rules';
 import { OpenDocumentStore } from './open-document.store';
 
 const delayAfterTyping = 2000;
 
 export type WritingStatus = 'saving' | 'saved' | 'tooLarge' | 'changedElsewhere' | 'failed';
 
-// `behind`: the server holds an earlier send of ours, so only the version was out of date.
-type SendResult = Exclude<WritingStatus, 'saving'> | 'refused' | 'behind';
+type LocalTitleProblem = Exclude<TitleProblem, 'changedElsewhere'> | null;
 
 interface DocumentWritingState {
-  readonly status: WritingStatus;
+  readonly _target: { readonly spaceId: string; readonly documentId: string };
+  readonly _textDraft: Draft<DocumentContent>;
+  readonly _titleDraft: Draft<string>;
+  /** What the field of the title shows. */
+  readonly title: string;
+  /** Said when the title would have gone, and it is not sent. */
+  readonly _unsendableTitle: LocalTitleProblem;
+}
+
+function initialState(): DocumentWritingState {
+  const opened = inject(OpenDocumentStore);
+  const spaceId = opened.spaceId();
+  const document = opened.document();
+
+  if (spaceId === null || document === null) {
+    throw new Error('DocumentWritingStore is made once a document is open.');
+  }
+
+  return {
+    _target: { spaceId, documentId: document.id },
+    _textDraft: draftOf(document.content),
+    _titleDraft: draftOf(document.title),
+    title: document.title,
+    _unsendableTitle: null,
+  };
+}
+
+function isTitleDue(draft: Draft<string>, unsendable: LocalTitleProblem): boolean {
+  return unsendable === null && isDue(draft);
 }
 
 /** What is written on the document open when this store is made, until the server keeps it. */
 export const DocumentWritingStore = signalStore(
-  withState<DocumentWritingState>({ status: 'saved' }),
+  withState(initialState),
+  withComputed(({ _textDraft, _titleDraft, _unsendableTitle }) => ({
+    status: computed((): WritingStatus => {
+      const text = _textDraft();
+      const title = _titleDraft();
+
+      if (text.elsewhere === 'conflict') {
+        return 'changedElsewhere';
+      }
+
+      if (isDue(text) || isTitleDue(title, _unsendableTitle())) {
+        return 'saving';
+      }
+
+      return text.failure ?? title.failure ?? 'saved';
+    }),
+    titleProblem: computed((): TitleProblem | null =>
+      _titleDraft().elsewhere === 'conflict' ? 'changedElsewhere' : _unsendableTitle(),
+    ),
+    isAllSaved: computed(() => !isUnsaved(_textDraft()) && !isUnsaved(_titleDraft())),
+  })),
   withMethods((store, port = inject(LIBRARY_PORT), opened = inject(OpenDocumentStore)) => {
     const destroyRef = inject(DestroyRef);
-    const spaceId = opened.spaceId();
-    const document = opened.document();
-
-    if (spaceId === null || document === null) {
-      throw new Error('DocumentWritingStore is made once a document is open.');
-    }
-
-    const target = { spaceId, documentId: document.id };
-    let saved = document.content;
-    let waiting: DocumentContent | undefined;
-    // It may have reached the server: only sending it again, as it was, tells a lost answer from another's change.
-    let unanswered: DocumentContent | undefined;
-    // A later refusal says nothing of the attempt that got no answer: the server may hold any of these.
-    const maybeKept = new Set<DocumentContent>();
+    const { spaceId, documentId } = store._target();
     let delay: ReturnType<typeof setTimeout> | undefined;
-    let sending: Promise<boolean> | undefined;
+    let sending: Promise<void> | undefined;
     let isClosed = false;
     const givenUp = new AbortController();
 
@@ -52,139 +88,158 @@ export const DocumentWritingStore = signalStore(
       delay = undefined;
     }
 
-    function takeNext(): DocumentContent | undefined {
-      if (unanswered !== undefined) {
-        return unanswered;
-      }
-
-      const content = waiting;
-      waiting = undefined;
-
-      // While the server may hold a lost send, the last confirmed save no longer says what it holds.
-      const isAlreadyThere = content !== undefined && maybeKept.size === 0 && isSameContent(content, saved);
-
-      return isAlreadyThere ? undefined : content;
+    function restartDelay(): void {
+      stopDelay();
+      delay = setTimeout(() => {
+        delay = undefined;
+        void sendAfterDelay();
+      }, delayAfterTyping);
     }
 
-    /** Resolves to whether all that was written is saved. */
-    function send(): Promise<boolean> {
-      if (isClosed || store.status() === 'changedElsewhere') {
-        return Promise.resolve(false);
-      }
+    function hasMoreToSend(): boolean {
+      return !isClosed && (isDue(store._textDraft()) || isTitleDue(store._titleDraft(), store._unsendableTitle()));
+    }
 
-      if (sending === undefined) {
-        const content = takeNext();
+    function allowResend(): void {
+      patchState(store, { _textDraft: retried(store._textDraft()), _titleDraft: retried(store._titleDraft()) });
+    }
 
-        if (content === undefined) {
-          patchState(store, { status: 'saved' });
-          return Promise.resolve(true);
-        }
-
-        sending = sendNext(content);
+    /** One send at a time, the text first: a second caller waits for the one on its way. */
+    function send(): Promise<void> | undefined {
+      if (sending === undefined && hasMoreToSend()) {
+        const next = isDue(store._textDraft()) ? sendText() : sendTitle();
+        sending = next.finally(() => (sending = undefined));
       }
 
       return sending;
     }
 
-    async function sendNext(content: DocumentContent): Promise<boolean> {
-      patchState(store, { status: 'saving' });
-      const result = await save(content);
-      sending = undefined;
-      unanswered = result === 'failed' ? content : undefined;
-
-      if (result === 'failed') {
-        maybeKept.add(content);
-      }
-
-      if (result === 'tooLarge' || result === 'refused' || result === 'behind') {
-        waiting ??= content;
-      }
-
-      // The store is still saving: what waits goes next.
-      if (result === 'behind') {
-        return false;
-      }
-
-      if (result === 'saved') {
-        saved = content;
-        maybeKept.clear();
-
-        // Written during the send.
-        if (waiting !== undefined) {
-          return false;
-        }
-      }
-
-      // To the writer, a refusal reads as any other failure.
-      patchState(store, { status: result === 'refused' ? 'failed' : result });
-
-      return result === 'saved';
-    }
-
-    function hasMoreToSend(): boolean {
-      return !isClosed && store.status() === 'saving';
-    }
-
     async function sendAfterDelay(): Promise<void> {
       // What is already on its way goes first, whatever it answers.
       await sending;
+      allowResend();
 
       do {
         await send();
       } while (delay === undefined && hasMoreToSend());
     }
 
-    async function save(content: DocumentContent): Promise<SendResult> {
-      const version = opened.versionOf(target.documentId);
+    /** Sends now, for a retry or before leaving, and resolves to whether all is saved. */
+    async function flush(): Promise<boolean> {
+      allowResend();
 
-      if (version === undefined) {
-        return 'failed';
-      }
+      do {
+        stopDelay();
+        await send();
+      } while (hasMoreToSend());
 
-      const outcome = await port.saveContent(target.spaceId, target.documentId, content, version, givenUp.signal);
+      return store.isAllSaved();
+    }
 
-      // The same document may be open again: a late answer no longer says anything of it.
-      if (isClosed) {
-        return 'failed';
-      }
+    async function sendText(): Promise<void> {
+      const draft = taken(store._textDraft(), isSameContent);
+      patchState(store, { _textDraft: draft });
+      const content = draft.unanswered;
 
-      switch (outcome.status) {
-        case 'saved':
-          opened.keepVersion(target.documentId, outcome.version);
-          return 'saved';
-        case 'conflict':
-          return readAgain(content);
-        case 'refused':
-        case 'tooLarge':
-        case 'failed':
-          return outcome.status;
+      if (content !== undefined) {
+        await sendUnderVersion(
+          (version) => port.saveContent(spaceId, documentId, content, version, givenUp.signal),
+          (answer) => {
+            patchState(store, { _textDraft: answered(store._textDraft(), content, answer) });
+          },
+        );
       }
     }
 
-    async function readAgain(sent: DocumentContent): Promise<SendResult> {
-      const outcome = await port.readDocument(target.spaceId, target.documentId, givenUp.signal);
+    async function sendTitle(): Promise<void> {
+      const { waiting, unanswered } = store._titleDraft();
+      const unsendable = unanswered === undefined && waiting !== undefined ? titleProblemOf(waiting) : null;
 
-      if (isClosed || outcome.status !== 'found') {
-        return 'failed';
+      if (unsendable !== null) {
+        patchState(store, { _unsendableTitle: unsendable });
+        return;
       }
 
-      const held = outcome.document.content;
-      const isSent = isSameContent(held, sent);
+      const draft = taken(store._titleDraft(), isSameTitle);
+      patchState(store, { _titleDraft: draft });
+      const typed = draft.unanswered;
 
-      if (!isSent && ![...maybeKept].some((content) => isSameContent(held, content))) {
-        return 'changedElsewhere';
+      if (typed !== undefined) {
+        const title = typed.trim();
+        await sendUnderVersion(
+          (version) => port.saveTitle(spaceId, documentId, title, version, givenUp.signal),
+          (answer) => {
+            patchState(store, { _titleDraft: answered(store._titleDraft(), typed, answer) });
+          },
+          title,
+        );
+      }
+    }
+
+    async function sendUnderVersion(
+      call: (version: string) => Promise<SaveContentOutcome>,
+      keep: (answer: SendAnswer) => void,
+      sentTitle?: string,
+    ): Promise<void> {
+      const version = opened.versionOf(documentId);
+
+      if (version === undefined) {
+        keep('failed');
+        return;
       }
 
-      opened.keepVersion(target.documentId, outcome.version, outcome.document.title);
+      const outcome = await call(version);
 
-      if (isSent) {
-        return 'saved';
+      // The same document may be open again: a late answer no longer says anything of it.
+      if (isClosed) {
+        return;
       }
 
-      saved = held;
-      maybeKept.clear();
+      if (outcome.status === 'conflict') {
+        await readAgain(version, keep);
+        return;
+      }
 
-      return 'behind';
+      if (outcome.status === 'saved') {
+        opened.keepVersion(documentId, outcome.version, sentTitle);
+      }
+
+      keep(outcome.status);
+    }
+
+    /** `version` is the one the refused send was made under. */
+    async function readAgain(version: string, keep: (answer: SendAnswer) => void): Promise<void> {
+      const reading = await port.readDocument(spaceId, documentId, givenUp.signal);
+
+      if (isClosed) {
+        return;
+      }
+
+      if (reading.status !== 'found') {
+        keep('failed');
+        return;
+      }
+
+      keep('conflict');
+      takeReading(reading.document, reading.version);
+
+      // With nothing moved since the send, sending again would be refused again, without end.
+      if (reading.version === version) {
+        keep('refused');
+      } else {
+        allowResend();
+      }
+    }
+
+    function takeReading({ title, content }: LibraryDocument, version: string): void {
+      opened.keepVersion(documentId, version, title);
+      patchState(store, { _textDraft: reread(store._textDraft(), content, isSameContent) });
+      const titleDraft = reread(store._titleDraft(), title, isSameTitle);
+      // Unlike the text, a title changed elsewhere is shown: with nothing typed here, its field starts again from it.
+      patchState(
+        store,
+        titleDraft.elsewhere === 'stale' ? { _titleDraft: draftOf(title), title } : { _titleDraft: titleDraft },
+      );
     }
 
     return {
@@ -194,30 +249,36 @@ export const DocumentWritingStore = signalStore(
         givenUp.abort();
       },
       write(content: DocumentContent): void {
-        if (isClosed || store.status() === 'changedElsewhere') {
+        if (isClosed) {
           return;
         }
 
-        waiting = content;
-        patchState(store, { status: 'saving' });
-        stopDelay();
-        delay = setTimeout(() => {
-          delay = undefined;
-          void sendAfterDelay();
-        }, delayAfterTyping);
+        patchState(store, { _textDraft: written(store._textDraft(), content) });
+        restartDelay();
       },
-      /** Sends now, for a retry or before leaving, and resolves to whether all is saved. */
-      async flush(): Promise<boolean> {
-        do {
-          stopDelay();
+      writeTitle(title: string): void {
+        if (isClosed) {
+          return;
+        }
 
-          if (await send()) {
-            return true;
-          }
-        } while (hasMoreToSend());
-
-        return false;
+        patchState(store, {
+          title,
+          _titleDraft: written(store._titleDraft(), title),
+          // Once said, it follows what is typed.
+          _unsendableTitle: store._unsendableTitle() === null ? null : titleProblemOf(title),
+        });
+        restartDelay();
       },
+      leaveTitle(): void {
+        const title = store.title();
+
+        if (titleProblemOf(title) === null) {
+          patchState(store, { title: title.trim() });
+        }
+
+        void flush();
+      },
+      flush,
     };
   }),
 );

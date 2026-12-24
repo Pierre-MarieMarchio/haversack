@@ -37,6 +37,8 @@ export type SaveContentOutcome =
   /** Whether the server kept it is unknown. */
   | { readonly status: 'failed' };
 
+export type SaveTitleOutcome = Exclude<SaveContentOutcome, { readonly status: 'tooLarge' }>;
+
 export interface LibraryPort {
   listFolders(spaceId: string): Promise<ListFoldersOutcome>;
   listDocuments(spaceId: string, folderId: string, page: number): Promise<ListDocumentsOutcome>;
@@ -51,6 +53,14 @@ export interface LibraryPort {
     version: string,
     givenUp: AbortSignal,
   ): Promise<SaveContentOutcome>;
+  /** Under the version the title was written from, and cut by the signal, like `saveContent`. */
+  saveTitle(
+    spaceId: string,
+    documentId: string,
+    title: string,
+    version: string,
+    givenUp: AbortSignal,
+  ): Promise<SaveTitleOutcome>;
 }
 
 export const LIBRARY_PORT = new InjectionToken<LibraryPort>('LibraryPort');

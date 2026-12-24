@@ -3,10 +3,8 @@ import { form, FormField, FormRoot, required, validate, type FieldTree } from '@
 import { Button, Dialog, Field, FieldControl, Message } from '@haversack/ui';
 import type { CreatedDocument } from '../../models/document.model';
 import type { Folder } from '../../models/folder.model';
+import { titleMessages, titleProblemOf } from '../../rules/title.rules';
 import { NewDocumentStore } from '../../stores/new-document.store';
-
-const titleMissing = $localize`Donnez un titre à votre document pour continuer.`;
-const titleTooLong = $localize`500 caractères au plus.`;
 
 @Component({
   imports: [Button, Dialog, Field, FieldControl, FormField, FormRoot, Message],
@@ -27,12 +25,13 @@ export class NewDocument {
   protected readonly documentForm = form(
     this.entry,
     (path) => {
-      required(path.title, { message: titleMissing });
-      validate(path.title, ({ value }) => (value().trim() === '' ? { kind: 'blank', message: titleMissing } : undefined));
+      required(path.title, { message: titleMessages.missing });
       // Not maxLength: it sets the native attribute, which cuts the input short without a word.
-      validate(path.title, ({ value }) =>
-        value().trim().length > 500 ? { kind: 'tooLong', message: titleTooLong } : undefined,
-      );
+      validate(path.title, ({ value }) => {
+        const problem = titleProblemOf(value());
+
+        return problem === null ? undefined : { kind: problem, message: titleMessages[problem] };
+      });
     },
     {
       submission: {

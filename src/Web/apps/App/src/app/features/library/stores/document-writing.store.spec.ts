@@ -1,7 +1,13 @@
 import { createEnvironmentInjector, EnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { DocumentContent } from '../models/document.model';
-import { LIBRARY_PORT, type LibraryPort, type ReadDocumentOutcome, type SaveContentOutcome } from '../ports/library.port';
+import {
+  LIBRARY_PORT,
+  type LibraryPort,
+  type ReadDocumentOutcome,
+  type SaveContentOutcome,
+  type SaveTitleOutcome,
+} from '../ports/library.port';
 import { DocumentWritingStore } from './document-writing.store';
 import { OpenDocumentStore } from './open-document.store';
 
@@ -20,11 +26,11 @@ function found(content: DocumentContent, version: string, title = 'Aria', id = '
   return { status: 'found', document: { id, folderId: 'characters', title, content }, version };
 }
 
-function saved(version: string): SaveContentOutcome {
+function saved(version: string): SaveTitleOutcome {
   return { status: 'saved', version };
 }
 
-const conflict: SaveContentOutcome = { status: 'conflict' };
+const conflict: SaveTitleOutcome = { status: 'conflict' };
 
 const refusals = [
   ['tooLarge', 'tooLarge'],
@@ -35,11 +41,13 @@ const refusals = [
 describe('DocumentWritingStore', () => {
   const readDocument = vi.fn<LibraryPort['readDocument']>();
   const saveContent = vi.fn<LibraryPort['saveContent']>();
+  const saveTitle = vi.fn<LibraryPort['saveTitle']>();
   let opened: InstanceType<typeof OpenDocumentStore>;
   let injector: EnvironmentInjector;
   let store: InstanceType<typeof DocumentWritingStore>;
 
   const sent = () => saveContent.mock.calls.map(([, , content, version]) => [content, version]);
+  const sentTitles = () => saveTitle.mock.calls.map(([, , title, version]) => [title, version]);
   const elapse = (milliseconds: number) => vi.advanceTimersByTimeAsync(milliseconds);
   const pause = () => elapse(2000);
 
@@ -53,7 +61,8 @@ describe('DocumentWritingStore', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     readDocument.mockReset().mockResolvedValue(found(atOpening, '"1"'));
     saveContent.mockReset().mockResolvedValue(saved('"2"'));
-    const port: Pick<LibraryPort, 'readDocument' | 'saveContent'> = { readDocument, saveContent };
+    saveTitle.mockReset().mockResolvedValue(saved('"3"'));
+    const port: Pick<LibraryPort, 'readDocument' | 'saveContent' | 'saveTitle'> = { readDocument, saveContent, saveTitle };
     TestBed.configureTestingModule({ providers: [OpenDocumentStore, { provide: LIBRARY_PORT, useValue: port }] });
     opened = TestBed.inject(OpenDocumentStore);
     await opened.open('brumes', 'aria');
@@ -385,8 +394,8 @@ describe('DocumentWritingStore', () => {
     expect(isSaved).toBe(false);
     expect(store.status()).toBe('changedElsewhere');
     expect(saveContent).toHaveBeenCalledOnce();
-    expect(opened.version()).toBe('"1"');
-    expect(opened.document()?.title).toBe('Aria');
+    expect(opened.version()).toBe('"5"');
+    expect(opened.document()?.title).toBe('Theirs');
     expect(vi.getTimerCount()).toBe(0);
   });
 
@@ -452,7 +461,7 @@ describe('DocumentWritingStore', () => {
     await store.flush();
 
     expect(store.status()).toBe('changedElsewhere');
-    expect(opened.version()).toBe('"1"');
+    expect(opened.version()).toBe('"5"');
     expect(saveContent).toHaveBeenCalledTimes(3);
   });
 
@@ -470,12 +479,15 @@ describe('DocumentWritingStore', () => {
 
   it('forgets the lost sends once a version is taken from the server', async () => {
     await loseThenRefuseTheFirst();
-    saveContent.mockResolvedValueOnce(conflict).mockResolvedValueOnce(conflict);
-    readDocument.mockResolvedValue(found(first, '"5"'));
-
+    saveContent.mockResolvedValueOnce(unanswered).mockResolvedValueOnce(refused);
     await store.flush();
+    await store.flush();
+    saveContent.mockResolvedValueOnce(conflict).mockResolvedValueOnce(conflict);
+    readDocument.mockResolvedValueOnce(found(first, '"5"')).mockResolvedValueOnce(found(second, '"9"'));
 
-    expect(saveContent).toHaveBeenCalledTimes(4);
+    store.write(third);
+    await pause();
+
     expect(store.status()).toBe('changedElsewhere');
   });
 
@@ -641,5 +653,420 @@ describe('DocumentWritingStore', () => {
 
     expect(saveContent).not.toHaveBeenCalled();
     expect(store.status()).toBe('failed');
+  });
+
+  describe('with the title', () => {
+    function heldTitleAnswer(): (outcome: SaveTitleOutcome) => void {
+      let answer: (outcome: SaveTitleOutcome) => void = () => undefined;
+      saveTitle.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
+      return answer;
+    }
+
+    it('shows the title read at the opening, with nothing to say of it', () => {
+      expect(store.title()).toBe('Aria');
+      expect(store.titleProblem()).toBeNull();
+      expect(store.isAllSaved()).toBe(true);
+    });
+
+    it('sends the title two seconds after the last keystroke, without its outer spaces, and shows it as typed', async () => {
+      store.writeTitle('Aria la ');
+      await elapse(1999);
+      store.writeTitle('Aria la Grise ');
+      await elapse(1999);
+      expect(saveTitle).not.toHaveBeenCalled();
+      expect(store.status()).toBe('saving');
+      await elapse(1);
+
+      expect(saveTitle).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', 'Aria la Grise', '"1"', expect.any(AbortSignal));
+      expect(store.title()).toBe('Aria la Grise ');
+      expect(store.status()).toBe('saved');
+      expect(store.isAllSaved()).toBe(true);
+      expect(opened.version()).toBe('"3"');
+      expect(opened.document()?.title).toBe('Aria la Grise');
+    });
+
+    it('sends the text then the title, one at a time, the second under the version of the first', async () => {
+      const answer = heldAnswer();
+      store.writeTitle('Brom');
+      store.write(first);
+      await pause();
+      expect(saveTitle).not.toHaveBeenCalled();
+      expect(store.isAllSaved()).toBe(false);
+
+      answer(saved('"2"'));
+      await elapse(0);
+
+      expect(sent()).toEqual([[first, '"1"']]);
+      expect(sentTitles()).toEqual([['Brom', '"2"']]);
+      expect(store.status()).toBe('saved');
+    });
+
+    it.each(['failed', 'refused'] as const)('saves the text while each send of the title answers %s', async (status) => {
+      saveTitle.mockResolvedValue({ status });
+
+      store.writeTitle('Brom');
+      store.write(first);
+      await pause();
+      await elapse(10_000);
+
+      expect(sent()).toEqual([[first, '"1"']]);
+      expect(saveTitle).toHaveBeenCalledOnce();
+      expect(store.status()).toBe('failed');
+      expect(store.isAllSaved()).toBe(false);
+      expect(store.titleProblem()).toBeNull();
+
+      store.write(second);
+      await pause();
+
+      expect(sent().at(-1)).toEqual([second, '"2"']);
+      expect(saveTitle).toHaveBeenCalledTimes(2);
+    });
+
+    it('asks no more when the title is refused on a version the reading finds unchanged', async () => {
+      saveTitle.mockResolvedValue(conflict);
+
+      store.writeTitle('Brom');
+      await pause();
+      await elapse(10_000);
+
+      expect(saveTitle).toHaveBeenCalledOnce();
+      expect(store.status()).toBe('failed');
+      expect(store.isAllSaved()).toBe(false);
+    });
+
+    it('asks no more when both are refused on a version the readings find unchanged', async () => {
+      let sends = 0;
+      // Bounded, so a loop fails the test instead of hanging it.
+      const refusedAFewTimes = () => Promise.resolve(++sends > 10 ? saved('"9"') : conflict);
+      saveContent.mockImplementation(refusedAFewTimes);
+      saveTitle.mockImplementation(refusedAFewTimes);
+
+      store.writeTitle('Brom');
+      store.write(first);
+      await pause();
+      await elapse(10_000);
+
+      expect(saveContent).toHaveBeenCalledOnce();
+      expect(saveTitle).toHaveBeenCalledOnce();
+      expect(store.status()).toBe('failed');
+    });
+
+    it.each(['failed', 'refused'] as const)(
+      'sends again a text which answered %s once the conflict of the title gives a newer version, its text unchanged',
+      async (status) => {
+        // The keystroke in the title sends the text once more before the title goes.
+        saveContent.mockResolvedValueOnce({ status }).mockResolvedValueOnce({ status });
+        store.write(first);
+        await pause();
+        saveTitle.mockResolvedValueOnce(conflict);
+        readDocument.mockResolvedValue(found(atOpening, '"5"'));
+
+        store.writeTitle('Brom');
+        await pause();
+
+        expect(sent()).toEqual([
+          [first, '"1"'],
+          [first, '"1"'],
+          [first, '"5"'],
+        ]);
+        expect(sentTitles()).toEqual([
+          ['Brom', '"1"'],
+          ['Brom', '"2"'],
+        ]);
+        expect(store.isAllSaved()).toBe(true);
+      },
+    );
+
+    it('takes the version read and sends the title again when only the text changed elsewhere, its own stale from then on', async () => {
+      saveTitle.mockResolvedValueOnce(conflict);
+      readDocument.mockResolvedValue(found(text('theirs'), '"5"'));
+      store.writeTitle('Brom');
+      await pause();
+
+      expect(sentTitles()).toEqual([
+        ['Brom', '"1"'],
+        ['Brom', '"5"'],
+      ]);
+      expect(store.status()).toBe('saved');
+      expect(store.isAllSaved()).toBe(true);
+
+      store.write(first);
+      expect(store.status()).toBe('changedElsewhere');
+      await pause();
+      await store.flush();
+
+      expect(saveContent).not.toHaveBeenCalled();
+      expect(store.isAllSaved()).toBe(false);
+    });
+
+    it('shows the title changed elsewhere, nothing typed in it, and saves the text under the version read', async () => {
+      saveContent.mockResolvedValueOnce(conflict);
+      readDocument.mockResolvedValue(found(atOpening, '"5"', 'Theirs'));
+      store.write(first);
+      await pause();
+
+      expect(store.title()).toBe('Theirs');
+      expect(store.titleProblem()).toBeNull();
+      expect(sent()).toEqual([
+        [first, '"1"'],
+        [first, '"5"'],
+      ]);
+      expect(store.status()).toBe('saved');
+
+      store.writeTitle('Brom');
+      await pause();
+
+      expect(sentTitles()).toEqual([['Brom', '"2"']]);
+    });
+
+    it('says at once that the title changed on both sides, and goes on saving the text', async () => {
+      saveTitle.mockResolvedValueOnce(conflict);
+      readDocument.mockResolvedValue(found(atOpening, '"5"', 'Theirs'));
+      store.writeTitle('Brom');
+      await pause();
+
+      expect(store.titleProblem()).toBe('changedElsewhere');
+      expect(store.title()).toBe('Brom');
+      expect(opened.document()?.title).toBe('Theirs');
+      expect(store.status()).toBe('saved');
+      expect(store.isAllSaved()).toBe(false);
+
+      store.write(first);
+      await pause();
+
+      expect(sent()).toEqual([[first, '"5"']]);
+      await expect(store.flush()).resolves.toBe(false);
+    });
+
+    it('never sends a title in conflict again, the version moved by the text, the field emptied and typed again', async () => {
+      saveTitle.mockResolvedValueOnce(conflict);
+      readDocument.mockResolvedValue(found(atOpening, '"5"', 'Theirs'));
+      store.writeTitle('Brom');
+      await pause();
+      store.write(first);
+      await pause();
+
+      store.writeTitle('');
+      await pause();
+      store.writeTitle('Cael');
+      await pause();
+      await store.flush();
+
+      expect(saveTitle).toHaveBeenCalledOnce();
+      expect(store.titleProblem()).toBe('changedElsewhere');
+      expect(store.title()).toBe('Cael');
+    });
+
+    it('says at once that a text which failed changed elsewhere, at the conflict of the title', async () => {
+      saveContent.mockResolvedValueOnce({ status: 'failed' });
+      store.write(first);
+      await pause();
+      saveContent.mockResolvedValue({ status: 'failed' });
+      saveTitle.mockResolvedValueOnce(conflict);
+      readDocument.mockResolvedValue(found(text('theirs'), '"5"'));
+
+      store.writeTitle('Brom');
+      await pause();
+
+      expect(store.status()).toBe('changedElsewhere');
+      await expect(store.flush()).resolves.toBe(false);
+      expect(saveContent).toHaveBeenCalledTimes(2);
+    });
+
+    it('says at once that a text written during the send of the title changed elsewhere', async () => {
+      const answer = heldTitleAnswer();
+      readDocument.mockResolvedValue(found(text('theirs'), '"5"'));
+      store.writeTitle('Brom');
+      await pause();
+      store.write(first);
+
+      answer(conflict);
+      await elapse(0);
+
+      expect(store.status()).toBe('changedElsewhere');
+      await expect(store.flush()).resolves.toBe(false);
+      expect(saveContent).not.toHaveBeenCalled();
+      expect(sentTitles().at(-1)).toEqual(['Brom', '"5"']);
+    });
+
+    it('says a conflict of the title still to be sent, at the conflict of the text', async () => {
+      const answer = heldAnswer();
+      readDocument.mockResolvedValue(found(atOpening, '"5"', 'Theirs'));
+      store.write(first);
+      await pause();
+      store.writeTitle('Brom');
+
+      answer(conflict);
+      await elapse(0);
+      await pause();
+
+      expect(store.titleProblem()).toBe('changedElsewhere');
+      expect(saveTitle).not.toHaveBeenCalled();
+      expect(sent().at(-1)).toEqual([first, '"5"']);
+    });
+
+    it('is saved, with no conflict, when the reading already holds the title which still waits', async () => {
+      const answer = heldAnswer();
+      readDocument.mockResolvedValue(found(atOpening, '"5"', 'Le garde'));
+      store.write(first);
+      await pause();
+      store.writeTitle('Le garde ');
+
+      answer(conflict);
+      await elapse(0);
+
+      expect(store.titleProblem()).toBeNull();
+      expect(store.title()).toBe('Le garde ');
+      await pause();
+      expect(saveTitle).not.toHaveBeenCalled();
+      expect(store.isAllSaved()).toBe(true);
+
+      store.writeTitle('Brom');
+      await pause();
+
+      expect(sentTitles()).toEqual([['Brom', '"2"']]);
+    });
+
+    it('is saved, with no conflict, when the reading already holds the text which still waits', async () => {
+      const answer = heldTitleAnswer();
+      readDocument.mockResolvedValue(found(first, '"5"'));
+      store.writeTitle('Brom');
+      await pause();
+      store.write(first);
+
+      answer(conflict);
+      await elapse(0);
+
+      expect(store.status()).not.toBe('changedElsewhere');
+      await pause();
+      expect(saveContent).not.toHaveBeenCalled();
+      expect(store.isAllSaved()).toBe(true);
+
+      store.write(second);
+      await pause();
+
+      expect(sent()).toEqual([[second, '"3"']]);
+    });
+
+    it('sends the title written after a lost one which the reading finds kept', async () => {
+      saveTitle.mockResolvedValueOnce({ status: 'failed' });
+      store.writeTitle('Brom');
+      await pause();
+      saveContent.mockResolvedValueOnce(conflict);
+      readDocument.mockResolvedValue(found(atOpening, '"5"', 'Brom'));
+
+      store.writeTitle('Cael');
+      store.write(first);
+      await pause();
+
+      expect(sentTitles()).toEqual([
+        ['Brom', '"1"'],
+        ['Cael', '"2"'],
+      ]);
+      expect(store.titleProblem()).toBeNull();
+      expect(store.isAllSaved()).toBe(true);
+    });
+
+    it.each(['Brom', 'Brom '])('finds %o kept, its answer lost, with no conflict', async (typed) => {
+      saveTitle.mockResolvedValueOnce({ status: 'failed' }).mockResolvedValueOnce(conflict);
+      readDocument.mockResolvedValue(found(atOpening, '"5"', 'Brom'));
+      store.writeTitle(typed);
+      await pause();
+
+      const isSaved = await store.flush();
+
+      expect(isSaved).toBe(true);
+      expect(store.titleProblem()).toBeNull();
+      expect(store.status()).toBe('saved');
+      expect(store.title()).toBe(typed);
+      expect(saveTitle).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+      ['', 'missing'],
+      ['   ', 'missing'],
+      ['a'.repeat(501), 'tooLong'],
+    ])('does not send %o, and says %s when it would have gone', async (typed, problem) => {
+      store.writeTitle(typed);
+      await elapse(1999);
+      expect(store.titleProblem()).toBeNull();
+      await elapse(1);
+
+      expect(store.titleProblem()).toBe(problem);
+      expect(saveTitle).not.toHaveBeenCalled();
+      expect(store.status()).toBe('saved');
+      expect(store.isAllSaved()).toBe(false);
+      await expect(store.flush()).resolves.toBe(false);
+      expect(opened.document()?.title).toBe('Aria');
+    });
+
+    it('follows the title once its problem is said, and saves it when valid again', async () => {
+      store.writeTitle('');
+      await pause();
+
+      store.writeTitle('a'.repeat(501));
+      expect(store.titleProblem()).toBe('tooLong');
+      store.writeTitle('Brom');
+      expect(store.titleProblem()).toBeNull();
+      await pause();
+
+      expect(sentTitles()).toEqual([['Brom', '"1"']]);
+      expect(store.isAllSaved()).toBe(true);
+    });
+
+    it('holds the text no longer than the time limit of a title with no answer', async () => {
+      // As the adapter answers a call it cuts, after 3 minutes.
+      saveTitle.mockImplementationOnce(() => new Promise((resolve) => setTimeout(resolve, 180_000, { status: 'failed' })));
+      store.writeTitle('Brom');
+      await pause();
+      store.write(first);
+      await elapse(179_999);
+      expect(saveContent).not.toHaveBeenCalled();
+
+      await elapse(1);
+
+      expect(sent()).toEqual([[first, '"1"']]);
+    });
+
+    it('cuts the send of the title once given up', async () => {
+      heldTitleAnswer();
+      store.writeTitle('Brom');
+      await pause();
+
+      store.giveUp();
+
+      expect(saveTitle.mock.calls[0]?.[4].aborted).toBe(true);
+    });
+
+    it('sends at once on flush, and says that all is saved', async () => {
+      store.writeTitle('Brom');
+
+      const flushed = store.flush();
+
+      expect(saveTitle).toHaveBeenCalledOnce();
+      await expect(flushed).resolves.toBe(true);
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it('sends at once on leaving the field, which then shows the title without its outer spaces', async () => {
+      store.writeTitle('  Brom  ');
+
+      store.leaveTitle();
+
+      expect(sentTitles()).toEqual([['Brom', '"1"']]);
+      expect(store.title()).toBe('Brom');
+      await elapse(0);
+      expect(store.isAllSaved()).toBe(true);
+    });
+
+    it('keeps an empty title as typed on leaving the field, and says it is missing', () => {
+      store.writeTitle('  ');
+
+      store.leaveTitle();
+
+      expect(store.title()).toBe('  ');
+      expect(store.titleProblem()).toBe('missing');
+      expect(saveTitle).not.toHaveBeenCalled();
+    });
   });
 });

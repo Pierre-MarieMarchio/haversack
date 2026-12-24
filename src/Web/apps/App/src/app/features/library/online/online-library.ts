@@ -8,6 +8,7 @@ import type {
   ListFoldersOutcome,
   ReadDocumentOutcome,
   SaveContentOutcome,
+  SaveTitleOutcome,
 } from '../ports/library.port';
 
 // A whole document, 1 MiB, is sent in this time from about 50 kbit/s up.
@@ -151,6 +152,25 @@ export class OnlineLibrary implements LibraryPort {
       : { status: 'unavailable' };
   }
 
+  async saveTitle(
+    spaceId: string,
+    documentId: string,
+    title: string,
+    version: string,
+    givenUp: AbortSignal,
+  ): Promise<SaveTitleOutcome> {
+    const answer = await answeredInTime(givenUp, (signal) =>
+      this.api.PATCH('/api/v1/spaces/{spaceId}/documents/{documentId}', {
+        params: { path: { spaceId, documentId } },
+        body: { title },
+        headers: { 'If-Match': version },
+        signal,
+      }),
+    );
+
+    return saveOutcome(answer?.response);
+  }
+
   async saveContent(
     spaceId: string,
     documentId: string,
@@ -166,25 +186,29 @@ export class OnlineLibrary implements LibraryPort {
         signal,
       }),
     );
-    const newVersion = answer?.response.status === 204 ? entityTag(answer.response) : undefined;
 
-    if (newVersion !== undefined) {
-      return { status: 'saved', version: newVersion };
-    }
+    return answer?.response.status === 413 ? { status: 'tooLarge' } : saveOutcome(answer?.response);
+  }
+}
 
-    const status = answer?.response.status;
+/** What a send under a version answers: `response` is missing when no answer came. */
+function saveOutcome(response: Response | undefined): SaveTitleOutcome {
+  if (response === undefined) {
+    return { status: 'failed' };
+  }
 
-    switch (status) {
-      case 409:
-      case 412:
-        return { status: 'conflict' };
-      case 413:
-        return { status: 'tooLarge' };
-      case undefined:
-        return { status: 'failed' };
-      default:
-        return { status: status >= 400 && status < 500 ? 'refused' : 'failed' };
-    }
+  const newVersion = response.status === 204 ? entityTag(response) : undefined;
+
+  if (newVersion !== undefined) {
+    return { status: 'saved', version: newVersion };
+  }
+
+  switch (response.status) {
+    case 409:
+    case 412:
+      return { status: 'conflict' };
+    default:
+      return { status: response.status >= 400 && response.status < 500 ? 'refused' : 'failed' };
   }
 }
 

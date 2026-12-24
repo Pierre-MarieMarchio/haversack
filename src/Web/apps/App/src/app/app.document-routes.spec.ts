@@ -75,6 +75,7 @@ async function open(server?: FakeApi) {
     createDocument,
     readDocument,
     saveContent,
+    saveTitle: () => Promise.resolve({ status: 'failed' }),
   };
   const searchTitles = vi.fn<SearchPort['searchTitles']>(() => Promise.resolve(resultsOf('brom')));
   TestBed.configureTestingModule({

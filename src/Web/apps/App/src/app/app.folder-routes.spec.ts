@@ -55,7 +55,8 @@ async function open(address: string) {
     }),
   );
   const saveContent: LibraryPort['saveContent'] = () => Promise.resolve({ status: 'failed' });
-  const library: LibraryPort = { listFolders, listDocuments, createDocument, readDocument, saveContent };
+  const saveTitle: LibraryPort['saveTitle'] = () => Promise.resolve({ status: 'failed' });
+  const library: LibraryPort = { listFolders, listDocuments, createDocument, readDocument, saveContent, saveTitle };
   const search: SearchPort = { searchTitles: () => Promise.resolve({ status: 'failed' }) };
   TestBed.configureTestingModule({
     providers: [

@@ -344,6 +344,48 @@ describe('OnlineLibrary', () => {
     });
   });
 
+  describe('saveTitle', () => {
+    const save = () => library.saveTitle('a-space', 'aria', 'Aria la Grise', '"7"', new AbortController().signal);
+
+    it('patches the title under the version it was written from', async () => {
+      api.answer(documentPath, saved);
+
+      await save();
+
+      const [request] = api.seen;
+      expect(request.method).toBe('PATCH');
+      expect(request.headers.get('If-Match')).toBe('"7"');
+      expect(request.headers.get('Content-Type')).toBe('application/json');
+      expect(await request.json()).toEqual({ title: 'Aria la Grise' });
+    });
+
+    it('gives the new version of the document, in its strong form', async () => {
+      api.answer(documentPath, () => tagged(new Response(null, { status: 204 }), 'W/"8"'));
+
+      const outcome = await save();
+
+      expect(outcome).toEqual({ status: 'saved', version: '"8"' });
+    });
+
+    it.each<[string, string, Answer]>([
+      ['a version no longer current', 'conflict', () => json(412, { code: 'precondition.failed' })],
+      ['a write lost to another', 'conflict', () => json(409, { code: 'concurrency.conflict' })],
+      ['a refused title', 'refused', () => json(400, { code: 'request.validationFailed' })],
+      ['a document the space does not have', 'refused', () => json(404, { code: 'document.notFound' })],
+      ['a version left out', 'refused', () => json(428, { code: 'precondition.required' })],
+      ['a network failure', 'failed', networkFailure],
+      ['a server error', 'failed', () => json(500, { code: 'unexpected' })],
+      ['a success without a new version', 'failed', () => new Response(null, { status: 204 })],
+    ])('takes %s as %s, without asking again', async (_name, status, answer) => {
+      api.answer(documentPath, answer);
+
+      const outcome = await save();
+
+      expect(outcome).toEqual({ status });
+      expect(api.seen).toHaveLength(1);
+    });
+  });
+
   describe('with an answer that never comes', () => {
     const never: Answer = () => new Promise<Response>(() => undefined);
     const content = { format: 1, blocks };
@@ -379,6 +421,15 @@ describe('OnlineLibrary', () => {
       expect(api.to(contentPath)[0].signal.aborted).toBe(true);
     });
 
+    it('gives up a send of a title after 3 minutes, not knowing whether the server kept it', async () => {
+      api.answer(documentPath, never);
+
+      const outcome = await after3Minutes(library.saveTitle('a-space', 'aria', 'Aria', '"7"', kept()));
+
+      expect(outcome).toEqual({ status: 'failed' });
+      expect(api.to(documentPath)[0].signal.aborted).toBe(true);
+    });
+
     it('gives up after 3 minutes a send whose token renewal does not answer', async () => {
       const session = createBrowserSession({ baseUrl: 'http://site.test', fetch: api.fetch });
       const signedIn = new OnlineLibrary(
@@ -402,6 +453,7 @@ describe('OnlineLibrary', () => {
 
     it.each([
       ['a send', contentPath, (givenUp: AbortSignal) => library.saveContent('a-space', 'aria', content, '"7"', givenUp)],
+      ['a send of a title', documentPath, (givenUp: AbortSignal) => library.saveTitle('a-space', 'aria', 'Aria', '"7"', givenUp)],
       ['a reading', documentPath, (givenUp: AbortSignal) => library.readDocument('a-space', 'aria', givenUp)],
     ])('cuts %s at once when it is given up', async (_call, path, call) => {
       api.answer(path, never);

@@ -47,6 +47,7 @@ async function open(url: string, ...restores: RestoreOutcome[]) {
     createDocument: () => Promise.resolve({ status: 'failed' }),
     readDocument: () => Promise.resolve({ status: 'unavailable' }),
     saveContent: () => Promise.resolve({ status: 'failed' }),
+    saveTitle: () => Promise.resolve({ status: 'failed' }),
   };
   const search: SearchPort = { searchTitles: () => Promise.resolve({ status: 'failed' }) };
   TestBed.configureTestingModule({

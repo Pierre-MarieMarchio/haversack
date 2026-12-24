@@ -34,7 +34,7 @@ export class DocumentWriting {
     computation: (status, previous) => (status === 'saving' ? (previous?.value ?? 'saved') : status),
   });
 
-  readonly isAllSaved = computed(() => this.writing.status() === 'saved');
+  readonly isAllSaved = this.writing.isAllSaved;
 
   protected announceEditor(editor: DocumentEditor): void {
     if (this.isEmpty()) {
