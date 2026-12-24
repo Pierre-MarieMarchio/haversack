@@ -319,6 +319,14 @@ US-04-06) ; les types personnalisés.
 - Maj+Entrée fait un paragraphe, comme Entrée
 - « # » et « ## » suivis d'une espace font un titre 1 ou 2, « - » une liste à puces, « 3. » une liste numérotée à partir
   de 3 ; « 0. » la commence à 1
+- Retour arrière au début d'un titre, sans sélection, le ramène en « Texte », gras et italique gardés. Un second joint la
+  ligne à ce qui la précède, comme pour un paragraphe : après une liste, il en fait un élément. Juste après « # » ou
+  « ## » suivis d'une espace, le premier rend ces signes. Retour arrière avec Maj ou Ctrl (⌘ sur un Mac ou un iPad) fait
+  de même, et sur ces deux-ci ⌥⌫ et Ctrl+H
+- Ctrl+Alt+0, 1 et 2 (⌥⌘ sur un Mac ou un iPad) donnent « Texte », « Titre 1 » et « Titre 2 » comme le menu, sauf que 1
+  et 2 rendent en « Texte » un titre déjà de ce niveau. Ils agissent là où le clavier le permet et ne sont pas affichés :
+  sous Windows, un clavier français se sert de ces touches pour écrire un caractère, comme « @ », qui s'écrit sans
+  changer le style. C'est pourquoi le menu montre « # » et « ## », qui marchent sur tous les claviers
 - Une liste a 5 niveaux au plus (R-LIB-63) : plus profonde au collage, elle y est ramenée, sans perdre de texte
 - Un collage garde les titres, les listes, le gras et l'italique ; le reste devient du texte (R-LIB-64). Un `h1` ou un
   `h2` venu d'ailleurs donne un titre 1 ou 2, chacune de ses lignes aussi, sauf celles d'une liste qu'il contient ; un

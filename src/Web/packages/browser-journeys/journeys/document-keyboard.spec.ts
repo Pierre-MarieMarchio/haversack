@@ -118,6 +118,74 @@ test('the shortcuts change the level of a list, and Tab leaves the text there to
   await expect(editor).toBeFocused();
 });
 
+test('every formatting of the bar is done from the text, which keeps the focus', async ({ page, account }) => {
+  await openNewDocument(page, account, 'Le marais');
+  const editor = editorOf(page);
+
+  await page.keyboard.type('# Le marais');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('## La brume');
+  await page.keyboard.press('Enter');
+  await expect(editor.locator('h2[data-level="1"]')).toHaveText('Le marais');
+  await expect(editor.locator('h3[data-level="2"]')).toHaveText('La brume');
+
+  await page.keyboard.press('ControlOrMeta+b');
+  await page.keyboard.type('Vaucendre');
+  await page.keyboard.press('ControlOrMeta+b');
+  await page.keyboard.press('ControlOrMeta+i');
+  await page.keyboard.type(' endormie');
+  await page.keyboard.press('ControlOrMeta+i');
+  await expect(editor.locator('strong')).toHaveText('Vaucendre');
+  await expect(editor.locator('em')).toHaveText('endormie');
+
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('ControlOrMeta+Shift+8');
+  await page.keyboard.type('Une lanterne');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('Une clef');
+  await page.keyboard.press('Alt+Shift+ArrowRight');
+  await expect(editor.locator('ul ul > li')).toHaveText(['Une clef']);
+  await page.keyboard.press('Alt+Shift+ArrowLeft');
+  await expect(editor.locator('ul > li')).toHaveText(['Une lanterne', 'Une clef']);
+  await page.keyboard.press('ControlOrMeta+Shift+7');
+  await expect(editor.locator('ol > li')).toHaveText(['Une lanterne', 'Une clef']);
+
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(editor.locator('ol')).toHaveCount(0);
+  await page.keyboard.press('ControlOrMeta+y');
+  await expect(editor.locator('ol > li')).toHaveText(['Une lanterne', 'Une clef']);
+  await expect(editor).toBeFocused();
+});
+
+test('Backspace at the start of a title gives its text back, which undo reverts, and a second one joins it to the line before', async ({ page, account }) => {
+  await openNewDocument(page, account, 'Le marais');
+  const editor = editorOf(page);
+  const titles = editor.locator('h3');
+  const lines = editor.locator('p');
+
+  await page.keyboard.type('La brume');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('## Vaucendre');
+  await page.keyboard.press('Enter');
+  // Typed last, away from the title: the history would merge two edits that touch and follow closely.
+  await page.keyboard.type('Une lanterne');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Home');
+
+  await page.keyboard.press('Backspace');
+  await expect(titles).toHaveCount(0);
+  await expect(lines).toHaveText(['La brume', 'Vaucendre', 'Une lanterne']);
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(titles).toHaveText(['Vaucendre']);
+
+  await page.keyboard.press('Home');
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+  await expect(titles).toHaveCount(0);
+  await expect(lines).toHaveText(['La brumeVaucendre', 'Une lanterne']);
+  await expect(editor).toBeFocused();
+});
+
 test('the bar holds on one line at the width of a document, on two lines at 360 px with targets of 44 px, and by whole groups down to 320 px', async ({ page, account }) => {
   await openNewDocument(page, account, 'Le marais');
   const groups = barOf(page).locator(':scope > div');
