@@ -1,0 +1,44 @@
+@layer ui {
+  :host {
+    --_offset: var(--space-s);
+
+    position: absolute;
+    inset-block-start: 100%;
+    /* The nudge moves the box itself: Chromium would keep the sideways scroll of a change of translate alone. */
+    left: calc(50% + var(--_shift, 0px));
+    z-index: 1;
+    display: none;
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: calc(100vw - var(--space-xl));
+    /* Padding, not a margin: a gap would end the hover on the way from the button. */
+    padding-block-start: var(--_offset);
+    translate: -50% 0;
+    cursor: default;
+    /* Inherited from a pressed button, which opts out of forced colours. */
+    forced-color-adjust: auto;
+  }
+
+  :host(.shown) {
+    display: block;
+  }
+
+  .bubble {
+    display: flex;
+    gap: var(--space-s);
+    padding: var(--ui-tooltip-padding, var(--space-xs) var(--space-s));
+    border: var(--size-border) solid var(--ui-tooltip-border-color, var(--color-outline-control));
+    border-radius: var(--ui-tooltip-radius, var(--radius-control));
+    background-color: var(--ui-tooltip-background, var(--color-surface-raised));
+    color: var(--ui-tooltip-color, var(--color-text-default));
+    font-size: var(--text-size-small);
+  }
+
+  .shortcut {
+    color: var(--ui-tooltip-shortcut-color, var(--color-text-muted));
+  }
+
+  .shortcut:empty {
+    display: none;
+  }
+}

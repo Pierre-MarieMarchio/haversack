@@ -43,7 +43,7 @@ function variablesNobodyReads(appStylesheets, componentStylesheets) {
   return [...new Set(set)].filter((variable) => !readBy.has(variable));
 }
 
-const states = ['hover', 'disabled', 'invalid', 'focus'];
+const states = ['hover', 'disabled', 'invalid', 'focus', 'pressed'];
 
 /** The name a component's variables start with: its selector's, without `ui`, or null when it cannot be read. */
 function componentName(source) {
@@ -166,7 +166,7 @@ describe('the variables of a component', () => {
     expect(misnamedVariables(button, '.a { color: var(--ui-buttons-color, red); }')).toEqual(['--ui-buttons-color']);
   });
 
-  it.each(['hover', 'disabled', 'invalid', 'focus'])('may not put the state "%s" after the property', (state) => {
+  it.each(['hover', 'disabled', 'invalid', 'focus', 'pressed'])('may not put the state "%s" after the property', (state) => {
     const variable = `--ui-button-border-color-${state}`;
     expect(misnamedVariables(button, `.a { color: var(${variable}, red); }`)).toEqual([variable]);
   });

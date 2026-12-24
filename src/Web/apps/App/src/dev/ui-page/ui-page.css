@@ -37,6 +37,11 @@ h2 {
   gap: var(--space-s);
 }
 
+/* To show a tooltip at the right edge of the window too. */
+.end {
+  margin-inline-start: auto;
+}
+
 header.row {
   justify-content: space-between;
 }

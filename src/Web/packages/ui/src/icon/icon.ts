@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import type { Icon as Paths } from './icons.ts';
+import type { IconPaths } from './icons.ts';
 
 /** Always hidden from a screen reader: the name belongs to the button or to the text beside it. */
 @Component({
@@ -15,5 +15,5 @@ import type { Icon as Paths } from './icons.ts';
   host: { 'aria-hidden': 'true' },
 })
 export class Icon {
-  readonly icon = input.required<Paths>();
+  readonly icon = input.required<IconPaths>();
 }

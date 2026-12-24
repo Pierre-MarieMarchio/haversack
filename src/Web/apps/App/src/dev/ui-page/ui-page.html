@@ -20,6 +20,40 @@
   </section>
 
   <section>
+    <h2>Bouton discret et infobulle</h2>
+    <div class="row">
+      <button uiButton variant="quiet" aria-label="Liste numérotée">
+        <ui-icon [icon]="numberedListIcon" />
+        <ui-tooltip>Liste numérotée <span uiShortcut>Ctrl+Maj+7</span></ui-tooltip>
+      </button>
+      <button uiButton variant="quiet" aria-label="Italique">
+        <ui-icon [icon]="italicIcon" />
+        <ui-tooltip>Italique <span uiShortcut>Ctrl+I</span></ui-tooltip>
+      </button>
+      <button uiButton variant="quiet" aria-label="Gras" aria-pressed="true">
+        <ui-icon [icon]="boldIcon" />
+        <ui-tooltip>Gras <span uiShortcut>Ctrl+B</span></ui-tooltip>
+      </button>
+      <button uiButton variant="quiet" aria-label="Annuler" aria-disabled="true">
+        <ui-icon [icon]="undoIcon" />
+        <ui-tooltip>Annuler <span uiShortcut>Ctrl+Z</span></ui-tooltip>
+      </button>
+      <button uiButton variant="quiet" aria-label="Rétablir" disabled>
+        <ui-icon [icon]="redoIcon" />
+        <ui-tooltip>Rétablir <span uiShortcut>Ctrl+Y</span></ui-tooltip>
+      </button>
+      <button uiButton variant="quiet" aria-haspopup="menu" aria-expanded="true">
+        Titre 1<ui-icon [icon]="chevronDownIcon" />
+        <ui-tooltip>Style du texte</ui-tooltip>
+      </button>
+      <button uiButton variant="quiet" class="end" aria-label="Augmenter le retrait">
+        <ui-icon [icon]="indentIcon" />
+        <ui-tooltip>Augmenter le retrait <span uiShortcut>Tab</span></ui-tooltip>
+      </button>
+    </div>
+  </section>
+
+  <section>
     <h2>Icône</h2>
     <div class="row">
       @for (icon of icons; track icon[0]) {

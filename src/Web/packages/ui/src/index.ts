@@ -9,3 +9,4 @@ export { Icon } from './icon/icon.ts';
 export { Loading } from './loading/loading.ts';
 export { Message, type MessageTone } from './message/message.ts';
 export { Notifications, type NotificationItem } from './notifications/notifications.ts';
+export { Tooltip } from './tooltip/tooltip.ts';
