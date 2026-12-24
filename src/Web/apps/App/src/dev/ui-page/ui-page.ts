@@ -7,6 +7,7 @@ import {
   EmptyState,
   Field,
   FieldControl,
+  Icon,
   Loading,
   Message,
   Notifications,
@@ -15,6 +16,7 @@ import {
   type MessageTone,
   type NotificationItem,
 } from '@haversack/ui';
+import * as icons from '@haversack/ui/icons';
 
 /** Every component of ui in each of its states. Records, not lists: a new variant fails the build until it is shown. */
 const buttonVariants: Record<ButtonVariant, string> = { primary: 'Principal', secondary: 'Secondaire', danger: 'Danger' };
@@ -26,7 +28,7 @@ function entriesOf<Key extends string>(record: Record<Key, string>): [Key, strin
 }
 
 @Component({
-  imports: [Badge, Button, Card, Dialog, EmptyState, Field, FieldControl, Loading, Message, Notifications],
+  imports: [Badge, Button, Card, Dialog, EmptyState, Field, FieldControl, Icon, Loading, Message, Notifications],
   selector: 'app-ui-page',
   styleUrl: './ui-page.css',
   templateUrl: './ui-page.html',
@@ -37,6 +39,8 @@ export class UiPage {
   protected readonly buttonVariants = entriesOf(buttonVariants);
   protected readonly badgeTones = entriesOf(badgeTones);
   protected readonly messageTones = entriesOf(messageTones);
+  protected readonly icons = Object.entries(icons);
+  protected readonly boldIcon = icons.boldIcon;
 
   protected readonly isDark = signal(false);
   protected readonly isDialogOpen = signal(false);

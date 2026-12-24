@@ -20,6 +20,18 @@
   </section>
 
   <section>
+    <h2>Icône</h2>
+    <div class="row">
+      @for (icon of icons; track icon[0]) {
+        <span class="row"><ui-icon [icon]="icon[1]" />{{ icon[0] }}</span>
+      }
+    </div>
+    <div class="row">
+      <button uiButton variant="secondary"><ui-icon [icon]="boldIcon" />Gras</button>
+    </div>
+  </section>
+
+  <section>
     <h2>Champ</h2>
     <ui-field label="Saisie" hint="Une aide"><input uiControl /></ui-field>
     <ui-field label="En erreur" hint="Une aide" error="Donnez un nom."><input uiControl /></ui-field>

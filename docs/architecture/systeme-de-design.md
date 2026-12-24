@@ -80,6 +80,7 @@ grandes ([NFR-ACC-04](../reference/exigences.md#nfr-acc-04--taille-de-texte-en-s
 | Bouton | `uiButton` sur un `button` ou un `a`, avec `variant` : `primary`, `secondary` ou `danger` | une cible de 44 px ; il n'envoie un formulaire qu'avec `type="submit"` ; `aria-pressed` le montre enfoncé, et `aria-disabled` sans effet, sans lui retirer le focus |
 | Champ | `ui-field` autour d'un `input`, `textarea` ou `select` qui porte `uiControl` ; `layout="inline"` pour une case à cocher, ou un interrupteur avec `role="switch"` | le libellé, l'aide et l'erreur sont liés au contrôle ; l'erreur est annoncée sans déplacer le focus |
 | Carte | `uiCard` sur l'élément qui dit ce qu'elle contient : `article`, `section` ou `li` | l'élément garde son sens |
+| Icône | `ui-icon`, avec `icon`, une constante de `@haversack/ui/icons` | son trait prend la couleur du texte, et sa taille est le rôle `--size-icon` ; un lecteur d'écran ne la lit pas : le nom est au bouton ou au texte voisin |
 | Étiquette | `ui-badge`, avec `tone` : `neutral`, `accent` ou `danger` | son texte dit tout, la couleur le répète |
 | Chargement | `ui-loading`, avec `label` | l'attente est dite en mots ; rien ne tourne si la personne a réduit les animations |
 | État vide | `ui-empty-state`, avec `heading`, une explication et des boutons `uiButton` | l'ordre de lecture : ce qui est vide, pourquoi, quoi faire |
@@ -140,8 +141,19 @@ Son texte prend les styles de `.written-text`, dans la feuille globale de l'App,
 feuille d'un composant n'atteint pas les éléments que l'éditeur construit.
 
 Une icône est un SVG dans `ui`, jamais une police d'icônes. Le jeu est [Lucide](https://lucide.dev), sous licence
-ISC ; les icônes qu'il tient du projet Feather restent sous licence MIT. La notice des deux licences est gardée avec les
-SVG copiés dans `ui`, qui n'en contient encore aucun. Une cible tactile fait au moins 44 px.
+ISC ; les icônes qu'il tient du projet Feather restent sous licence MIT. Les tracés copiés sont dans
+`src/Web/packages/ui/src/icon/icons.ts`, et la notice des deux licences à côté, dans
+`src/Web/packages/ui/src/icon/LICENSE`. Une cible tactile fait au moins 44 px.
+
+Pour ajouter une icône :
+
+1. copier le `d` de chacun de ses `path` dans une constante de `icons.ts` ; un trait (`line`) ou un cercle (`circle`) se
+   récrit en tracé ;
+2. compléter la notice : la version, ce qui a été récrit, et le nom de l'icône si Lucide la range parmi celles de
+   Feather.
+
+Les constantes ont leur propre entrée, `@haversack/ui/icons` : l'index de `ui` ne donne que des composants, que la page
+`/ui` montre tous, et une app n'embarque que les icônes qu'elle importe.
 
 ### Voir les composants
 
@@ -151,8 +163,8 @@ Elle vit dans `src/Web/apps/App/src/dev`, avec ce qui ne sert qu'au développeme
 - **Elle n'est jamais livrée.** Le build de développement met ses routes à la place de
   `src/Web/apps/App/src/app/development.routes.ts`, qui n'en contient aucune. Le smoke test ouvre `/ui` sur chaque app
   servie et échoue s'il la trouve.
-- **Elle reste complète.** Un test échoue quand un composant exporté par `ui` n'y est pas, et le build quand une variante
-  y manque.
+- **Elle reste complète.** Un test échoue quand un composant exporté par `ui` ou une icône de `@haversack/ui/icons` n'y
+  est pas, et le build quand une variante y manque.
 - Il n'y a pas de Storybook : ce serait un outil de plus à construire et à suivre, pour le même service.
 
 ## Les tailles d'écran
