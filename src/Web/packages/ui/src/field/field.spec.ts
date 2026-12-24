@@ -43,6 +43,8 @@ describe('Field', () => {
     const labels = [...pageOf(fixture).querySelectorAll('label')];
 
     expect(labels.map((label) => label.classList.contains('hidden-from-sight'))).toEqual([false, false, false, true]);
+    // By the style of `ui` itself: an app may declare no class of that name.
+    expect(labels.map((label) => getComputedStyle(label).position === 'absolute')).toEqual([false, false, false, true]);
   });
 
   it('turns a switch on by its label', () => {

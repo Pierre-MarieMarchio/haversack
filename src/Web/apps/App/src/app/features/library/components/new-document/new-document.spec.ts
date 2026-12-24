@@ -120,6 +120,7 @@ describe('NewDocument', () => {
     expect(dialog().querySelector('label')?.textContent).toBe('Titre');
     expect([...dialog().querySelectorAll('button')].map((button) => button.textContent.trim())).toEqual(['Annuler', 'Créer']);
     expect(title().value).toBe('');
+    expect(title().required).toBe(true);
     expect(dialog().querySelector('[placeholder], [maxlength]')).toBeNull();
 
     folder.set(notes);

@@ -13,6 +13,16 @@ const isCut = (field: Locator): Promise<boolean> => field.evaluate((element) => 
 
 const heightOf = async (field: Locator): Promise<number> => (await boxOf(field)).height;
 
+test('a long title goes on to the next lines of its field, which cuts none of it', async ({ page, account }) => {
+  const title = 'La Dame de la brume '.repeat(12).trim();
+  await openNewDocument(page, account, title);
+  const field = titleField(page);
+  await expect(field).toHaveValue(title);
+
+  expect(await field.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(false);
+  await expect.poll(() => isCut(field)).toBe(false);
+});
+
 test('a game master corrects a title with the keyboard alone, and finds it again after a reload, in the list of its folder and in the search, where the old one is found no more', async ({ page, account }) => {
   const old = `Le gadre ${searchedText}`;
   const corrected = `Le garde ${searchedText}`;

@@ -84,7 +84,7 @@ export function reread<T>(draft: Draft<T>, held: T, isSame: Equality<T>): Draft<
   }
 
   const ours = [draft.kept, ...draft.maybeKept].find((value) => isSame(value, held));
-  const read = { ...draft, kept: ours ?? held, waiting: latest, unanswered: undefined, maybeKept: [] };
+  const read = { ...draft, kept: held, waiting: latest, unanswered: undefined, maybeKept: [] };
 
   if (ours !== undefined) {
     return read;

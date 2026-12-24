@@ -607,6 +607,7 @@ describe('DocumentWritingStore', () => {
 
     expect(vi.getTimerCount()).toBe(0);
     store.write(second);
+    store.writeTitle('Brom');
     expect(vi.getTimerCount()).toBe(0);
     expect(await store.flush()).toBe(false);
     await pause();
@@ -965,6 +966,50 @@ describe('DocumentWritingStore', () => {
       ]);
       expect(store.titleProblem()).toBeNull();
       expect(store.isAllSaved()).toBe(true);
+    });
+
+    it('sends the old title typed back over one changed elsewhere', async () => {
+      saveContent.mockResolvedValueOnce(conflict);
+      readDocument.mockResolvedValue(found(atOpening, '"5"', 'Theirs'));
+      store.write(first);
+      await pause();
+
+      store.writeTitle('Aria');
+      await pause();
+
+      expect(sentTitles()).toEqual([['Aria', '"2"']]);
+    });
+
+    it('sends what was typed since a title refused on its version, which the server already holds', async () => {
+      const answer = heldTitleAnswer();
+      readDocument.mockResolvedValue(found(atOpening, '"5"', 'Brom'));
+      store.writeTitle('Brom');
+      await pause();
+      store.writeTitle('Cael');
+
+      answer(conflict);
+      await pause();
+
+      expect(store.titleProblem()).toBeNull();
+      expect(sentTitles()).toEqual([
+        ['Brom', '"1"'],
+        ['Cael', '"5"'],
+      ]);
+    });
+
+    it('sends again a title which got no answer, the field emptied since', async () => {
+      saveTitle.mockResolvedValueOnce({ status: 'failed' });
+      store.writeTitle('Brom');
+      await pause();
+
+      store.writeTitle('');
+      await pause();
+
+      expect(sentTitles()).toEqual([
+        ['Brom', '"1"'],
+        ['Brom', '"1"'],
+      ]);
+      expect(store.titleProblem()).toBe('missing');
     });
 
     it.each(['Brom', 'Brom '])('finds %o kept, its answer lost, with no conflict', async (typed) => {

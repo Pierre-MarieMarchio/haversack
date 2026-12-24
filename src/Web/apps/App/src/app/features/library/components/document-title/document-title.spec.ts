@@ -116,6 +116,14 @@ describe('DocumentTitle', () => {
     expect(heading().textContent).toBe('Aria la Grise ');
   });
 
+  it('grows the field by what is typed in it, before the title is given back to it', async () => {
+    const { copy, insert } = await show();
+
+    await insert('Aria la Grise', 13, 'insertText');
+
+    expect(copy()).toBe('Aria la Grise');
+  });
+
   it('keeps the same title element, with its focus, when the field arrives', async () => {
     const { component, heading, hasField, settle } = await show({ hasField: false });
     const before = heading();

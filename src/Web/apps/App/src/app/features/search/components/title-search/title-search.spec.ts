@@ -632,6 +632,19 @@ describe('TitleSearch', () => {
     expect(document.activeElement).toBe(view.bar());
   });
 
+  it('gives the zone no focus lost outside it, by what left as the search was sent again', async () => {
+    const view = await searchAgainAfter(found([aria]));
+    const outside = document.createElement('button');
+    document.body.append(outside);
+    outside.focus();
+
+    void view.component.searchAgain();
+    outside.remove();
+    await view.wait();
+
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it('leaves the focus where it is outside the zone while it searches again', async () => {
     const { bar, askAgain, answer } = await searchAgainAfter(found([]));
     bar().focus();

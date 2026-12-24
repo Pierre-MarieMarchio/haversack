@@ -92,9 +92,10 @@ describe('a draft', () => {
     });
 
     it.each(['Brom', 'Brom '])('is saved, with no conflict, when the server holds %o whose answer was lost', (typed) => {
-      const draft = sent(retried(readAs(unanswered(typed), 'Brom')));
+      const draft = sent(readAs(unanswered(typed), 'Brom'));
 
       expect(draft.elsewhere).toBeNull();
+      expect(draft.failure).toBeNull();
       expect(isUnsaved(draft)).toBe(false);
     });
 
@@ -108,6 +109,13 @@ describe('a draft', () => {
 
     it('finds its own lost send in the server, and sends what was written since after it', () => {
       const draft = readAs(written(unanswered('Brom'), 'Cael'), 'Brom');
+
+      expect(draft.elsewhere).toBeNull();
+      expect(sent(draft).unanswered).toBe('Cael');
+    });
+
+    it('sends what was written since a send refused on its version, which the server already holds', () => {
+      const draft = readAs(written(refusedOnVersion('Brom'), 'Cael'), 'Brom');
 
       expect(draft.elsewhere).toBeNull();
       expect(sent(draft).unanswered).toBe('Cael');
@@ -131,6 +139,21 @@ describe('a draft', () => {
       expect(after.elsewhere).toBe('conflict');
       expect(isDue(retried(after))).toBe(false);
       expect(isUnsaved(after)).toBe(true);
+    });
+
+    it('stays a conflict, still unsaved, when another change elsewhere is read', () => {
+      const conflict = written(readAs(draftOf('Aria'), 'Theirs'), 'Brom');
+
+      const read = readAs(conflict, 'Theirs again');
+
+      expect(read.elsewhere).toBe('conflict');
+      expect(isUnsaved(read)).toBe(true);
+    });
+
+    it('takes nothing of the answer of a send, once in conflict', () => {
+      const conflict = readAs(written(draftOf('Aria'), 'Brom'), 'Theirs');
+
+      expect(answered(conflict, 'Brom', 'refused')).toBe(conflict);
     });
   });
 });
