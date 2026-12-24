@@ -1,3 +1,15 @@
+import {
+  boldIcon,
+  chevronDownIcon,
+  indentIcon,
+  italicIcon,
+  listIcon,
+  numberedListIcon,
+  outdentIcon,
+  redoIcon,
+  undoIcon,
+  type IconPaths,
+} from '@haversack/ui/icons';
 import { undoDepth } from '@tiptap/pm/history';
 import { found, openPage } from '../../../../../testing/written-page';
 import type { ContentNode } from '../../models/document.model';
@@ -13,6 +25,9 @@ const groups = [
   ['Gras', 'Italique'],
   ['Liste à puces', 'Liste numérotée', 'Diminuer le retrait', 'Augmenter le retrait'],
 ];
+
+const drawnPaths = (button: Element) =>
+  [...button.querySelectorAll('ui-icon path')].map((path) => path.getAttribute('d'));
 
 async function openBar(content: readonly ContentNode[] = [paragraph]) {
   const opened = await openPage([{ type: 'TEXT', content }]);
@@ -80,29 +95,30 @@ describe('FormattingBar', () => {
     expect(held).toEqual(groups);
   });
 
-  it.each<[string, string, string]>([
-    ['Annuler', 'Ctrl+Z', 'Control+Z'],
-    ['Rétablir', 'Ctrl+Y', 'Control+Y'],
-    ['Gras', 'Ctrl+B', 'Control+B'],
-    ['Italique', 'Ctrl+I', 'Control+I'],
-    ['Liste à puces', 'Ctrl+Maj+8', 'Control+Shift+8'],
-    ['Liste numérotée', 'Ctrl+Maj+7', 'Control+Shift+7'],
-    ['Diminuer le retrait', 'Alt+Maj+←', 'Alt+Shift+ArrowLeft'],
-    ['Augmenter le retrait', 'Alt+Maj+→', 'Alt+Shift+ArrowRight'],
-  ])('draws « %s » as an icon, with its name and shortcut %s to see and to hear', async (name, shown, aria) => {
+  it.each<[string, string, string, IconPaths]>([
+    ['Annuler', 'Ctrl+Z', 'Control+Z', undoIcon],
+    ['Rétablir', 'Ctrl+Y', 'Control+Y', redoIcon],
+    ['Gras', 'Ctrl+B', 'Control+B', boldIcon],
+    ['Italique', 'Ctrl+I', 'Control+I', italicIcon],
+    ['Liste à puces', 'Ctrl+Maj+8', 'Control+Shift+8', listIcon],
+    ['Liste numérotée', 'Ctrl+Maj+7', 'Control+Shift+7', numberedListIcon],
+    ['Diminuer le retrait', 'Alt+Maj+←', 'Alt+Shift+ArrowLeft', outdentIcon],
+    ['Augmenter le retrait', 'Alt+Maj+→', 'Alt+Shift+ArrowRight', indentIcon],
+  ])('draws « %s » as its icon, with its name and shortcut %s to see and to hear', async (name, shown, aria, icon) => {
     const { button } = await openBar();
     const tooltip = found(button(name).querySelector('ui-tooltip'), 'tooltip');
 
     expect(button(name).getAttribute('aria-label')).toBe(name);
     expect(button(name).getAttribute('aria-keyshortcuts')).toBe(aria);
-    expect(button(name).querySelector('ui-icon path')).not.toBeNull();
+    expect(drawnPaths(button(name))).toEqual(icon);
     expect(found(tooltip.querySelector('[uiShortcut]'), 'shortcut').textContent).toBe(shown);
     expect(tooltip.textContent.replaceAll(/\s+/g, '')).toBe(`${name}${shown}`.replaceAll(/\s+/g, ''));
   });
 
-  it('gives the style menu its own tooltip', async () => {
+  it('gives the style menu its arrow and its own tooltip', async () => {
     const { trigger } = await openBar();
 
+    expect(drawnPaths(trigger())).toEqual(chevronDownIcon);
     expect(found(trigger().querySelector('ui-tooltip'), 'tooltip').textContent.trim()).toBe('Style du texte');
   });
 
@@ -135,6 +151,12 @@ describe('FormattingBar', () => {
 
       expect(trigger().getAttribute('aria-label')).toBe('Style du texte : Plusieurs styles');
       expect(checked()).toEqual([]);
+    });
+
+    it('gives each choice the class of its style, which draws it as the text does', async () => {
+      const { choices } = await openBar();
+
+      expect(choices().map((choice) => choice.querySelector('span')?.className)).toEqual(['text', 'title1', 'title2']);
     });
 
     it('shows the marks that type a title, and reads them to nobody', async () => {
@@ -209,11 +231,11 @@ describe('FormattingBar', () => {
       expect(document.activeElement).toBe(button('Annuler'));
     });
 
-    it('leaves to the browser an arrow held with another key, and Tab', async () => {
+    it.each(['altKey', 'ctrlKey', 'metaKey'])('leaves to the browser an arrow held with %s, and Tab', async (modifier) => {
       const { button, key } = await openBar();
       button('Gras').focus();
 
-      expect(await key('ArrowRight', { altKey: true })).toBe(false);
+      expect(await key('ArrowRight', { [modifier]: true })).toBe(false);
       expect(await key('Tab')).toBe(false);
       expect(document.activeElement).toBe(button('Gras'));
     });

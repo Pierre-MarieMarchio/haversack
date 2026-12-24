@@ -95,6 +95,7 @@ test.describe('a failure inside the dialog', () => {
 
 test.describe('a quiet button', () => {
   const transparent = 'rgba(0, 0, 0, 0)';
+  const names = ['Liste numérotée', 'Italique', 'Gras', 'Annuler', 'Rétablir', 'Titre 1', 'Augmenter le retrait'];
 
   function quietButton(page: Page, name: string): Locator {
     return page
@@ -107,6 +108,19 @@ test.describe('a quiet button', () => {
     return control.evaluate((element) => {
       const style = getComputedStyle(element);
       return { background: style.backgroundColor, border: style.borderTopColor, line: style.borderTopStyle, color: style.color };
+    });
+  }
+
+  // A system colour has no value of its own to compare with: it is read from an element painted with it.
+  async function selectedColours(page: Page) {
+    return page.evaluate(() => {
+      const witness = document.createElement('span');
+      witness.style.cssText = 'forced-color-adjust: none; background-color: SelectedItem; color: SelectedItemText';
+      document.body.append(witness);
+      const { backgroundColor, color } = getComputedStyle(witness);
+      const colours = { background: backgroundColor, color };
+      witness.remove();
+      return colours;
     });
   }
 
@@ -162,8 +176,10 @@ test.describe('a quiet button', () => {
     await page.emulateMedia({ forcedColors: 'active' });
 
     const { rest, pressed, inert, expanded } = await looks(page);
+    const selected = await selectedColours(page);
 
     for (const moment of ['atRest', 'hovered'] as const) {
+      expect(pressed[moment]).toMatchObject(selected);
       expect(pressed[moment].background).not.toBe(rest[moment].background);
       expect(pressed[moment].color).not.toBe(rest[moment].color);
       expect(inert[moment].line).toBe('dashed');
@@ -191,8 +207,23 @@ test.describe('a quiet button', () => {
     expect(ring).toBe(await page.evaluate(() => getComputedStyle(document.body).color));
   });
 
+  for (const forcedColors of ['none', 'active'] as const) {
+    test(`draws its icon in the colour of its text, forced colours ${forcedColors}`, async ({ page }) => {
+      await page.emulateMedia({ forcedColors });
+
+      for (const name of names) {
+        const button = quietButton(page, name);
+        const box = await button.locator('ui-icon').boundingBox();
+        expect(box?.width, name).toBeGreaterThan(0);
+        expect(box?.height, name).toBeGreaterThan(0);
+        const colour = await button.evaluate((element) => getComputedStyle(element).color);
+        await expect(button.locator('ui-icon path').first(), name).toHaveCSS('stroke', colour);
+      }
+    });
+  }
+
   test('answers a finger on 44 px', async ({ page }) => {
-    for (const name of ['Liste numérotée', 'Italique', 'Gras', 'Annuler', 'Rétablir', 'Titre 1', 'Augmenter le retrait']) {
+    for (const name of names) {
       const box = await quietButton(page, name).boundingBox();
       expect(box?.width, name).toBeGreaterThanOrEqual(touchTarget);
       expect(box?.height, name).toBeGreaterThanOrEqual(touchTarget);
@@ -205,7 +236,8 @@ test.describe('a quiet button', () => {
     const [width, height] = await pageSize();
     expect(width).toBeLessThanOrEqual(360);
 
-    for (const name of ['Liste numérotée', 'Augmenter le retrait']) {
+    // Twice each: a tooltip shown again starts from the nudge it was last given.
+    for (const name of ['Liste numérotée', 'Liste numérotée', 'Augmenter le retrait', 'Augmenter le retrait']) {
       const button = quietButton(page, name);
       await button.hover();
       const tooltip = button.locator('ui-tooltip');
@@ -217,7 +249,37 @@ test.describe('a quiet button', () => {
       expect(box?.x, name).toBeGreaterThanOrEqual(0);
       expect((box?.x ?? 0) + (box?.width ?? 0), name).toBeLessThanOrEqual(360);
       expect(await pageSize()).toEqual([width, height]);
+      await page.mouse.move(0, 0);
+      await expect(tooltip).toBeHidden();
     }
+  });
+
+  test('centres its tooltip under its button when the window has room', async ({ page }) => {
+    const button = quietButton(page, 'Italique');
+    const tooltip = button.locator('ui-tooltip');
+    await button.hover();
+    await expect(tooltip).toBeVisible();
+
+    const above = await button.boundingBox();
+    const box = await tooltip.boundingBox();
+    const offCentre = (box?.x ?? 0) + (box?.width ?? 0) / 2 - (above?.x ?? 0) - (above?.width ?? 0) / 2;
+    expect(Math.abs(offCentre)).toBeLessThanOrEqual(1);
+  });
+
+  test('wraps a long tooltip within a 360 px window', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    const button = quietButton(page, 'Italique');
+    const tooltip = button.locator('ui-tooltip');
+    await tooltip.locator('.bubble').evaluate((bubble) => {
+      bubble.prepend('Une infobulle très longue '.repeat(4));
+    });
+
+    await button.hover();
+    await expect(tooltip).toBeVisible();
+
+    const box = await tooltip.boundingBox();
+    expect(box?.x).toBeGreaterThanOrEqual(0);
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(360);
   });
 
   test('keeps its tooltip while the pointer goes onto it, and no longer', async ({ page }) => {

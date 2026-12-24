@@ -405,6 +405,27 @@ describe('DocumentEditor', () => {
       expect(nodes()).toEqual(expected);
     });
 
+    it.each<[string, readonly ContentNode[], ContentNode, readonly ContentNode[]]>([
+      [
+        'of a second item',
+        [],
+        bullets(item(paragraph('Brom')), item(paragraph('Elfe'))),
+        [bullets(item(paragraph('Brom'), paragraph('Elfe')))],
+      ],
+      [
+        'of the one item after a paragraph',
+        [paragraph('Brom')],
+        bullets(item(paragraph('Elfe'))),
+        [paragraph('Brom'), paragraph('Elfe')],
+      ],
+    ])('is left to the editor at the start of any other line, %s', async (_where, before, last, expected) => {
+      const { press, nodes } = await atStartOf(before, last);
+
+      press('Backspace');
+
+      expect(nodes()).toEqual(expected);
+    });
+
     it('gives « # » back first, right after it made the title', async () => {
       const { type, press, nodes } = await openPage();
       type('# ');

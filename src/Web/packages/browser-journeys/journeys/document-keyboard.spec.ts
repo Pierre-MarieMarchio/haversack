@@ -199,6 +199,13 @@ test('the bar holds on one line at the width of a document, on two lines at 360 
     );
 
   await expect(groups).toHaveCount(4);
+  const separators = await groups.evaluateAll((all) =>
+    all.map((group) => {
+      const { content, borderInlineStartStyle } = getComputedStyle(group, '::after');
+      return [content, borderInlineStartStyle];
+    }),
+  );
+  expect(separators).toEqual([['""', 'solid'], ['""', 'solid'], ['""', 'solid'], ['none', 'none']]);
   // 48rem: the window is wider.
   await expect(page.locator('app-document-editor')).toHaveJSProperty('offsetWidth', 768);
   expect(new Set((await linesOfEachGroup()).flat()).size).toBe(1);

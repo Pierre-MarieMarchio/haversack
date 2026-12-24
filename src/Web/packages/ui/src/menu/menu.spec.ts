@@ -127,12 +127,25 @@ describe('Menu', () => {
     const { host, trigger, isOpen, pressKey } = await render();
 
     const arrow = await pressKey(trigger, 'ArrowRight');
-    const shortcut = await pressKey(trigger, 'ArrowDown', { altKey: true });
     const escape = await pressKey(trigger, 'Escape');
 
     expect(isOpen()).toBe(false);
-    expect([arrow, shortcut, escape].map((event) => event.defaultPrevented)).toEqual([false, false, false]);
-    expect(host.keysOfTheToolbar).toEqual(['ArrowRight', 'ArrowDown', 'Escape']);
+    expect([arrow, escape].map((event) => event.defaultPrevented)).toEqual([false, false]);
+    expect(host.keysOfTheToolbar).toEqual(['ArrowRight', 'Escape']);
+  });
+
+  it.each([
+    ['Enter', 'ctrlKey'],
+    ['ArrowDown', 'metaKey'],
+    ['ArrowDown', 'altKey'],
+  ])('does not open on "%s" held with %s, which the toolbar around it gets', async (key, modifier) => {
+    const { host, trigger, isOpen, pressKey } = await render();
+
+    const event = await pressKey(trigger, key, { [modifier]: true });
+
+    expect(isOpen()).toBe(false);
+    expect(event.defaultPrevented).toBe(false);
+    expect(host.keysOfTheToolbar).toEqual([key]);
   });
 
   it('opens and closes with the mouse without moving the focus', async () => {
@@ -256,18 +269,21 @@ describe('Menu', () => {
     const { item, isOpen, openWithKeyboard, pressKey } = await render();
     await openWithKeyboard();
 
-    const event = await pressKey(item('Titre 1'), 'Tab');
+    const pressed = pressKey(item('Titre 1'), 'Tab');
+    // Read before the page renders: a browser has moved the focus on by then, while jsdom, which moves none on Tab, drops
+    // it from the hidden list at its next frame.
+    expect(document.activeElement).toBe(item('Titre 1'));
+    const event = await pressed;
 
     expect(isOpen()).toBe(false);
     expect(event.defaultPrevented).toBe(false);
-    expect(document.activeElement).toBe(item('Titre 1'));
   });
 
-  it('leaves to the browser a shortcut typed on a choice', async () => {
+  it.each(['altKey', 'ctrlKey', 'metaKey'])('leaves to the browser an arrow held with %s on a choice', async (modifier) => {
     const { item, isOpen, openWithKeyboard, pressKey } = await render();
     await openWithKeyboard();
 
-    const event = await pressKey(item('Titre 1'), 'ArrowLeft', { altKey: true });
+    const event = await pressKey(item('Titre 1'), 'ArrowLeft', { [modifier]: true });
 
     expect(isOpen()).toBe(true);
     expect(event.defaultPrevented).toBe(false);
