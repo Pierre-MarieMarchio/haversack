@@ -60,7 +60,7 @@ test('a paste keeps the allowed formatting alone and runs nothing, and the docum
   await page.keyboard.press('ControlOrMeta+v');
   expect((await saved).status()).toBe(204);
   await expectSaved(page);
-  await expect(page.locator('html')).toHaveAttribute('data-pasted', /<script>/);
+  await expect(page.locator('html')).toHaveAttribute('data-pasted', pasted);
 
   await expect(editor.locator('h2[data-level="1"]')).toHaveText('Titre collé');
   await expect(editor.locator('strong')).toHaveText('du gras');
