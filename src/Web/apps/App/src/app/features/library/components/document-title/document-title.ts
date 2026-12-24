@@ -1,9 +1,12 @@
-import { Component, computed, ElementRef, input, output, viewChild } from '@angular/core';
+import { afterRenderEffect, Component, computed, ElementRef, input, output, signal, viewChild } from '@angular/core';
 import { Field, FieldControl } from '@haversack/ui';
 import { titleMessages, type TitleProblem } from '../../rules/title.rules';
 
 const titleBeforeReading = $localize`Haversack`;
 const fieldName = $localize`Titre`;
+
+// A title is one line: what was pasted or dropped on several is read as one.
+const onOneLine = (value: string): string => value.replaceAll('\n', ' ');
 
 @Component({
   imports: [Field, FieldControl],
@@ -28,7 +31,28 @@ export class DocumentTitle {
 
     return problem === null ? undefined : titleMessages[problem];
   });
+  /** As the field holds it, line breaks included: its copy gives it its height. */
+  protected readonly fieldValue = signal('');
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
+  private readonly field = viewChild('field', { read: ElementRef<HTMLTextAreaElement> });
+
+  constructor() {
+    // Not a binding of the value: writing over what was pasted would take away the browser's undo.
+    afterRenderEffect(() => {
+      const field = this.field()?.nativeElement as HTMLTextAreaElement | undefined;
+      const title = this.fieldTitle();
+
+      if (field === undefined) {
+        return;
+      }
+
+      if (onOneLine(field.value) !== title) {
+        field.value = title;
+      }
+
+      this.fieldValue.set(field.value);
+    });
+  }
 
   focus(): void {
     this.heading().nativeElement.focus();
@@ -38,8 +62,9 @@ export class DocumentTitle {
     return document.activeElement === this.heading().nativeElement;
   }
 
-  protected askForText(event: KeyboardEvent): void {
-    if (event.key === 'Enter' && !event.isComposing) {
+  // Not the key: the Enter that ends a composition breaks no line, and only the deprecated `keyCode` tells it in Safari.
+  protected askForText(event: InputEvent): void {
+    if (event.inputType === 'insertLineBreak') {
       event.preventDefault();
       this.textAsked.emit();
     }
@@ -47,14 +72,18 @@ export class DocumentTitle {
 
   protected read(event: Event): void {
     const field = event.target as HTMLTextAreaElement;
+    this.fieldValue.set(field.value);
+    this.written.emit(onOneLine(field.value));
+  }
 
-    // A title holds on one line, whatever was pasted or dropped in it.
+  protected leave(event: Event): void {
+    const field = event.target as HTMLTextAreaElement;
+
     if (field.value.includes('\n')) {
-      const { selectionStart, selectionEnd } = field;
-      field.value = field.value.replaceAll('\n', ' ');
-      field.setSelectionRange(selectionStart, selectionEnd);
+      field.value = onOneLine(field.value);
+      this.fieldValue.set(field.value);
     }
 
-    this.written.emit(field.value);
+    this.left.emit();
   }
 }

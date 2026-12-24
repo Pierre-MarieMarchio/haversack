@@ -36,6 +36,8 @@ async function show({ hasField = true, savedTitle = 'Aria' }: Shown = {}) {
 
   const heading = () => found(element.querySelector('h1'), 'title');
   const field = () => found(element.querySelector('textarea'), 'field');
+  /** What gives the field its height. */
+  const copy = () => found(element.querySelector('h1 [aria-hidden="true"]'), 'copy').textContent;
 
   return {
     ...inputs,
@@ -43,12 +45,19 @@ async function show({ hasField = true, savedTitle = 'Aria' }: Shown = {}) {
     element,
     heading,
     field,
+    copy,
     written,
     left,
     textAsked,
     settle: () => fixture.whenStable(),
     press: (init: KeyboardEventInit) => {
       const event = new KeyboardEvent('keydown', { ...init, bubbles: true, cancelable: true });
+      field().dispatchEvent(event);
+      return event;
+    },
+    /** What a browser says before Enter or Shift+Enter writes its line break, which jsdom does not. */
+    breakLine: () => {
+      const event = new InputEvent('beforeinput', { inputType: 'insertLineBreak', bubbles: true, cancelable: true });
       field().dispatchEvent(event);
       return event;
     },
@@ -133,40 +142,77 @@ describe('DocumentTitle', () => {
     expect(left).toHaveBeenCalledOnce();
   });
 
-  it.each([
-    ['Enter', {}],
-    ['Shift+Enter', { shiftKey: true }],
-  ])('asks for the text on %s, without a line break', async (_name, modifiers) => {
-    const { press, textAsked, written } = await show();
+  it('asks for the text instead of the line break of Enter', async () => {
+    const { breakLine, textAsked, written } = await show();
 
-    const event = press({ key: 'Enter', ...modifiers });
+    const event = breakLine();
 
     expect(event.defaultPrevented).toBe(true);
     expect(textAsked).toHaveBeenCalledOnce();
     expect(written).not.toHaveBeenCalled();
   });
 
-  it('leaves Enter to the composition of an accent or an ideogram', async () => {
+  // Safari sends the Enter that ends a composition once it is over, told apart by the deprecated `keyCode` alone.
+  it.each([
+    ['Chromium and Firefox', { key: 'Enter', isComposing: true, keyCode: 229 }],
+    ['Safari', { key: 'Enter', isComposing: false, keyCode: 229 }],
+  ])('leaves alone the Enter that ends a composition of an accent or an ideogram, in %s', async (_name, init) => {
     const { press, textAsked } = await show();
 
-    const event = press({ key: 'Enter', isComposing: true });
+    const event = press(init);
 
     expect(event.defaultPrevented).toBe(false);
     expect(textAsked).not.toHaveBeenCalled();
   });
 
   it.each(['insertFromPaste', 'insertFromDrop'])(
-    'turns each line break of %s into a space, the cursor kept',
+    'says the title of %s on one line, and leaves the field as the browser made it, which can still undo it',
     async (inputType) => {
-      const { field, written, insert } = await show();
+      const { field, copy, fieldTitle, written, insert, settle } = await show();
 
       await insert('Ar\nde la\n\nbrumeia', 8, inputType);
-
-      expect(field().value).toBe('Ar de la  brumeia');
-      expect([field().selectionStart, field().selectionEnd]).toEqual([8, 8]);
       expect(written).toHaveBeenCalledExactlyOnceWith('Ar de la  brumeia');
+
+      fieldTitle.set('Ar de la  brumeia');
+      await settle();
+
+      expect(field().value).toBe('Ar\nde la\n\nbrumeia');
+      expect(copy()).toBe('Ar\nde la\n\nbrumeia');
     },
   );
+
+  it('writes out the line breaks still in the field when it is left, before it says so', async () => {
+    const { field, copy, fieldTitle, left, insert, settle } = await show();
+    let valueWhenLeft = '';
+    left.mockImplementation(() => (valueWhenLeft = field().value));
+    await insert('Ar\nde la brume', 3, 'insertFromPaste');
+    fieldTitle.set('Ar de la brume');
+    await settle();
+
+    field().focus();
+    field().blur();
+    await settle();
+
+    expect(valueWhenLeft).toBe('Ar de la brume');
+    expect(copy()).toBe('Ar de la brume');
+  });
+
+  it('writes over the field a title that differs from what it holds: one changed elsewhere, or without its outer spaces', async () => {
+    const { field, copy, fieldTitle, insert, settle } = await show();
+    await insert(' Ar\nde la brume ', 3, 'insertFromPaste');
+    fieldTitle.set(' Ar de la brume ');
+    await settle();
+
+    fieldTitle.set('Ar de la brume');
+    await settle();
+    expect(field().value).toBe('Ar de la brume');
+
+    fieldTitle.set('La ville');
+    await settle();
+
+    expect(field().value).toBe('La ville');
+    expect(copy()).toBe('La ville');
+  });
 
   it.each(['missing', 'tooLong', 'changedElsewhere'] as const)('says %s under the field', async (said) => {
     const { field, error, problem, settle } = await show();

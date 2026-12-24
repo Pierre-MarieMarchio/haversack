@@ -19,10 +19,12 @@ dernière saisie » (`src/Web/apps/App/src/app/app.document-routes.spec.ts` et l
 `src/Web/apps/App/src/app/pages/document/document.spec.ts` tient que l'éditeur s'ouvre. Des dossiers de départ d'un
 espace partagé, `FolderFieldTests` tient les noms et leur ordre, et le parcours
 `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` que « Non classés », vide, n'est pas affiché. Les
-autres scénarios ne sont pas encore des tests. Des quatre qui corrigent un titre, `DocumentRenameTests` tient ce qu'en
-fait l'API, et `src/Web/apps/App/src/app/pages/document/document.spec.ts` et
-`src/Web/apps/App/src/app/features/library/stores/document-writing.store.spec.ts` ce qu'en fait l'écran ; leurs parcours
-dans un navigateur sont à coder. Chacun porte sa story, ses [règles](regles.md) et son cas de recette. Les
+quatre scénarios qui corrigent un titre le sont aussi : `DocumentRenameTests` tient ce qu'en fait l'API,
+`src/Web/apps/App/src/app/pages/document/document.spec.ts` et
+`src/Web/apps/App/src/app/features/library/stores/document-writing.store.spec.ts` ce qu'en fait l'écran, et les parcours
+`src/Web/packages/browser-journeys/journeys/rename-document.spec.ts` et
+`src/Web/packages/browser-journeys/journeys/rename-document-refusal.spec.ts` les jouent dans un navigateur. Les autres
+scénarios ne sont pas encore des tests. Chacun porte sa story, ses [règles](regles.md) et son cas de recette. Les
 scénarios du partage pendant une séance (UC-08) sont dans la feature sessions. Ceux d'UC-13 et de US-04-06 attendent
 [après le MVP](besoin.md#après-le-mvp).
 

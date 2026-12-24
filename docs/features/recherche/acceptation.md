@@ -11,8 +11,9 @@ dans le front pour la vue campagne et pour l'écran d'un document. Les parcours
 `src/Web/packages/browser-journeys/journeys/search.spec.ts` et
 `src/Web/packages/browser-journeys/journeys/search-failure.spec.ts` jouent au clavier, depuis ces deux écrans, le titre
 qui correspond, plus de 20 documents, aucun titre avec la création, et l'échec. Le titre corrigé, c'est
-`DocumentRenameTests` qui le prouve. Les repères `@` relient chaque scénario à sa story, à ses [règles](regles.md) et à
-son cas de recette.
+`DocumentRenameTests` qui le prouve côté API, et le parcours
+`src/Web/packages/browser-journeys/journeys/rename-document.spec.ts` dans un navigateur, où la recherche affichée est
+aussi redemandée. Les repères `@` relient chaque scénario à sa story, à ses [règles](regles.md) et à son cas de recette.
 
 ## US-14-01 — Rechercher un document par titre
 

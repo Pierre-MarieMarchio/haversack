@@ -167,7 +167,8 @@ async function openWith(
       await elapse(0);
     },
     pressEnterInTitle: async () => {
-      present(titleField(), 'title field').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+      const lineBreak = new InputEvent('beforeinput', { inputType: 'insertLineBreak', cancelable: true });
+      present(titleField(), 'title field').dispatchEvent(lineBreak);
       await elapse(0);
     },
     leaveTitle: async () => {

@@ -10,9 +10,9 @@ description: Ce que fera la feature bibliothèque, qui range et protège tous le
 les montre avec leur nombre de documents et liste ceux du dossier ouvert, deux passages de maintenance les réparent, et
 ils partent avec le compte. Un document se crée avec son titre et se relit, par l'API et dans l'App ; l'API rend aussi
 ses blocs et les enregistre, et l'App les écrit et les envoie après la frappe et quand le document est quitté. L'API
-change aussi son titre, que l'App corrige sur l'écran du document. La feature
-bibliothèque gardera le contenu durable d'un espace : documents, dossiers, types et liens. Le reste de cette page et
-celles de son dossier décrivent ce que le code devra faire ; [le domaine](bibliotheque/domaine.md) dit ce qui existe.
+change aussi son titre, que l'App corrige sur l'écran du document. La feature bibliothèque gardera le contenu durable
+d'un espace : documents, dossiers, types et liens. Le reste de cette page et celles de son dossier décrivent ce que le
+code devra faire ; [le domaine](bibliotheque/domaine.md) dit ce qui existe.
 
 ## Ce que cela apporte
 
@@ -56,9 +56,9 @@ classés » ; `GET /api/v1/spaces/{spaceId}/documents/{documentId}` le relit, et
 `PUT /api/v1/spaces/{spaceId}/documents/{documentId}/content` remplace tous ses blocs, avec `If-Match` : `400` pour un
 contenu hors de la liste fermée, `413` `document.tooLarge` au-delà de 1 Mio, `412` pour une version dépassée, sans rien
 changer au document. `PATCH /api/v1/spaces/{spaceId}/documents/{documentId}` change son titre, avec `If-Match` : `400`
-pour un titre vide, `null` ou de plus de 500 caractères, `412` pour une version dépassée, sans rien changer non plus.
-Au MVP, seul le propriétaire atteint ces
-routes ; tout autre appelant reçoit `404`, comme pour un espace absent. Les dossiers resteront à lui seul (R-LIB-36).
+pour un titre vide, `null` ou de plus de 500 caractères, `412` pour une version dépassée, sans rien changer non plus. Au
+MVP, seul le propriétaire atteint ces routes ; tout autre appelant reçoit `404`, comme pour un espace absent. Les
+dossiers resteront à lui seul (R-LIB-36).
 Les autres routes n'existent pas encore ; [la référence de l'API](../reference/api.md) les listera. Les réponses seront
 celles de [l'accès aux espaces](../architecture/acces-aux-espaces.md#404-ou-403) : `404` pour ce que l'appelant ne voit
 pas, `403` pour une action interdite sur ce qu'il voit, `409` pour une écriture dans un espace archivé.
@@ -109,11 +109,10 @@ blocs se gardent dans leur ordre, changent la version de leur document et se lis
 `SaveDocumentContentCommandValidatorTests`, `SaveDocumentContentTests` et `DocumentContentSaveTests` tiennent ce que
 l'enregistrement accepte et refuse, et qu'un refus ne change rien ; `DocumentsControllerTests`, sa limite de corps.
 `RenameDocumentCommandValidatorTests`, `RenameDocumentTests` et `DocumentRenameTests` tiennent de même le changement de
-titre.
-`SpaceDocumentLimitPolicyTests` tient la limite de documents, `DocumentRegistrationServiceTests` ce qui se fait sous le
-verrou, et `DocumentLimitTests` la limite contre la base, deux créations simultanées comprises. `ListDocumentsTests`
-tient qui liste un dossier, `DocumentCollectionPolicyTests` et `DocumentSortMapTests` l'ordre et les tailles de page, et
-`DocumentListTests` ce que la liste répond et refuse.
+titre. `SpaceDocumentLimitPolicyTests` tient la limite de documents, `DocumentRegistrationServiceTests` ce qui se fait
+sous le verrou, et `DocumentLimitTests` la limite contre la base, deux créations simultanées comprises.
+`ListDocumentsTests` tient qui liste un dossier, `DocumentCollectionPolicyTests` et `DocumentSortMapTests` l'ordre et
+les tailles de page, et `DocumentListTests` ce que la liste répond et refuse.
 `FolderErasureTests` tient que les dossiers et les documents partent avec les espaces d'un compte supprimé, ou restent
 avec eux, et que le passage de maintenance efface ceux d'un espace disparu. Dans l'App, les specs de
 `src/Web/apps/App/src/app/features/library` tiennent ce que l'adaptateur rend de chaque réponse, qu'une réponse en
@@ -121,17 +120,18 @@ retard ne remplace pas celle d'un autre espace, d'un autre dossier, d'une autre 
 ouverture du formulaire, R-LIB-22, les pages de la liste, ce que le formulaire refuse et garde, sa clé d'idempotence, le
 focus, les annonces et les textes montrés ; celles de `src/Web/apps/App/src/app/pages/folder`, de
 `src/Web/apps/App/src/app/pages/space` et de `src/Web/apps/App/src/app/pages/document`, ce que l'adresse ouvre et ce
-qui suit une création, celles de ce dernier disant aussi où va le focus, comment le titre se corrige, ce qui ne passe pas d'un document à un
-autre,
-l'état annoncé, les messages d'échec, l'onglet caché, la fenêtre de départ, le contenu plus récent et l'éditeur non
-chargé, `src/Web/apps/App/src/app/app.document-routes.spec.ts`, le départ d'un document, depuis la recherche compris, et
-`src/Web/apps/App/src/app/app.folder-routes.spec.ts`, le passage d'un dossier à un document et son retour. Dans un
-navigateur, au clavier et contrôlés par axe, le parcours
+qui suit une création, celles de ce dernier disant aussi où va le focus, comment le titre se corrige, ce qui ne passe
+pas d'un document à un autre, l'état annoncé, les messages d'échec, l'onglet caché, la fenêtre de départ, le contenu
+plus récent et l'éditeur non chargé, `src/Web/apps/App/src/app/app.document-routes.spec.ts`, le départ d'un document,
+depuis la recherche compris, et `src/Web/apps/App/src/app/app.folder-routes.spec.ts`, le passage d'un dossier à un
+document et son retour. Dans un navigateur, au clavier et contrôlés par axe, le parcours
 `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` montre les dossiers d'une campagne neuve, et
 `src/Web/packages/browser-journeys/journeys/folders-unavailable.spec.ts` leur lecture en échec et leur liste vide ;
 `src/Web/packages/browser-journeys/journeys/create-document.spec.ts` crée un document et le relit,
 `src/Web/packages/browser-journeys/journeys/create-document-refusal.spec.ts` joue ses refus,
-`src/Web/packages/browser-journeys/journeys/document-pages.spec.ts` les pages de la liste,
+`src/Web/packages/browser-journeys/journeys/rename-document.spec.ts` corrige son titre,
+`src/Web/packages/browser-journeys/journeys/rename-document-refusal.spec.ts` joue les refus de ce titre, deux onglets
+compris, `src/Web/packages/browser-journeys/journeys/document-pages.spec.ts` les pages de la liste,
 `src/Web/packages/browser-journeys/journeys/documents-unavailable.spec.ts` la liste en échec, et
 `src/Web/packages/browser-journeys/journeys/document-not-found.spec.ts` un document et un dossier introuvables. Les
 [scénarios d'acceptation](bibliotheque/acceptation.md) deviendront des tests avec leur code, et chaque cas d'accès

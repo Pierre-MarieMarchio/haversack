@@ -14,11 +14,11 @@ valeur est `GM_ONLY`, et `Create(space, folder, title)`, la table `Documents` av
 que la base calcule, la création d'un document, dans la limite de documents d'un espace, sa lecture, la liste des
 documents d'un dossier par pages et le nombre de documents de chaque dossier. Le contenu est codé pour les blocs `TEXT`
 seuls : `ContentFormat`, `ReplaceBlocks`, la grammaire de leurs nœuds, la table `DocumentBlocks`, la lecture, qui les
-rend, et la route qui les remplace tous. Le titre se change par `Rename`, avec sa route, et l'App le corrige sur l'écran du document.
-L'App écrit un document et l'enregistre deux secondes après la dernière frappe
-et quand on le quitte. Dossiers et documents s'effacent avec les espaces d'un compte supprimé. Le reste, dont les types,
-les autres types de bloc, les liens, les tags, la corbeille, l'auteur et `CanBeReadBy`, est prévu : les noms anglais de
-cette page fixent le vocabulaire, le code les confirmera. Ce qui est permis ou refusé est dans les [règles](regles.md).
+rend, et la route qui les remplace tous. Le titre se change par `Rename`, avec sa route, et l'App le corrige sur l'écran
+du document. L'App écrit un document et l'enregistre deux secondes après la dernière frappe et quand on le quitte.
+Dossiers et documents s'effacent avec les espaces d'un compte supprimé. Le reste, dont les types, les autres types de
+bloc, les liens, les tags, la corbeille, l'auteur et `CanBeReadBy`, est prévu : les noms anglais de cette page fixent le
+vocabulaire, le code les confirmera. Ce qui est permis ou refusé est dans les [règles](regles.md).
 
 ## Le modèle documentaire
 
@@ -484,8 +484,8 @@ a de choix à faire que si le même a changé des deux côtés ; sinon, ce qui a
 est à coder.
 
 L'éditeur enregistre deux secondes après la dernière frappe, et quand on quitte le document ; le titre part aussi quand
-on sort de son champ (R-LIB-49). Hors ligne, la
-saisie non envoyée n'est que dans l'onglet : le navigateur avertit avant de le fermer (R-LIB-50).
+on sort de son champ (R-LIB-49). Hors ligne, la saisie non envoyée n'est que dans l'onglet : le navigateur avertit avant
+de le fermer (R-LIB-50).
 
 Enregistrer remplace tous les blocs. La route accepte donc 1 Mio de contenu (R-LIB-45) et 64 Kio d'enveloppe, et non
 les 64 Kio [par défaut](../../architecture/pipeline-des-requetes.md#taille-du-corps-et-délais).

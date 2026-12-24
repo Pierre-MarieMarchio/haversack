@@ -149,9 +149,10 @@ texte et sa barre](#la-page-de-texte-et-sa-barre).
   est à coder (R-LIB-50)
 - Ils partagent la version du document : un envoi à la fois, le texte puis le titre, et un titre qui échoue ne retient
   pas le texte
-- Le champ du titre passe à la ligne quand le titre est long, mais un titre tient sur une ligne : Entrée, avec ou sans
-  Maj, sauf pendant la composition d'un accent ou d'un idéogramme, met le focus dans le texte, ce qui envoie le titre,
-  et un saut de ligne collé ou déposé devient une espace
+- Le champ du titre passe à la ligne quand le titre est long, mais un titre enregistré tient sur une ligne : Entrée,
+  avec ou sans Maj, sauf pendant la composition d'un accent ou d'un idéogramme, met le focus dans le texte, ce qui envoie
+  le titre. Un saut de ligne collé ou déposé reste visible tant qu'on est dans le champ, et devient une espace dans le
+  titre enregistré, puis à l'écran en sortant du champ
 - Le titre part sans les espaces du début et de la fin, que le champ montre jusqu'à ce qu'on en sorte
 - Un titre vide ou trop long n'est pas envoyé : le dernier titre valide reste enregistré, et le message sous le champ
   disparaît dès que le titre redevient valide
@@ -159,8 +160,8 @@ texte et sa barre](#la-page-de-texte-et-sa-barre).
 - Un document se quitte par un lien, « Retour », « Précédent » du navigateur ou le passage à un autre document : l'écran
   envoie la saisie et attend la réponse, puis part. « Retour » relit donc la liste une fois l'enregistrement répondu.
   Sans rien à envoyer, le départ est immédiat
-- Si le titre ou le texte n'a pas pu être enregistré, la fenêtre de départ s'ouvre. « Rester » ou Échap ne change
-  rien : ni l'adresse, ni la saisie, ni « Annuler ». Un second départ, avant que le premier soit réglé, le remplace : il n'y a
+- Si le titre ou le texte n'a pas pu être enregistré, la fenêtre de départ s'ouvre. « Rester » ou Échap ne change rien :
+  ni l'adresse, ni la saisie, ni « Annuler ». Un second départ, avant que le premier soit réglé, le remplace : il n'y a
   qu'une fenêtre, et « Partir et perdre la saisie » suit le dernier
 - La [recherche](../recherche/ecrans.md#ce-qui-est-livré) ne touche ni à l'éditeur ni à « Annuler ». Choisir un autre
   résultat et « Ouvrir les dossiers » depuis elle sont des départs comme les autres ; choisir le document déjà ouvert

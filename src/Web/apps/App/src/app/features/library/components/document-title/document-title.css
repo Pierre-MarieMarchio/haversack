@@ -39,3 +39,8 @@ textarea:hover {
 .copy {
   visibility: hidden;
 }
+
+/* A textarea keeps an empty line after a last line break, which a span only has with something on it. */
+.copy::after {
+  content: ' ';
+}
