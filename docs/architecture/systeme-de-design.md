@@ -78,7 +78,7 @@ grandes ([NFR-ACC-04](../reference/exigences.md#nfr-acc-04--taille-de-texte-en-s
 | Composant | S'écrit | Ce qu'il garantit |
 |---|---|---|
 | Bouton | `uiButton` sur un `button` ou un `a`, avec `variant` : `primary`, `secondary`, `danger` ou `quiet` | une cible de 44 px ; il n'envoie un formulaire qu'avec `type="submit"` ; `aria-pressed` le montre enfoncé, et `aria-disabled` sans effet, sans lui retirer le focus. `quiet` n'a ni cadre ni fond au repos ; enfoncé, ou déclencheur d'un menu ouvert (`aria-expanded`), il a un fond et un contour, et le remplissage de sélection du système en couleurs forcées ; sans effet, seuls son icône et son texte pâlissent |
-| Infobulle | `ui-tooltip` dans un `uiButton`, avec le nom et, au besoin, le raccourci dans un élément marqué `uiShortcut` | elle se montre sous le bouton au survol et au focus du clavier, sauf menu ouvert ; Échap la ferme où que soit le focus ; le pointeur peut passer dessus, et y cliquer ne presse pas le bouton ; elle tient dans la largeur de la fenêtre ; un lecteur d'écran ne la lit pas : le nom est au bouton |
+| Infobulle | `ui-tooltip` dans un `uiButton`, avec le nom et, au besoin, le raccourci dans un élément marqué `uiShortcut` | elle se montre sous le bouton quand le pointeur reste 500 ms sur lui, et aussitôt au focus du clavier, sauf menu ouvert ; un appui du pointeur, sur le bouton ou sur elle, la ferme jusqu'au prochain survol, et un doigt n'en ouvre donc pas ; l'attente et l'appui évitent qu'elle prenne le clic destiné à ce qu'elle recouvre ; Échap la ferme où que soit le focus ; le pointeur peut passer dessus, et y cliquer ne presse pas le bouton ; elle tient dans la largeur de la fenêtre ; un lecteur d'écran ne la lit pas : le nom est au bouton |
 | Menu | `ui-menu`, avec `label`, autour d'un bouton `uiMenuTrigger` et de boutons `uiMenuItem`, chacun avec `isChecked` | la liste s'ouvre sous le déclencheur, au-dessus de la page sans rien déplacer, et dans la largeur de la fenêtre ; le déclencheur l'annonce, et une coche montre le choix en cours ; chaque choix a une cible de 44 px |
 | Champ | `ui-field` autour d'un `input`, `textarea` ou `select` qui porte `uiControl` ; `layout="inline"` pour une case à cocher, ou un interrupteur avec `role="switch"` | le libellé, l'aide et l'erreur sont liés au contrôle ; l'erreur est annoncée sans déplacer le focus |
 | Carte | `uiCard` sur l'élément qui dit ce qu'elle contient : `article`, `section` ou `li` | l'élément garde son sens |
@@ -100,7 +100,8 @@ la souris.
 | Geste | La liste | Le focus |
 |---|---|---|
 | Entrée, Espace ou ↓ sur le déclencheur | s'ouvre | va au choix en cours, ou au premier s'il n'y en a pas |
-| Clic sur le déclencheur | s'ouvre ou se ferme | ne bouge pas : une app peut annuler `mousedown` pour garder la sélection d'un texte, et le menu marche sans avoir le focus |
+| Clic du pointeur sur le déclencheur | s'ouvre ou se ferme | ne bouge pas : une app peut annuler `mousedown` pour garder la sélection d'un texte, et le menu marche sans avoir le focus |
+| Clic sans pointeur sur le déclencheur (`detail` à 0), comme en envoie un lecteur d'écran, une commande vocale ou un contacteur | s'ouvre ou se ferme | à l'ouverture, va où Entrée le porte : qui envoie ce clic repart de là où est le focus, et ne pourrait pas atteindre les choix sans lui |
 | ↑, ↓, Début, Fin dans la liste | reste ouverte | passe d'un choix à l'autre, en tournant aux deux bouts |
 | ← et → dans la liste | reste ouverte | ne bouge pas |
 | Entrée, Espace ou clic sur un choix | se ferme | va où l'app l'envoie ; si elle n'en fait rien, revient au déclencheur au lieu de se perdre |

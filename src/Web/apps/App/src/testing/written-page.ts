@@ -116,7 +116,10 @@ export async function openPage(blocks: readonly ContentBlock[] = []) {
 
   const chooseStyle = async (style: 'Texte' | 'Titre 1' | 'Titre 2') => {
     await fixture.whenStable();
-    found(element.querySelector<HTMLElement>('[role="toolbar"] [aria-haspopup="menu"]'), 'style menu').click();
+    // With the count a mouse gives: without one, the menu takes the focus.
+    found(element.querySelector<HTMLElement>('[role="toolbar"] [aria-haspopup="menu"]'), 'style menu').dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }),
+    );
     await click(style);
   };
 

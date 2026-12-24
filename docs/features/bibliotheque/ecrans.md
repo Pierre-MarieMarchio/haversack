@@ -310,7 +310,8 @@ US-04-06) ; les types personnalisés.
   souris, ramène au texte. Échap ferme le menu et garde le focus sur son bouton ; Tab le ferme et va au texte
 - Un bouton garde le focus, pour être pressé plusieurs fois. Il dit s'il est enfoncé ; sans effet, comme « Annuler » sur
   un document qu'on vient d'ouvrir, il le dit et garde le focus. Un clic dans la barre garde la sélection du texte
-- Une infobulle se montre au survol d'un bouton et à son focus au clavier, pas quand son menu est ouvert ; Échap la ferme
+- Une infobulle se montre quand le pointeur reste 500 ms sur un bouton, et aussitôt à son focus au clavier, pas quand son
+  menu est ouvert ; Échap la ferme, un appui du pointeur aussi
 - « Annuler » et « Rétablir » défont et refont ce qui est écrit dans le texte, pas une correction du titre
 - Un style s'applique à toute la sélection. Celui qui est en cours, rechoisi, ne change rien, et « Annuler » n'a rien à
   défaire. « Texte » ne change que les titres : un élément de liste reste dans sa liste, qu'il quitte par son bouton. Un

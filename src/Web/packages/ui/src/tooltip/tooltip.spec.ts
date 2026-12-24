@@ -29,6 +29,7 @@ function find(root: ParentNode, selector: string): HTMLElement {
 
 describe('Tooltip', () => {
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -43,18 +44,34 @@ describe('Tooltip', () => {
     const field = find(element, 'input');
     const tooltip = () => find(element, 'ui-tooltip');
     const isShown = () => tooltip().classList.contains('shown');
+    // No clock moves but the one a test moves: the rendering is asked for, not waited.
+    const settle = async () => {
+      await vi.advanceTimersByTimeAsync(0);
+      fixture.detectChanges();
+    };
     const happen = async (target: EventTarget, event: Event) => {
       target.dispatchEvent(event);
-      await fixture.whenStable();
+      await settle();
     };
-    const hover = () => happen(button, new Event('pointerenter'));
+    const rest = async (milliseconds: number) => {
+      await vi.advanceTimersByTimeAsync(milliseconds);
+      fixture.detectChanges();
+    };
+    const enter = () => happen(button, new Event('pointerenter'));
+    const hover = async () => {
+      await enter();
+      await rest(500);
+    };
+    const press = (target: EventTarget) => happen(target, new Event('pointerdown', { bubbles: true, cancelable: true }));
     const leave = () => happen(button, new Event('pointerleave'));
     const pressKey = async (key: string) => {
       const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
       await happen(field, event);
       return event;
     };
-    return { fixture, button, field, tooltip, isShown, happen, hover, leave, pressKey };
+    // After the first rendering, which waits on real timers.
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    return { fixture, button, field, tooltip, isShown, settle, happen, rest, enter, hover, press, leave, pressKey };
   }
 
   it('lays out a name and a shortcut inside the button, hidden from a screen reader', async () => {
@@ -65,28 +82,89 @@ describe('Tooltip', () => {
     expect(find(tooltip(), '.shortcut').textContent).toBe('Ctrl+B');
   });
 
-  it('is shown while the pointer is over its button', async () => {
-    const { isShown, hover, leave } = await render();
-    expect(isShown()).toBe(false);
+  it('is shown once the pointer has rested 500 ms on its button, and closes as it leaves', async () => {
+    const { isShown, rest, enter, leave } = await render();
 
-    await hover();
+    await enter();
+    await rest(499);
+    expect(isShown()).toBe(false);
+    await rest(1);
     expect(isShown()).toBe(true);
 
     await leave();
     expect(isShown()).toBe(false);
   });
 
-  it('is shown while its button has the focus, pointer or not', async () => {
-    const { fixture, button, field, isShown, hover, leave } = await render();
+  it('is not shown when the pointer leaves before it has rested', async () => {
+    const { isShown, rest, enter, leave } = await render();
+
+    await enter();
+    await rest(300);
+    await leave();
+    await rest(1000);
+
+    expect(isShown()).toBe(false);
+  });
+
+  it('waits from the last time a pointer came in, a second one before the first has left', async () => {
+    const { isShown, rest, enter } = await render();
+
+    await enter();
+    await rest(300);
+    await enter();
+    await rest(300);
+    expect(isShown()).toBe(false);
+
+    await rest(200);
+    expect(isShown()).toBe(true);
+  });
+
+  it.each(['button', 'tooltip'])('is closed by a press on its %s, until the pointer comes in again', async (target) => {
+    const { button, tooltip, isShown, rest, hover, press, leave } = await render();
+    await hover();
+
+    await press(target === 'button' ? button : tooltip());
+    expect(isShown()).toBe(false);
+    await rest(1000);
+    expect(isShown()).toBe(false);
+
+    await leave();
+    await hover();
+    expect(isShown()).toBe(true);
+  });
+
+  it('is not shown after a press that comes before the pointer has rested, as a finger presses', async () => {
+    const { button, isShown, rest, enter, press } = await render();
+
+    await enter();
+    await press(button);
+    await rest(1000);
+
+    expect(isShown()).toBe(false);
+  });
+
+  it('is closed by a press when the keyboard focus shows it', async () => {
+    const { button, isShown, press, settle } = await render();
+    button.focus();
+    await settle();
+
+    await press(button);
+
+    expect(isShown()).toBe(false);
+  });
+
+  it('is shown at once while its button has the focus, pointer or not', async () => {
+    const { button, field, isShown, hover, leave, settle } = await render();
 
     button.focus();
-    await fixture.whenStable();
+    await settle();
+    expect(isShown()).toBe(true);
     await hover();
     await leave();
     expect(isShown()).toBe(true);
 
     field.focus();
-    await fixture.whenStable();
+    await settle();
     expect(isShown()).toBe(false);
   });
 
@@ -124,11 +202,10 @@ describe('Tooltip', () => {
   });
 
   it.each(['before', 'after'])('is not shown while its button has a menu open, opened %s it showed', async (moment) => {
-    const { fixture, button, isShown, hover } = await render();
+    const { button, isShown, hover, settle } = await render();
     const open = async (expanded: boolean) => {
       button.setAttribute('aria-expanded', String(expanded));
-      await new Promise((resolve) => setTimeout(resolve));
-      await fixture.whenStable();
+      await settle();
     };
 
     if (moment === 'before') await open(true);
@@ -141,10 +218,10 @@ describe('Tooltip', () => {
   });
 
   it('is not shown when created while the menu of its button is open', async () => {
-    const { fixture, button, isShown, hover } = await render(false);
+    const { fixture, button, isShown, hover, settle } = await render(false);
     button.setAttribute('aria-expanded', 'true');
     fixture.componentInstance.hasTooltip.set(true);
-    await fixture.whenStable();
+    await settle();
 
     await hover();
 
@@ -165,21 +242,32 @@ describe('Tooltip', () => {
     expect(removed).toHaveBeenCalledWith('keydown', keyListeners()[0], true);
   });
 
+  it('leaves no timer behind once destroyed while the pointer rests', async () => {
+    const { fixture, enter, settle } = await render();
+    await enter();
+    expect(vi.getTimerCount()).toBe(1);
+
+    fixture.componentInstance.hasTooltip.set(false);
+    await settle();
+
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it('leaves no listener behind once destroyed', async () => {
-    const { fixture, button, hover } = await render(false);
+    const { fixture, button, hover, settle } = await render(false);
     const onButton = vi.spyOn(button, 'addEventListener');
     const onDocument = vi.spyOn(document, 'addEventListener');
     const removed = vi.spyOn(document, 'removeEventListener');
     const disconnected = vi.spyOn(MutationObserver.prototype, 'disconnect');
     fixture.componentInstance.hasTooltip.set(true);
-    await fixture.whenStable();
+    await settle();
     await hover();
 
     fixture.componentInstance.hasTooltip.set(false);
-    await fixture.whenStable();
+    await settle();
 
     const aborted = onButton.mock.calls.map(([, , options]) => (options as AddEventListenerOptions).signal?.aborted);
-    expect(aborted).toEqual([true, true, true, true]);
+    expect(aborted).toEqual([true, true, true, true, true]);
     const [, listener] = onDocument.mock.calls.find(([type]) => type === 'keydown') ?? [];
     expect(listener).toBeDefined();
     expect(removed).toHaveBeenCalledWith('keydown', listener, true);

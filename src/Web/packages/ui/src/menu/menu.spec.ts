@@ -61,7 +61,9 @@ async function render() {
   };
   const pressKey = (target: EventTarget, key: string, modifiers: KeyboardEventInit = {}) =>
     happen(target, new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...modifiers }));
-  const click = async (target: HTMLElement) => {
+  // `detail` is the count of clicks a mouse or a finger gives; `click()` gives none.
+  const click = (target: HTMLElement) => happen(target, new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+  const clickWithoutPointer = async (target: HTMLElement) => {
     target.click();
     await fixture.whenStable();
   };
@@ -70,7 +72,7 @@ async function render() {
     trigger.focus();
     await pressKey(trigger, 'Enter');
   };
-  return { fixture, element, host, field, trigger, list, items, item, isOpen, pressKey, click, pressPointer, openWithKeyboard };
+  return { fixture, element, host, field, trigger, list, items, item, isOpen, pressKey, click, clickWithoutPointer, pressPointer, openWithKeyboard };
 }
 
 describe('Menu', () => {
@@ -158,6 +160,30 @@ describe('Menu', () => {
     expect(document.activeElement).toBe(field);
 
     await click(trigger);
+    expect(isOpen()).toBe(false);
+    expect(document.activeElement).toBe(field);
+  });
+
+  it('opens on a click no pointer gave with the focus on the current choice, and closes on the next', async () => {
+    const { field, trigger, item, isOpen, clickWithoutPointer } = await render();
+    field.focus();
+
+    await clickWithoutPointer(trigger);
+    expect(isOpen()).toBe(true);
+    expect(document.activeElement).toBe(item('Titre 1'));
+
+    await clickWithoutPointer(trigger);
+    expect(isOpen()).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('closes a menu the mouse had opened on a click no pointer gave', async () => {
+    const { field, trigger, isOpen, click, clickWithoutPointer } = await render();
+    field.focus();
+    await click(trigger);
+
+    await clickWithoutPointer(trigger);
+
     expect(isOpen()).toBe(false);
     expect(document.activeElement).toBe(field);
   });

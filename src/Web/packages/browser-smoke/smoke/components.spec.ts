@@ -285,7 +285,7 @@ test.describe('a quiet button', () => {
   test('keeps its tooltip while the pointer goes onto it, and no longer', async ({ page }) => {
     const button = quietButton(page, 'Italique');
     const tooltip = button.locator('ui-tooltip');
-    await button.click();
+    await button.hover();
     await expect(tooltip).toBeVisible();
     const from = await button.boundingBox();
     const onto = await tooltip.locator('.bubble').boundingBox();
@@ -298,6 +298,38 @@ test.describe('a quiet button', () => {
 
     await page.mouse.move(0, 0);
     await expect(tooltip).toBeHidden();
+  });
+
+  test('lets a pointer on its way to the button below press it', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    const undo = quietButton(page, 'Annuler');
+    const bold = quietButton(page, 'Gras');
+    // As the bar of a document wraps at this width: « Gras » right under « Annuler ».
+    await undo.evaluate((element) => {
+      element.parentElement?.style.setProperty('display', 'grid');
+      element.style.order = '-2';
+    });
+    await bold.evaluate((element) => {
+      element.style.order = '-1';
+      element.addEventListener('click', () => {
+        element.dataset['pressed'] = '';
+      });
+    });
+    await bold.scrollIntoViewIfNeeded();
+    const centreOf = async (button: Locator) => {
+      const box = await button.boundingBox();
+      return [(box?.x ?? 0) + (box?.width ?? 0) / 2, (box?.y ?? 0) + (box?.height ?? 0) / 2] as const;
+    };
+    const [fromX, fromY] = await centreOf(undo);
+    const [toX, toY] = await centreOf(bold);
+
+    // The mouse itself: a click of the locator would wait for the way to clear.
+    await page.mouse.move(fromX, fromY);
+    await page.mouse.move(toX, toY, { steps: 5 });
+    await page.mouse.down();
+    await page.mouse.up();
+
+    await expect(bold).toHaveAttribute('data-pressed', '');
   });
 
   test('shows its tooltip to the keyboard, which closes it with Escape', async ({ page }) => {
@@ -401,6 +433,17 @@ test.describe('a menu', () => {
 
     await expect(list).toBeHidden();
     await expect(trigger).toBeFocused();
+  });
+
+  test('opens on a click no pointer gives, as a screen reader sends it, with the focus on the current choice', async ({ page }) => {
+    const { trigger, list, item } = menu(page);
+
+    await trigger.dispatchEvent('click');
+
+    await expect(list).toBeVisible();
+    await expect(item('Titre 1 #')).toBeFocused();
+    await trigger.dispatchEvent('click');
+    await expect(list).toBeHidden();
   });
 
   test('works under the mouse with the focus kept in a field, which mousedown cancelled leaves there', async ({ page }) => {

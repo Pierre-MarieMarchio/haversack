@@ -67,7 +67,7 @@ export class Menu {
     });
   }
 
-  /** A click moves no focus: an app keeps the selection of a text by cancelling mousedown. */
+  /** A click of the pointer moves no focus: an app keeps the selection of a text by cancelling mousedown. */
   toggle(trigger: HTMLElement): void {
     if (this.isOpen()) this.close();
     else this.open(trigger);
