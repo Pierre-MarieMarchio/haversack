@@ -1,5 +1,5 @@
 <!-- The window says it changed only when it closes itself, as on Escape. -->
-<ui-dialog heading="Votre texte n'est pas enregistré." i18n-heading [open]="isAsking()" (openChange)="stay()">
+<ui-dialog heading="Votre saisie n'est pas enregistrée." i18n-heading [open]="isAsking()" (openChange)="stay()">
   <button uiButton variant="secondary" (click)="stay()" i18n>Rester</button>
   <button uiButton variant="danger" (click)="leave()" i18n>Partir et perdre la saisie</button>
 </ui-dialog>

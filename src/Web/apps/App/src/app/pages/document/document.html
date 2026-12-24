@@ -4,7 +4,15 @@
   } @else {
     <a [routerLink]="['/spaces', spaceId()]" i18n>Retour à la campagne</a>
   }
-  <h1 #title tabindex="-1" [class.hidden-from-sight]="store.document() === null">{{ heading() }}</h1>
+  <app-document-title
+    [savedTitle]="store.document()?.title ?? null"
+    [fieldTitle]="writing()?.title() ?? ''"
+    [problem]="writing()?.titleProblem() ?? null"
+    [hasField]="writing()?.isEditorReady() ?? false"
+    (written)="writing()?.writeTitle($event)"
+    (left)="leaveTitle()"
+    (textAsked)="writing()?.focusText()"
+  />
   <app-title-search
     [spaceId]="searchedSpaceId()"
     [canCreate]="folder() !== null"

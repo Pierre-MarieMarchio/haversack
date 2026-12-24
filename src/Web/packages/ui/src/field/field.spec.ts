@@ -8,6 +8,7 @@ import { Field, FieldControl } from '../index.ts';
     <ui-field label="Nom" [hint]="hint()" [error]="error()"><input uiControl /></ui-field>
     <ui-field label="Notes"><textarea uiControl></textarea></ui-field>
     <ui-field label="Partager" layout="inline"><input uiControl type="checkbox" role="switch" /></ui-field>
+    <ui-field label="Titre" isLabelHidden><input uiControl /></ui-field>
   `,
 })
 class Host {
@@ -35,7 +36,13 @@ describe('Field', () => {
   it('names each control by its own label', () => {
     const controls = [...pageOf(fixture).querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('[uiControl]')];
 
-    expect(controls.map((control) => control.labels?.[0]?.textContent)).toEqual(['Nom', 'Notes', 'Partager']);
+    expect(controls.map((control) => control.labels?.[0]?.textContent)).toEqual(['Nom', 'Notes', 'Partager', 'Titre']);
+  });
+
+  it('keeps a hidden label for a screen reader alone, and shows the others', () => {
+    const labels = [...pageOf(fixture).querySelectorAll('label')];
+
+    expect(labels.map((label) => label.classList.contains('hidden-from-sight'))).toEqual([false, false, false, true]);
   });
 
   it('turns a switch on by its label', () => {

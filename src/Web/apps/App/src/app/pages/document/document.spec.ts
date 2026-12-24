@@ -67,6 +67,7 @@ async function openWith(
   ...answers: (ReadDocumentOutcome | Promise<ReadDocumentOutcome>)[]
 ) {
   const saveContent = vi.fn<LibraryPort['saveContent']>(() => Promise.resolve({ status: 'saved', version: '"2"' }));
+  const saveTitle = vi.fn<LibraryPort['saveTitle']>(() => Promise.resolve({ status: 'saved', version: '"2"' }));
   const readDocument = vi.fn<LibraryPort['readDocument']>(() => unanswered);
   for (const answer of answers) {
     readDocument.mockReturnValueOnce(Promise.resolve(answer));
@@ -75,9 +76,10 @@ async function openWith(
     Promise.resolve({ status: 'found', folders: [notes, characters] }),
   );
   const createDocument = vi.fn<LibraryPort['createDocument']>(() => Promise.resolve({ status: 'created', documentId: 'drakon' }));
-  const library: Pick<LibraryPort, 'readDocument' | 'saveContent' | 'listFolders' | 'createDocument'> = {
+  const library: Pick<LibraryPort, 'readDocument' | 'saveContent' | 'saveTitle' | 'listFolders' | 'createDocument'> = {
     readDocument,
     saveContent,
+    saveTitle,
     listFolders,
     createDocument,
   };
@@ -103,6 +105,7 @@ async function openWith(
   const page = () => present(harness.routeNativeElement, 'page');
   const title = () => present(page().querySelector<HTMLElement>('main h1'), 'title');
   const bar = () => page().querySelector<HTMLInputElement>('input[type="search"]');
+  const titleField = () => page().querySelector<HTMLTextAreaElement>('main h1 textarea');
   const button = (text: string) =>
     present(
       [...page().querySelectorAll('button')].find((button) => button.textContent.trim() === text),
@@ -118,10 +121,13 @@ async function openWith(
     harness,
     readDocument,
     saveContent,
+    saveTitle,
     listFolders,
     createDocument,
     searchTitles,
     settle,
+    titleField,
+    titleError: () => page().querySelector('app-document-title [aria-live="polite"]')?.textContent,
     bar,
     button,
     zone: () => page().querySelector('section'),
@@ -153,6 +159,21 @@ async function openWith(
       await elapse(0);
     },
     elapse,
+    typeTitle: async (value: string) => {
+      const field = present(titleField(), 'title field');
+      field.focus();
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
+      await elapse(0);
+    },
+    pressEnterInTitle: async () => {
+      present(titleField(), 'title field').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', cancelable: true }));
+      await elapse(0);
+    },
+    leaveTitle: async () => {
+      present(titleField(), 'title field').blur();
+      await elapse(0);
+    },
     status: () => page().querySelector('.writing-state [role="status"]')?.textContent.trim(),
     goTo: async (documentId: string) => {
       await harness.navigateByUrl(`/spaces/brumes/documents/${documentId}`);
@@ -332,6 +353,145 @@ describe('DocumentView', () => {
     });
   });
 
+  describe('the title, corrected in place', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
+
+    it('is a field once the editor is there, the focus staying on the title', async () => {
+      const { harness, title, titleField, settle } = await openWith({ deferBlockBehavior: DeferBlockBehavior.Manual }, elf);
+      const heading = title();
+      expect(titleField()).toBeNull();
+      expect(document.activeElement).toBe(heading);
+
+      const [block] = await harness.fixture.getDeferBlocks();
+      await block.render(DeferBlockState.Complete);
+      await settle();
+
+      expect(titleField()?.value).toBe('Aria');
+      expect(title()).toBe(heading);
+      expect(document.activeElement).toBe(heading);
+    });
+
+    it('is not a field while the text can only be read, its content newer than the App', async () => {
+      const { titles, titleField } = await open(found('aria', 'Aria', { format: 2, blocks: [] }));
+
+      expect(titles()).toEqual([['Aria', false]]);
+      expect(titleField()).toBeNull();
+    });
+
+    it('is not a field when the editor cannot load', async () => {
+      const { harness, titles, titleField, settle } = await openWith({ deferBlockBehavior: DeferBlockBehavior.Manual }, elf);
+
+      const [block] = await harness.fixture.getDeferBlocks();
+      await block.render(DeferBlockState.Error);
+      await settle();
+
+      expect(titles()).toEqual([['Aria', false]]);
+      expect(titleField()).toBeNull();
+    });
+
+    it('is sent two seconds after the last keystroke, and names the screen once saved', async () => {
+      const { saveTitle, title, typeTitle, elapse } = await open(elf);
+      fakeTheDelay();
+
+      await typeTitle('Aria la Grise ');
+      expect(title().getAttribute('aria-label')).toBe('Aria');
+      await elapse(2000);
+
+      expect(saveTitle).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', 'Aria la Grise', '"1"', expect.any(AbortSignal));
+      expect(title().getAttribute('aria-label')).toBe('Aria la Grise');
+    });
+
+    it('is sent at once on leaving the field, which then shows it without its outer spaces', async () => {
+      const { saveTitle, titleField, typeTitle, leaveTitle } = await open(elf);
+      fakeTheDelay();
+      await typeTitle(' Aria la Grise ');
+
+      await leaveTitle();
+
+      expect(saveTitle).toHaveBeenCalledOnce();
+      expect(titleField()?.value).toBe('Aria la Grise');
+    });
+
+    it('is sent at once as the tab is hidden', async () => {
+      const { saveTitle, typeTitle, elapse } = await open(elf);
+      fakeTheDelay();
+      await typeTitle('Aria la Grise');
+      vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+
+      document.dispatchEvent(new Event('visibilitychange'));
+      await elapse(0);
+
+      expect(saveTitle).toHaveBeenCalledOnce();
+    });
+
+    it('is sent on Enter, which puts the focus in the text', async () => {
+      const { saveTitle, text, typeTitle, pressEnterInTitle } = await open(elf);
+      fakeTheDelay();
+      await typeTitle('Aria la Grise');
+
+      await pressEnterInTitle();
+
+      expect(document.activeElement).toBe(text());
+      expect(saveTitle).toHaveBeenCalledOnce();
+    });
+
+    it('says under the field why it is not sent', async () => {
+      const { saveTitle, titleError, typeTitle, leaveTitle } = await open(elf);
+      fakeTheDelay();
+      await typeTitle('');
+
+      await leaveTitle();
+
+      expect(titleError()).toBe('Donnez un titre à votre document pour continuer.');
+      expect(saveTitle).not.toHaveBeenCalled();
+    });
+
+    it('leaves the focus on a title read again where it was', async () => {
+      const { readDocument, saveContent, titleField, text, type, elapse } = await open(elf);
+      text().focus();
+      fakeTheDelay();
+      saveContent.mockResolvedValueOnce({ status: 'conflict' });
+      readDocument.mockResolvedValueOnce(found('aria', 'Aria la Grise', textOf('Elfe'), '"3"'));
+
+      await type('a');
+      await elapse(2000);
+
+      expect(titleField()?.value).toBe('Aria la Grise');
+      expect(document.activeElement).toBe(text());
+    });
+
+    it('asks for the search shown again, once, when the saved title changes', async () => {
+      const { searchTitles, search, typeTitle, leaveTitle, elapse } = await open(elf);
+      await search('br');
+      fakeTheDelay();
+      await typeTitle('Aria la Grise');
+      expect(searchTitles).toHaveBeenCalledOnce();
+
+      await leaveTitle();
+      await elapse(2000);
+
+      expect(searchTitles.mock.calls).toEqual([
+        ['brumes', 'br'],
+        ['brumes', 'br'],
+      ]);
+    });
+
+    it('asks no search again for a save which leaves the title as it was', async () => {
+      const { searchTitles, saveContent, search, type, elapse } = await open(elf);
+      await search('br');
+      fakeTheDelay();
+
+      await type('a');
+      await elapse(2000);
+
+      expect(saveContent).toHaveBeenCalledOnce();
+      expect(searchTitles).toHaveBeenCalledOnce();
+    });
+  });
+
   describe.each([
     ['reached by its address', 'goTo'],
     ['that arrives with no loading state rendered', 'arrive'],
@@ -350,6 +510,32 @@ describe('DocumentView', () => {
       await page.elapse(2000);
 
       expect(page.saveContent).toHaveBeenCalledExactlyOnceWith('brumes', 'brom', textOf('bNain'), '"7"', expect.any(AbortSignal));
+    });
+
+    it('carries nothing of the title of the first to the second', async () => {
+      const page = await open(elf, dwarf);
+      fakeTheDelay();
+      await page.typeTitle('');
+      await page.leaveTitle();
+      const field = page.titleField();
+
+      await page[pass]('brom');
+
+      expect(page.titleField()?.value).toBe('Brom');
+      expect(page.titleField()).not.toBe(field);
+      expect(page.titleError()).toBe('');
+      await page.typeTitle('Brom le Vieux');
+      await page.elapse(2000);
+      expect(page.saveTitle).toHaveBeenCalledExactlyOnceWith('brumes', 'brom', 'Brom le Vieux', '"7"', expect.any(AbortSignal));
+    });
+
+    it('asks for no search, from a document to another', async () => {
+      const page = await open(elf, dwarf);
+      await page.search('br');
+
+      await page[pass]('brom');
+
+      expect(page.searchTitles).toHaveBeenCalledOnce();
     });
 
     it('brings nothing of the first back when undoing in the second', async () => {

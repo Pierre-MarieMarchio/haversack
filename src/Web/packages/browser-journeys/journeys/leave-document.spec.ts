@@ -7,8 +7,9 @@ import { editorOf, expectSaved, isContentSave, nextSave, openNewDocument } from 
 
 const back = (page: Page) => page.getByRole('link', { name: 'Retour au dossier' });
 
-// The link stands before the title, which is out of the tab order; the search then the bar stand between it and the text.
+// The field of the title, the search then the bar stand between the link and the text.
 async function leaveByLink(page: Page): Promise<void> {
+  await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Shift+Tab');
@@ -77,7 +78,7 @@ test('a text that cannot be sent asks before the document is left: « Rester » 
   );
   await page.keyboard.type(' Perdu.');
   await leaveByLink(page);
-  const dialog = page.getByRole('dialog', { name: "Votre texte n'est pas enregistré." });
+  const dialog = page.getByRole('dialog', { name: "Votre saisie n'est pas enregistrée." });
   const stay = dialog.getByRole('button', { name: 'Rester' });
   await expect(stay).toBeFocused();
   await expectNoAccessibilityViolations(page);
@@ -117,7 +118,7 @@ test('« Partir et perdre la saisie » cuts the send still on its way, and the d
   await leaveByLink(page);
   const request = await held;
 
-  const dialog = page.getByRole('dialog', { name: "Votre texte n'est pas enregistré." });
+  const dialog = page.getByRole('dialog', { name: "Votre saisie n'est pas enregistrée." });
   await expect(dialog).toBeHidden();
   await page.clock.fastForward('00:30');
   await expect(dialog).toBeVisible();

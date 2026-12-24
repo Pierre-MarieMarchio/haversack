@@ -95,9 +95,11 @@ sont à coder. Un document s'ouvre [sur son écran](../bibliotheque/ecrans.md#é
   la première recherche : tant que celui du document n'est pas connu, ou si leur lecture échoue, la création n'est pas
   proposée. Après un échec de leur lecture, chaque recherche envoyée les relit, celle de « Réessayer » comprise
 - Un document créé depuis l'écran d'un document, la fenêtre restée ouverte, ferme la zone et s'ouvre
-- Un document créé sans que l'écran s'ouvre sur lui, la fenêtre fermée pendant l'envoi par exemple, fait redemander la
-  recherche affichée. La zone fermée, rien ne part, et la prochaine recherche du même texte est envoyée. Le focus,
-  s'il est dans la zone, va sur son titre ; ailleurs, il ne bouge pas
+- Un document créé sans que l'écran s'ouvre sur lui, la fenêtre fermée pendant l'envoi par exemple, et le titre
+  enregistré du document ouvert qui change font redemander la recherche affichée. La zone fermée, rien ne part, et la
+  prochaine recherche du même texte est envoyée
+- Une recherche redemandée laisse le focus où il est, y compris sur un résultat que la réponse déplace. Il ne va sur le
+  titre de la zone que si ce qui le portait l'a quittée
 - « Réessayer » place le focus sur le titre de la zone ; « Ouvrir les dossiers » ferme la zone et le place sur le titre
   « Dossiers ». Depuis un document, la vue campagne s'ouvre d'abord sur le dossier de ce document ; « Précédent »,
   « Suivant » et un rechargement ne rejouent pas la demande de focus

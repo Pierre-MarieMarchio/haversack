@@ -22,12 +22,12 @@
         }
         @case ('changedElsewhere') {
           <ui-message tone="danger">
-            <span i18n>Ce document a changé ailleurs. Votre texte n'est pas enregistré : copiez-le, puis rechargez la page.</span>
+            <span i18n>Ce document a changé ailleurs. Votre saisie n'est pas enregistrée : copiez-la, puis rechargez la page.</span>
           </ui-message>
         }
         @case ('failed') {
           <ui-message tone="danger">
-            <span i18n>Votre texte n'est pas enregistré. Il reste à l'écran — vous pouvez réessayer.</span>
+            <span i18n>Votre saisie n'est pas enregistrée. Elle reste à l'écran — vous pouvez réessayer.</span>
             <button uiButton variant="secondary" (click)="sendAgain(editor)" i18n>Réessayer</button>
           </ui-message>
         }

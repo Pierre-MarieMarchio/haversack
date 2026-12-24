@@ -108,22 +108,28 @@ ouvert ou, depuis un document, dans celui de ce document.
 ## Écran d'un document
 
 Un document s'ouvre à `/spaces/<spaceId>/documents/<documentId>`, pour une personne connectée, et s'y écrit. De
-l'[éditeur de document](#éditeur-de-document), il a le titre, sans le modifier, et le contenu, avec la [page de texte et
-sa barre](#la-page-de-texte-et-sa-barre).
+l'[éditeur de document](#éditeur-de-document), il a le titre, qui se corrige sur place, et le contenu, avec la [page de
+texte et sa barre](#la-page-de-texte-et-sa-barre).
 
 **Textes livrés**
 
-- Titre : celui du document une fois lu ; d'ici là, « Haversack », caché à la vue et lu par un lecteur d'écran
+- Titre : celui du document une fois lu ; d'ici là, « Haversack », caché à la vue et lu par un lecteur d'écran. Une
+  fois l'éditeur là, le titre est aussi un champ, nommé « Titre » pour un lecteur d'écran seulement, souligné d'un filet
+- Sous le champ du titre, au moment où le titre serait parti : « Donnez un titre à votre document pour continuer. »,
+  « 500 caractères au plus. », ou « Ce titre a changé ailleurs. Le vôtre n'est pas enregistré : copiez-le, puis
+  rechargez la page. »
 - En attente du document, puis de l'éditeur pour un document vide : « Chargement du document… »
 - Une fois le document lu, sous son titre, la [barre de recherche](../recherche/ecrans.md#ce-qui-est-livré)
-- État du texte, sous la barre de recherche, avec le texte : « Enregistrement… », « Enregistré », « Non enregistré »
-- Sous l'état, tant que le texte n'est pas enregistré, le message de la cause :
+- État de la saisie, titre et texte, sous la barre de recherche, avec le texte : « Enregistrement… », « Enregistré »,
+  « Non enregistré ». Un titre refusé ou changé ailleurs ne se dit que sous son champ
+- Sous l'état, tant que la saisie n'est pas enregistrée, le message de la cause :
   - trop lourd : « Ce document dépasse 1 Mio : il n'est pas enregistré. Votre texte reste à l'écran. » ;
-  - changé ailleurs : « Ce document a changé ailleurs. Votre texte n'est pas enregistré : copiez-le, puis rechargez la
-    page. » ;
-  - autre échec : « Votre texte n'est pas enregistré. Il reste à l'écran — vous pouvez réessayer. », avec « Réessayer »
-- Départ d'un document dont le texte n'est pas enregistré, en échec ou toujours en route après 30 secondes, dans une
-  fenêtre : « Votre texte n'est pas enregistré. », avec « Rester » et « Partir et perdre la saisie »
+  - texte changé ailleurs : « Ce document a changé ailleurs. Votre saisie n'est pas enregistrée : copiez-la, puis
+    rechargez la page. » ;
+  - autre échec, du titre ou du texte : « Votre saisie n'est pas enregistrée. Elle reste à l'écran — vous pouvez
+    réessayer. », avec « Réessayer »
+- Départ d'un document dont la saisie n'est pas enregistrée, refusée, en échec ou toujours en route après 30 secondes,
+  dans une fenêtre : « Votre saisie n'est pas enregistrée. », avec « Rester » et « Partir et perdre la saisie »
 - Contenu plus récent que l'App : « Ce document vient d'une version plus récente d'Haversack. Rechargez la page pour le
   modifier. », avec « Recharger »
 - Éditeur non chargé : « L'éditeur n'a pas pu s'ouvrir. Vous pouvez lire le document, ou réessayer. », avec
@@ -138,20 +144,30 @@ sa barre](#la-page-de-texte-et-sa-barre).
 **Comportement**
 
 - L'éditeur est chargé à part, quand un document s'ouvre. En attendant, un document qui a du texte se lit
-- Le texte part deux secondes après la dernière frappe (R-LIB-49), et aussitôt quand le document est quitté ou que
-  l'onglet est caché. La fermeture de l'onglet avec une saisie non envoyée est à coder (R-LIB-50)
+- Le titre et le texte partent deux secondes après la dernière frappe (R-LIB-49), et aussitôt quand le document est
+  quitté, que l'onglet est caché ou qu'on sort du champ du titre. La fermeture de l'onglet avec une saisie non envoyée
+  est à coder (R-LIB-50)
+- Ils partagent la version du document : un envoi à la fois, le texte puis le titre, et un titre qui échoue ne retient
+  pas le texte
+- Le champ du titre passe à la ligne quand le titre est long, mais un titre tient sur une ligne : Entrée, avec ou sans
+  Maj, sauf pendant la composition d'un accent ou d'un idéogramme, met le focus dans le texte, ce qui envoie le titre,
+  et un saut de ligne collé ou déposé devient une espace
+- Le titre part sans les espaces du début et de la fin, que le champ montre jusqu'à ce qu'on en sorte
+- Un titre vide ou trop long n'est pas envoyé : le dernier titre valide reste enregistré, et le message sous le champ
+  disparaît dès que le titre redevient valide
+- Quand le titre enregistré change, la [recherche](../recherche/ecrans.md#ce-qui-est-livré) affichée est redemandée
 - Un document se quitte par un lien, « Retour », « Précédent » du navigateur ou le passage à un autre document : l'écran
   envoie la saisie et attend la réponse, puis part. « Retour » relit donc la liste une fois l'enregistrement répondu.
   Sans rien à envoyer, le départ est immédiat
-- Si le texte n'a pas pu être enregistré, la fenêtre de départ s'ouvre. « Rester » ou Échap ne change rien : ni
-  l'adresse, ni le texte, ni « Annuler ». Un second départ, avant que le premier soit réglé, le remplace : il n'y a
+- Si le titre ou le texte n'a pas pu être enregistré, la fenêtre de départ s'ouvre. « Rester » ou Échap ne change
+  rien : ni l'adresse, ni la saisie, ni « Annuler ». Un second départ, avant que le premier soit réglé, le remplace : il n'y a
   qu'une fenêtre, et « Partir et perdre la saisie » suit le dernier
 - La [recherche](../recherche/ecrans.md#ce-qui-est-livré) ne touche ni à l'éditeur ni à « Annuler ». Choisir un autre
   résultat et « Ouvrir les dossiers » depuis elle sont des départs comme les autres ; choisir le document déjà ouvert
   n'en est pas un
 - « Créer » depuis la recherche règle la saisie comme un départ, avant la fenêtre de création : elle est envoyée
   d'abord, et la fenêtre de départ s'ouvre si elle ne peut pas l'être. Après « Rester », rien n'est créé. « Partir et
-  perdre la saisie » n'abandonne encore rien : la création annulée ou refusée, le texte est toujours là, à modifier et à
+  perdre la saisie » n'abandonne encore rien : la création annulée ou refusée, la saisie est toujours là, à modifier et à
   enregistrer, et le départ suivant redemande. Le document créé, l'écran l'ouvre sans redemander, et la saisie est alors
   abandonnée. Un autre départ demandé avant que la saisie soit réglée remplace la création
 - Si ce qui avait le focus s'est refermé avec la recherche, « Rester » le met sur le titre
@@ -167,22 +183,33 @@ sa barre](#la-page-de-texte-et-sa-barre).
 - Une session finie ne retient pas le départ : la saisie non envoyée est perdue, et l'App revient à l'accueil. La garder
   est à coder (R-ACC-23)
 - Un envoi, comme la relecture qui suit un conflit, sans réponse au bout de 3 minutes est abandonné, renouvellement de
-  la session compris. Le texte reste à envoyer : il part à la frappe suivante, à « Réessayer », au départ ou quand
-  l'onglet est caché
-- Un message d'échec reste jusqu'à ce que le texte soit enregistré, même pendant un nouvel envoi. « Réessayer » envoie
+  la session compris. La saisie reste à envoyer : elle part à la frappe suivante, à « Réessayer », au départ, quand
+  l'onglet est caché ou qu'on sort du champ du titre
+- Un message d'échec reste jusqu'à ce que la saisie soit enregistrée, même pendant un nouvel envoi. « Réessayer » envoie
   aussitôt et met le focus dans le texte. Dans tous les cas, on peut continuer à écrire
-- Après un document changé ailleurs, plus rien n'est envoyé. Le choix entre les deux versions est à coder (R-LIB-48)
+- Après un refus de version, l'écran relit le document et compare le titre et le texte séparément (R-LIB-48). Un titre
+  changé ailleurs s'affiche s'il n'est pas en cours de correction ici ; un texte changé ailleurs n'est jamais écrasé, et
+  l'écran le dit dès qu'il y a une saisie à perdre, au plus tard à la frappe suivante. Le champ changé ailleurs n'est
+  plus envoyé tant que l'écran reste ouvert, et l'autre continue de s'enregistrer. Le choix entre les deux versions est
+  à coder
 - L'état, le message et la barre restent en vue ensemble au-dessus du texte quand la page défile
 - Un contenu plus récent que l'App se lit sans se modifier : l'éditeur n'est pas chargé et rien n'est envoyé (R-LIB-61).
   « Recharger » recharge la page
+- Le titre ne se corrige que quand le texte s'écrit : sans éditeur, qu'il soit attendu, non chargé ou exclu par un
+  contenu plus récent, le titre se lit seulement
 - L'éditeur non chargé laisse lire. Son « Réessayer » vérifie que le serveur répond, puis recharge la page ; sans réponse,
   le message et la lecture restent
-- D'un document à un autre, rien ne passe : ni la saisie en attente, ni un envoi refusé, ni « Annuler »
+- D'un document à un autre, rien ne passe : ni la saisie en attente, titre compris, ni un envoi refusé, ni « Annuler »
 
 **Accessibilité**
 
-- À l'ouverture, le focus va sur le titre. Pour un document vide, le curseur passe ensuite dans le texte, dès que
-  l'éditeur est là, sauf si le focus a été mis ailleurs. Ni un enregistrement ni un titre relu ne le déplacent
+- À l'ouverture, le focus va sur le titre, sans entrer dans son champ, et il y reste quand le champ arrive. Pour un
+  document vide, le curseur passe ensuite dans le texte, dès que l'éditeur est là, sauf si le focus a été mis ailleurs ;
+  la maquette le met dans le titre. Ni un enregistrement ni un titre relu ne le déplacent
+- L'ordre au clavier est « Retour au dossier », le titre, la recherche, la barre, puis le texte : le champ du titre est
+  un arrêt de tabulation
+- Le titre de l'écran garde pour nom le titre enregistré, même pendant sa correction. Le message sous le champ est
+  annoncé sans déplacer le focus
 - Un lecteur d'écran n'annonce que « Enregistré » et « Non enregistré », quand l'un remplace l'autre : une pause
   d'écriture suivie d'un envoi réussi ne dit rien
 - Un message d'échec est annoncé quand il apparaît, et pas à chaque envoi qui échoue de la même façon. La fenêtre de
@@ -207,7 +234,8 @@ Rester sans type est un choix normal, pas un document incomplet.
 
 **Actions**
 
-- Corriger le titre → il est enregistré ; un titre vide est refusé (UC-04 E1)
+- Corriger le titre → il est enregistré comme le texte, et en sortant de son champ ; un titre vide ou trop long est
+  refusé, et le dernier titre valide reste (UC-04 E1, R-LIB-01, R-LIB-49)
 - Choisir un type → ses propriétés apparaissent ; les blocs ne changent pas (UC-04 A2)
 - Changer ou retirer le type d'un scénario dont des propriétés sont remplies → l'écran nomme celles qui seront
   perdues et demande de confirmer ; annuler ne change rien (R-LIB-39)
@@ -251,8 +279,8 @@ Rester sans type est un choix normal, pas un document incomplet.
 - Image refusée, trop lourde, d'un format non permis ou sans place : un message dit aussitôt pourquoi, et le document
   ne change pas (R-LIB-53, R-SPA-42).
 - Onglet fermé hors ligne avec une saisie non envoyée : le navigateur avertit avant de fermer (R-LIB-50).
-- Conflit : le document a changé ailleurs. Le MJ choisit « Garder ma version » ou « Prendre la version enregistrée ».
-  Le texte écarté reste affiché jusqu'au choix, pour être copié (R-LIB-48).
+- Conflit : le même champ, le titre ou le texte, a changé ailleurs. Le MJ choisit « Garder ma version » ou « Prendre la
+  version enregistrée ». La saisie écartée reste affichée jusqu'au choix, pour être copiée (R-LIB-48).
 
 **Accessibilité** : l'ajout, le retrait et le déplacement d'un bloc, et le changement de visibilité, sont
 annoncés sans déplacer le focus (NFR-ACC-02). Ordre de lecture : titre, contenu, propriétés, visibilité.

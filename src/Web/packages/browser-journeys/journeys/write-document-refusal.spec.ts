@@ -48,7 +48,7 @@ test('a document saved by another page is not written over: the screen says it c
   await page.keyboard.type(' Ma suite.');
   expect((await refused).status()).toBe(412);
 
-  await expectRefused(page, "Ce document a changé ailleurs. Votre texte n'est pas enregistré : copiez-le, puis rechargez la page.");
+  await expectRefused(page, "Ce document a changé ailleurs. Votre saisie n'est pas enregistrée : copiez-la, puis rechargez la page.");
   await expect(editorOf(page)).toHaveText('Premier jet. Ma suite.');
   await expectNoAccessibilityViolations(page);
 
@@ -65,7 +65,7 @@ test('a save that fails says so and keeps the text, and « Réessayer » saves i
   );
 
   await page.keyboard.type('Une lanterne.');
-  await expectRefused(page, "Votre texte n'est pas enregistré. Il reste à l'écran — vous pouvez réessayer.");
+  await expectRefused(page, "Votre saisie n'est pas enregistrée. Elle reste à l'écran — vous pouvez réessayer.");
   await expect(editorOf(page)).toHaveText('Une lanterne.');
   await expectNoAccessibilityViolations(page);
 

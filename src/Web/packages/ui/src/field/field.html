@@ -1,5 +1,5 @@
 <div class="control">
-  <label [attr.for]="controlId">{{ label() }}</label>
+  <label [attr.for]="controlId" [class.hidden-from-sight]="isLabelHidden()">{{ label() }}</label>
   <ng-content />
 </div>
 @if (hint(); as text) {

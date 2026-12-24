@@ -538,58 +538,106 @@ describe('TitleSearch', () => {
     expect(searchTitles).not.toHaveBeenCalled();
   });
 
-  // The search that found nothing is asked again, as once the document it offers to create exists.
-  async function searchAgainAfterNothing() {
-    searchTitles.mockResolvedValueOnce(found([]));
+  // The search shown is asked again, as once a document is created or renamed.
+  async function searchAgainAfter(first: SearchOutcome) {
+    searchTitles.mockResolvedValueOnce(first);
     const view = await show();
     await view.search('drakon');
     let answer: (outcome: SearchOutcome) => void = () => undefined;
     searchTitles.mockReturnValueOnce(new Promise((resolve) => (answer = resolve)));
-    const askAgain = async () => {
-      void view.component.searchAgain();
-      await view.wait();
-    };
 
     return {
       ...view,
-      askAgain,
+      askAgain: async () => {
+        void view.component.searchAgain();
+        await view.wait();
+      },
       create: () => present(view.button('Créer « drakon »'), 'button « Créer »'),
       title: () => present(view.zone()?.querySelector('h2'), 'title of the zone'),
-      answer: async () => {
-        answer(found([aria]));
+      link: (name: string) =>
+        present(
+          [...view.page.querySelectorAll('li a')].find((link) => textOf(link) === name) as HTMLElement | undefined,
+          `result « ${name} »`,
+        ),
+      answer: async (outcome: SearchOutcome) => {
+        answer(outcome);
         await view.wait();
       },
     };
   }
 
-  it('takes the focus from the zone to its title as it searches again, before what holds it can leave', async () => {
-    const { create, title, askAgain, answer, titles } = await searchAgainAfterNothing();
+  it('keeps the focus on what held it in the zone while it searches again, and after', async () => {
+    const { link, askAgain, answer } = await searchAgainAfter(found([aria]));
+    const result = link('Aria');
+    result.focus();
+
+    await askAgain();
+    expect(document.activeElement).toBe(result);
+    await answer(found([{ ...aria, title: 'Aria la Grise' }]));
+
+    expect(document.activeElement).toBe(result);
+  });
+
+  it('keeps the focus on a result that the new answer only moves', async () => {
+    const { link, askAgain, answer, titles } = await searchAgainAfter(found([aria, brom]));
+    const result = link('Brom');
+    result.focus();
+
+    await askAgain();
+    await answer(found([brom, aria]));
+
+    expect(titles()).toEqual(['Brom', 'Aria']);
+    expect(document.activeElement).toBe(result);
+  });
+
+  it('gives the focus to the title of the zone once what held it has left with the old answer', async () => {
+    const { create, title, askAgain, answer, titles } = await searchAgainAfter(found([]));
     create().focus();
 
     await askAgain();
-    expect(document.activeElement).toBe(title());
-    await answer();
+    expect(document.activeElement).toBe(create());
+    await answer(found([aria]));
 
     expect(titles()).toEqual(['Aria']);
     expect(document.activeElement).toBe(title());
   });
 
-  it('keeps the focus off the page when it comes back into the zone before the new answer', async () => {
-    const { create, title, askAgain, answer } = await searchAgainAfterNothing();
+  it('gives the focus to the title of the zone when it comes back there before the new answer, and leaves with the old', async () => {
+    const { create, title, askAgain, answer } = await searchAgainAfter(found([]));
     await askAgain();
     create().focus();
 
-    await answer();
+    await answer(found([aria]));
 
     expect(document.activeElement).toBe(title());
   });
 
+  it('gives the focus to the title of the zone when what held it leaves as the search is sent again', async () => {
+    const { button, title, askAgain } = await searchAgainAfter({ status: 'failed' });
+    present(button('Réessayer'), 'button « Réessayer »').focus();
+
+    await askAgain();
+
+    expect(document.activeElement).toBe(title());
+  });
+
+  it('leaves the focus where it has gone out of the zone before what was asked is rendered', async () => {
+    const view = await searchAgainAfter(found([aria]));
+    view.link('Aria').focus();
+
+    void view.component.searchAgain();
+    view.bar().focus();
+    await view.wait();
+
+    expect(document.activeElement).toBe(view.bar());
+  });
+
   it('leaves the focus where it is outside the zone while it searches again', async () => {
-    const { bar, askAgain, answer } = await searchAgainAfterNothing();
+    const { bar, askAgain, answer } = await searchAgainAfter(found([]));
     bar().focus();
 
     await askAgain();
-    await answer();
+    await answer(found([aria]));
 
     expect(document.activeElement).toBe(bar());
   });

@@ -155,7 +155,7 @@ test('a title nothing matches is said so, and creates the document of that title
   const bar = searchBar(page);
   const zone = searchZone(page);
   const dialog = page.getByRole('dialog', { name: 'Nouveau document' });
-  const field = page.getByLabel('Titre', { exact: true });
+  const field = dialog.getByLabel('Titre', { exact: true });
 
   await tabTo(page, bar);
   await page.keyboard.insertText(tooLong);
@@ -208,7 +208,7 @@ test('a document whose window closes while it is sent leaves the screen as it is
     await expect(create).toBeVisible();
     await tabTo(page, create);
     await page.keyboard.press('Enter');
-    await expect(page.getByLabel('Titre', { exact: true })).toBeFocused();
+    await expect(page.getByRole('dialog', { name: 'Nouveau document' }).getByLabel('Titre', { exact: true })).toBeFocused();
     await page.keyboard.press('Enter');
     await closeWithEscape(page);
     await expect(create).toBeFocused();

@@ -1,0 +1,41 @@
+:host {
+  display: block;
+  max-inline-size: var(--size-content);
+}
+
+h1 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  font-size: var(--text-size-heading);
+  overflow-wrap: anywhere;
+}
+
+/* Not field-sizing, which some browsers the App runs on lack: the field takes the height of a copy of its text, in the
+   same cell. */
+textarea,
+.copy {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  padding: var(--space-xs) 0;
+  border-width: 0 0 var(--size-border);
+  border-style: solid;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+textarea {
+  --ui-control-background: transparent;
+  --ui-control-radius: 0;
+
+  overflow: hidden;
+  resize: none;
+}
+
+textarea:hover {
+  --ui-control-background: var(--color-surface-sunken);
+}
+
+.copy {
+  visibility: hidden;
+}

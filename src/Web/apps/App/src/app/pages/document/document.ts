@@ -4,7 +4,6 @@ import {
   Component,
   computed,
   effect,
-  ElementRef,
   inject,
   Injector,
   untracked,
@@ -15,8 +14,9 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Button, Loading, Message } from '@haversack/ui';
 import { SessionStore } from '../../core/session/stores/session.store';
 import type { DocumentEditor } from '../../features/library/components/document-editor/document-editor';
+import { DocumentTitle } from '../../features/library/components/document-title/document-title';
 import { NewDocument } from '../../features/library/components/new-document/new-document';
-import type { CreatedDocument } from '../../features/library/models/document.model';
+import type { CreatedDocument, LibraryDocument } from '../../features/library/models/document.model';
 import { documentAddress } from '../../features/library/rules/document.rules';
 import { folderAddress } from '../../features/library/rules/folder.rules';
 import { pageParams } from '../../features/library/rules/page.rules';
@@ -30,13 +30,23 @@ import { unavailableMessage } from '../../shared/texts/unavailable-message';
 import { DocumentWriting } from './components/document-writing/document-writing';
 import { LeaveDialog } from './components/leave-dialog/leave-dialog';
 
-const titleBeforeReading = $localize`Haversack`;
 const departureLimit = 30_000;
 /** Marks the navigation to a document just created: the text was saved, or given up, before its window opened. */
 const toCreatedDocument = Symbol('toCreatedDocument');
 
 @Component({
-  imports: [Button, DocumentWriting, Frame, LeaveDialog, Loading, Message, NewDocument, RouterLink, TitleSearch],
+  imports: [
+    Button,
+    DocumentTitle,
+    DocumentWriting,
+    Frame,
+    LeaveDialog,
+    Loading,
+    Message,
+    NewDocument,
+    RouterLink,
+    TitleSearch,
+  ],
   providers: [FoldersStore, NewDocumentStore, OpenDocumentStore, SearchStore],
   selector: 'app-document-view',
   styleUrl: './document.css',
@@ -54,8 +64,8 @@ export class DocumentView {
   private readonly router = inject(Router);
   private readonly injector = inject(Injector);
   private readonly params = toSignal(inject(ActivatedRoute).params, { requireSync: true });
-  private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
-  private readonly writing = viewChild(DocumentWriting);
+  private readonly documentTitle = viewChild.required(DocumentTitle);
+  protected readonly writing = viewChild(DocumentWriting);
   private readonly leaveDialog = viewChild.required(LeaveDialog);
   private departureSave: Promise<boolean> | undefined;
 
@@ -68,7 +78,6 @@ export class DocumentView {
     const folderId = this.store.document()?.folderId;
     return this.folders.entities().find(({ id }) => id === folderId) ?? null;
   });
-  protected readonly heading = computed(() => this.store.document()?.title ?? titleBeforeReading);
   protected readonly folderPage = computed(() =>
     pageParams(Number(this.router.lastSuccessfulNavigation()?.extras.state?.['page'] ?? 1)),
   );
@@ -100,6 +109,18 @@ export class DocumentView {
     afterRenderEffect(() => {
       if (this.openedId() !== undefined) {
         this.focusTitle();
+      }
+    });
+
+    // A result of the search may still show the title that was replaced.
+    let openedBefore: LibraryDocument | null = null;
+    effect(() => {
+      const opened = this.store.document();
+      const isRenamed = opened !== null && opened.id === openedBefore?.id && opened.title !== openedBefore.title;
+      openedBefore = opened;
+
+      if (isRenamed) {
+        untracked(() => void this.titleSearch().searchAgain());
       }
     });
 
@@ -151,11 +172,16 @@ export class DocumentView {
     void this.store.open(this.spaceId(), this.documentId());
   }
 
-  protected takeCursor(editor: DocumentEditor): void {
-    const focused = document.activeElement;
+  protected leaveTitle(): void {
+    // A browser leaves the field it removes, as the home page replaces this screen: a session ended sends nothing.
+    if (this.session.status() !== 'signedOut') {
+      this.writing()?.leaveTitle();
+    }
+  }
 
+  protected takeCursor(editor: DocumentEditor): void {
     // Anywhere else than where the screen left it, the focus is the person's.
-    if (focused === this.title().nativeElement || focused === document.body) {
+    if (this.documentTitle().isHeadingFocused() || document.activeElement === document.body) {
       editor.focus();
     }
   }
@@ -231,6 +257,6 @@ export class DocumentView {
   }
 
   private focusTitle(): void {
-    this.title().nativeElement.focus();
+    this.documentTitle().focus();
   }
 }

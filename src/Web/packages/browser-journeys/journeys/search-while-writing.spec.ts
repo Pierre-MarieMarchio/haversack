@@ -31,7 +31,7 @@ async function choose(page: Page, name: string): Promise<void> {
   await page.keyboard.press('Enter');
 }
 
-const leaveWindow = (page: Page) => page.getByRole('dialog', { name: "Votre texte n'est pas enregistré." });
+const leaveWindow = (page: Page) => page.getByRole('dialog', { name: "Votre saisie n'est pas enregistrée." });
 
 async function stay(page: Page): Promise<void> {
   await expect(leaveWindow(page).getByRole('button', { name: 'Rester' })).toBeFocused();
@@ -107,7 +107,7 @@ test('a text that cannot be sent asks before the search takes it away: « Rester
   const wanted = `${searchedText} le passeur`;
   await page.keyboard.type(wanted);
   const create = zone.getByRole('button', { name: `Créer « ${wanted} »` });
-  const newTitle = page.getByLabel('Titre', { exact: true });
+  const newTitle = page.getByRole('dialog', { name: 'Nouveau document' }).getByLabel('Titre', { exact: true });
   await tabTo(page, create);
   await page.keyboard.press('Enter');
   await stay(page);

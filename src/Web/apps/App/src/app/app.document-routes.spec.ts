@@ -68,6 +68,7 @@ async function open(server?: FakeApi) {
   const createDocument = vi.fn<LibraryPort['createDocument']>(() =>
     Promise.resolve({ status: 'created', documentId: 'drakon' }),
   );
+  const saveTitle = vi.fn<LibraryPort['saveTitle']>(() => Promise.resolve({ status: 'saved', version: '"2"' }));
   const library: LibraryPort = {
     listFolders: () =>
       Promise.resolve({ status: 'found', folders: [{ id: 'notes', name: 'Notes', isUnsorted: false, documentCount: 1 }] }),
@@ -75,7 +76,7 @@ async function open(server?: FakeApi) {
     createDocument,
     readDocument,
     saveContent,
-    saveTitle: () => Promise.resolve({ status: 'failed' }),
+    saveTitle,
   };
   const searchTitles = vi.fn<SearchPort['searchTitles']>(() => Promise.resolve(resultsOf('brom')));
   TestBed.configureTestingModule({
@@ -129,6 +130,7 @@ async function open(server?: FakeApi) {
   return {
     screen,
     saveContent,
+    saveTitle,
     readDocument,
     listDocuments,
     createDocument,
@@ -172,6 +174,13 @@ async function open(server?: FakeApi) {
     },
     type: async (value: string) => {
       typeInto(editorIn(screen).editor, value);
+      await pass(0);
+    },
+    typeTitle: async (value: string) => {
+      const field = found(screen.querySelector<HTMLTextAreaElement>('main h1 textarea'), 'title field');
+      field.focus();
+      field.value = value;
+      field.dispatchEvent(new Event('input'));
       await pass(0);
     },
     editor: () => editorIn(screen).editor,
@@ -317,7 +326,7 @@ describe('leaving a document', () => {
       const page = await ask();
 
       expect(page.isAsking()).toBe(true);
-      expect(page.question()).toBe("Votre texte n'est pas enregistré.");
+      expect(page.question()).toBe("Votre saisie n'est pas enregistrée.");
       expect(page.choices()).toEqual(['Rester', 'Partir et perdre la saisie']);
       expect(page.address()).toBe(ariaAddress);
     });
@@ -356,6 +365,31 @@ describe('leaving a document', () => {
 
       expect(page.address()).toBe(folderAddress);
       expect(page.windows()).toBe(0);
+    });
+  });
+
+  describe('with a title being corrected', () => {
+    it('sends it at once, and leaves once it is answered', async () => {
+      const page = await open();
+      await page.typeTitle('Aria la Grise');
+
+      await page.click('Retour au dossier');
+
+      expect(page.saveTitle).toHaveBeenCalledExactlyOnceWith('brumes', 'aria', 'Aria la Grise', '"1"', expect.any(AbortSignal));
+      expect(page.address()).toBe(folderAddress);
+    });
+
+    it('asks when it is refused, and leaves without it', async () => {
+      const page = await open();
+      await page.typeTitle('  ');
+
+      await page.click('Retour au dossier');
+
+      expect(page.isAsking()).toBe(true);
+      expect(page.question()).toBe("Votre saisie n'est pas enregistrée.");
+      await page.click('Partir et perdre la saisie');
+      expect(page.address()).toBe(folderAddress);
+      expect(page.saveTitle).not.toHaveBeenCalled();
     });
   });
 
@@ -498,6 +532,17 @@ describe('leaving a document', () => {
 
       expectTheWelcomePage(page);
       expect(page.saveContent).not.toHaveBeenCalled();
+    });
+
+    it('sends no title from the field the browser leaves as it removes it', async () => {
+      const page = await open();
+      await page.typeTitle('Aria la Grise');
+
+      page.endSession();
+      found(page.screen.querySelector<HTMLTextAreaElement>('main h1 textarea'), 'title field').blur();
+      await page.pass();
+
+      expect(page.saveTitle).not.toHaveBeenCalled();
     });
 
     it('does not wait for the send a departure was waiting for', async () => {

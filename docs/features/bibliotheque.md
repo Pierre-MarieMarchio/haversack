@@ -10,7 +10,7 @@ description: Ce que fera la feature bibliothèque, qui range et protège tous le
 les montre avec leur nombre de documents et liste ceux du dossier ouvert, deux passages de maintenance les réparent, et
 ils partent avec le compte. Un document se crée avec son titre et se relit, par l'API et dans l'App ; l'API rend aussi
 ses blocs et les enregistre, et l'App les écrit et les envoie après la frappe et quand le document est quitté. L'API
-change aussi son titre, ce que l'App ne fait pas encore. La feature
+change aussi son titre, que l'App corrige sur l'écran du document. La feature
 bibliothèque gardera le contenu durable d'un espace : documents, dossiers, types et liens. Le reste de cette page et
 celles de son dossier décrivent ce que le code devra faire ; [le domaine](bibliotheque/domaine.md) dit ce qui existe.
 
@@ -65,7 +65,7 @@ pas, `403` pour une action interdite sur ce qu'il voit, `409` pour une écriture
 
 Dans l'App, la [vue campagne](espaces/ecrans.md#vue-campagne) ouvre un dossier, liste les titres de ses documents par
 pages et y [crée un document](bibliotheque/ecrans.md#formulaire-dun-nouveau-document), qui
-[s'écrit à sa propre adresse](bibliotheque/ecrans.md#écran-dun-document) ; le code est dans
+[s'écrit à sa propre adresse](bibliotheque/ecrans.md#écran-dun-document), titre compris ; le code est dans
 `src/Web/apps/App/src/app/features/library`.
 
 Un espace a 2 000 documents au plus (R-LIB-62) : au-delà, la création répond `409` `document.limitReached`. Compter et
@@ -121,7 +121,8 @@ retard ne remplace pas celle d'un autre espace, d'un autre dossier, d'une autre 
 ouverture du formulaire, R-LIB-22, les pages de la liste, ce que le formulaire refuse et garde, sa clé d'idempotence, le
 focus, les annonces et les textes montrés ; celles de `src/Web/apps/App/src/app/pages/folder`, de
 `src/Web/apps/App/src/app/pages/space` et de `src/Web/apps/App/src/app/pages/document`, ce que l'adresse ouvre et ce
-qui suit une création, celles de ce dernier disant aussi où va le focus, ce qui ne passe pas d'un document à un autre,
+qui suit une création, celles de ce dernier disant aussi où va le focus, comment le titre se corrige, ce qui ne passe pas d'un document à un
+autre,
 l'état annoncé, les messages d'échec, l'onglet caché, la fenêtre de départ, le contenu plus récent et l'éditeur non
 chargé, `src/Web/apps/App/src/app/app.document-routes.spec.ts`, le départ d'un document, depuis la recherche compris, et
 `src/Web/apps/App/src/app/app.folder-routes.spec.ts`, le passage d'un dossier à un document et son retour. Dans un

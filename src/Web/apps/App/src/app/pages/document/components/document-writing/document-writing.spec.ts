@@ -25,8 +25,8 @@ const newer = "Ce document vient d'une version plus récente d'Haversack. Rechar
 const notLoaded = "L'éditeur n'a pas pu s'ouvrir. Vous pouvez lire le document, ou réessayer.";
 const tooLarge = "Ce document dépasse 1 Mio : il n'est pas enregistré. Votre texte reste à l'écran.";
 const changedElsewhere =
-  "Ce document a changé ailleurs. Votre texte n'est pas enregistré : copiez-le, puis rechargez la page.";
-const notSaved = "Votre texte n'est pas enregistré. Il reste à l'écran — vous pouvez réessayer.";
+  "Ce document a changé ailleurs. Votre saisie n'est pas enregistrée : copiez-la, puis rechargez la page.";
+const notSaved = "Votre saisie n'est pas enregistrée. Elle reste à l'écran — vous pouvez réessayer.";
 
 function reading(content: DocumentContent): ReadDocumentOutcome {
   return {
@@ -293,6 +293,34 @@ describe('DocumentWriting', () => {
       expect(loading()).toBe('Chargement du document…');
       expect(editor()).toBeNull();
       expect(reader()).toBeUndefined();
+    });
+  });
+
+  describe('to say that the editor is ready', () => {
+    it.each([
+      ['a document that has text', elf],
+      ['an empty document', empty],
+    ])('says it for %s, once the editor is there', async (_name, content) => {
+      const { fixture, render } = await write(content, DeferBlockBehavior.Manual);
+      expect(fixture.componentInstance.isEditorReady()).toBe(false);
+
+      await render(DeferBlockState.Complete);
+
+      expect(fixture.componentInstance.isEditorReady()).toBe(true);
+    });
+
+    it('never says it for a content newer than the App', async () => {
+      const { fixture } = await write({ ...elf, format: 2 });
+
+      expect(fixture.componentInstance.isEditorReady()).toBe(false);
+    });
+
+    it('never says it when the editor cannot load', async () => {
+      const { fixture, render } = await write(elf, DeferBlockBehavior.Manual);
+
+      await render(DeferBlockState.Error);
+
+      expect(fixture.componentInstance.isEditorReady()).toBe(false);
     });
   });
 

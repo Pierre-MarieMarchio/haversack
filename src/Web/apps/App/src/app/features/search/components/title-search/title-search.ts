@@ -1,11 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
 import {
+  afterNextRender,
   Component,
   computed,
   DestroyRef,
   effect,
   ElementRef,
   inject,
+  Injector,
   input,
   linkedSignal,
   LOCALE_ID,
@@ -45,6 +47,7 @@ export class TitleSearch {
   protected readonly noTitleMatches = noTitleMatches;
   protected readonly searchFailed = searchFailed;
   private readonly locale = inject(LOCALE_ID);
+  private readonly injector = inject(Injector);
   private readonly bar = viewChild<unknown, ElementRef<HTMLInputElement>>('bar', { read: ElementRef });
   private readonly zone = viewChild<unknown, ElementRef<HTMLElement>>('zone', { read: ElementRef });
   private readonly zoneTitle = viewChild<ElementRef<HTMLElement>>('zoneTitle');
@@ -70,7 +73,7 @@ export class TitleSearch {
     });
   }
 
-  /** What is shown may no longer hold: a document was created since. */
+  /** What is shown may no longer hold: a document was created or renamed since. */
   async searchAgain(): Promise<void> {
     const spaceId = this.spaceId();
 
@@ -78,10 +81,10 @@ export class TitleSearch {
       return;
     }
 
-    this.moveFocusFromZoneToItsTitle();
+    // The zone renders twice: as the search is sent again, then with its answer.
+    this.keepFocusThroughNextRender();
     await this.store.refresh(spaceId);
-    // The new answer is not on screen yet: what holds the focus may be about to leave with the old one.
-    this.moveFocusFromZoneToItsTitle();
+    this.keepFocusThroughNextRender();
   }
 
   protected readBar(event: Event): void {
@@ -153,10 +156,22 @@ export class TitleSearch {
     this.store.close();
   }
 
-  private moveFocusFromZoneToItsTitle(): void {
-    if (this.zone()?.nativeElement.contains(document.activeElement)) {
-      this.zoneTitle()?.nativeElement.focus();
+  /** A browser drops the focus of an element that leaves the page, and of one only moved within its list. */
+  private keepFocusThroughNextRender(): void {
+    const held = document.activeElement;
+
+    if (!(held instanceof HTMLElement) || !this.zone()?.nativeElement.contains(held)) {
+      return;
     }
+
+    afterNextRender(
+      () => {
+        if (document.activeElement === document.body) {
+          (held.isConnected ? held : this.zoneTitle()?.nativeElement)?.focus();
+        }
+      },
+      { injector: this.injector },
+    );
   }
 
   private focusBar(): void {
