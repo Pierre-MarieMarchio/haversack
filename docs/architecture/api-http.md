@@ -68,11 +68,12 @@ problème, et [la référence de l'API](../reference/api.md#error-codes) tous le
 
 ## Corps des requêtes
 
-Chaque corps de requête est en `application/json`, d'au plus `RequestLimits:MaxRequestBodyBytes`. Tout autre
-type de contenu répond `415` `request.unsupportedMediaType`, et un corps plus grand `413` `request.tooLarge`.
-La seule exception est `POST /api/v1/files/uploads`, qui prend du `multipart/form-data` portant les octets
-d'un fichier dans exactement une partie nommée `file`, jusqu'à `Files:ApiUploadMaxBytes` plus 16 Kio
-d'enveloppe.
+Chaque corps de requête est en JSON, d'au plus `RequestLimits:MaxRequestBodyBytes`, et un client l'envoie en
+`application/json`. L'API accepte aussi les autres types JSON : `text/json` et tout `application/*+json`, dont
+l'`application/merge-patch+json` de la RFC 7396. Tout autre type de contenu répond `415`
+`request.unsupportedMediaType`, et un corps plus grand `413` `request.tooLarge`. La seule exception est
+`POST /api/v1/files/uploads`, qui prend du `multipart/form-data` portant les octets d'un fichier dans exactement une
+partie nommée `file`, jusqu'à `Files:ApiUploadMaxBytes` plus 16 Kio d'enveloppe.
 
 ## Écritures : PUT, opérations nommées, PATCH
 
@@ -85,7 +86,14 @@ Une feature qui choisit `PATCH` prend un JSON Merge Patch (RFC 7396) : le patch 
 représentation stockée, et le résultat fusionné est validé et écrit. Un membre mis à `null` est retiré et un
 membre que le patch omet est inchangé : les invariants sont donc vérifiés sur une ressource entière.
 
-Les features de Haversack font toutes le même choix, pas encore codé :
+Un membre obligatoire, comme le titre d'un document, ne se retire donc pas : `null` répond `400`, comme un vide. Un
+membre inconnu répond `400` aussi : une faute dans son nom répondrait sinon `204` sans rien changer. Un patch vide,
+`{}`, ne change rien, mais l'accès, l'existence et la version sont contrôlés. La réponse est `204`, sans corps, avec
+l'`ETag` courant, et un patch qui ne change aucune valeur garde la version et la date. `DocumentRenameTests` le tient
+sur `PATCH /api/v1/spaces/{spaceId}/documents/{documentId}`, qui change le titre.
+
+Les features de Haversack font toutes le même choix ; le contenu et le titre d'un document sont codés, le reste est à
+coder :
 
 | Écriture | Verbe | Raison |
 |---|---|---|
@@ -110,8 +118,8 @@ Le contenu a sa route à lui : un enregistrement automatique ne renvoie donc ni 
 Une ressource est versionnée quand son stockage garde une version, et une feature y adhère en en gardant une.
 Une ressource versionnée publie sa version comme un `ETag` fort et opaque à chaque lecture d'elle et à chaque
 écriture qui la renvoie. Une collection n'est jamais versionnée. L'enregistrement du contenu d'un document,
-`PUT /api/v1/spaces/{spaceId}/documents/{documentId}/content`, ne renvoie pas la ressource : il répond `204`, sans
-corps, avec le nouvel `ETag`.
+`PUT /api/v1/spaces/{spaceId}/documents/{documentId}/content`, et le changement de son titre ne renvoient pas la
+ressource : ils répondent `204`, sans corps, avec l'`ETag`.
 
 | Requête | Réponse |
 |---|---|
@@ -149,10 +157,11 @@ jamais un conflit, puisqu'une nouvelle tentative réappliquerait une décision p
 plus ; [la concurrence](modele-de-persistance.md#concurrence) dit comment la base tranche. `EntityTagMappingTests`
 et `IfMatchPreconditionTests` tiennent le contrat de l'en-tête. À travers la pile, `StoredFilePreconditionTests`
 tient, sur les écritures d'un fichier, le `428` sans l'en-tête, le `412` d'une version dépassée ou inconnue et le
-passage de la version courante comme de `*`, et `DocumentContentSaveTests` le `428`, le `412` et le nouvel `ETag` de
-l'enregistrement d'un document ; `ForeignRecordTests` exige le `428` de chaque `POST`, `PUT`, `PATCH` ou
-`DELETE` qu'une feature déclare avec sa ligne, quand cette ligne publie un `ETag`, et refuse une écriture dont le `GET`
-de la ligne ne répond pas `200`. Seules les écritures d'une liste fermée, chacune avec sa raison, y échappent.
+passage de la version courante comme de `*`, et `DocumentContentSaveTests` et `DocumentRenameTests` le `428`, le `412`
+et le nouvel `ETag` de l'enregistrement d'un document et du changement de son titre ; `ForeignRecordTests` exige le
+`428` de chaque `POST`, `PUT`, `PATCH` ou `DELETE` qu'une feature déclare avec sa ligne, quand cette ligne publie un
+`ETag`, et refuse une écriture dont le `GET` de la ligne ne répond pas `200`. Seules les écritures d'une liste fermée,
+chacune avec sa raison, y échappent.
 
 ## Idempotency-Key
 

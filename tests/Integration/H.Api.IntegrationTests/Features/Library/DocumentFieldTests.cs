@@ -28,6 +28,11 @@ public sealed class DocumentFieldTests(ApiFixture fixture) : IntegrationTestBase
         },
         new($"GET {_oneRoute}", GiveTheOwnerADocumentAsync, IsStillThereAsync) { AbsentId = AnAbsentDocument },
         new($"HEAD {_oneRoute}", GiveTheOwnerADocumentAsync, IsStillThereAsync) { AbsentId = AnAbsentDocument },
+        new($"PATCH {_oneRoute}", GiveTheOwnerADocumentAsync, KeepsItsTitleAsync)
+        {
+            AbsentId = AnAbsentDocument,
+            Body = _ => JsonContent.Create(new RenameDocumentRequest { Title = "Beta" }),
+        },
         new($"PUT {_oneRoute}/content", GiveTheOwnerADocumentAsync, IsStillEmptyAsync)
         {
             AbsentId = AnAbsentDocument,
@@ -357,6 +362,14 @@ public sealed class DocumentFieldTests(ApiFixture fixture) : IntegrationTestBase
 
         return response.StatusCode == HttpStatusCode.OK
             && (await ApiJson.ReadAsync<DocumentResponse>(response, scene.CancellationToken)).Blocks.Count == 0;
+    }
+
+    private static async Task<bool> KeepsItsTitleAsync(ForeignRecordScene scene, string id)
+    {
+        using var response = await ReadAsOwnerAsync(scene, id);
+
+        return response.StatusCode == HttpStatusCode.OK
+            && (await ApiJson.ReadAsync<DocumentResponse>(response, scene.CancellationToken)).Title == "Alpha";
     }
 
     private static Task<HttpResponseMessage> ReadAsOwnerAsync(ForeignRecordScene scene, string id)

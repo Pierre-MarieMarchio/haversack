@@ -10,8 +10,9 @@ Côté API, `SearchTests` prouve ce que la route trouve et refuse ; les scénari
 dans le front pour la vue campagne et pour l'écran d'un document. Les parcours
 `src/Web/packages/browser-journeys/journeys/search.spec.ts` et
 `src/Web/packages/browser-journeys/journeys/search-failure.spec.ts` jouent au clavier, depuis ces deux écrans, le titre
-qui correspond, plus de 20 documents, aucun titre avec la création, et l'échec. Les repères `@` relient chaque scénario à sa story, à ses
-[règles](regles.md) et à son cas de recette.
+qui correspond, plus de 20 documents, aucun titre avec la création, et l'échec. Le titre corrigé, c'est
+`DocumentRenameTests` qui le prouve. Les repères `@` relient chaque scénario à sa story, à ses [règles](regles.md) et à
+son cas de recette.
 
 ## US-14-01 — Rechercher un document par titre
 
@@ -64,6 +65,13 @@ Fonctionnalité: Rechercher un document par titre
     Étant donné que le document "Forêt des Cœurs" a été créé avant que la recherche existe
     Quand le MJ saisit "foret"
     Alors "Forêt des Cœurs" apparaît dans les résultats
+
+  @US-14-01 @R-SEA-02
+  Scénario: Un titre corrigé se trouve, l'ancien non
+    Étant donné que le titre du document "Ancien donjon" a été corrigé en "Tour noire"
+    Quand le MJ saisit "tour"
+    Alors "Tour noire" apparaît dans les résultats
+    Et la saisie "donjon" ne trouve plus ce document
 
   @US-14-01
   Scénario: Plus de 20 documents correspondent

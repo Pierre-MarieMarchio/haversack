@@ -19,7 +19,8 @@ dernière saisie » (`src/Web/apps/App/src/app/app.document-routes.spec.ts` et l
 `src/Web/apps/App/src/app/pages/document/document.spec.ts` tient que l'éditeur s'ouvre. Des dossiers de départ d'un
 espace partagé, `FolderFieldTests` tient les noms et leur ordre, et le parcours
 `src/Web/packages/browser-journeys/journeys/create-space.spec.ts` que « Non classés », vide, n'est pas affiché. Les
-autres scénarios ne sont pas encore des tests. Chacun porte sa story, ses [règles](regles.md) et son cas de recette. Les
+autres scénarios ne sont pas encore des tests. Des quatre qui corrigent un titre, `DocumentRenameTests` tient ce qu'en
+fait l'API ; l'écran est à coder. Chacun porte sa story, ses [règles](regles.md) et son cas de recette. Les
 scénarios du partage pendant une séance (UC-08) sont dans la feature sessions. Ceux d'UC-13 et de US-04-06 attendent
 [après le MVP](besoin.md#après-le-mvp).
 
@@ -313,6 +314,27 @@ Scénario: Modifier un document existant
   Quand le MJ modifie son titre, ses blocs, ses propriétés et ses tags
   Alors les modifications sont enregistrées sur le même document
 
+@US-04-01 @R-LIB-01 @R-LIB-49
+Scénario: Corriger un titre et le retrouver
+  Étant donné le document "Le gadre", ouvert dans l'éditeur depuis son dossier, en ligne
+  Quand le MJ corrige son titre en "Le garde", puis sort du champ
+  Alors son titre est enregistré
+  Et la liste de son dossier montre "Le garde", et non "Le gadre"
+
+@US-04-01 @R-LIB-01
+Plan du scénario: Un titre corrigé vide, fait d'espaces ou trop long est refusé
+  Étant donné le document "Le garde", ouvert dans l'éditeur
+  Quand le MJ remplace son titre par <titre>
+  Alors la correction est refusée, et un message sous le champ dit pourquoi
+  Et le titre enregistré reste "Le garde"
+  Et le texte qu'il écrit ensuite s'enregistre
+
+  Exemples:
+    | titre                      |
+    | un titre vide              |
+    | des espaces                |
+    | un titre de 501 caractères |
+
 @US-04-01 @R-LIB-04
 Scénario: Une propriété inconnue du type est refusée
   Étant donné un document de type SCENARIO
@@ -343,8 +365,8 @@ Scénario: La place d'un bloc est son rang dans le document
 
 @US-04-01 @R-LIB-48
 Plan du scénario: Le même document est modifié dans deux onglets
-  Étant donné un document ouvert dans deux onglets, modifié et enregistré dans le premier
-  Quand le MJ le modifie dans le second
+  Étant donné un document ouvert dans deux onglets, dont le texte est modifié et enregistré dans le premier
+  Quand le MJ modifie le texte dans le second
   Alors rien n'est écrasé, et l'écran propose "Garder ma version" et "Prendre la version enregistrée"
   Et le texte de chaque version reste affiché et peut être copié
   Et s'il choisit "<choix>", le document contient <texte>
@@ -353,6 +375,20 @@ Plan du scénario: Le même document est modifié dans deux onglets
     | choix                          | texte               |
     | Garder ma version              | le texte du second  |
     | Prendre la version enregistrée | le texte du premier |
+
+@US-04-01 @R-LIB-48
+Scénario: Le titre et le texte changés dans deux onglets sont gardés tous les deux
+  Étant donné un document ouvert dans deux onglets, dont le titre est corrigé et enregistré dans le premier
+  Quand le MJ écrit dans le texte du second
+  Alors le texte est enregistré, sans choix à faire
+  Et le document porte le titre du premier et le texte du second
+
+@US-04-01 @R-LIB-48
+Scénario: Le même titre changé dans deux onglets n'écrase rien
+  Étant donné un document ouvert dans deux onglets, dont le titre est corrigé et enregistré dans le premier
+  Quand le MJ corrige le titre dans le second
+  Alors le titre du premier reste enregistré
+  Et le titre saisi dans le second reste à l'écran, avec un message qui le dit non enregistré
 
 @US-04-01 @R-LIB-49
 Scénario: Le document s'enregistre sans action du MJ

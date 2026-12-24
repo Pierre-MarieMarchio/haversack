@@ -6,6 +6,7 @@ using Haversack.Api.Features.Library.Contracts.Mapping;
 using Haversack.Api.Features.Library.Contracts.Requests;
 using Haversack.Api.Features.Library.Contracts.Responses;
 using Haversack.Application.Features.Library.UseCases.Commands.CreateDocument;
+using Haversack.Application.Features.Library.UseCases.Commands.RenameDocument;
 using Haversack.Application.Features.Library.UseCases.Commands.SaveDocumentContent;
 using Haversack.Application.Features.Library.UseCases.Queries.GetDocument;
 using Haversack.Domain.Features.Library.Model.Entities;
@@ -52,6 +53,33 @@ public sealed class DocumentsController(
         var result = DocumentResponseMapping.ToDocumentResponse(outcome);
 
         return CreatedOrProblem(result, nameof(GetDocument), created => new { spaceId, documentId = created.Id });
+    }
+
+    /// <summary>Changes the title of a document, and answers its <c>ETag</c>.</summary>
+    [HttpPatch("{documentId:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest, Type = typeof(ValidationProblemDetails))]
+    [ProducesResponseType(StatusCodes.Status404NotFound, Type = typeof(ProblemDetails))]
+    [ProducesResponseType(StatusCodes.Status409Conflict, Type = typeof(ProblemDetails))]
+    [ProducesResponseType(StatusCodes.Status412PreconditionFailed, Type = typeof(ProblemDetails))]
+    [ProducesResponseType(StatusCodes.Status428PreconditionRequired, Type = typeof(ProblemDetails))]
+    public async Task<ActionResult> Rename(
+        Guid spaceId,
+        Guid documentId,
+        [FromBody] RenameDocumentRequest request,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        if (ReadPrecondition(out var precondition, out bool requiresExistence) is { } refusal)
+        {
+            return refusal;
+        }
+
+        var command = new RenameDocumentCommand(spaceId, documentId, request.HasTitle, request.Title, precondition);
+        var result = RequiringExistence(requiresExistence, await sender.Send(command, cancellationToken));
+
+        return VersionedNoContentOrProblem(result);
     }
 
     /// <summary>Replaces the whole content of a document, and answers its new <c>ETag</c>.</summary>

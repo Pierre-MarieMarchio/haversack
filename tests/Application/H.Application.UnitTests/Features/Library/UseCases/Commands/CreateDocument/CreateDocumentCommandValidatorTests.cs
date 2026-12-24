@@ -33,6 +33,18 @@ public sealed class CreateDocumentCommandValidatorTests
         (await _validator.ValidateAsync(AWellFormedCommand() with { Title = new string('a', 501) }, TestToken)).Errors
             .ShouldContain(error => error.PropertyName == nameof(CreateDocumentCommand.Title));
 
+    [Theory]
+    [InlineData("", 1, "A document title is required.")]
+    [InlineData("a", 501, "A document title cannot exceed 500 characters.")]
+    public async Task ARefusedTitle_SaysWhy(string character, int times, string message)
+    {
+        string title = string.Concat(Enumerable.Repeat(character, times));
+
+        var result = await _validator.ValidateAsync(AWellFormedCommand() with { Title = title }, TestToken);
+
+        result.Errors.ShouldHaveSingleItem().ErrorMessage.ShouldBe(message);
+    }
+
     [Fact]
     public async Task AnEmptySpaceId_IsRefused() =>
         (await _validator.ValidateAsync(AWellFormedCommand() with { SpaceId = Guid.Empty }, TestToken)).Errors

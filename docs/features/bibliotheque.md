@@ -9,7 +9,8 @@ description: Ce que fera la feature bibliothèque, qui range et protège tous le
 **Une part est codée.** Une campagne ou un one-shot naît avec ses cinq dossiers, une route les liste, la vue campagne
 les montre avec leur nombre de documents et liste ceux du dossier ouvert, deux passages de maintenance les réparent, et
 ils partent avec le compte. Un document se crée avec son titre et se relit, par l'API et dans l'App ; l'API rend aussi
-ses blocs et les enregistre, et l'App les écrit et les envoie après la frappe et quand le document est quitté. La feature
+ses blocs et les enregistre, et l'App les écrit et les envoie après la frappe et quand le document est quitté. L'API
+change aussi son titre, ce que l'App ne fait pas encore. La feature
 bibliothèque gardera le contenu durable d'un espace : documents, dossiers, types et liens. Le reste de cette page et
 celles de son dossier décrivent ce que le code devra faire ; [le domaine](bibliotheque/domaine.md) dit ce qui existe.
 
@@ -54,7 +55,9 @@ dossier par pages, le plus récemment modifié d'abord.
 classés » ; `GET /api/v1/spaces/{spaceId}/documents/{documentId}` le relit, et
 `PUT /api/v1/spaces/{spaceId}/documents/{documentId}/content` remplace tous ses blocs, avec `If-Match` : `400` pour un
 contenu hors de la liste fermée, `413` `document.tooLarge` au-delà de 1 Mio, `412` pour une version dépassée, sans rien
-changer au document. Au MVP, seul le propriétaire atteint ces
+changer au document. `PATCH /api/v1/spaces/{spaceId}/documents/{documentId}` change son titre, avec `If-Match` : `400`
+pour un titre vide, `null` ou de plus de 500 caractères, `412` pour une version dépassée, sans rien changer non plus.
+Au MVP, seul le propriétaire atteint ces
 routes ; tout autre appelant reçoit `404`, comme pour un espace absent. Les dossiers resteront à lui seul (R-LIB-36).
 Les autres routes n'existent pas encore ; [la référence de l'API](../reference/api.md) les listera. Les réponses seront
 celles de [l'accès aux espaces](../architecture/acces-aux-espaces.md#404-ou-403) : `404` pour ce que l'appelant ne voit
@@ -105,6 +108,8 @@ répondent, refusent et écrivent, et que la base refuse de supprimer un dossier
 blocs se gardent dans leur ordre, changent la version de leur document et se lisent avec lui en une requête.
 `SaveDocumentContentCommandValidatorTests`, `SaveDocumentContentTests` et `DocumentContentSaveTests` tiennent ce que
 l'enregistrement accepte et refuse, et qu'un refus ne change rien ; `DocumentsControllerTests`, sa limite de corps.
+`RenameDocumentCommandValidatorTests`, `RenameDocumentTests` et `DocumentRenameTests` tiennent de même le changement de
+titre.
 `SpaceDocumentLimitPolicyTests` tient la limite de documents, `DocumentRegistrationServiceTests` ce qui se fait sous le
 verrou, et `DocumentLimitTests` la limite contre la base, deux créations simultanées comprises. `ListDocumentsTests`
 tient qui liste un dossier, `DocumentCollectionPolicyTests` et `DocumentSortMapTests` l'ordre et les tailles de page, et

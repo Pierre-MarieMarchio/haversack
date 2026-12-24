@@ -82,7 +82,7 @@ L'assistant a proposé ces réponses ; le porteur les a acceptées ce jour-là.
 | Un document naît d'un petit formulaire qui demande son titre, puis l'éditeur s'ouvre | R-LIB-44 | Le titre est le seul champ obligatoire, et l'éditeur se code après |
 | Au départ, l'éditeur propose paragraphe, titre, liste, gras et italique | R-LIB-12 | Assez pour écrire ; la liste s'allonge sans rien casser |
 | Deux niveaux de titre, listes à puces et numérotées | R-LIB-12 | Assez pour structurer une page |
-| Si deux onglets se contredisent, le MJ garde sa version ou prend celle enregistrée ; le texte écarté reste affiché jusqu'au choix | R-LIB-48 | Rien ne se perd en silence, sans écrire une fusion |
+| Si deux onglets changent le même champ, le titre ou le texte, le MJ garde sa version ou prend celle enregistrée ; la saisie écartée reste affichée jusqu'au choix. Le titre changé d'un côté et le texte de l'autre sont gardés tous les deux | R-LIB-48 | Rien ne se perd en silence, sans écrire une fusion |
 | L'enregistrement part deux secondes après la dernière frappe, et en quittant le document | R-LIB-49 | Peu de requêtes, et peu à perdre |
 | Le navigateur avertit avant de fermer un onglet dont la saisie n'est pas partie | R-LIB-50 | La saisie vit dans l'onglet tant que rien ne la garde sur l'appareil |
 | Un document pèse 1 Mio au plus, images à part | R-LIB-45 | Borner une requête. Le chiffre est une proposition, à vérifier avec un vrai long scénario |

@@ -59,6 +59,40 @@ public sealed class DocumentTests
         Should.Throw<DomainException>(() => Create(title!));
 
     [Fact]
+    public void Rename_TakesTheNewTitleWithoutItsEdgeSpaces()
+    {
+        var document = Create("Alpha");
+
+        document.Rename("  Beta  ");
+
+        document.Title.ShouldBe("Beta");
+    }
+
+    [Fact]
+    public void Rename_AcceptsATitleOf500CharactersOnceTrimmed()
+    {
+        var document = Create("Alpha");
+        string title = new('a', 500);
+
+        document.Rename($"  {title}  ");
+
+        document.Title.ShouldBe(title);
+    }
+
+    public static TheoryData<string?> RefusedNewTitles => new() { string.Empty, "   ", (string?)null, new string('a', 501) };
+
+    [Theory]
+    [MemberData(nameof(RefusedNewTitles))]
+    public void Rename_RefusesATitleThatIsBlankOrOver500Characters_AndKeepsTheOneItHad(string? title)
+    {
+        var document = Create("Alpha");
+
+        Should.Throw<DomainException>(() => document.Rename(title!));
+
+        document.Title.ShouldBe("Alpha");
+    }
+
+    [Fact]
     public void Rehydrate_KeepsWhatWasStored_EvenOverTheCurrentLimit()
     {
         var id = Guid.CreateVersion7();

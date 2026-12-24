@@ -37,7 +37,7 @@ public sealed class Document : AuditableAggregateRoot<DocumentId>
 
     public FolderId FolderId { get; }
 
-    public string Title { get; }
+    public string Title { get; private set; }
 
     public Visibility Visibility { get; }
 
@@ -71,6 +71,8 @@ public sealed class Document : AuditableAggregateRoot<DocumentId>
             visibility,
             contentFormat,
             [.. blocks]);
+
+    public void Rename(string title) => Title = RequireTitle(title);
 
     public void ReplaceBlocks(IReadOnlyList<DocumentBlock> blocks)
     {

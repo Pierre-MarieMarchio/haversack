@@ -14,7 +14,8 @@ valeur est `GM_ONLY`, et `Create(space, folder, title)`, la table `Documents` av
 que la base calcule, la création d'un document, dans la limite de documents d'un espace, sa lecture, la liste des
 documents d'un dossier par pages et le nombre de documents de chaque dossier. Le contenu est codé pour les blocs `TEXT`
 seuls : `ContentFormat`, `ReplaceBlocks`, la grammaire de leurs nœuds, la table `DocumentBlocks`, la lecture, qui les
-rend, et la route qui les remplace tous. L'App écrit un document et l'enregistre deux secondes après la dernière frappe
+rend, et la route qui les remplace tous. Le titre se change par `Rename`, avec sa route ; l'App ne le corrige pas encore.
+L'App écrit un document et l'enregistre deux secondes après la dernière frappe
 et quand on le quitte. Dossiers et documents s'effacent avec les espaces d'un compte supprimé. Le reste, dont les types,
 les autres types de bloc, les liens, les tags, la corbeille, l'auteur et `CanBeReadBy`, est prévu : les noms anglais de
 cette page fixent le vocabulaire, le code les confirmera. Ce qui est permis ou refusé est dans les [règles](regles.md).
@@ -478,7 +479,12 @@ Un document modifié dans deux onglets ne s'écrase pas en silence : la seconde 
 ([ETag et If-Match](../../architecture/api-http.md#etag-et-if-match)). L'éditeur relit alors la version enregistrée, et
 le MJ choisit laquelle garder (R-LIB-48). « Garder ma version » renvoie sa saisie avec l'ETag relu.
 
-L'éditeur enregistre deux secondes après la dernière frappe, et quand on quitte le document (R-LIB-49). Hors ligne, la
+Le titre et le texte partagent cette version sans se disputer : après le refus, l'éditeur compare chacun à part. Il n'y
+a de choix à faire que si le même a changé des deux côtés ; sinon, ce qui attend repart sous la version relue. Cette
+comparaison, le titre à l'écran et le choix sont à coder.
+
+L'éditeur enregistre deux secondes après la dernière frappe, et quand on quitte le document ; le titre part aussi quand
+on sort de son champ (R-LIB-49). Hors ligne, la
 saisie non envoyée n'est que dans l'onglet : le navigateur avertit avant de le fermer (R-LIB-50).
 
 Enregistrer remplace tous les blocs. La route accepte donc 1 Mio de contenu (R-LIB-45) et 64 Kio d'enveloppe, et non
