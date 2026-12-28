@@ -32,7 +32,7 @@
   </ItemGroup>
 
   <ItemGroup Label="Identity model">
-    <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.25.0" />
+    <PackageVersion Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.26.0" />
   </ItemGroup>
 
   <!-- Versioned apart from the Microsoft.* 10.0.x runtime packages; Polly is pinned to 8.5.1 or later, which validates options serially (App-vNext/Polly#2412). -->
